@@ -21,6 +21,7 @@ interface CorpsRequete {
   typeProduit?: string;
   // Nouveau tunnel (kits métiers)
   metierCode?: string;
+  prenom?: string;
   nomProjet?: string;
   paysCode?: string;
   precisions?: string;
@@ -72,6 +73,7 @@ serve(async (req) => {
       {
         metierCode: metier?.code ?? "agence",
         metierLabel: libelleMetier,
+        prenom: String(corps.prenom ?? "").trim() || null,
         nomProjet,
         paysCode: pays.code,
         paysLabel: pays.nom,
@@ -89,6 +91,7 @@ serve(async (req) => {
         prompts_html: contenu.promptsTexte,
         sheet_url: contenu.sheetUrl,
         metier_code: metier?.code ?? null,
+        prenom: String(corps.prenom ?? "").trim() || null,
         nom_projet: nomProjet,
         pays_code: pays.code,
         produit_type: typeProduit,

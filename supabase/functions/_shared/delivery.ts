@@ -105,6 +105,8 @@ export async function envoyerEmail(params: {
 // ----------------------------------------------------------------------------
 
 export function emailLivraisonHtml(params: {
+  prenom?: string | null;
+  numeroCommande?: string | null;
   nomProjet: string;
   metierLabel: string;
   paysLabel: string;
@@ -114,6 +116,8 @@ export function emailLivraisonHtml(params: {
 }): string {
   const offre = OFFRES[params.produit];
   const paiement = lignePaiement(params.paiement);
+  const prenom = params.prenom?.trim() ?? "";
+  const numero = params.numeroCommande?.trim() ?? "";
   const bouton = (url: string, libelle: string, couleur: string) =>
     `<p style="margin:0 0 12px 0;"><a href="${url}" style="display:inline-block;background:${couleur};color:#14123A;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px;">${libelle}</a></p>`;
 
@@ -121,13 +125,22 @@ export function emailLivraisonHtml(params: {
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;background:#14123A;font-family:Arial,Helvetica,sans-serif;color:#F6EBD4;">
   <div style="max-width:600px;margin:0 auto;padding:32px 20px;">
-    <p style="font-size:20px;font-weight:800;color:#E8B04B;margin:0 0 24px 0;">🚀 Kit Business</p>
-    <h1 style="font-size:26px;line-height:1.2;margin:0 0 12px 0;">Votre kit est prêt</h1>
-    <p style="font-size:16px;line-height:1.6;color:#B9B4D6;margin:0 0 24px 0;">
-      Bonjour, votre kit <strong style="color:#F6EBD4;">${echapperHtml(offre.titre)}</strong> pour le projet
+    <p style="font-size:20px;font-weight:800;color:#E8B04B;margin:0 0 18px 0;">🚀 e-booklive</p>
+    ${numero ? `<p style="font-size:13px;color:#B9B4D6;margin:0 0 6px 0;">Commande</p>
+    <p style="font-size:28px;font-weight:900;color:#FFFFFF;letter-spacing:.04em;margin:0 0 24px 0;">${echapperHtml(numero)}</p>` : ""}
+    <h1 style="font-size:26px;line-height:1.2;margin:0 0 12px 0;">Merci${prenom ? ` ${echapperHtml(prenom)}` : ""}, votre kit est prêt</h1>
+    <p style="font-size:16px;line-height:1.6;color:#B9B4D6;margin:0 0 20px 0;">
+      Votre kit <strong style="color:#F6EBD4;">${echapperHtml(offre.titre)}</strong> pour le projet
       <strong style="color:#F6EBD4;">${echapperHtml(params.nomProjet)}</strong>
       (${echapperHtml(params.metierLabel)} — ${echapperHtml(params.paysLabel)}) vient d'être généré.
     </p>
+    <div style="background:#111827;border:1px solid rgba(52,211,153,.3);border-radius:14px;padding:16px 18px;margin:0 0 20px 0;">
+      <p style="margin:0;font-size:14px;line-height:1.8;color:#B9B4D6;">
+        <strong style="color:#F6EBD4;">Récapitulatif</strong><br>
+        ${echapperHtml(offre.titre)} · ${echapperHtml(params.metierLabel)} · ${echapperHtml(params.paysLabel)}
+        ${paiement ? `<br>${echapperHtml(paiement)}` : ""}
+      </p>
+    </div>
     ${paiement ? `<p style="font-size:13px;line-height:1.6;color:#E8B04B;margin:0 0 20px 0;">${echapperHtml(paiement)}</p>` : ""}
 
     <div style="background:#1F1B55;border:1px solid rgba(232,176,75,0.35);border-radius:18px;padding:22px;margin-bottom:24px;">

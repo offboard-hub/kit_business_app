@@ -31,6 +31,7 @@ interface CorpsRequete {
   kind?: string;
   metier_code?: string;
   metier_label?: string;
+  prenom?: string;
   nom_projet?: string;
   pays_code?: string;
   whatsapp?: string;
@@ -89,6 +90,11 @@ serve(async (req) => {
       return erreur("Renseignez le nom de votre projet (3 caractères minimum).");
     }
 
+    const prenom = nettoyer(corps.prenom, 60);
+    if (kind === "kit" && prenom.length < 2) {
+      return erreur("Renseignez votre prénom (2 caractères minimum).");
+    }
+
     const whatsappChiffres = nettoyer(corps.whatsapp, 20).replace(/\D/g, "");
     if (whatsappChiffres.length < 6 || whatsappChiffres.length > 15) {
       return erreur("Renseignez un numéro WhatsApp valide.");
@@ -123,6 +129,7 @@ serve(async (req) => {
         .insert({
           user_id: utilisateur?.id ?? null,
           email,
+          prenom,
           nom_projet: nomProjet,
           metier_code: metier.code,
           metier_label: metierLabel,

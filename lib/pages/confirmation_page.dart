@@ -132,7 +132,7 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
                           ),
                           const SizedBox(height: 18),
                           Text(
-                            paid ? 'Votre kit est prêt 🎉' : 'Paiement en cours de confirmation',
+                            paid ? 'Merci pour votre commande' : 'Paiement en cours de confirmation',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: K.sand,
@@ -141,6 +141,29 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
                               height: 1.15,
                             ),
                           ),
+                          if (paid) ...<Widget>[
+                            const SizedBox(height: 10),
+                            Text(
+                              resultat?.numeroCommande ?? widget.orderId,
+                              style: const TextStyle(
+                                color: K.gold,
+                                fontSize: 22,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            const Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.center,
+                              children: <Widget>[
+                                _StatutChip(label: 'Commande confirmée', icone: Icons.check_circle_rounded),
+                                _StatutChip(label: 'Livraison par email', icone: Icons.email_rounded),
+                                _StatutChip(label: 'Statut : Livré', icone: Icons.inventory_2_rounded),
+                              ],
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           Text(
                             paid
@@ -230,7 +253,7 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
                           const AideWhatsApp(pleinLargeur: true),
                           const SizedBox(height: 20),
                           Text(
-                            'Référence commande : ${widget.orderId}',
+                            'Référence technique : ${widget.orderId}',
                             style: TextStyle(color: K.mist.withValues(alpha: 0.6), fontSize: 10.5),
                           ),
                         ],
@@ -246,8 +269,7 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
     );
   }
 
-  Widget _resume(ResultatCommande? resultat) {
-    final nom = resultat?.nomProjet ?? widget.nomProjet;
+  Widget _resume(ResultatCommande? resultat) {    final nom = resultat?.nomProjet ?? widget.nomProjet;
     final metier = resultat?.metier ?? widget.metier;
     final montantLocal = resultat?.montantLocal;
     final devise = resultat?.devise;
@@ -262,6 +284,7 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
         children: [
           if (nom != null) _ligne('Projet', nom),
           if (metier != null) _ligne('Kit métier', metier),
+          if (resultat?.numeroCommande != null) _ligne('Commande', resultat!.numeroCommande!),
           if (offre != null) _ligne('Offre', offre.titre),
           if (montant != null) _ligne('Montant payé', montant),
           if (resultat?.whatsapp != null) _ligne('WhatsApp', resultat!.whatsapp!),
@@ -459,6 +482,33 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
               style: const TextStyle(color: K.sand, fontSize: 12.5, fontWeight: FontWeight.w700),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatutChip extends StatelessWidget {
+  const _StatutChip({required this.label, required this.icone});
+
+  final String label;
+  final IconData icone;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: K.success.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: K.success.withValues(alpha: 0.28)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(icone, size: 12, color: K.success),
+          const SizedBox(width: 5),
+          Text(label, style: const TextStyle(color: K.success, fontSize: 10.5, fontWeight: FontWeight.w700)),
         ],
       ),
     );

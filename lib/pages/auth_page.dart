@@ -19,12 +19,14 @@ class AuthPage extends StatefulWidget {
 }
 
 class _AuthPageState extends State<AuthPage> {
+  final TextEditingController _prenom = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _motDePasse = TextEditingController();
   bool _chargement = false;
 
   @override
   void dispose() {
+    _prenom.dispose();
     _email.dispose();
     _motDePasse.dispose();
     super.dispose();
@@ -39,6 +41,7 @@ class _AuthPageState extends State<AuthPage> {
   Future<void> _connexion() async {
     final email = _email.text.trim();
     final motDePasse = _motDePasse.text.trim();
+    final prenom = _prenom.text.trim();
 
     if (email.isEmpty || motDePasse.length < 6) {
       _toast('Entrez un email et un mot de passe (6 caractères minimum).', K.clay);
@@ -63,13 +66,19 @@ class _AuthPageState extends State<AuthPage> {
           return;
         }
         if (!message.contains('invalid login credentials')) rethrow;
+        if (prenom.length < 2) {
+          if (!mounted) return;
+          setState(() => _chargement = false);
+          _toast('Renseignez votre prénom pour créer votre compte.', K.gold);
+          return;
+        }
 
         // Inscription native Supabase : l'email de confirmation part via le
         // SMTP configuré (Resend). Aucun compte n'est auto-confirmé.
         final inscription = await auth.signUp(
           email: email,
           password: motDePasse,
-          data: <String, dynamic>{'full_name': email.split('@').first},
+          data: <String, dynamic>{'prenom': prenom, 'full_name': prenom},
           emailRedirectTo: AppConfig.siteUrl,
         );
         if (inscription.session == null) {
@@ -128,11 +137,22 @@ class _AuthPageState extends State<AuthPage> {
                             ),
                             const SizedBox(height: 6),
                             const Text(
-                              'Retrouvez vos kits, vos liens et vos commandes. Pas de confirmation d\'email.',
+                              'Retrouvez vos kits, vos liens et vos commandes. Un email de confirmation vous sera envoyé.',
                               textAlign: TextAlign.center,
                               style: TextStyle(color: K.mist, fontSize: 12.5, height: 1.5),
                             ),
                             const SizedBox(height: 22),
+                            TextField(
+                              controller: _prenom,
+                              textCapitalization: TextCapitalization.words,
+                              textInputAction: TextInputAction.next,
+                              style: const TextStyle(color: K.sand),
+                              decoration: champ(
+                                label: 'Votre prénom',
+                                icone: Icons.person_outline_rounded,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
                             TextField(
                               controller: _email,
                               keyboardType: TextInputType.emailAddress,

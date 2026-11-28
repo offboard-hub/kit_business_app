@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/config.dart';
@@ -32,6 +33,7 @@ class BoutiquePage extends StatefulWidget {
 
 class _BoutiquePageState extends State<BoutiquePage> {
   final TextEditingController _autre = TextEditingController();
+  final TextEditingController _prenom = TextEditingController();
   final TextEditingController _nomProjet = TextEditingController();
   final TextEditingController _whatsapp = TextEditingController();
   final TextEditingController _email = TextEditingController();
@@ -60,11 +62,21 @@ class _BoutiquePageState extends State<BoutiquePage> {
         orElse: () => offres.last,
       );
     }
+    try {
+      final metadata = Supabase.instance.client.auth.currentUser?.userMetadata;
+      final prenom = '${metadata?['prenom'] ?? metadata?['full_name'] ?? ''}'.trim();
+      if (prenom.isNotEmpty) {
+        _prenom.text = prenom.split(RegExp(r'\s+')).first;
+      }
+    } catch (_) {
+      // Supabase indisponible (tests/preview) : le champ reste vide.
+    }
   }
 
   @override
   void dispose() {
     _autre.dispose();
+    _prenom.dispose();
     _nomProjet.dispose();
     _whatsapp.dispose();
     _email.dispose();
@@ -108,6 +120,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
       _toast('Renseignez le nom de votre projet (3 caractères minimum).');
       return;
     }
+    if (_prenom.text.trim().length < 2) {
+      _toast('Renseignez votre prénom (2 caractères minimum).');
+      return;
+    }
     final chiffres = _whatsapp.text.replaceAll(RegExp(r'\D'), '');
     if (chiffres.length < 6) {
       _toast('Renseignez un numéro WhatsApp valide.');
@@ -126,6 +142,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
       final checkout = await ApiService.creerCheckoutKit(
         metierCode: _secteur!.code,
         metierLabel: _metierLabel,
+        prenom: _prenom.text.trim(),
         nomProjet: _nomProjet.text.trim(),
         paysCode: pays.code,
         whatsapp: chiffres,
@@ -599,6 +616,18 @@ class _BoutiquePageState extends State<BoutiquePage> {
       padding: const EdgeInsets.all(18),
       child: Column(
         children: <Widget>[
+          TextField(
+            controller: _prenom,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            style: const TextStyle(color: K.text),
+            decoration: champ(
+              label: 'Votre prénom',
+              hint: 'Ex : Fatou',
+              icone: Icons.person_outline_rounded,
+            ),
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: _nomProjet,
             textInputAction: TextInputAction.next,

@@ -72,12 +72,14 @@ class ApiService {
     required String whatsapp,
     required String email,
     required String produitType,
+    String? prenom,
     String? precisions,
   }) {
     return <String, dynamic>{
       'kind': kind,
       'metier_code': metierCode,
       'metier_label': metierLabel,
+      'prenom': prenom ?? '',
       'nom_projet': nomProjet,
       'pays_code': paysCode,
       'whatsapp': whatsapp,
@@ -97,6 +99,7 @@ class ApiService {
     required String email,
     required String produitType,
     required Fournisseur fournisseur,
+    String? prenom,
     String? precisions,
   }) async {
     try {
@@ -111,6 +114,7 @@ class ApiService {
           whatsapp: whatsapp,
           email: email,
           produitType: produitType,
+          prenom: prenom,
           precisions: precisions,
         ),
       );

@@ -22,7 +22,9 @@ export interface Commande {
   id: string;
   user_id: string | null;
   email: string;
+  prenom: string | null;
   nom_projet: string;
+  numero_commande: string | null;
   metier_code: string;
   metier_label: string | null;
   produit_type: TypeProduit;
@@ -156,6 +158,7 @@ export async function livrerCommande(
       {
         metierCode: commande.metier_code,
         metierLabel,
+        prenom: commande.prenom,
         nomProjet: commande.nom_projet,
         paysCode: commande.pays_code,
         paysLabel: commande.pays_label ?? commande.pays_code,
@@ -174,6 +177,7 @@ export async function livrerCommande(
         order_id: commande.id,
         secteur_client: metierLabel,
         metier_code: commande.metier_code,
+        prenom: commande.prenom,
         nom_projet: commande.nom_projet,
         pays_code: commande.pays_code,
         produit_type: commande.produit_type,
@@ -200,6 +204,8 @@ export async function livrerCommande(
     );
 
     const htmlEmail = emailLivraisonHtml({
+      prenom: commande.prenom,
+      numeroCommande: commande.numero_commande,
       nomProjet: commande.nom_projet,
       metierLabel,
       paysLabel: commande.pays_label ?? commande.pays_code,

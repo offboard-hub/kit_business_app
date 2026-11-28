@@ -176,6 +176,7 @@ serve(async (req) => {
       ? "Vos prompts qui vendent"
       : "Votre tableau de gestion";
   const sousTitre = String(kit.nom_projet ?? kit.secteur_client ?? "Votre activité");
+  const prenom = String(kit.prenom ?? "").trim();
   const secteur = String(kit.secteur_client ?? kit.metier_label ?? "Votre métier");
   const pays = String(kit.pays_code ?? "Afrique");
   const date = new Date().toLocaleDateString("fr-FR");
@@ -266,6 +267,10 @@ serve(async (req) => {
     <div class="etiquette">Édition premium · e-booklive</div>
     <h1>${estLivre ? "Votre plan<br><em>stratégique</em>" : estPrompts ? "Vos <em>prompts</em><br>qui vendent" : "Votre <em>tableau</em><br>de gestion"}</h1>
     <h2>${echapper(sousTitre)}</h2>
+    <p class="guide-sous-titre" style="color:#A7B0C0;font-size:14px;margin:0 0 22px 0;">
+      ${prenom ? `Kit préparé pour <strong style="color:#F3E9D2;">${echapper(prenom)}</strong> — ` : ""}
+      ${echapper(secteur)} · ${echapper(pays)}
+    </p>
     <div class="badges">
       <span class="badge">${echapper(secteur)}</span>
       <span class="badge vert">${echapper(pays)}</span>

@@ -73,7 +73,7 @@ class _AuthEssaiDialogState extends State<_AuthEssaiDialog> {
         final inscription = await auth.signUp(
           email: email,
           password: motDePasse,
-          data: <String, dynamic>{'full_name': nom},
+          data: <String, dynamic>{'prenom': nom, 'full_name': nom},
           emailRedirectTo: AppConfig.siteUrl,
         );
         if (inscription.session == null) {
@@ -204,7 +204,7 @@ class _AuthEssaiDialogState extends State<_AuthEssaiDialog> {
                     textInputAction: TextInputAction.next,
                     style: const TextStyle(color: K.text),
                     decoration: champ(
-                      label: 'Votre nom',
+                      label: 'Votre prénom',
                       icone: Icons.person_outline_rounded,
                     ),
                   ),

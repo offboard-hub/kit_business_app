@@ -155,6 +155,7 @@ class ResultatCommande {
     this.produitType,
     this.montant,
     this.whatsapp,
+    this.numeroCommande,
     this.abonnement,
     this.guide,
     this.montantLocal,
@@ -173,6 +174,7 @@ class ResultatCommande {
   final String? produitType;
   final int? montant;
   final String? whatsapp;
+  final String? numeroCommande;
   final AbonnementStudio? abonnement;
   final GuideLive? guide;
   final num? montantLocal;
@@ -207,6 +209,9 @@ class ResultatCommande {
       produitType: commande['produit_type'] == null ? null : '${commande['produit_type']}',
       montant: (commande['montant_fcfa'] as num?)?.toInt(),
       whatsapp: commande['whatsapp'] == null ? null : '${commande['whatsapp']}',
+      numeroCommande: commande['numero_commande'] == null
+          ? null
+          : '${commande['numero_commande']}',
       abonnement: abonnement is Map
           ? AbonnementStudio.fromJson(Map<String, dynamic>.from(abonnement))
           : null,

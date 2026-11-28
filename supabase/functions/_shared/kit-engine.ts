@@ -11,6 +11,7 @@ import { appelDeepSeek, appelGemini, extraireJson, nettoyerHtml } from "./ia.ts"
 export interface KitInput {
   metierCode: string;
   metierLabel: string;
+  prenom?: string | null;
   nomProjet: string;
   paysCode: string;
   paysLabel: string;
@@ -55,6 +56,7 @@ function contexte(input: KitInput): string {
 
   return `Marché : ${input.paysLabel} (devise locale : ${input.devise}).
 Projet : "${input.nomProjet}" — secteur : ${input.metierLabel}.
+Client : ${input.prenom?.trim() || "le client"}.
 ${precision}
 Réalité locale à intégrer : mobile money (Orange Money, Wave, MTN MoMo, Moov Money), WhatsApp Business,
 livraison à moto et à domicile, pouvoir d'achat local, saisonnalité, méfiance envers les promesses,
