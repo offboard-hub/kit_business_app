@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../services/api.dart';
 import 'country_picker.dart';
 import 'logo_ebooklive.dart';
+import 'studio_bientot.dart';
 import 'whatsapp.dart';
 
 /// ============================================================================
@@ -131,7 +132,7 @@ class _AppHeaderState extends State<AppHeader> {
                         _LienNav(
                           label: 'Studio Live',
                           route: '/studio-live',
-                          onTap: () => _aller('/studio-live'),
+                          onTap: () => ouvrirStudioBientot(context),
                         ),
                         const SizedBox(width: 2),
                         _LienNav(
@@ -203,10 +204,10 @@ class _AppHeaderState extends State<AppHeader> {
                 _LigneMenu(
                   icone: Icons.sensors_rounded,
                   label: 'Studio Live',
-                  sousTitre: 'Régie pro · abonnement 10 \$',
+                  sousTitre: 'Bientôt disponible',
                   onTap: () {
                     Navigator.pop(context);
-                    _aller('/studio-live');
+                    ouvrirStudioBientot(context);
                   },
                 ),
                 _LigneMenu(

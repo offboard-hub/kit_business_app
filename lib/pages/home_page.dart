@@ -14,6 +14,7 @@ import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/logo_ebooklive.dart';
 import '../widgets/site_assistant_chat.dart';
+import '../widgets/studio_bientot.dart';
 
 /// ============================================================================
 ///  ACCUEIL — deux univers, zéro surcharge.
@@ -66,11 +67,11 @@ class _HomePageState extends State<HomePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          _Hero(onBoutique: () => _aller('/boutique'), onStudio: () => _aller('/studio-live')),
+                          _Hero(onBoutique: () => _aller('/boutique'), onStudio: () => ouvrirStudioBientot(context)),
                           const SizedBox(height: 34),
                           _DeuxUnivers(
                             onBoutique: () => _aller('/boutique'),
-                            onStudio: () => _aller('/studio-live'),
+                            onStudio: () => ouvrirStudioBientot(context),
                           ),
                           const SizedBox(height: 54),
                           _BandeauConfiance(),
@@ -87,7 +88,7 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 66),
                           _AppelFinal(
                             onBoutique: () => _aller('/boutique'),
-                            onStudio: () => _aller('/studio-live'),
+                            onStudio: () => ouvrirStudioBientot(context),
                           ),
                           const SizedBox(height: 40),
                           const _PiedDePage(),
@@ -1943,7 +1944,7 @@ class _PiedDePage extends StatelessWidget {
           runSpacing: 6,
           children: <Widget>[
             _LienPied(label: 'La Boutique', onTap: () => Navigator.pushNamed(context, '/boutique')),
-            _LienPied(label: 'Studio Live', onTap: () => Navigator.pushNamed(context, '/studio-live')),
+            _LienPied(label: 'Studio Live', onTap: () => ouvrirStudioBientot(context)),
             _LienPied(label: 'Guide & Tutoriel', onTap: () => Navigator.pushNamed(context, '/guide')),
             _LienPied(label: 'CGV', onTap: () => Navigator.pushNamed(context, '/cgv')),
             _LienPied(
