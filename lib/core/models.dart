@@ -5,16 +5,27 @@
 /// Prestataire de paiement utilisé pour une commande.
 enum Fournisseur {
   sasPay,
+  youcan,
   paddle;
 
-  String get api => this == Fournisseur.sasPay ? 'saspay' : 'paddle';
+  String get api => switch (this) {
+        Fournisseur.sasPay => 'saspay',
+        Fournisseur.youcan => 'youcan',
+        Fournisseur.paddle => 'paddle',
+      };
 
-  String get libelle => this == Fournisseur.sasPay ? 'SasPay' : 'Paddle';
+  String get libelle => switch (this) {
+        Fournisseur.sasPay => 'SasPay',
+        Fournisseur.youcan => 'YouCan Pay',
+        Fournisseur.paddle => 'Paddle',
+      };
 
   static Fournisseur depuis(String? valeur) {
-    return (valeur ?? '').toLowerCase() == 'paddle'
-        ? Fournisseur.paddle
-        : Fournisseur.sasPay;
+    return switch ((valeur ?? '').toLowerCase()) {
+      'paddle' => Fournisseur.paddle,
+      'youcan' || 'youcanpay' => Fournisseur.youcan,
+      _ => Fournisseur.sasPay,
+    };
   }
 }
 

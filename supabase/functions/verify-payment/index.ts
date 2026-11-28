@@ -437,6 +437,35 @@ serve(async (req) => {
 
     const provider = (commande.provider ?? providerParam ?? "saspay").toLowerCase();
 
+    // ---------------- Kit YouCan Pay ----------------
+    if (provider === "youcan") {
+      if (commande.statut === "PAYE" || commande.statut === "EN_COURS" || commande.statut === "LIVRE") {
+        try {
+          return reponseKit(await livrerCommande(commande.id));
+        } catch (erreurLivraison) {
+          const message = erreurLivraison instanceof Error
+            ? erreurLivraison.message
+            : String(erreurLivraison);
+          return json({
+            success: false,
+            paid: true,
+            order_id: commande.id,
+            error: `Paiement confirmé, mais la génération a échoué : ${message}`,
+            retry: true,
+          }, 502);
+        }
+      }
+      return json({
+        success: true,
+        paid: false,
+        order_id: commande.id,
+        statut: commande.statut,
+        source: "youcan",
+        provider: "youcan",
+        message: "Paiement en attente de confirmation YouCan Pay. Actualisez dans quelques instants.",
+      });
+    }
+
     // ---------------- Kit Paddle ----------------
     if (provider === "paddle") {
       const transactionId = commande.paddle_transaction_id;

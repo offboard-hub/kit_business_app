@@ -185,6 +185,40 @@ export function montantPaddle(
   };
 }
 
+/** Devise YouCan Pay : MAD au Maroc, USD à l'international. */
+export function deviseYoucan(paysCode: string): "MAD" | "USD" {
+  return (paysCode ?? "").toUpperCase() === "MA" ? "MAD" : "USD";
+}
+
+export interface MontantYoucan {
+  montant: number;
+  devise: string;
+  montantIndicatif: number | null;
+  deviseIndicative: string | null;
+}
+
+/** Montant à facturer via YouCan Pay. */
+export function montantYoucan(
+  kind: TypeAchat,
+  produit: TypeProduit | string | null | undefined,
+  paysCode: string,
+): MontantYoucan {
+  const devise = deviseYoucan(paysCode);
+  const local = deviseLocale(paysCode);
+  const reference = prixReferenceXof(kind, produit);
+  const montant = arrondirPrix(convertirDepuisXof(reference, devise), devise);
+  const indicatif = local === devise
+    ? null
+    : arrondirPrix(convertirDepuisXof(reference, local), local);
+
+  return {
+    montant,
+    devise,
+    montantIndicatif: indicatif,
+    deviseIndicative: indicatif === null ? null : local,
+  };
+}
+
 /** Libellé du produit pour les emails et les descriptions de paiement. */
 export function descriptionAchat(
   kind: TypeAchat,

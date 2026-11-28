@@ -1143,8 +1143,10 @@ class _PrixBoutique extends StatelessWidget {
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
         final devis = Prix.devisKit(3000, pays);
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        return Wrap(
+          crossAxisAlignment: WrapCrossAlignment.end,
+          spacing: 7,
+          runSpacing: 3,
           children: <Widget>[
             Text(
               devis.principal,
@@ -1155,7 +1157,6 @@ class _PrixBoutique extends StatelessWidget {
                 letterSpacing: -0.6,
               ),
             ),
-            const SizedBox(width: 7),
             const Padding(
               padding: EdgeInsets.only(bottom: 4),
               child: Text(

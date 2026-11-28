@@ -1,0 +1,169 @@
+// ============================================================================
+//  create-youcan-checkout — commande e-book + token de paiement YouCan Pay.
+//  Le prix et la devise sont calculés côté serveur ; le privé reste serveur.
+// ============================================================================
+
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { corsHeaders, erreur, json } from "../_shared/cors.ts";
+import {
+  OFFRES,
+  SITE_URL,
+  kitParCode,
+  paysParCode,
+  telephoneE164,
+  type TypeProduit,
+} from "../_shared/config.ts";
+import {
+  estTypeProduit,
+  libelleOffre,
+  montantYoucan,
+  prixReferenceXof,
+} from "../_shared/pricing.ts";
+import { adminClient, utilisateurCourant } from "../_shared/supabase.ts";
+import { clePubliqueYoucan, environnementYoucan, tokeniserYoucan } from "../_shared/youcan.ts";
+
+interface CorpsRequete {
+  metier_code?: string;
+  metier_label?: string;
+  prenom?: string;
+  nom_projet?: string;
+  pays_code?: string;
+  whatsapp?: string;
+  precisions?: string;
+  email?: string;
+  produit_type?: string;
+}
+
+function nettoyer(valeur: unknown, max: number): string {
+  return String(valeur ?? "").trim().slice(0, max);
+}
+
+function emailValide(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return erreur("Méthode non autorisée.", 405);
+
+  let orderId: string | null = null;
+
+  try {
+    const corps = (await req.json().catch(() => ({}))) as CorpsRequete;
+    const pays = paysParCode(nettoyer(corps.pays_code, 2));
+    if (!pays) return erreur("Choisissez votre pays dans la liste.");
+    if (pays.route === "saspay") {
+      return erreur("Ce pays est facturé via SasPay. Rechargez la page pour utiliser le bon paiement.", 400);
+    }
+
+    const codeMetier = nettoyer(corps.metier_code, 40).toLowerCase();
+    const metier = kitParCode(codeMetier);
+    if (!metier) return erreur("Choisissez un secteur valide.");
+    const labelSaisi = nettoyer(corps.metier_label, 80);
+    if (codeMetier === "autre" && labelSaisi.length < 2) {
+      return erreur("Précisez votre métier en quelques mots.");
+    }
+    const metierLabel = labelSaisi.length >= 2 ? labelSaisi : metier.label;
+
+    const prenom = nettoyer(corps.prenom, 60);
+    if (prenom.length < 2) return erreur("Renseignez votre prénom (2 caractères minimum).");
+
+    const nomProjet = nettoyer(corps.nom_projet, 120);
+    if (nomProjet.length < 3) return erreur("Renseignez le nom de votre projet.");
+
+    const whatsappChiffres = nettoyer(corps.whatsapp, 20).replace(/\D/g, "");
+    if (whatsappChiffres.length < 6) return erreur("Renseignez un numéro WhatsApp valide.");
+    const telephone = telephoneE164(pays.indicatif, whatsappChiffres);
+
+    const email = nettoyer(corps.email, 160).toLowerCase();
+    if (!emailValide(email)) return erreur("Renseignez un email valide.");
+
+    const typeBrut = nettoyer(corps.produit_type, 20).toLowerCase();
+    if (!estTypeProduit(typeBrut)) return erreur("Choisissez une offre valide.");
+    const produit = typeBrut as TypeProduit;
+
+    const tarif = montantYoucan("kit", produit, pays.code);
+    const referenceXof = prixReferenceXof("kit", produit);
+    const admin = adminClient();
+    const utilisateur = await utilisateurCourant(req);
+
+    const { data: commande, error: erreurInsertion } = await admin
+      .from("orders")
+      .insert({
+        user_id: utilisateur?.id ?? null,
+        email,
+        prenom,
+        nom_projet: nomProjet,
+        metier_code: metier.code,
+        metier_label: metierLabel,
+        produit_type: produit,
+        montant_fcfa: referenceXof,
+        devise: "XOF",
+        pays_code: pays.code,
+        pays_label: pays.nom,
+        indicatif: pays.indicatif,
+        whatsapp: telephone,
+        precisions: nettoyer(corps.precisions, 1000) || null,
+        statut: "EN_ATTENTE",
+        provider: "youcan",
+        kind: "kit",
+        montant_local: tarif.montant,
+        devise_locale: tarif.devise,
+      })
+      .select("id")
+      .single();
+
+    if (erreurInsertion || !commande) {
+      console.error("create-youcan-checkout : insertion commande", erreurInsertion);
+      return erreur("Impossible de créer la commande.", 500);
+    }
+    orderId = String(commande.id);
+
+    const base = SITE_URL.replace(/\/$/, "");
+    const token = await tokeniserYoucan({
+      montant: tarif.montant,
+      devise: tarif.devise,
+      orderId,
+      successUrl: `${base}/?commande=${encodeURIComponent(orderId)}&youcan=1`,
+      errorUrl: `${base}/?commande=${encodeURIComponent(orderId)}&youcan=0`,
+    });
+
+    const { error: erreurToken } = await admin
+      .from("orders")
+      .update({ youcan_token_id: token.tokenId })
+      .eq("id", orderId);
+    if (erreurToken) throw new Error("Impossible d'enregistrer le token YouCan Pay.");
+
+    const checkoutUrl = `${base}/youcanpay.html?token=${encodeURIComponent(token.tokenId)}` +
+      `&key=${encodeURIComponent(clePubliqueYoucan())}&order=${encodeURIComponent(orderId)}`;
+
+    return json({
+      success: true,
+      provider: "youcan",
+      kind: "kit",
+      order_id: orderId,
+      subscription_id: null,
+      transaction_id: token.transactionId ?? "",
+      token_id: token.tokenId,
+      public_key: clePubliqueYoucan(),
+      checkout_url: checkoutUrl,
+      environment: environnementYoucan(),
+      montant: tarif.montant,
+      devise: tarif.devise,
+      montant_indicatif: tarif.montantIndicatif,
+      devise_indicative: tarif.deviseIndicative,
+      montant_fcfa: referenceXof,
+      offre: libelleOffre(produit),
+      metier: metierLabel,
+      pays: pays.nom,
+      duree_jours: 0,
+    });
+  } catch (erreurInterne) {
+    const message = erreurInterne instanceof Error ? erreurInterne.message : String(erreurInterne);
+    console.error("create-youcan-checkout :", message);
+    if (orderId) {
+      await adminClient().from("orders").update({ statut: "ECHEC" }).eq("id", orderId);
+    }
+    return erreur(message || "Paiement YouCan Pay indisponible.", 502);
+  }
+});

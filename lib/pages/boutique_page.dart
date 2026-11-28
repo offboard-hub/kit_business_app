@@ -727,7 +727,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
                   ),
                   BadgeFournisseur(
                     nom: fournisseur.libelle,
-                    actif: fournisseur == Fournisseur.sasPay,
+                    actif: fournisseur != Fournisseur.paddle,
                   ),
                 ],
               ),

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Paiement sécurisé — e-booklive</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; padding: 28px 16px;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 15% 10%, rgba(52,211,153,.12), transparent 35%),
+                  radial-gradient(circle at 85% 0%, rgba(231,184,75,.15), transparent 35%), #07101F;
+      color: #F3E9D2; font-family: Arial, Helvetica, sans-serif;
+    }
+    .carte { width: 100%; max-width: 520px; background: #111827; border: 1px solid rgba(231,184,75,.3); border-radius: 20px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+    h1 { font-size: 21px; margin: 0 0 6px; color: #FFF; }
+    p { color: #A7B0C0; font-size: 12.5px; line-height: 1.55; margin: 0 0 18px; }
+    #payment { min-height: 120px; margin: 10px 0 16px; }
+    button { width: 100%; border: 0; border-radius: 12px; padding: 14px 18px; background: #E7B84B; color: #07101F; font-size: 15px; font-weight: 800; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .erreur { display: none; margin-top: 14px; padding: 12px; border-radius: 10px; background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.35); color: #FCA5A5; font-size: 12px; line-height: 1.5; }
+    .retour { display: block; margin-top: 14px; text-align: center; color: #A7B0C0; font-size: 11px; text-decoration: none; }
+    .logo { font-size: 18px; font-weight: 900; color: #E7B84B; margin-bottom: 14px; }
+    .logo span { color: #34D399; }
+  </style>
+</head>
+<body>
+  <main class="carte">
+    <div class="logo">e-book<span>live</span>.</div>
+    <h1>Paiement sécurisé</h1>
+    <p>Votre paiement est traité par YouCan Pay. Aucune donnée bancaire ne transite par e-booklive.</p>
+    <div id="payment"></div>
+    <button id="payer" type="button" disabled>Préparation du paiement…</button>
+    <div id="erreur" class="erreur"></div>
+    <a class="retour" href="/">Retour au site</a>
+  </main>
+
+  <script src="https://youcanpay.com/yp.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('token') || '';
+      var key = params.get('key') || '';
+      var order = params.get('order') || '';
+      var bouton = document.getElementById('payer');
+      var zoneErreur = document.getElementById('erreur');
+
+      function afficherErreur(message) {
+        zoneErreur.textContent = message;
+        zoneErreur.style.display = 'block';
+        bouton.disabled = false;
+        bouton.textContent = 'Réessayer';
+      }
+
+      if (!token || !key) {
+        afficherErreur('Lien de paiement incomplet. Revenez à la boutique et relancez le paiement.');
+        return;
+      }
+      if (!window.yp) {
+        afficherErreur('Le module de paiement YouCan Pay n’a pas pu être chargé. Vérifiez votre connexion.');
+        return;
+      }
+
+      var payment = window.yp(key, { locale: 'fr' }).elements({
+        token: token,
+        container: '#payment',
+        gateways: ['credit-card'],
+        appearance: {
+          variables: {
+            primary: '#E7B84B',
+            background: '#111827',
+            card: '#0B1220',
+            foreground: '#F3E9D2',
+            'muted-foreground': '#A7B0C0',
+            border: '#263244',
+            radius: '12px',
+          },
+        },
+      });
+
+      payment.on('ready', function () {
+        bouton.disabled = false;
+        bouton.textContent = 'Payer maintenant';
+        var root = document.querySelector('#payment yp-root');
+        if (root) root.setAttribute('data-theme', 'dark');
+      });
+
+      payment.on('error', function (error) {
+        afficherErreur(error && error.message ? error.message : 'Le paiement a échoué.');
+      });
+
+      payment.mount().catch(function (error) {
+        afficherErreur(error && error.message ? error.message : 'Formulaire de paiement indisponible.');
+      });
+
+      bouton.addEventListener('click', async function () {
+        bouton.disabled = true;
+        bouton.textContent = 'Paiement en cours…';
+        try {
+          var result = await payment.confirm();
+          if (result && result.status === 'succeeded') {
+            var cible = '/?commande=' + encodeURIComponent(order) + '&youcan=1';
+            window.location.href = cible;
+            return;
+          }
+          afficherErreur(result && result.error && result.error.message
+            ? result.error.message
+            : 'Le paiement n’a pas abouti. Vous pouvez réessayer.');
+        } catch (error) {
+          afficherErreur(error && error.message ? error.message : 'Paiement interrompu.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

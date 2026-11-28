@@ -67,23 +67,26 @@ void main() {
       expect(devis.indicatif, isNull);
     });
 
-    test('conversion Paddle en USD par défaut + indicatif local', () {
+    test('YouCan Pay : MAD au Maroc, USD à l’international', () {
       final fr = Prix.devisKit(9000, paysParCode('FR'));
       expect(fr.devise, 'USD');
       expect(fr.montant, 14.85);
       expect(fr.principal, '14,85 \$');
+      expect(fr.fournisseur.name, 'youcan');
 
       final ma = Prix.devisKit(9000, paysParCode('MA'));
-      expect(ma.principal, '14,85 \$');
-      expect(ma.indicatif, '≈ 147,60 DH');
-      expect(ma.deviseIndicative, 'MAD');
+      expect(ma.devise, 'MAD');
+      expect(ma.montant, 147.6);
+      expect(ma.principal, '147,60 DH');
+      expect(ma.indicatif, isNull);
+      expect(ma.fournisseur.name, 'youcan');
 
       final us = Prix.devisKit(9000, paysParCode('US'));
       expect(us.devise, 'USD');
       expect(us.montant, 14.85);
     });
 
-    test('Studio Live = 10 USD converti automatiquement', () {
+    test('Studio Live = 10 USD / 99,39 MAD converti automatiquement', () {
       expect(Prix.studioUsd, 10);
       expect(Prix.montantStudio(paysParCode('US')), 10);
       expect(Prix.montantStudio(paysParCode('SN')), 6100);
@@ -95,8 +98,10 @@ void main() {
       expect(fr.principal, '10,00 \$');
 
       final ma = Prix.devisStudio(paysParCode('MA'));
-      expect(ma.montant, 10);
-      expect(ma.indicatif, '≈ 99,39 DH');
+      expect(ma.devise, 'MAD');
+      expect(ma.montant, 99.39);
+      expect(ma.principal, '99,39 DH');
+      expect(ma.indicatif, isNull);
     });
 
     test('arrondis commerciaux et formatage', () {

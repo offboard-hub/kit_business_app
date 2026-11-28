@@ -57,11 +57,12 @@ class ApiService {
   // --------------------------------------------------------------------------
   //  CHECKOUT — routage SasPay / Paddle (kits & Studio Live)
   // --------------------------------------------------------------------------
-  static String _fonctionCheckout(Fournisseur fournisseur) {
-    return fournisseur == Fournisseur.sasPay
-        ? 'saspay-checkout'
-        : 'create-paddle-checkout';
-  }
+  static String _fonctionCheckout(Fournisseur fournisseur) =>
+      switch (fournisseur) {
+        Fournisseur.sasPay => 'saspay-checkout',
+        Fournisseur.youcan => 'create-youcan-checkout',
+        Fournisseur.paddle => 'create-paddle-checkout',
+      };
 
   static Map<String, dynamic> _corpsCheckout({
     required String kind,

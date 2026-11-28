@@ -124,12 +124,15 @@ class Prix {
   /// Équivalent XOF de 10 USD au taux de référence (10 / 0,00165).
   static const int studioXof = 6061;
 
+  /// Devise YouCan Pay : MAD au Maroc, USD à l'international.
+  static String deviseYoucan(PaysMonde pays) => pays.code == 'MA' ? 'MAD' : 'USD';
+
   /// Montant d'un kit dans la devise réellement facturée.
   static num montantKit(int prixXof, PaysMonde pays) {
     if (pays.viaSasPay) {
       return arrondir(prixXof * pays.taux, pays.devise);
     }
-    final devise = pays.devisePaddle;
+    final devise = deviseYoucan(pays);
     return arrondir(prixXof * (tauxXof[devise] ?? 1), devise);
   }
 
@@ -138,7 +141,7 @@ class Prix {
     if (pays.viaSasPay) {
       return arrondir(studioXof * pays.taux, pays.devise);
     }
-    final devise = pays.devisePaddle;
+    final devise = deviseYoucan(pays);
     final taux = tauxXof[devise] ?? 1;
     final tauxUsd = tauxXof['USD'] ?? 0.00165;
     return arrondir(studioUsd / tauxUsd * taux, devise);
@@ -154,14 +157,14 @@ class Prix {
         libelleRoute: 'SasPay',
       );
     }
-    final devise = pays.devisePaddle;
+    final devise = deviseYoucan(pays);
     final montant = arrondir(prixXof * (tauxXof[devise] ?? 1), devise);
     final local = arrondir(prixXof * pays.taux, pays.devise);
     return DevisPrix(
       montant: montant,
       devise: devise,
-      fournisseur: Fournisseur.paddle,
-      libelleRoute: 'Paddle',
+      fournisseur: Fournisseur.youcan,
+      libelleRoute: 'YouCan Pay',
       montantIndicatif: devise == pays.devise ? null : local,
       deviseIndicative: devise == pays.devise ? null : pays.devise,
     );
@@ -177,15 +180,15 @@ class Prix {
         libelleRoute: 'SasPay',
       );
     }
-    final devise = pays.devisePaddle;
+    final devise = deviseYoucan(pays);
     final montant = montantStudio(pays);
     final tauxFacture = tauxXof[devise] ?? 1;
     final local = arrondir((montant / tauxFacture) * pays.taux, pays.devise);
     return DevisPrix(
       montant: montant,
       devise: devise,
-      fournisseur: Fournisseur.paddle,
-      libelleRoute: 'Paddle',
+      fournisseur: Fournisseur.youcan,
+      libelleRoute: 'YouCan Pay',
       montantIndicatif: devise == pays.devise ? null : local,
       deviseIndicative: devise == pays.devise ? null : pays.devise,
     );
@@ -231,11 +234,11 @@ class Prix {
 
   /// Route de paiement du pays.
   static Fournisseur fournisseur(PaysMonde pays) =>
-      pays.viaSasPay ? Fournisseur.sasPay : Fournisseur.paddle;
+      pays.viaSasPay ? Fournisseur.sasPay : Fournisseur.youcan;
 
   static String libelleRoute(PaysMonde pays) => pays.sasPay
       ? 'SasPay · ${pays.devise}'
-      : 'Paddle · ${pays.devisePaddle}';
+      : 'YouCan Pay · ${deviseYoucan(pays)}';
 
   /// Phrase rassurante affichée sous le bouton de paiement.
   static String explicationRoute(PaysMonde pays) {
@@ -243,9 +246,12 @@ class Prix {
       return 'Paiement sécurisé SasPay, débité en ${pays.devise} '
           '(mobile money ou carte). Aucune donnée bancaire ne transite par nos serveurs.';
     }
-    return 'Paiement sécurisé Paddle en USD, TVA gérée automatiquement. '
-        'Le montant local (${pays.devise}) est donné à titre indicatif. '
-        'Paddle débite le prix USD du catalogue.';
+    if (deviseYoucan(pays) == 'MAD') {
+      return 'Paiement sécurisé YouCan Pay en dirham (MAD), par carte bancaire. '
+          'Aucune donnée bancaire ne transite par nos serveurs.';
+    }
+    return 'Paiement international sécurisé par carte via YouCan Pay, en USD. '
+        'Le montant local (${pays.devise}) est donné à titre indicatif.';
   }
 }
 
