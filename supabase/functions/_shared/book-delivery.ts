@@ -80,8 +80,8 @@ function libelleProduit(type: TypeBook): string {
   return type === "livre"
     ? "Livre stratégique (PDF)"
     : type === "prompts"
-    ? "Pack de 20 prompts (PDF)"
-    : "Sheet de gestion (Excel)";
+    ? "Pack de 20 prompts (PDF + web)"
+    : "Sheet de gestion (Google Sheet / Excel)";
 }
 
 async function sourcesPour(pays: string, metier: string): Promise<ContexteBook["sources"]> {

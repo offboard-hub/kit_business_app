@@ -24,7 +24,41 @@ function base64Bytes(valeur: string): Uint8Array {
   return octets;
 }
 
-async function jetonGoogle(): Promise<string> {
+export async function jetonGoogle(): Promise<string> {
+  // Priorité au compte utilisateur OAuth : il possède un quota Drive,
+  // contrairement au service account.
+  const clientId = (Deno.env.get("GOOGLE_OAUTH_CLIENT_ID") ?? Deno.env.get("GOOGLE_CLIENT_ID") ?? "").trim();
+  const clientSecret = (Deno.env.get("GOOGLE_OAUTH_CLIENT_SECRET") ??
+    Deno.env.get("GOOGLE_CLIENT_SECRET") ??
+    Deno.env.get("GOOGLE_CIENT_SECRET") ??
+    "").trim();
+  const refreshToken = (Deno.env.get("GOOGLE_OAUTH_REFRESH_TOKEN") ??
+    Deno.env.get("GOOGLE_REFRESH_TOKEN") ??
+    "").trim();
+
+  if (clientId && clientSecret && refreshToken) {
+    const reponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: clientId,
+        client_secret: clientSecret,
+        refresh_token: refreshToken,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    const donnees = await reponse.json() as Record<string, unknown>;
+    if (!reponse.ok || !donnees.access_token) {
+      throw new Error(
+        `Google OAuth utilisateur : HTTP ${reponse.status} — ` +
+          `${String(donnees.error ?? "inconnu")} : ` +
+          `${String(donnees.error_description ?? "pas de détail")}`,
+      );
+    }
+    return String(donnees.access_token);
+  }
+
   const brut = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_JSON") ?? "";
   if (!brut.trim()) throw new Error("GOOGLE_SERVICE_ACCOUNT_JSON absent.");
   const identifiants = JSON.parse(brut) as IdentifiantsGoogle;
@@ -165,21 +199,58 @@ export async function creerFeuilleGoogle(
     "Tableau de bord",
   ];
 
-  const creation = await fetch("https://sheets.googleapis.com/v4/spreadsheets", {
+  // Création via Drive API : plus fiable qu'un create Sheets dans le Drive
+  // racine du service account. Un dossier partagé peut être imposé.
+  const metadonnees: Record<string, unknown> = {
+    name: titre,
+    mimeType: "application/vnd.google-apps.spreadsheet",
+  };
+  const dossier = (Deno.env.get("GOOGLE_DRIVE_FOLDER_ID") ?? "").trim();
+  if (dossier) metadonnees.parents = [dossier];
+
+  const creation = await fetch(
+    "https://www.googleapis.com/drive/v3/files?fields=id&supportsAllDrives=true",
+    {
+      method: "POST",
+      headers: entetes,
+      body: JSON.stringify(metadonnees),
+      signal: AbortSignal.timeout(30_000),
+    },
+  );
+  const feuille = await creation.json() as Record<string, unknown>;
+  if (!creation.ok) {
+    const erreurGoogle = (feuille.error ?? {}) as Record<string, unknown>;
+    throw new Error(
+      `Google Drive : HTTP ${creation.status} — ${String(erreurGoogle.message ?? "erreur inconnue")}`,
+    );
+  }
+  const id = String(feuille.id ?? "");
+  if (!id) throw new Error("Google Drive n'a pas renvoyé d'identifiant.");
+
+  // Le classeur Drive contient une feuille par défaut : la renommer puis
+  // ajouter les cinq autres onglets.
+  const structure = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}:batchUpdate`, {
     method: "POST",
     headers: entetes,
     body: JSON.stringify({
-      properties: { title: titre },
-      sheets: noms.map((nom) => ({ properties: { title: nom } })),
+      requests: [
+        {
+          updateSheetProperties: {
+            properties: { sheetId: 0, title: noms[0] },
+            fields: "title",
+          },
+        },
+        ...noms.slice(1).map((nom) => ({
+          addSheet: { properties: { title: nom } },
+        })),
+      ],
     }),
     signal: AbortSignal.timeout(30_000),
   });
-  const feuille = await creation.json() as Record<string, unknown>;
-  if (!creation.ok) {
-    throw new Error(`Google Sheets : ${String((feuille.error as Record<string, unknown>)?.message ?? creation.status)}`);
+  if (!structure.ok) {
+    const detail = await structure.text();
+    throw new Error(`Google Sheets structure : ${detail.slice(0, 300)}`);
   }
-  const id = String(feuille.spreadsheetId ?? "");
-  if (!id) throw new Error("Google Sheets n'a pas renvoyé d'identifiant.");
 
   const onglets = donneesFeuilles(valeurs, devise);
   const data = [
@@ -211,6 +282,97 @@ export async function creerFeuilleGoogle(
     body: JSON.stringify({ role: "reader", type: "anyone" }),
     signal: AbortSignal.timeout(30_000),
   });
+
+  // Graphiques : ventes par mois + trésorerie, ancrés sur le dashboard.
+  try {
+    const meta = await fetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${id}?fields=sheets(properties(sheetId,title))`,
+      { headers: { Authorization: `Bearer ${jeton}` }, signal: AbortSignal.timeout(30_000) },
+    );
+    const structure = await meta.json() as Record<string, unknown>;
+    const feuilles = Array.isArray(structure.sheets)
+      ? structure.sheets as Array<Record<string, unknown>>
+      : [];
+    const ids = new Map<string, number>();
+    for (const f of feuilles) {
+      const p = (f.properties ?? {}) as Record<string, unknown>;
+      ids.set(String(p.title ?? ""), Number(p.sheetId ?? 0));
+    }
+    const dashboardId = ids.get("Tableau de bord") ?? 5;
+    const ventesId = ids.get("Suivi des ventes") ?? 3;
+    const tresorerieId = ids.get("Trésorerie") ?? 4;
+
+    const graphique = (
+      titre: string,
+      sheetId: number,
+      colonneValeur: number,
+      ancreLigne: number,
+    ) => ({
+      addChart: {
+        chart: {
+          spec: {
+            title: titre,
+            basicChart: {
+              chartType: "COLUMN",
+              legendPosition: "BOTTOM_LEGEND",
+              axis: [
+                { position: "BOTTOM_AXIS", title: "Mois" },
+                { position: "LEFT_AXIS", title: devise },
+              ],
+              domains: [{
+                domain: {
+                  sourceRange: {
+                    sources: [{
+                      sheetId,
+                      startRowIndex: 1,
+                      endRowIndex: 13,
+                      startColumnIndex: 0,
+                      endColumnIndex: 1,
+                    }],
+                  },
+                },
+              }],
+              series: [{
+                series: {
+                  sourceRange: {
+                    sources: [{
+                      sheetId,
+                      startRowIndex: 1,
+                      endRowIndex: 13,
+                      startColumnIndex: colonneValeur,
+                      endColumnIndex: colonneValeur + 1,
+                    }],
+                  },
+                },
+                targetAxis: "LEFT_AXIS",
+              }],
+            },
+          },
+          position: {
+            overlayPosition: {
+              anchorCell: { sheetId: dashboardId, rowIndex: ancreLigne, columnIndex: 0 },
+              widthPixels: 620,
+              heightPixels: 260,
+            },
+          },
+        },
+      },
+    });
+
+    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${id}:batchUpdate`, {
+      method: "POST",
+      headers: entetes,
+      body: JSON.stringify({
+        requests: [
+          graphique("Ventes par mois", ventesId, 1, 8),
+          graphique("Trésorerie — solde", tresorerieId, 3, 22),
+        ],
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (erreurGraphiques) {
+    console.warn("Google Sheets : graphiques non ajoutés", erreurGraphiques);
+  }
 
   return {
     id,
