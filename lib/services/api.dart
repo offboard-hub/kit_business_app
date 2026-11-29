@@ -75,6 +75,8 @@ class ApiService {
     required String produitType,
     String? prenom,
     String? precisions,
+    String? cas,
+    String? probleme,
   }) {
     return <String, dynamic>{
       'kind': kind,
@@ -87,6 +89,8 @@ class ApiService {
       'email': email,
       'produit_type': produitType,
       'precisions': precisions ?? '',
+      'cas': cas ?? 'lancement',
+      'probleme': probleme ?? '',
     };
   }
 
@@ -102,6 +106,8 @@ class ApiService {
     required Fournisseur fournisseur,
     String? prenom,
     String? precisions,
+    String? cas,
+    String? probleme,
   }) async {
     try {
       final reponse = await _client.functions.invoke(
@@ -117,6 +123,8 @@ class ApiService {
           produitType: produitType,
           prenom: prenom,
           precisions: precisions,
+          cas: cas,
+          probleme: probleme,
         ),
       );
       return CheckoutCree.fromJson(_map(reponse.data));

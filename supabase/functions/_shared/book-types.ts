@@ -328,6 +328,8 @@ export interface ProfilBook {
   whatsapp_clean: string;
   whatsapp_valide: boolean;
   nom_activite: string;
+  cas_client?: "lancement" | "activite_existante";
+  probleme_principal?: string;
 }
 
 export interface ChiffrePage {
@@ -370,6 +372,8 @@ export function profilSecours(params: {
   devise: string;
   whatsapp: string;
   objectif?: string;
+  cas?: "lancement" | "activite_existante";
+  probleme?: string;
 }): ProfilBook {
   const europe = ["FR", "BE", "CH", "LU", "MC", "ES", "IT", "PT", "DE", "NL", "AT", "IE"];
   return {
@@ -390,6 +394,8 @@ export function profilSecours(params: {
     whatsapp_clean: params.whatsapp.replace(/\D/g, ""),
     whatsapp_valide: params.whatsapp.replace(/\D/g, "").length >= 8,
     nom_activite: params.activite || params.metierLabel,
+    cas_client: params.cas ?? "lancement",
+    probleme_principal: params.probleme ?? "",
   };
 }
 
@@ -422,6 +428,8 @@ export function validerProfil(valeur: unknown, secours: ProfilBook): ProfilBook 
     whatsapp_clean: texte("whatsapp_clean", 20).replace(/\D/g, ""),
     whatsapp_valide: o.whatsapp_valide !== false,
     nom_activite: texte("nom_activite", 180) || secours.nom_activite,
+    cas_client: o.cas_client === "activite_existante" ? "activite_existante" : "lancement",
+    probleme_principal: texte("probleme_principal", 800) || secours.probleme_principal,
   };
 }
 

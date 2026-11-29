@@ -23,7 +23,7 @@ import {
   taux,
 } from "./countries.ts";
 
-export type TypeProduit = "prompt" | "sheet" | "livre" | "pack";
+export type TypeProduit = "prompt" | "sheet" | "livre" | "site" | "pack";
 export type TypeAchat = "kit" | "studio";
 
 /** Tarifs de référence des kits, en XOF (FCFA). */
@@ -31,6 +31,7 @@ export const PRIX_KITS_XOF: Record<TypeProduit, number> = {
   prompt: 3000,
   sheet: 3500,
   livre: 5000,
+  site: 3500,
   pack: 9000,
 };
 
@@ -47,6 +48,7 @@ export const LIBELLES_OFFRES: Record<TypeProduit, string> = {
   prompt: "Prompts IA",
   sheet: "Sheet Automatisé",
   livre: "Livre Stratégique",
+  site: "Site vitrine",
   pack: "Pack Complet",
 };
 
@@ -63,7 +65,8 @@ export function libelleOffre(produit: TypeProduit | string | null | undefined): 
 
 /** Vrai si la chaîne est un type de kit valide. */
 export function estTypeProduit(valeur: string | null | undefined): valeur is TypeProduit {
-  return valeur === "prompt" || valeur === "sheet" || valeur === "livre" || valeur === "pack";
+  return valeur === "prompt" || valeur === "sheet" || valeur === "livre" ||
+    valeur === "site" || valeur === "pack";
 }
 
 /**

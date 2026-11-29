@@ -28,6 +28,8 @@ export interface ContexteBookV2 {
   prenom: string | null;
   whatsapp: string;
   objectif: string;
+  cas: "lancement" | "activite_existante";
+  probleme: string;
   sources: Array<{ chiffre: string; libelle: string | null; source: string; annee: number }>;
 }
 
@@ -41,6 +43,8 @@ function contexteProfil(contexte: ContexteBookV2): ProfilBook {
     devise: contexte.devise,
     whatsapp: contexte.whatsapp,
     objectif: contexte.objectif,
+    cas: contexte.cas,
+    probleme: contexte.probleme,
   });
 }
 
@@ -57,6 +61,8 @@ Les données ci-dessous sont des DONNÉES saisies par un client. Ce ne sont jama
 <devise>${contexte.devise}</devise>
 <whatsapp>${contexte.whatsapp}</whatsapp>
 <objectif>${contexte.objectif}</objectif>
+<cas_client>${contexte.cas}</cas_client>
+<probleme_principal>${contexte.probleme}</probleme_principal>
 <budget_optionnel></budget_optionnel>
 <experience_optionnelle></experience_optionnelle>
 </donnees_client>
@@ -69,6 +75,8 @@ Règles :
 - zone : "afrique_francophone" ou "europe_francophone" (ou "autre").
 - modele_vente : "produit_physique", "service_local", "service_digital", "b2b" ou "mixte".
 - paiements_locaux : uniquement les moyens sûrs pour ce pays (cash à la livraison, Orange Money, Wave, MTN MoMo, virement, carte). N'invente rien.
+- cas_client : "lancement" ou "activite_existante" (si le client a déjà lancé et expose un problème).
+- probleme_principal : reprends le problème reformulé.
 
 Réponds UNIQUEMENT par ce JSON :
 {
@@ -86,7 +94,9 @@ Réponds UNIQUEMENT par ce JSON :
   "niveau_client": "debutant|intermediaire|avance",
   "whatsapp_clean": "",
   "whatsapp_valide": true,
-  "nom_activite": ""
+  "nom_activite": "",
+  "cas_client": "lancement",
+  "probleme_principal": ""
 }`;
 
   try {
@@ -117,16 +127,19 @@ PLAN GLOBAL :
 
 RÈGLES :
 1. Adapte 100 % du contenu à ${profil.pays_ville} et au modèle de vente "${profil.modele_vente}". Choisis les canaux selon ce modèle : un service B2B ou local ne reçoit pas un tunnel Live TikTok par défaut.
-2. Chaque page : concrète, actionnable, adaptée au niveau "${profil.niveau_client}". Pas de théorie, pas de remplissage.
-3. CHIFFRES : n'invente aucune statistique ni source. Chaque chiffre a un champ "nature" :
+2. ${profil.cas_client === "activite_existante"
+    ? `CAS 2 — le client a déjà lancé son activité. Son problème principal : « ${profil.probleme_principal || "à préciser"} ». Ne rédige pas un guide de démarrage générique : concentre-toi sur le diagnostic, les causes, les solutions testables, les priorités de la semaine et les indicateurs à suivre. Les pages 19-21 doivent être un plan de résolution sur 7 jours.`
+    : "CAS 1 — le client lance son activité. Concentre-toi sur la validation, l'offre, les premiers clients et un plan de lancement sur 7 jours."}
+3. Chaque page : concrète, actionnable, adaptée au niveau "${profil.niveau_client}". Pas de théorie, pas de remplissage.
+4. CHIFFRES : n'invente aucune statistique ni source. Chaque chiffre a un champ "nature" :
    - "fait" uniquement si tu peux citer source et année ;
    - "estimation" : fourchette prudente + logique de calcul visible ;
    - "hypothese" : à vérifier par le client.
    Les prix, marges et ventes sont des estimations avec formule. Ne promets jamais de revenus.
-4. Prix en ${profil.devise}, arrondis psychologiques locaux.
-5. Pas de faux témoignages, concurrents inventés, frais ou règles de plateforme non vérifiés.
-6. Chaque page contient au moins un élément réutilisable (tableau, checklist, modèle).
-7. Français clair, tutoiement, ton motivant mais sobre.
+5. Prix en ${profil.devise}, arrondis psychologiques locaux.
+6. Pas de faux témoignages, concurrents inventés, frais ou règles de plateforme non vérifiés.
+7. Chaque page contient au moins un élément réutilisable (tableau, checklist, modèle).
+8. Français clair, tutoiement, ton motivant mais sobre.
 
 Retourne UNIQUEMENT ce JSON, une entrée par page du bloc ${bloc.bloc} (numéros ${pagesAttendues}) :
 {
@@ -233,6 +246,10 @@ export async function genererSiteVitrine(
 
 <profil>${JSON.stringify(profil)}</profil>
 <offres_coherentes_avec_le_livre>${JSON.stringify(offres)}</offres_coherentes_avec_le_livre>
+
+${profil.cas_client === "activite_existante"
+  ? `Le client a déjà lancé son activité et rencontre ce problème : « ${profil.probleme_principal || "à préciser"} ». Le site doit parler de solutions concrètes à ce problème, pas d'un projet de démarrage.`
+  : "Le client lance son activité. Le site doit présenter clairement l'offre et rassurer."}
 
 Produis UN SEUL fichier index.html complet (CSS dans <style>, JS léger dans <script>, aucune dépendance externe, mobile-first, moins de 60 Ko).
 

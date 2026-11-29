@@ -36,6 +36,8 @@ interface CorpsRequete {
   pays_code?: string;
   whatsapp?: string;
   precisions?: string;
+  cas?: string;
+  probleme?: string;
   email?: string;
   produit_type?: string;
 }
@@ -94,6 +96,11 @@ serve(async (req) => {
     if (kind === "kit" && prenom.length < 2) {
       return erreur("Renseignez votre prénom (2 caractères minimum).");
     }
+
+    const cas = nettoyer(corps.cas, 30) === "activite_existante"
+      ? "activite_existante"
+      : "lancement";
+    const probleme = nettoyer(corps.probleme, 1000);
 
     const whatsappChiffres = nettoyer(corps.whatsapp, 20).replace(/\D/g, "");
     if (whatsappChiffres.length < 6 || whatsappChiffres.length > 15) {
@@ -164,6 +171,8 @@ serve(async (req) => {
         metier_label: metierLabel,
         activite: labelSaisi || metierLabel,
         description: precisions || null,
+        cas,
+        probleme: probleme || null,
         pays_code: pays.code,
         pays_label: pays.nom,
         devise: tarif.devise,

@@ -57,9 +57,11 @@ export interface BookOrder {
   devise: string;
   montant_fcfa: number;
   montant_local: number;
-  offre: "livre" | "prompts" | "sheet" | "pack";
+  offre: "livre" | "prompts" | "sheet" | "site" | "pack";
   access_token: string;
   access_expires_at?: string | null;
+  cas: "lancement" | "activite_existante";
+  probleme: string | null;
   statut: string;
 }
 
@@ -352,6 +354,8 @@ async function produireLivreV2(
     paysCode: bo.pays_code,
     whatsapp: String(commande?.whatsapp ?? ""),
     objectif: "Structurer et développer l'activité",
+    cas: bo.cas ?? "lancement",
+    probleme: bo.probleme ?? "",
   };
   const profil = await nettoyerProfilBook(contexteV2);
   const pages: PageBook[] = [];
@@ -417,6 +421,8 @@ async function produirePromptsV2(
     paysCode: bo.pays_code,
     whatsapp: String(commande?.whatsapp ?? ""),
     objectif: "Structurer et développer l'activité",
+    cas: bo.cas ?? "lancement",
+    probleme: bo.probleme ?? "",
   };
   const profil = await nettoyerProfilBook(contexteV2);
   const pack = await genererPromptsPack(profil);
@@ -463,6 +469,8 @@ async function produireSite(
     paysCode: bo.pays_code,
     whatsapp: String(commande?.whatsapp ?? ""),
     objectif: "Structurer et développer l'activité",
+    cas: bo.cas ?? "lancement",
+    probleme: bo.probleme ?? "",
   };
   const profil = await nettoyerProfilBook(contexteV2);
   const offres = (["livre", "prompt", "pack"] as const).map((type) => ({

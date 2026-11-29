@@ -66,7 +66,7 @@ class AppConfig {
 /// ============================================================================
 ///  OFFRES (tarifs officiels en FCFA — plus aucun prix en dirham)
 /// ============================================================================
-enum TypeOffre { prompts, sheet, livre, pack }
+enum TypeOffre { prompts, sheet, livre, site, pack }
 
 class Offre {
   const Offre({
@@ -116,13 +116,23 @@ const List<Offre> offres = [
     icone: Icons.menu_book_rounded,
   ),
   Offre(
+    type: TypeOffre.site,
+    apiType: 'site',
+    productId: 'site-vitrine-ebooklive',
+    titre: 'Site vitrine',
+    description: 'Un site HTML autonome, mobile-first, avec offres et bouton WhatsApp.',
+    prix: 3500,
+    credits: 1,
+    icone: Icons.language_rounded,
+  ),
+  Offre(
     type: TypeOffre.pack,
     apiType: 'pack',
     productId: '54e2150a-1648-4119-a4df-208bcb121c27',
     titre: 'Pack Complet',
-    description: 'Le livre 22 pages + prompts + scripts + Sheet et site vitrine en bonus.',
+    description: 'Livre 22 pages + prompts + scripts + site vitrine + Sheet en bonus.',
     prix: 9000,
-    credits: 3,
+    credits: 4,
     icone: Icons.workspace_premium_rounded,
     populaire: true,
   ),

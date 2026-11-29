@@ -62,7 +62,7 @@ Les présentes Conditions Générales de Vente (CGV) régissent les relations en
 
 2. Produits et services
 e-booklive propose deux univers distincts :
-• La Boutique : des kits business numériques générés à la demande par intelligence artificielle — Livre stratégique 22 pages, Prompts IA + scripts WhatsApp, Pack complet — rédigés pour le métier déclaré par le client. Le Sheet et le site vitrine sont offerts en bonus dans le Pack complet.
+• La Boutique : des kits business numériques générés à la demande par intelligence artificielle — Livre stratégique 22 pages, Prompts IA + scripts WhatsApp, Site vitrine et Pack complet — rédigés pour le métier déclaré par le client. Le Sheet est offert en bonus dans le Pack complet.
 • Studio Live : un abonnement de 30 jours donnant accès à une régie live (Jitsi Meet), au partage d'écran, à un co-animateur à distance, à un chat IA commercial et à un Livre Guide Live personnalisé.
 
 3. Prix et moyens de paiement
@@ -214,7 +214,7 @@ class RemboursementPage extends StatelessWidget {
 Dernière mise à jour : 26 novembre 2026
 
 1. Produits numériques
-Les kits (Livre stratégique, Prompts IA + scripts WhatsApp, Pack complet) sont des contenus numériques générés à la demande et livrés immédiatement après le paiement. Conformément aux règles applicables aux contenus numériques fournis immédiatement, le client renonce à son droit de rétractation une fois le kit généré et les liens de livraison mis à disposition.
+Les kits (Livre stratégique, Prompts IA + scripts WhatsApp, Site vitrine, Pack complet) sont des contenus numériques générés à la demande et livrés immédiatement après le paiement. Conformément aux règles applicables aux contenus numériques fournis immédiatement, le client renonce à son droit de rétractation une fois le kit généré et les liens de livraison mis à disposition.
 
 2. Cas de remboursement
 Un remboursement peut être accordé si :
@@ -308,8 +308,8 @@ class FAQPage extends StatelessWidget {
           FAQItem(
             question: 'Quels sont les prix des kits ?',
             reponse:
-                'Prompts IA + scripts WhatsApp : 3 000 FCFA. Livre Stratégique 22 pages : 5 000 FCFA. '
-                'Pack Complet : 9 000 FCFA (livre + prompts + scripts + Sheet et site vitrine en bonus). Paiement unique, sans abonnement. Les prix sont convertis automatiquement dans la devise de votre pays.',
+                'Prompts IA + scripts WhatsApp : 3 000 FCFA. Livre Stratégique 22 pages : 5 000 FCFA. Site vitrine : 3 500 FCFA. '
+                'Pack Complet : 9 000 FCFA (livre + prompts + scripts + site vitrine + Sheet en bonus). Paiement unique, sans abonnement. Les prix sont convertis automatiquement dans la devise de votre pays.',
           ),
           FAQItem(
             question: 'Combien coûte le Studio Live ?',

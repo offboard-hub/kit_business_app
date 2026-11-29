@@ -177,8 +177,11 @@ export async function construirePdfLivreV2(
   r.page.drawRectangle({ x: 0, y: 0, width: L, height: H, color: rgb(0.03, 0.06, 0.12) });
   r.page.drawRectangle({ x: M, y: H - 165, width: 66, height: 6, color: OR });
   r.page.drawText("e-booklive", { x: M, y: H - 135, size: 16, font: gras, color: OR });
+  const titreLivre = profil.cas_client === "activite_existante"
+    ? "Le Livre de Développement"
+    : "Le Livre Stratégique";
   r.y = H - 235;
-  r.texte("Le Livre Stratégique", { taille: 31, gras: true, couleur: rgb(1, 1, 1), interligne: 36 });
+  r.texte(titreLivre, { taille: 31, gras: true, couleur: rgb(1, 1, 1), interligne: 36 });
   r.y -= 6;
   r.texte(`22 pages pour ${profil.nom_activite}`, { taille: 15, couleur: rgb(0.9, 0.9, 0.94), interligne: 20 });
   r.y -= 35;

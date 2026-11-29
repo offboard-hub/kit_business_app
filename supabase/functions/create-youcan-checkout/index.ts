@@ -30,6 +30,8 @@ interface CorpsRequete {
   pays_code?: string;
   whatsapp?: string;
   precisions?: string;
+  cas?: string;
+  probleme?: string;
   email?: string;
   produit_type?: string;
 }
@@ -67,6 +69,11 @@ serve(async (req) => {
 
     const prenom = nettoyer(corps.prenom, 60);
     if (prenom.length < 2) return erreur("Renseignez votre prénom (2 caractères minimum).");
+
+    const cas = nettoyer(corps.cas, 30) === "activite_existante"
+      ? "activite_existante"
+      : "lancement";
+    const probleme = nettoyer(corps.probleme, 1000);
 
     const nomProjet = nettoyer(corps.nom_projet, 120);
     if (nomProjet.length < 3) return erreur("Renseignez le nom de votre projet.");
@@ -129,6 +136,8 @@ serve(async (req) => {
       metier_label: metierLabel,
       activite: labelSaisi || metierLabel,
       description: nettoyer(corps.precisions, 1000) || null,
+      cas,
+      probleme: probleme || null,
       pays_code: pays.code,
       pays_label: pays.nom,
       devise: tarif.devise,

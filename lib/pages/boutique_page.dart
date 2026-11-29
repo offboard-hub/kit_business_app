@@ -40,12 +40,14 @@ class _BoutiquePageState extends State<BoutiquePage> {
   final TextEditingController _whatsapp = TextEditingController();
   final TextEditingController _email = TextEditingController();
   final TextEditingController _precisions = TextEditingController();
+  final TextEditingController _probleme = TextEditingController();
   final ScrollController _defilement = ScrollController();
 
   int _etape = 0;
   Secteur? _secteur;
   Offre _offre = offres.last;
   bool _chargement = false;
+  String _cas = 'lancement';
 
   @override
   void initState() {
@@ -84,6 +86,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
     _whatsapp.dispose();
     _email.dispose();
     _precisions.dispose();
+    _probleme.dispose();
     _defilement.dispose();
     super.dispose();
   }
@@ -131,6 +134,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
       _toast('Précisez votre activité (3 caractères minimum).');
       return;
     }
+    if (_cas == 'activite_existante' && _probleme.text.trim().length < 10) {
+      _toast('Décrivez votre problème principal (10 caractères minimum).');
+      return;
+    }
     final chiffres = _whatsapp.text.replaceAll(RegExp(r'\D'), '');
     if (chiffres.length < 6) {
       _toast('Renseignez un numéro WhatsApp valide.');
@@ -157,6 +164,8 @@ class _BoutiquePageState extends State<BoutiquePage> {
         produitType: _offre.apiType,
         fournisseur: fournisseur,
         precisions: _precisions.text.trim(),
+        cas: _cas,
+        probleme: _probleme.text.trim(),
       );
 
       if (!mounted) return;
@@ -637,6 +646,29 @@ class _BoutiquePageState extends State<BoutiquePage> {
             ),
           ),
           const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: <Widget>[
+              ChoiceChip(
+                label: const Text('Cas 1 · Je lance'),
+                selected: _cas == 'lancement',
+                onSelected: (_) => setState(() => _cas = 'lancement'),
+                selectedColor: K.or.withValues(alpha: 0.2),
+                labelStyle: TextStyle(color: _cas == 'lancement' ? K.or : K.muted, fontSize: 10.5),
+                side: BorderSide(color: _cas == 'lancement' ? K.or : K.border),
+              ),
+              ChoiceChip(
+                label: const Text('Cas 2 · J’ai déjà lancé'),
+                selected: _cas == 'activite_existante',
+                onSelected: (_) => setState(() => _cas = 'activite_existante'),
+                selectedColor: K.or.withValues(alpha: 0.2),
+                labelStyle: TextStyle(color: _cas == 'activite_existante' ? K.or : K.muted, fontSize: 10.5),
+                side: BorderSide(color: _cas == 'activite_existante' ? K.or : K.border),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           TextField(
             controller: _activite,
             textInputAction: TextInputAction.next,
@@ -648,6 +680,21 @@ class _BoutiquePageState extends State<BoutiquePage> {
               icone: Icons.work_outline_rounded,
             ),
           ),
+          if (_cas == 'activite_existante') ...<Widget>[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _probleme,
+              maxLines: 3,
+              maxLength: 800,
+              style: const TextStyle(color: K.text),
+              decoration: champ(
+                label: 'Votre problème principal',
+                hint: 'Ex : je manque de clients, mes marges baissent, je veux structurer…',
+                icone: Icons.healing_rounded,
+                multiligne: true,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           TextField(
             controller: _nomProjet,

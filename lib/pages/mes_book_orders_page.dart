@@ -88,6 +88,8 @@ class _MesBookOrdersPageState extends State<MesBookOrdersPage> {
         return 'Pack de prompts';
       case 'sheet':
         return 'Sheet de gestion';
+      case 'site':
+        return 'Site vitrine';
       default:
         return valeur;
     }
