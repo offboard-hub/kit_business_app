@@ -348,6 +348,26 @@ export const PAYS_SASPAY_ROUTES: PaysRoutage[] = PAYS_SASPAY.map((pays) => ({
 export const SITE_URL = (Deno.env.get("SITE_URL") ?? "https://e-booklive.offboard-hub.com")
   .replace(/\/+$/, "");
 
+/**
+ * URL des Edge Functions Supabase. À ne pas confondre avec SITE_URL : le site
+ * Netlify renvoie index.html pour /functions/v1/... (SPA), ce qui affichait
+ * l'application au lieu du PDF.
+ */
+export const FONCTIONS_URL = `${
+  (Deno.env.get("SUPABASE_URL") ?? "https://ynephuutnazdnjhsdlsy.supabase.co")
+    .replace(/\/+$/, "")
+}/functions/v1`;
+
+/** Lien protégé vers un produit (PDF ou Google Sheet). */
+export function lienProduitBook(token: string, type: string): string {
+  return `${FONCTIONS_URL}/book-access?token=${encodeURIComponent(token)}&type=${encodeURIComponent(type)}`;
+}
+
+/** Lien protégé vers la version web des prompts. */
+export function lienPromptsBook(token: string): string {
+  return `${FONCTIONS_URL}/book-prompts?token=${encodeURIComponent(token)}`;
+}
+
 /** Boutique : kits métiers (paiement unique). */
 export function lienAchat(): string {
   return `${SITE_URL}/boutique`;

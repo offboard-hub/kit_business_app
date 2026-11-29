@@ -6,7 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerBookOrderParOrder, chargerBookOrderParToken } from "../_shared/book-delivery.ts";
-import { SITE_URL } from "../_shared/config.ts";
+import { lienProduitBook } from "../_shared/config.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -31,7 +31,6 @@ serve(async (req) => {
     .eq("id", bo.order_id)
     .maybeSingle();
 
-  const base = SITE_URL.replace(/\/$/, "");
   return json({
     success: true,
     book_order_id: bo.id,
@@ -43,12 +42,12 @@ serve(async (req) => {
       type: p.type,
       statut: p.statut,
       error: p.error_message ?? null,
-      lien: `${base}/functions/v1/book-access?token=${encodeURIComponent(bo.access_token)}&type=${p.type}`,
+      lien: lienProduitBook(bo.access_token, String(p.type)),
     })),
     liens: {
-      livre: `${base}/functions/v1/book-access?token=${encodeURIComponent(bo.access_token)}&type=livre`,
-      prompts: `${base}/functions/v1/book-access?token=${encodeURIComponent(bo.access_token)}&type=prompts`,
-      sheet: `${base}/functions/v1/book-access?token=${encodeURIComponent(bo.access_token)}&type=sheet`,
+      livre: lienProduitBook(bo.access_token, "livre"),
+      prompts: lienProduitBook(bo.access_token, "prompts"),
+      sheet: lienProduitBook(bo.access_token, "sheet"),
     },
   });
 });

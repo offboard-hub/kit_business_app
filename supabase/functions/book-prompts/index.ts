@@ -6,7 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerBookOrderParToken } from "../_shared/book-delivery.ts";
-import { SITE_URL } from "../_shared/config.ts";
+import { lienProduitBook } from "../_shared/config.ts";
 
 function echapper(valeur: unknown): string {
   return String(valeur ?? "")
@@ -37,8 +37,7 @@ serve(async (req) => {
   }
 
   const prompts = ((produit.preview_json as Record<string, unknown> | null)?.prompts ?? []) as Array<Record<string, unknown>>;
-  const base = SITE_URL.replace(/\/$/, "");
-  const pdf = `${base}/functions/v1/book-access?token=${encodeURIComponent(token)}&type=prompts`;
+  const pdf = lienProduitBook(token, "prompts");
   const cartes = prompts.map((p) => `
     <article class="carte">
       <div class="meta">${echapper(p.categorie)}</div>

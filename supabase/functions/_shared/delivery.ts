@@ -4,7 +4,7 @@
 //  Aucun autre canal d'envoi automatique n'est utilisé.
 // ============================================================================
 
-import { SITE_URL, formaterFcfa, lienAideWhatsApp, OFFRES, type TypeProduit } from "./config.ts";
+import { SITE_URL, lienProduitBook, lienPromptsBook, formaterFcfa, lienAideWhatsApp, OFFRES, type TypeProduit } from "./config.ts";
 import { formaterMontant } from "./pricing.ts";
 import { type LiensKit } from "./kit-engine.ts";
 
@@ -177,7 +177,6 @@ export function emailBookHtml(params: {
   const paiement = lignePaiement(params.paiement);
   const bouton = (url: string, libelle: string) =>
     `<p style="margin:0 0 12px 0;"><a href="${url}" style="display:inline-block;background:#E8B04B;color:#14123A;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px;">${libelle}</a></p>`;
-  const acces = `${SITE_URL.replace(/\/$/, "")}/functions/v1/book-access?token=${encodeURIComponent(params.accessToken)}`;
 
   return `<!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -195,8 +194,8 @@ export function emailBookHtml(params: {
     <div style="background:#1F1B55;border:1px solid rgba(232,176,75,0.35);border-radius:18px;padding:22px;margin-bottom:24px;">
       ${params.produits.map((p) => {
         const url = p.type === "prompts"
-          ? `${SITE_URL.replace(/\/$/, "")}/functions/v1/book-prompts?token=${encodeURIComponent(params.accessToken)}`
-          : `${acces}&type=${p.type}`;
+          ? lienPromptsBook(params.accessToken)
+          : lienProduitBook(params.accessToken, p.type);
         return bouton(url, `📥 ${p.libelle}`);
       }).join("")}
       <p style="margin:4px 0 0 0;font-size:12px;color:#B9B4D6;">Chaque lien ouvre uniquement vos fichiers protégés.</p>

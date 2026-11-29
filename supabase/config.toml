@@ -66,6 +66,11 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/book-prompts/index.ts"
 
+[functions.book-resend]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/book-resend/index.ts"
+
 [functions.paddle-webhook]
 enabled = true
 verify_jwt = false
