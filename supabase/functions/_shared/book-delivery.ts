@@ -3,7 +3,8 @@
 //  classeur Excel, email unique et liens protégés.
 // ============================================================================
 
-import { SITE_URL } from "./config.ts";
+import { SITE_URL, OFFRES } from "./config.ts";
+import { convertirDepuisXof } from "./countries.ts";
 import { adminClient } from "./supabase.ts";
 import { emailBookHtml, envoyerEmail } from "./delivery.ts";
 import {
@@ -11,6 +12,10 @@ import {
   type ChapitreLivre,
   type PromptBook,
   type SheetValeurs,
+  BLOCS_PAGES,
+  type PageBook,
+  type PackPrompts,
+  type ProfilBook,
   apercuDepuisModele,
   planParDefaut,
   validerChapitre,
@@ -21,11 +26,20 @@ import {
   genererPromptsBook,
   genererSheetValeursBook,
 } from "./book-ai.ts";
+import {
+  type ContexteBookV2,
+  genererPagesBloc,
+  genererPromptsPack,
+  genererSiteVitrine,
+  nettoyerProfilBook,
+  controlerQualite,
+} from "./book-ai-v2.ts";
+import { construirePdfLivreV2, construirePdfPackV2, type MetaBookV2 } from "./book-pdf-v2.ts";
 import { construirePdfLivre, construirePdfPrompts, type MetaPdf } from "./book-pdf.ts";
 import { construireXlsxSheet } from "./book-sheet-v2.ts";
 import { creerFeuilleGoogle } from "./book-google-sheet.ts";
 
-type TypeBook = "livre" | "prompts" | "sheet";
+type TypeBook = "livre" | "prompts" | "sheet" | "site";
 
 export interface BookOrder {
   id: string;
@@ -72,7 +86,7 @@ export async function chargerBookOrderParToken(token: string): Promise<BookOrder
 }
 
 function produitsPourOffre(offre: BookOrder["offre"]): TypeBook[] {
-  if (offre === "pack") return ["livre", "prompts", "sheet"];
+  if (offre === "pack") return ["livre", "prompts", "sheet", "site"];
   return [offre];
 }
 
@@ -80,8 +94,10 @@ function libelleProduit(type: TypeBook): string {
   return type === "livre"
     ? "Livre stratégique (PDF)"
     : type === "prompts"
-    ? "Pack de 20 prompts (PDF + web)"
-    : "Sheet de gestion (Google Sheet / Excel)";
+    ? "15 prompts + 10 scripts WhatsApp (PDF + web)"
+    : type === "sheet"
+    ? "Sheet de gestion (bonus Pack — Google Sheet / Excel)"
+    : "Site vitrine (bonus Pack — fichier HTML)";
 }
 
 async function sourcesPour(pays: string, metier: string): Promise<ContexteBook["sources"]> {
@@ -319,6 +335,164 @@ async function produireSheet(
   }).eq("id", produitId);
 }
 
+async function produireLivreV2(
+  bo: BookOrder,
+  contexte: ContexteBook,
+  produitId: string,
+): Promise<void> {
+  const admin = adminClient();
+  const { data: commande } = await admin
+    .from("orders")
+    .select("whatsapp, indicatif")
+    .eq("id", bo.order_id)
+    .maybeSingle();
+
+  const contexteV2: ContexteBookV2 = {
+    ...contexte,
+    paysCode: bo.pays_code,
+    whatsapp: String(commande?.whatsapp ?? ""),
+    objectif: "Structurer et développer l'activité",
+  };
+  const profil = await nettoyerProfilBook(contexteV2);
+  const pages: PageBook[] = [];
+
+  for (const bloc of BLOCS_PAGES) {
+    const pagesBloc = await genererPagesBloc(profil, contexteV2, bloc);
+    pages.push(...pagesBloc);
+    for (const page of pagesBloc) {
+      await admin.from("book_chapters").upsert({
+        book_product_id: produitId,
+        numero: page.numero,
+        payload: page,
+      }, { onConflict: "book_product_id,numero" });
+    }
+  }
+
+  const triees = pages.sort((a, b) => a.numero - b.numero).slice(0, 22);
+  const problemes = controlerQualite(profil, triees, {
+    prompts_ia: [],
+    scripts_whatsapp: [],
+  });
+  if (problemes.length) console.warn("book-delivery : contrôle qualité livre", problemes);
+
+  const meta: MetaBookV2 = {
+    prenom: bo.prenom,
+    nomProjet: bo.nom_projet,
+    metierLabel: contexte.metierLabel,
+    paysLabel: contexte.paysLabel,
+    devise: bo.devise,
+    whatsapp: contexteV2.whatsapp,
+    date: new Date().toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" }),
+  };
+  const pdf = await construirePdfLivreV2(triees, profil, meta);
+  const chemin = `${bo.id}/livre.pdf`;
+  const { error } = await admin.storage.from("book-files").upload(chemin, pdf, {
+    contentType: "application/pdf",
+    upsert: true,
+  });
+  if (error) throw new Error(`Stockage du livre impossible : ${error.message}`);
+
+  await admin.from("book_products").update({
+    statut: "PRET",
+    pdf_path: chemin,
+    storage_path: chemin,
+    preview_json: { profil, pages: triees },
+    error_message: null,
+  }).eq("id", produitId);
+}
+
+async function produirePromptsV2(
+  bo: BookOrder,
+  contexte: ContexteBook,
+  produitId: string,
+): Promise<void> {
+  const admin = adminClient();
+  const { data: commande } = await admin
+    .from("orders")
+    .select("whatsapp, indicatif")
+    .eq("id", bo.order_id)
+    .maybeSingle();
+  const contexteV2: ContexteBookV2 = {
+    ...contexte,
+    paysCode: bo.pays_code,
+    whatsapp: String(commande?.whatsapp ?? ""),
+    objectif: "Structurer et développer l'activité",
+  };
+  const profil = await nettoyerProfilBook(contexteV2);
+  const pack = await genererPromptsPack(profil);
+
+  const meta: MetaBookV2 = {
+    prenom: bo.prenom,
+    nomProjet: bo.nom_projet,
+    metierLabel: contexte.metierLabel,
+    paysLabel: contexte.paysLabel,
+    devise: bo.devise,
+    whatsapp: contexteV2.whatsapp,
+    date: new Date().toLocaleDateString("fr-FR", { year: "numeric", month: "long", day: "numeric" }),
+  };
+  const pdf = await construirePdfPackV2(pack, meta);
+  const chemin = `${bo.id}/prompts.pdf`;
+  const { error } = await admin.storage.from("book-files").upload(chemin, pdf, {
+    contentType: "application/pdf",
+    upsert: true,
+  });
+  if (error) throw new Error(`Stockage des prompts impossible : ${error.message}`);
+
+  await admin.from("book_products").update({
+    statut: "PRET",
+    pdf_path: chemin,
+    storage_path: chemin,
+    preview_json: { profil, ...pack },
+    error_message: null,
+  }).eq("id", produitId);
+}
+
+async function produireSite(
+  bo: BookOrder,
+  contexte: ContexteBook,
+  produitId: string,
+): Promise<void> {
+  const admin = adminClient();
+  const { data: commande } = await admin
+    .from("orders")
+    .select("whatsapp")
+    .eq("id", bo.order_id)
+    .maybeSingle();
+  const contexteV2: ContexteBookV2 = {
+    ...contexte,
+    paysCode: bo.pays_code,
+    whatsapp: String(commande?.whatsapp ?? ""),
+    objectif: "Structurer et développer l'activité",
+  };
+  const profil = await nettoyerProfilBook(contexteV2);
+  const offres = (["livre", "prompt", "pack"] as const).map((type) => ({
+    titre: OFFRES[type].titre,
+    prix: Math.round(convertirDepuisXof(OFFRES[type].prixFcfa, bo.devise)),
+  }));
+  const html = await genererSiteVitrine(profil, [], offres).catch((erreur) => {
+    console.warn("book-delivery : site vitrine de secours", erreur);
+    const cartes = offres.map((o) =>
+      `<article><h2>${o.titre}</h2><p>${o.prix} ${bo.devise}</p>` +
+      `<a href="https://wa.me/${profil.whatsapp_clean}?text=${encodeURIComponent(`Bonjour, je souhaite commander : ${o.titre}`)}">Commander sur WhatsApp</a></article>`
+    ).join("");
+    return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${profil.nom_activite}</title><style>body{font-family:Arial;margin:0;padding:24px;background:#f8f5ec;color:#111}header,main{max-width:760px;margin:auto}article{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}a{display:inline-block;background:#12805c;color:#fff;padding:10px;border-radius:8px;text-decoration:none}</style></head><body><header><h1>${profil.nom_activite}</h1><p>${profil.activite} — ${profil.pays_ville}</p></header><main>${cartes}</main></body></html>`;
+  });
+
+  const chemin = `${bo.id}/site-${Date.now()}.html`;
+  const { error } = await admin.storage.from("book-files").upload(chemin, new TextEncoder().encode(html), {
+    contentType: "text/html; charset=utf-8",
+    upsert: true,
+  });
+  if (error) throw new Error(`Stockage du site impossible : ${error.message}`);
+
+  await admin.from("book_products").update({
+    statut: "PRET",
+    storage_path: chemin,
+    preview_json: { profil, offres },
+    error_message: null,
+  }).eq("id", produitId);
+}
+
 export async function livrerBookOrder(orderId: string): Promise<void> {
   const admin = adminClient();
   const bo = await chargerBookOrderParOrder(orderId);
@@ -355,9 +529,10 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
     }
 
     try {
-      if (type === "livre") await produireLivre(bo, contexte, String(produit.id));
-      if (type === "prompts") await produirePrompts(bo, contexte, String(produit.id));
+      if (type === "livre") await produireLivreV2(bo, contexte, String(produit.id));
+      if (type === "prompts") await produirePromptsV2(bo, contexte, String(produit.id));
       if (type === "sheet") await produireSheet(bo, contexte, String(produit.id));
+      if (type === "site") await produireSite(bo, contexte, String(produit.id));
       produits.push({ type, libelle: libelleProduit(type) });
     } catch (erreur) {
       const message = erreur instanceof Error ? erreur.message : String(erreur);

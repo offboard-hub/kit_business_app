@@ -13,6 +13,7 @@ const LIBELLES: Record<string, string> = {
   livre: "Livre stratégique (PDF)",
   prompts: "Pack de 20 prompts (PDF + web)",
   sheet: "Sheet de gestion (Google Sheet / Excel)",
+  site: "Site vitrine (bonus Pack — fichier HTML)",
 };
 
 serve(async (req) => {
@@ -46,7 +47,7 @@ serve(async (req) => {
     paysLabel: bo.pays_label ?? bo.pays_code,
     offre: bo.offre === "pack" ? "Pack complet (3 produits)" : (LIBELLES[bo.offre] ?? bo.offre),
     accessToken: bo.access_token,
-    produits: prets.map((type) => ({ type: type as "livre" | "prompts" | "sheet", libelle: LIBELLES[type] ?? type })),
+    produits: prets.map((type) => ({ type: type as "livre" | "prompts" | "sheet" | "site", libelle: LIBELLES[type] ?? type })),
     paiement: paiement
       ? {
         provider: paiement.provider,

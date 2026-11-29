@@ -2,7 +2,7 @@
 //  BOOK — types, plan fixe, aperçus gratuits et garde-fous statistiques.
 // ============================================================================
 
-export type TypeBookProduit = "livre" | "prompts" | "sheet";
+export type TypeBookProduit = "livre" | "prompts" | "sheet" | "site";
 
 export interface ChiffreCle {
   valeur: string;
@@ -162,8 +162,7 @@ export function validerChapitre(
   };
 }
 
-export function validerPrompts(valeur: unknown): PromptBook[] {
-  const objet = (valeur ?? {}) as Record<string, unknown>;
+export function validerPrompts(valeur: unknown): PromptBook[] {  const objet = (valeur ?? {}) as Record<string, unknown>;
   const liste = Array.isArray(objet.prompts) ? objet.prompts : [];
   const prompts = liste.map((item) => {
     const p = item as Record<string, unknown>;
@@ -196,7 +195,6 @@ export function apercuDepuisModele(params: {
   devise: string;
   sources: Array<{ chiffre: string; libelle: string | null; source: string; annee: number }>;
 }) {
-  const plan = planParDefaut(params.metierLabel, params.paysLabel);
   const chiffres = params.sources.slice(0, 3).map((s) => ({
     valeur: s.chiffre,
     libelle: s.libelle ?? "Donnée de marché",
@@ -206,7 +204,30 @@ export function apercuDepuisModele(params: {
 
   return {
     livre: {
-      sommaire: plan.chapitres,
+      sommaire: [
+        "Couverture",
+        "Sommaire et mode d'emploi",
+        "Diagnostic du marché local",
+        "Concurrence et positionnement",
+        "Client idéal et promesse",
+        "Votre offre irrésistible",
+        "Prix et marge",
+        "Packaging et preuve",
+        "Objections et garanties",
+        "Choisir vos canaux",
+        "Contenu court et vidéos",
+        "Live vendeur",
+        "WhatsApp Business",
+        "Plan de lancement",
+        "Convertir sans forcer",
+        "Relances et panier",
+        "Fidéliser",
+        "Mesurer et ajuster",
+        "Plan 7 jours — jours 1-2",
+        "Plan 7 jours — jours 3-4",
+        "Plan 7 jours — jours 5-7",
+        "Récapitulatif et mise en ligne",
+      ].map((titre, index) => ({ numero: index + 1, titre, objectif: "" })),
       chapitre_extrait: {
         numero: 1,
         titre: "Analyse du marché",
@@ -259,13 +280,12 @@ export function apercuDepuisModele(params: {
         },
       ],
       titres: [
-        "20 idées de contenu", "Objection prix", "Seuil de rentabilité",
-        "Plan de lancement", "Script d'appel", "Offre irrésistible",
-        "Fiche produit", "Email de relance", "Programme de fidélité",
-        "Analyse concurrentielle", "Budget prévisionnel", "Tableau de bord",
-        "Recruter un premier employé", "Déléguer sans perdre le contrôle",
-        "Contrat de prestation", "Mentions légales", "Politique de remboursement",
-        "Gérer un client difficile", "Négocier un fournisseur", "Plan de croissance",
+        "3 idées de contenu viral", "Script vidéo 1", "Script vidéo 2",
+        "Live vendeur", "Description produit", "Réponse objection prix",
+        "Réponse objection délai", "Réponse objection confiance",
+        "Campagne publicitaire 1", "Campagne publicitaire 2",
+        "Créer une offre", "Créer un pack", "Fiche produit",
+        "Message de relance", "Demande d'avis",
       ],
     },
     sheet: {
@@ -283,7 +303,267 @@ export function apercuDepuisModele(params: {
         ],
         devise: params.devise,
       },
-      message: "Le lien de copie Google Sheets sera généré après l'achat.",
+      message: "Le Sheet est offert en bonus dans le Pack Complet, avec le site vitrine.",
     },
   };
 }
+
+// ============================================================================
+//  V2 — profil nettoyé, livre 22 pages, prompts + scripts WhatsApp.
+// ============================================================================
+
+export interface ProfilBook {
+  activite_valide: boolean;
+  probleme: string;
+  activite: string;
+  produit_service: string;
+  cible: string;
+  pays_ville: string;
+  zone: "afrique_francophone" | "europe_francophone" | "autre";
+  devise: string;
+  modele_vente: "produit_physique" | "service_local" | "service_digital" | "b2b" | "mixte";
+  paiements_locaux: string[];
+  objectif: string;
+  niveau_client: "debutant" | "intermediaire" | "avance";
+  whatsapp_clean: string;
+  whatsapp_valide: boolean;
+  nom_activite: string;
+}
+
+export interface ChiffrePage {
+  valeur: string;
+  nature: "fait" | "estimation" | "hypothese";
+  logique_ou_source: string;
+}
+
+export interface PageBook {
+  numero: number;
+  titre: string;
+  accroche: string;
+  paragraphes: string[];
+  a_retenir: string;
+  tableau: { titre: string; colonnes: string[]; lignes: string[][] };
+  checklist: string[];
+  modele_a_copier: string;
+  chiffres: ChiffrePage[];
+  schema_entonnoir: string[];
+}
+
+export interface PackPrompts {
+  prompts_ia: Array<{ titre: string; objectif: string; prompt_pret_a_copier: string }>;
+  scripts_whatsapp: Array<{ situation: string; message_pret_a_envoyer: string }>;
+}
+
+export const BLOCS_PAGES: ReadonlyArray<{ bloc: string; numeros: number[] }> = [
+  { bloc: "1-5", numeros: [1, 2, 3, 4, 5] },
+  { bloc: "6-9", numeros: [6, 7, 8, 9] },
+  { bloc: "10-14", numeros: [10, 11, 12, 13, 14] },
+  { bloc: "15-22", numeros: [15, 16, 17, 18, 19, 20, 21, 22] },
+];
+
+export function profilSecours(params: {
+  metierLabel: string;
+  activite: string;
+  description: string | null;
+  paysLabel: string;
+  paysCode: string;
+  devise: string;
+  whatsapp: string;
+  objectif?: string;
+}): ProfilBook {
+  const europe = ["FR", "BE", "CH", "LU", "MC", "ES", "IT", "PT", "DE", "NL", "AT", "IE"];
+  return {
+    activite_valide: true,
+    probleme: "",
+    activite: params.activite || params.metierLabel,
+    produit_service: params.metierLabel,
+    cible: "Clients locaux",
+    pays_ville: params.paysLabel,
+    zone: europe.includes(params.paysCode.toUpperCase())
+      ? "europe_francophone"
+      : "afrique_francophone",
+    devise: params.devise,
+    modele_vente: "service_local",
+    paiements_locaux: [],
+    objectif: params.objectif?.trim() || "Structurer et développer l'activité",
+    niveau_client: "debutant",
+    whatsapp_clean: params.whatsapp.replace(/\D/g, ""),
+    whatsapp_valide: params.whatsapp.replace(/\D/g, "").length >= 8,
+    nom_activite: params.activite || params.metierLabel,
+  };
+}
+
+export function validerProfil(valeur: unknown, secours: ProfilBook): ProfilBook {
+  const o = (valeur ?? {}) as Record<string, unknown>;
+  const texte = (cle: string, max = 300) => nettoyerTexte(o[cle], max);
+  const modele = texte("modele_vente", 40);
+  const niveau = texte("niveau_client", 20);
+  const zone = texte("zone", 30);
+  const paiements = Array.isArray(o.paiements_locaux)
+    ? o.paiements_locaux.map((v) => nettoyerTexte(v, 80)).filter(Boolean).slice(0, 8)
+    : secours.paiements_locaux;
+  return {
+    activite_valide: o.activite_valide !== false,
+    probleme: texte("probleme", 500),
+    activite: texte("activite", 180) || secours.activite,
+    produit_service: texte("produit_service", 180) || secours.produit_service,
+    cible: texte("cible", 220) || secours.cible,
+    pays_ville: texte("pays_ville", 140) || secours.pays_ville,
+    zone: zone === "europe_francophone" || zone === "autre" ? zone : "afrique_francophone",
+    devise: texte("devise", 10) || secours.devise,
+    modele_vente: ["produit_physique", "service_local", "service_digital", "b2b", "mixte"].includes(modele)
+      ? modele as ProfilBook["modele_vente"]
+      : secours.modele_vente,
+    paiements_locaux: paiements.length ? paiements : secours.paiements_locaux,
+    objectif: texte("objectif", 300) || secours.objectif,
+    niveau_client: ["debutant", "intermediaire", "avance"].includes(niveau)
+      ? niveau as ProfilBook["niveau_client"]
+      : "debutant",
+    whatsapp_clean: texte("whatsapp_clean", 20).replace(/\D/g, ""),
+    whatsapp_valide: o.whatsapp_valide !== false,
+    nom_activite: texte("nom_activite", 180) || secours.nom_activite,
+  };
+}
+
+export function pageSecours(profil: ProfilBook, numero: number): PageBook {
+  const titres: Record<number, string> = {
+    1: "Couverture",
+    2: "Sommaire et mode d'emploi",
+    3: "Diagnostic du marché local",
+    4: "Concurrence et positionnement",
+    5: "Client idéal et promesse",
+    6: "Votre offre irrésistible",
+    7: "Prix et marge",
+    8: "Packaging et preuve",
+    9: "Objections et garanties",
+    10: "Choisir vos canaux",
+    11: "Contenu court et vidéos",
+    12: "Live vendeur",
+    13: "WhatsApp Business",
+    14: "Plan de lancement",
+    15: "Convertir sans forcer",
+    16: "Relances et panier",
+    17: "Fidéliser",
+    18: "Mesurer et ajuster",
+    19: "Plan 7 jours — jours 1-2",
+    20: "Plan 7 jours — jours 3-4",
+    21: "Plan 7 jours — jours 5-7",
+    22: "Récapitulatif et mise en ligne",
+  };
+  const titre = titres[numero] ?? `Page ${numero}`;
+  return {
+    numero,
+    titre,
+    accroche: `Repères pratiques pour ${profil.activite} en ${profil.pays_ville}.`,
+    paragraphes: [
+      `Cette page vous aide à avancer sur « ${titre.toLowerCase()} » avec des actions adaptées à votre activité.`,
+      `Vérifiez les prix, les canaux et les règles locales avant de décider. Notez vos hypothèses et testez une action à la fois.`,
+    ],
+    a_retenir: "Une action concrète, un indicateur, une décision.",
+    tableau: {
+      titre: "Plan de travail",
+      colonnes: ["Action", "Indicateur", "Décision"],
+      lignes: [
+        ["Tester une offre", "Réponses obtenues", "Ajuster ou garder"],
+        ["Contacter 10 clients", "Taux de réponse", "Changer de canal"],
+        ["Calculer la marge", "Marge unitaire", "Corriger le prix"],
+      ],
+    },
+    checklist: ["Vérifier les prix locaux", "Tester une action", "Noter le résultat"],
+    modele_a_copier: "Bonjour, je lance {activite}. Puis-je vous poser 2 questions sur votre besoin ?",
+    chiffres: [],
+    schema_entonnoir: ["Voir", "Intéressé", "Commander"],
+  };
+}
+
+export function validerPage(valeur: unknown, numero: number, profil: ProfilBook): PageBook {
+  const o = (valeur ?? {}) as Record<string, unknown>;
+  const texte = (cle: string, max: number) => nettoyerTexte(o[cle], max);
+  const paragraphes = Array.isArray(o.paragraphes)
+    ? o.paragraphes.map((v) => nettoyerTexte(v, 900)).filter(Boolean).slice(0, 4)
+    : [];
+  const tableau = (o.tableau ?? {}) as Record<string, unknown>;
+  const lignes = Array.isArray(tableau.lignes) ? tableau.lignes as Array<Array<unknown>> : [];
+  const chiffres = Array.isArray(o.chiffres)
+    ? o.chiffres.map((c) => {
+      const x = (c ?? {}) as Record<string, unknown>;
+      const nature = String(x.nature ?? "hypothese");
+      return {
+        valeur: nettoyerTexte(x.valeur, 100),
+        nature: (["fait", "estimation", "hypothese"].includes(nature) ? nature : "hypothese") as ChiffrePage["nature"],
+        logique_ou_source: nettoyerTexte(x.logique_ou_source, 300),
+      };
+    }).filter((c) => c.valeur).slice(0, 3)
+    : [];
+
+  return {
+    numero,
+    titre: texte("titre", 180) || `Page ${numero}`,
+    accroche: texte("accroche", 500),
+    paragraphes: paragraphes.length ? paragraphes : pageSecours(profil, numero).paragraphes,
+    a_retenir: texte("a_retenir", 500),
+    tableau: {
+      titre: nettoyerTexte(tableau.titre, 180) || "Tableau de synthèse",
+      colonnes: Array.isArray(tableau.colonnes)
+        ? tableau.colonnes.map((c) => nettoyerTexte(c, 80)).slice(0, 4)
+        : [],
+      lignes: lignes.map((l) => Array.isArray(l) ? l.map((v) => nettoyerTexte(v, 220)).slice(0, 4) : [])
+        .filter((l) => l.length >= 2).slice(0, 6),
+    },
+    checklist: Array.isArray(o.checklist)
+      ? o.checklist.map((v) => nettoyerTexte(v, 220)).filter(Boolean).slice(0, 6)
+      : [],
+    modele_a_copier: texte("modele_a_copier", 1200),
+    chiffres,
+    schema_entonnoir: Array.isArray(o.schema_entonnoir)
+      ? o.schema_entonnoir.map((v) => nettoyerTexte(v, 80)).filter(Boolean).slice(0, 5)
+      : [],
+  };
+}
+
+export function validerBlocPages(
+  valeur: unknown,
+  numeros: number[],
+  profil: ProfilBook,
+): PageBook[] {
+  const o = (valeur ?? {}) as Record<string, unknown>;
+  const pages = Array.isArray(o.pages) ? o.pages : [];
+  const parNumero = new Map<number, PageBook>();
+  for (const p of pages) {
+    const n = Number((p as Record<string, unknown>)?.numero);
+    if (numeros.includes(n) && !parNumero.has(n)) {
+      parNumero.set(n, validerPage(p, n, profil));
+    }
+  }
+  return numeros.map((n) => parNumero.get(n) ?? pageSecours(profil, n));
+}
+
+export function validerPackPrompts(valeur: unknown, promptsAttendus = 15, scriptsAttendus = 10): PackPrompts {
+  const o = (valeur ?? {}) as Record<string, unknown>;
+  const prompts = Array.isArray(o.prompts_ia)
+    ? o.prompts_ia.map((p) => {
+      const x = (p ?? {}) as Record<string, unknown>;
+      return {
+        titre: nettoyerTexte(x.titre, 160),
+        objectif: nettoyerTexte(x.objectif, 300),
+        prompt_pret_a_copier: nettoyerTexte(x.prompt_pret_a_copier, 4000),
+      };
+    }).filter((p) => p.titre && p.prompt_pret_a_copier).slice(0, promptsAttendus)
+    : [];
+
+  const scripts = Array.isArray(o.scripts_whatsapp)
+    ? o.scripts_whatsapp.map((s) => {
+      const x = (s ?? {}) as Record<string, unknown>;
+      return {
+        situation: nettoyerTexte(x.situation, 180),
+        message_pret_a_envoyer: nettoyerTexte(x.message_pret_a_envoyer, 1200),
+      };
+    }).filter((s) => s.situation && s.message_pret_a_envoyer).slice(0, scriptsAttendus)
+    : [];
+
+  if (prompts.length < promptsAttendus || scripts.length < scriptsAttendus) {
+    throw new Error("Pack prompts/scripts incomplet.");
+  }
+  return { prompts_ia: prompts, scripts_whatsapp: scripts };
+}
+

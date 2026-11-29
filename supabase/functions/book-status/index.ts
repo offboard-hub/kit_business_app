@@ -6,7 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerBookOrderParOrder, chargerBookOrderParToken } from "../_shared/book-delivery.ts";
-import { lienProduitBook, lienPromptsBook } from "../_shared/config.ts";
+import { lienProduitBook, lienPromptsBook, lienSiteBook } from "../_shared/config.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -44,12 +44,15 @@ serve(async (req) => {
       error: p.error_message ?? null,
       lien: String(p.type) === "prompts"
         ? lienPromptsBook(bo.access_token)
+        : String(p.type) === "site"
+        ? lienSiteBook(bo.access_token)
         : lienProduitBook(bo.access_token, String(p.type)),
     })),
     liens: {
       livre: lienProduitBook(bo.access_token, "livre"),
       prompts: lienPromptsBook(bo.access_token),
       sheet: lienProduitBook(bo.access_token, "sheet"),
+      site: lienSiteBook(bo.access_token),
     },
   });
 });

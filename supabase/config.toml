@@ -71,6 +71,11 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/book-resend/index.ts"
 
+[functions.book-site]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/book-site/index.ts"
+
 [functions.publier-temoignage]
 enabled = true
 verify_jwt = false

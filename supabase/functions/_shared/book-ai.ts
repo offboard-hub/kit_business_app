@@ -32,7 +32,7 @@ Règles absolues :
 - N'invente jamais une statistique, une loi, un prix ou un fournisseur.
 - Réponds uniquement en JSON valide, sans texte avant ou après, sans balises Markdown.`;
 
-async function demanderJson<T>(
+export async function demanderJson<T>(
   prompt: string,
   valider: (valeur: unknown) => T,
   maxTokens: number,

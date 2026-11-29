@@ -8,7 +8,7 @@ import { corsHeaders, erreur } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerBookOrderParToken } from "../_shared/book-delivery.ts";
 
-const TYPES = new Set(["livre", "prompts", "sheet"]);
+const TYPES = new Set(["livre", "prompts", "sheet", "site"]);
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });

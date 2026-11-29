@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mon site vitrine — e-booklive</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #07101F; color: #F3E9D2; font-family: Arial, Helvetica, sans-serif; }
+    .barre { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 16px; background: #111827; border-bottom: 1px solid #263244; }
+    .barre strong { color: #E7B84B; }
+    .barre a { color: #07101F; background: #E7B84B; border-radius: 8px; padding: 8px 10px; font-size: 11px; font-weight: 800; text-decoration: none; }
+    #cadre { width: 100%; height: calc(100vh - 52px); border: 0; background: #fff; }
+    .erreur { padding: 24px; color: #FCA5A5; }
+  </style>
+</head>
+<body>
+  <div class="barre">
+    <span><strong>e-booklive</strong> — votre site vitrine</span>
+    <a id="telecharger" href="#" target="_blank" rel="noopener">Télécharger le HTML</a>
+  </div>
+  <div id="zone"></div>
+  <script>
+    (function () {
+      var token = new URLSearchParams(window.location.search).get('token') || '';
+      var zone = document.getElementById('zone');
+      var telecharger = document.getElementById('telecharger');
+      if (!token) { zone.innerHTML = '<p class="erreur">Lien incomplet.</p>'; return; }
+      telecharger.href = 'https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/book-access?token=' + encodeURIComponent(token) + '&type=site';
+      fetch('https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/book-site?token=' + encodeURIComponent(token), { headers: { Accept: 'application/json' } })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+          if (!data || !data.html) throw new Error('Site indisponible');
+          var cadre = document.createElement('iframe');
+          cadre.id = 'cadre';
+          cadre.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups');
+          cadre.srcdoc = data.html;
+          zone.appendChild(cadre);
+        })
+        .catch(function (e) {
+          zone.innerHTML = '<p class="erreur">Impossible d’afficher le site : ' + (e.message || '') + '</p>';
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 //  Aucun autre canal d'envoi automatique n'est utilisé.
 // ============================================================================
 
-import { SITE_URL, lienProduitBook, lienPromptsBook, formaterFcfa, lienAideWhatsApp, OFFRES, type TypeProduit } from "./config.ts";
+import { SITE_URL, lienProduitBook, lienPromptsBook, lienSiteBook, formaterFcfa, lienAideWhatsApp, OFFRES, type TypeProduit } from "./config.ts";
 import { formaterMontant } from "./pricing.ts";
 import { type LiensKit } from "./kit-engine.ts";
 
@@ -169,7 +169,7 @@ export function emailBookHtml(params: {
   paysLabel: string;
   offre: string;
   accessToken: string;
-  produits: Array<{ type: "livre" | "prompts" | "sheet"; libelle: string }>;
+  produits: Array<{ type: "livre" | "prompts" | "sheet" | "site"; libelle: string }>;
   paiement?: PaiementEmail;
 }): string {
   const prenom = params.prenom?.trim() ?? "";
@@ -195,6 +195,8 @@ export function emailBookHtml(params: {
       ${params.produits.map((p) => {
         const url = p.type === "prompts"
           ? lienPromptsBook(params.accessToken)
+          : p.type === "site"
+          ? lienSiteBook(params.accessToken)
           : lienProduitBook(params.accessToken, p.type);
         return bouton(url, `📥 ${p.libelle}`);
       }).join("")}

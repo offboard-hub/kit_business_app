@@ -47,8 +47,8 @@ export const OFFRES: Record<TypeProduit, Offre> = {
   prompt: {
     type: "prompt",
     productId: "8cbddad5-7747-424e-8ed1-a1829ae46914",
-    titre: "Prompts IA",
-    description: "10 prompts IA prêts à copier pour vendre et produire votre contenu.",
+    titre: "Prompts IA + scripts",
+    description: "15 prompts IA et 10 scripts WhatsApp prêts à copier pour vendre et relancer.",
     prixFcfa: PRIX_KITS_XOF.prompt,
     credits: 1,
     populaire: false,
@@ -56,8 +56,8 @@ export const OFFRES: Record<TypeProduit, Offre> = {
   sheet: {
     type: "sheet",
     productId: "d4b7a69e-1720-4038-8da8-cf782fed24e9",
-    titre: "Sheet Automatisé",
-    description: "Votre Google Sheet de ventes, stocks, marges et point mort.",
+    titre: "Sheet Automatisé (bonus Pack)",
+    description: "Google Sheet de ventes, stocks, marges et point mort, offert dans le Pack.",
     prixFcfa: PRIX_KITS_XOF.sheet,
     credits: 1,
     populaire: false,
@@ -66,7 +66,7 @@ export const OFFRES: Record<TypeProduit, Offre> = {
     type: "livre",
     productId: "f8a7dd07-d155-4b83-8289-286f2e44ee6b",
     titre: "Livre Stratégique",
-    description: "Votre plan d'action complet, écrit pour votre métier et votre pays.",
+    description: "Votre guide de 22 pages, écrit pour votre métier, votre pays et votre devise.",
     prixFcfa: PRIX_KITS_XOF.livre,
     credits: 1,
     populaire: false,
@@ -75,7 +75,7 @@ export const OFFRES: Record<TypeProduit, Offre> = {
     type: "pack",
     productId: "54e2150a-1648-4119-a4df-208bcb121c27",
     titre: "Pack Complet",
-    description: "Livre + Prompts IA + Google Sheet : tout votre kit en une fois.",
+    description: "Livre 22 pages + prompts + scripts + Sheet et site vitrine en bonus.",
     prixFcfa: PRIX_KITS_XOF.pack,
     credits: 3,
     populaire: true,
@@ -366,6 +366,11 @@ export function lienProduitBook(token: string, type: string): string {
 /** Lien protégé vers la version web des prompts (page statique). */
 export function lienPromptsBook(token: string): string {
   return `${SITE_URL}/prompts.html?token=${encodeURIComponent(token)}`;
+}
+
+/** Lien protégé vers le site vitrine (page statique). */
+export function lienSiteBook(token: string): string {
+  return `${SITE_URL}/site.html?token=${encodeURIComponent(token)}`;
 }
 
 /** Boutique : kits métiers (paiement unique). */

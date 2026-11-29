@@ -64,9 +64,11 @@ class _BookOrderPageState extends State<BookOrderPage> {
       case 'livre':
         return 'Livre stratégique';
       case 'prompts':
-        return 'Pack de 20 prompts';
+        return '15 prompts + 10 scripts WhatsApp';
       case 'sheet':
-        return 'Sheet de gestion';
+        return 'Sheet de gestion (bonus Pack)';
+      case 'site':
+        return 'Site vitrine (bonus Pack)';
       default:
         return type;
     }
@@ -78,6 +80,8 @@ class _BookOrderPageState extends State<BookOrderPage> {
         return Icons.menu_book_rounded;
       case 'prompts':
         return Icons.auto_awesome_rounded;
+      case 'site':
+        return Icons.language_rounded;
       default:
         return Icons.table_chart_rounded;
     }
