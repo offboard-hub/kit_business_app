@@ -38,6 +38,7 @@ import { construirePdfLivreV2, construirePdfPackV2, type MetaBookV2 } from "./bo
 import { construirePdfLivre, construirePdfPrompts, type MetaPdf } from "./book-pdf.ts";
 import { construireXlsxSheet } from "./book-sheet-v2.ts";
 import { creerFeuilleGoogle } from "./book-google-sheet.ts";
+import { construireSiteSecours } from "./site-secours.ts";
 
 type TypeBook = "livre" | "prompts" | "sheet" | "site";
 
@@ -497,11 +498,15 @@ async function produireSite(
     }),
   ]).catch((erreur) => {
     console.warn("book-delivery : site vitrine de secours", erreur);
-    const cartes = offres.map((o) =>
-      `<article><h2>${o.titre}</h2><p>${o.prix} ${bo.devise}</p>` +
-      `<a href="https://wa.me/${profil.whatsapp_clean}?text=${encodeURIComponent(`Bonjour, je souhaite commander : ${o.titre}`)}">Commander sur WhatsApp</a></article>`
-    ).join("");
-    return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${profil.nom_activite}</title><style>body{font-family:Arial;margin:0;padding:24px;background:#f8f5ec;color:#111}header,main{max-width:760px;margin:auto}article{border:1px solid #ddd;border-radius:12px;padding:16px;margin:12px 0}a{display:inline-block;background:#12805c;color:#fff;padding:10px;border-radius:8px;text-decoration:none}</style></head><body><header><h1>${profil.nom_activite}</h1><p>${profil.activite} — ${profil.pays_ville}</p></header><main>${cartes}</main></body></html>`;
+    return construireSiteSecours(profil, {
+      nomProjet: bo.nom_projet,
+      metier: bo.metier_label ?? bo.metier_code,
+      pays: bo.pays_label ?? bo.pays_code,
+      devise: bo.devise,
+      whatsapp: String(commande?.whatsapp ?? ""),
+      probleme: bo.probleme,
+      cas: bo.cas,
+    }, offres);
   });
 
   const chemin = `${bo.id}/site-${Date.now()}.html`;
