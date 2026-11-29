@@ -185,9 +185,11 @@ export function montantPaddle(
   };
 }
 
-/** Devise YouCan Pay : MAD au Maroc, USD à l'international. */
-export function deviseYoucan(paysCode: string): "MAD" | "USD" {
-  return (paysCode ?? "").toUpperCase() === "MA" ? "MAD" : "USD";
+/** Devise YouCan Pay : MAD au Maroc, EUR en zone euro, USD sinon. */
+export function deviseYoucan(paysCode: string): "MAD" | "EUR" | "USD" {
+  if ((paysCode ?? "").toUpperCase() === "MA") return "MAD";
+  if (deviseLocale(paysCode) === "EUR") return "EUR";
+  return "USD";
 }
 
 export interface MontantYoucan {

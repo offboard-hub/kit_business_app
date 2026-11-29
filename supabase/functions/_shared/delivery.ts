@@ -161,6 +161,59 @@ export function emailLivraisonHtml(params: {
 </body></html>`;
 }
 
+export function emailBookHtml(params: {
+  prenom?: string | null;
+  numeroCommande?: string | null;
+  nomProjet: string;
+  metierLabel: string;
+  paysLabel: string;
+  offre: string;
+  accessToken: string;
+  produits: Array<{ type: "livre" | "prompts" | "sheet"; libelle: string }>;
+  paiement?: PaiementEmail;
+}): string {
+  const prenom = params.prenom?.trim() ?? "";
+  const numero = params.numeroCommande?.trim() ?? "";
+  const paiement = lignePaiement(params.paiement);
+  const bouton = (url: string, libelle: string) =>
+    `<p style="margin:0 0 12px 0;"><a href="${url}" style="display:inline-block;background:#E8B04B;color:#14123A;font-weight:800;text-decoration:none;padding:14px 22px;border-radius:12px;">${libelle}</a></p>`;
+  const acces = `${SITE_URL.replace(/\/$/, "")}/functions/v1/book-access?token=${encodeURIComponent(params.accessToken)}`;
+
+  return `<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;background:#14123A;font-family:Arial,Helvetica,sans-serif;color:#F6EBD4;">
+  <div style="max-width:600px;margin:0 auto;padding:32px 20px;">
+    <p style="font-size:20px;font-weight:800;color:#E8B04B;margin:0 0 18px 0;">🚀 e-booklive</p>
+    ${numero ? `<p style="font-size:13px;color:#B9B4D6;margin:0 0 6px 0;">Commande</p>
+    <p style="font-size:28px;font-weight:900;color:#FFFFFF;letter-spacing:.04em;margin:0 0 24px 0;">${echapperHtml(numero)}</p>` : ""}
+    <h1 style="font-size:26px;line-height:1.2;margin:0 0 12px 0;">Merci${prenom ? ` ${echapperHtml(prenom)}` : ""}, vos produits sont prêts</h1>
+    <p style="font-size:16px;line-height:1.6;color:#B9B4D6;margin:0 0 20px 0;">
+      Votre commande <strong style="color:#F6EBD4;">${echapperHtml(params.offre)}</strong> pour le projet
+      <strong style="color:#F6EBD4;">${echapperHtml(params.nomProjet)}</strong>
+      (${echapperHtml(params.metierLabel)} — ${echapperHtml(params.paysLabel)}) est disponible.
+    </p>
+    <div style="background:#1F1B55;border:1px solid rgba(232,176,75,0.35);border-radius:18px;padding:22px;margin-bottom:24px;">
+      ${params.produits.map((p) => {
+        const url = p.type === "prompts"
+          ? `${SITE_URL.replace(/\/$/, "")}/functions/v1/book-prompts?token=${encodeURIComponent(params.accessToken)}`
+          : `${acces}&type=${p.type}`;
+        return bouton(url, `📥 ${p.libelle}`);
+      }).join("")}
+      <p style="margin:4px 0 0 0;font-size:12px;color:#B9B4D6;">Chaque lien ouvre uniquement vos fichiers protégés.</p>
+    </div>
+    <p style="font-size:14px;line-height:1.6;color:#B9B4D6;margin:0 0 8px 0;">
+      Vous pouvez aussi retrouver vos achats dans votre espace personnel avec le bouton ci-dessous.
+    </p>
+    ${bouton(`${SITE_URL.replace(/\/$/, "")}/mon-espace`, "Ouvrir mon espace")}
+    <p style="font-size:14px;line-height:1.6;color:#B9B4D6;margin:0 0 24px 0;">
+      Besoin d'aide ? <a href="${lienAideWhatsApp()}" style="color:#E8B04B;">Écrivez-nous sur WhatsApp</a>.
+    </p>
+    ${paiement ? `<p style="font-size:12px;line-height:1.6;color:#E8B04B;margin:0 0 12px 0;">${echapperHtml(paiement)}</p>` : ""}
+    <p style="font-size:12px;color:#6F6A8A;">© e-booklive — ${SITE_URL}</p>
+  </div>
+</body></html>`;
+}
+
 export function emailBienvenueHtml(params: {
   email: string;
   prenom?: string;

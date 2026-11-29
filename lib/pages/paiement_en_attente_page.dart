@@ -8,6 +8,7 @@ import '../core/theme.dart';
 import '../services/api.dart';
 import '../widgets/logo_ebooklive.dart';
 import '../widgets/whatsapp.dart';
+import 'book_order_page.dart';
 import 'confirmation_page.dart';
 import 'studio_regie_page.dart';
 
@@ -81,6 +82,18 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
         provider: widget.checkout.fournisseur.api,
       );
       if (!mounted) return;
+
+      if (widget.checkout.book && resultat.paid) {
+        _minuteur?.cancel();
+        setState(() => _verification = false);
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => BookOrderPage(orderId: widget.checkout.orderId),
+          ),
+        );
+        return;
+      }
 
       if (_studio) {
         final abonnement = resultat.abonnement;

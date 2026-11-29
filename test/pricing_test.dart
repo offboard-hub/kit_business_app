@@ -67,11 +67,11 @@ void main() {
       expect(devis.indicatif, isNull);
     });
 
-    test('YouCan Pay : MAD au Maroc, USD à l’international', () {
+    test('YouCan Pay : MAD au Maroc, EUR en zone euro, USD ailleurs', () {
       final fr = Prix.devisKit(9000, paysParCode('FR'));
-      expect(fr.devise, 'USD');
-      expect(fr.montant, 14.85);
-      expect(fr.principal, '14,85 \$');
+      expect(fr.devise, 'EUR');
+      expect(fr.montant, 13.72);
+      expect(fr.principal, '13,72 €');
       expect(fr.fournisseur.name, 'youcan');
 
       final ma = Prix.devisKit(9000, paysParCode('MA'));
@@ -93,9 +93,9 @@ void main() {
       expect(Prix.montantStudio(paysParCode('NG')), 15500);
 
       final fr = Prix.devisStudio(paysParCode('FR'));
-      expect(fr.devise, 'USD');
-      expect(fr.montant, 10);
-      expect(fr.principal, '10,00 \$');
+      expect(fr.devise, 'EUR');
+      expect(fr.montant, 9.24);
+      expect(fr.principal, '9,24 €');
 
       final ma = Prix.devisStudio(paysParCode('MA'));
       expect(ma.devise, 'MAD');

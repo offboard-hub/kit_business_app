@@ -46,6 +46,26 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/youcanpay-webhook/index.ts"
 
+[functions.book-access]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/book-access/index.ts"
+
+[functions.book-status]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/book-status/index.ts"
+
+[functions.book-preview]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/book-preview/index.ts"
+
+[functions.book-prompts]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/book-prompts/index.ts"
+
 [functions.paddle-webhook]
 enabled = true
 verify_jwt = false

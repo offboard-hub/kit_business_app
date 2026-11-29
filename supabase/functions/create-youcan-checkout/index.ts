@@ -119,6 +119,26 @@ serve(async (req) => {
     }
     orderId = String(commande.id);
 
+    const { error: erreurBook } = await admin.from("book_orders").insert({
+      order_id: orderId,
+      user_id: utilisateur?.id ?? null,
+      email,
+      prenom,
+      nom_projet: nomProjet,
+      metier_code: metier.code,
+      metier_label: metierLabel,
+      activite: labelSaisi || metierLabel,
+      description: nettoyer(corps.precisions, 1000) || null,
+      pays_code: pays.code,
+      pays_label: pays.nom,
+      devise: tarif.devise,
+      montant_fcfa: referenceXof,
+      montant_local: tarif.montant,
+      offre: produit,
+      statut: "EN_ATTENTE",
+    });
+    if (erreurBook) throw new Error("Impossible d'enregistrer la commande du livre.");
+
     const base = SITE_URL.replace(/\/$/, "");
     const token = await tokeniserYoucan({
       montant: tarif.montant,
@@ -141,6 +161,7 @@ serve(async (req) => {
       success: true,
       provider: "youcan",
       kind: "kit",
+      book: true,
       order_id: orderId,
       subscription_id: null,
       transaction_id: token.transactionId ?? "",

@@ -8,6 +8,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerCommande, livrerCommande } from "../_shared/fulfillment.ts";
+import { chargerBookOrderParOrder, livrerBookOrder } from "../_shared/book-delivery.ts";
 import { clePriveeYoucan, environnementYoucan } from "../_shared/youcan.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -114,6 +115,20 @@ serve(async (req) => {
       .eq("id", orderId)
       .in("statut", ["EN_ATTENTE", "ECHEC"]);
     if (error) throw new Error(`Mise à jour de la commande impossible : ${error.message}`);
+
+    const bookOrder = await chargerBookOrderParOrder(orderId);
+    if (bookOrder) {
+      await admin.from("book_orders").update({ statut: "PAYE" }).eq("id", bookOrder.id);
+      const runtime = (globalThis as {
+        EdgeRuntime?: { waitUntil: (promesse: Promise<unknown>) => void };
+      }).EdgeRuntime;
+      runtime?.waitUntil(
+        livrerBookOrder(orderId).catch((erreurLivraison) => {
+          console.error("youcanpay-webhook : livraison livre", erreurLivraison);
+        }),
+      );
+      return json({ received: true, statut: "PAYE", book_order_id: bookOrder.id });
+    }
 
     try {
       await livrerCommande(orderId);

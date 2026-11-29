@@ -46,6 +46,7 @@ class CheckoutCree {
     this.environment = 'production',
     this.fournisseur = Fournisseur.sasPay,
     this.kind = 'kit',
+    this.book = false,
     this.montantIndicatif,
     this.deviseIndicative,
   });
@@ -64,6 +65,7 @@ class CheckoutCree {
   final String pays;
   final Fournisseur fournisseur;
   final String kind;
+  final bool book;
   final num? montantIndicatif;
   final String? deviseIndicative;
 
@@ -87,6 +89,7 @@ class CheckoutCree {
       pays: '${json['pays'] ?? ''}',
       fournisseur: Fournisseur.depuis('${json['provider'] ?? ''}'),
       kind: '${json['kind'] ?? 'kit'}',
+      book: json['book'] == true,
       montantIndicatif: json['montant_indicatif'] as num?,
       deviseIndicative:
           json['devise_indicative'] == null ? null : '${json['devise_indicative']}',

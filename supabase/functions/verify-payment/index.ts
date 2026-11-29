@@ -34,6 +34,7 @@ import {
   type Commande,
   type ResultatLivraison,
 } from "../_shared/fulfillment.ts";
+import { chargerBookOrderParOrder } from "../_shared/book-delivery.ts";
 import {
   activerAbonnementStudio,
   chargerAbonnement,
@@ -429,6 +430,22 @@ serve(async (req) => {
 
     if ((commande.kind ?? "kit") === "studio") {
       return erreur("Cette référence correspond à un abonnement Studio Live.", 409);
+    }
+
+    const bookOrder = await chargerBookOrderParOrder(commande.id);
+    if (bookOrder) {
+      const livre = bookOrder.statut === "LIVRE";
+      return json({
+        success: true,
+        paid: commande.statut === "PAYE" || livre || bookOrder.statut === "EN_COURS",
+        order_id: commande.id,
+        book_order_id: bookOrder.id,
+        book_statut: bookOrder.statut,
+        source: "book",
+        message: livre
+          ? "Vos produits sont prêts. Consultez votre email ou votre espace."
+          : "Paiement confirmé. Préparation de vos produits en cours.",
+      });
     }
 
     if (commande.statut === "LIVRE" && commande.kit_id) {

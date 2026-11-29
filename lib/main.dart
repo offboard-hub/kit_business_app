@@ -11,8 +11,9 @@ import 'core/url_strategy.dart';
 import 'pages/admin_guard_page.dart';
 import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
-import 'pages/confirmation_page.dart';
-import 'pages/dashboard_page.dart';
+import 'pages/auth_page.dart';
+import 'pages/book_order_page.dart';
+import 'pages/mes_book_orders_page.dart';
 import 'pages/guide_page.dart';
 import 'pages/home_page.dart';
 import 'pages/legal_pages.dart';
@@ -301,7 +302,7 @@ class _EbookliveAppState extends State<EbookliveApp> {
         commandeId.isNotEmpty &&
         !_commandeConsommee) {
       _commandeConsommee = true;
-      page = ConfirmationPage(orderId: commandeId);
+      page = BookOrderPage(orderId: commandeId);
     } else {
       switch (nom) {
         case '/boutique':
@@ -332,7 +333,11 @@ class _EbookliveAppState extends State<EbookliveApp> {
           break;
 
         case '/mon-espace':
-          page = const AuthGate();
+          page = const BookOrdersGate();
+          break;
+
+        case '/auth':
+          page = const AuthPage();
           break;
 
         case '/admin-videos':

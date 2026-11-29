@@ -11,6 +11,7 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { signatureWebhookValide } from "../_shared/saspay.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerCommandeParSession, livrerCommande, type Commande } from "../_shared/fulfillment.ts";
+import { chargerBookOrderParOrder, livrerBookOrder } from "../_shared/book-delivery.ts";
 import { enArrierePlan } from "../_shared/background.ts";
 import { OFFRES } from "../_shared/config.ts";
 import {
@@ -169,6 +170,13 @@ serve(async (req) => {
 
     // Le client reçoit sa réponse 2xx tout de suite : la génération (30-90 s)
     // continue en tâche de fond.
+    const bookOrder = await chargerBookOrderParOrder(commande.id);
+    if (bookOrder) {
+      await admin.from("book_orders").update({ statut: "PAYE" }).eq("id", bookOrder.id);
+      enArrierePlan(livrerBookOrder(commande.id));
+      return json({ received: true, order_id: commande.id, book_order_id: bookOrder.id, statut: "EN_COURS" }, 202);
+    }
+
     enArrierePlan(livrerCommande(commande.id));
 
     return json({ received: true, order_id: commande.id, statut: "EN_COURS" }, 202);

@@ -124,8 +124,12 @@ class Prix {
   /// Équivalent XOF de 10 USD au taux de référence (10 / 0,00165).
   static const int studioXof = 6061;
 
-  /// Devise YouCan Pay : MAD au Maroc, USD à l'international.
-  static String deviseYoucan(PaysMonde pays) => pays.code == 'MA' ? 'MAD' : 'USD';
+  /// Devise YouCan Pay : MAD au Maroc, EUR en zone euro, USD sinon.
+  static String deviseYoucan(PaysMonde pays) {
+    if (pays.code == 'MA') return 'MAD';
+    if (pays.devise == 'EUR') return 'EUR';
+    return 'USD';
+  }
 
   /// Montant d'un kit dans la devise réellement facturée.
   static num montantKit(int prixXof, PaysMonde pays) {

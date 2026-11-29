@@ -154,6 +154,26 @@ serve(async (req) => {
         throw new Error(`Création de la commande impossible : ${erreurCommande?.message ?? "inconnu"}`);
       }
 
+      const { error: erreurBook } = await admin.from("book_orders").insert({
+        order_id: commande.id,
+        user_id: utilisateur?.id ?? null,
+        email,
+        prenom,
+        nom_projet: nomProjet,
+        metier_code: metier.code,
+        metier_label: metierLabel,
+        activite: labelSaisi || metierLabel,
+        description: precisions || null,
+        pays_code: pays.code,
+        pays_label: pays.nom,
+        devise: tarif.devise,
+        montant_fcfa: offre.prixFcfa,
+        montant_local: tarif.montant,
+        offre: produit,
+        statut: "EN_ATTENTE",
+      });
+      if (erreurBook) throw new Error("Impossible d'enregistrer la commande du livre.");
+
       const session = await creerSessionCheckout({
         montant: tarif.montant,
         devise: tarif.devise,
@@ -182,6 +202,7 @@ serve(async (req) => {
         success: true,
         provider: "saspay",
         kind: "kit",
+        book: true,
         order_id: commande.id,
         subscription_id: null,
         session_id: session.id,

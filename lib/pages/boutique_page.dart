@@ -11,6 +11,7 @@ import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/checkout_ouverture.dart';
 import '../widgets/app_header.dart';
+import '../widgets/apercu_book_dialog.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/site_assistant_chat.dart';
 import '../widgets/whatsapp.dart';
@@ -34,6 +35,7 @@ class BoutiquePage extends StatefulWidget {
 class _BoutiquePageState extends State<BoutiquePage> {
   final TextEditingController _autre = TextEditingController();
   final TextEditingController _prenom = TextEditingController();
+  final TextEditingController _activite = TextEditingController();
   final TextEditingController _nomProjet = TextEditingController();
   final TextEditingController _whatsapp = TextEditingController();
   final TextEditingController _email = TextEditingController();
@@ -77,6 +79,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
   void dispose() {
     _autre.dispose();
     _prenom.dispose();
+    _activite.dispose();
     _nomProjet.dispose();
     _whatsapp.dispose();
     _email.dispose();
@@ -124,6 +127,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
       _toast('Renseignez votre prénom (2 caractères minimum).');
       return;
     }
+    if (_activite.text.trim().length < 3) {
+      _toast('Précisez votre activité (3 caractères minimum).');
+      return;
+    }
     final chiffres = _whatsapp.text.replaceAll(RegExp(r'\D'), '');
     if (chiffres.length < 6) {
       _toast('Renseignez un numéro WhatsApp valide.');
@@ -141,7 +148,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
     try {
       final checkout = await ApiService.creerCheckoutKit(
         metierCode: _secteur!.code,
-        metierLabel: _metierLabel,
+        metierLabel: _activite.text.trim(),
         prenom: _prenom.text.trim(),
         nomProjet: _nomProjet.text.trim(),
         paysCode: pays.code,
@@ -554,6 +561,8 @@ class _BoutiquePageState extends State<BoutiquePage> {
                     child: _CarteKit(
                       offre: offre,
                       pays: pays,
+                      metierCode: _secteur?.code ?? 'ecommerce',
+                      metierLabel: _metierLabel,
                       selectionne: _offre.apiType == offre.apiType,
                       onTap: () => setState(() => _offre = offre),
                     ),
@@ -625,6 +634,18 @@ class _BoutiquePageState extends State<BoutiquePage> {
               label: 'Votre prénom',
               hint: 'Ex : Fatou',
               icone: Icons.person_outline_rounded,
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _activite,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.sentences,
+            style: const TextStyle(color: K.text),
+            decoration: champ(
+              label: 'Votre activité précise',
+              hint: 'Ex : restaurant de quartier, traiteur de mariage…',
+              icone: Icons.work_outline_rounded,
             ),
           ),
           const SizedBox(height: 12),
@@ -982,12 +1003,16 @@ class _CarteKit extends StatelessWidget {
   const _CarteKit({
     required this.offre,
     required this.pays,
+    required this.metierCode,
+    required this.metierLabel,
     required this.selectionne,
     required this.onTap,
   });
 
   final Offre offre;
   final PaysMonde pays;
+  final String metierCode;
+  final String metierLabel;
   final bool selectionne;
   final VoidCallback onTap;
 
@@ -1065,6 +1090,31 @@ class _CarteKit extends StatelessWidget {
                   devis.indicatif!,
                   style: const TextStyle(color: K.faint, fontSize: 9),
                 ),
+              const SizedBox(height: 2),
+              InkWell(
+                onTap: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => ApercuBookDialog(
+                    metierCode: metierCode,
+                    metierLabel: metierLabel,
+                    paysCode: pays.code,
+                  ),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 3),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(Icons.visibility_rounded, size: 12, color: K.or),
+                      SizedBox(width: 4),
+                      Text(
+                        'Aperçu gratuit',
+                        style: TextStyle(color: K.or, fontSize: 9.5, fontWeight: FontWeight.w700),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ),

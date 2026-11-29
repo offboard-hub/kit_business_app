@@ -155,6 +155,55 @@ class ApiService {
     }
   }
 
+  /// Aperçu gratuit des 3 produits pour un métier et un pays.
+  static Future<Map<String, dynamic>> apercuBook({
+    required String metierCode,
+    required String paysCode,
+  }) async {
+    try {
+      final uri = Uri.parse(AppConfig.fonction('book-preview')).replace(
+        queryParameters: <String, String>{
+          'metier_code': metierCode,
+          'pays_code': paysCode,
+        },
+      );
+      final reponse = await http.get(uri);
+      final corps = _map(jsonDecode(reponse.body));
+      if (reponse.statusCode >= 400) {
+        throw ApiException('${corps['error'] ?? 'Aperçu indisponible.'}');
+      }
+      return corps;
+    } catch (erreur) {
+      if (erreur is ApiException) rethrow;
+      throw ApiException('Aperçu indisponible pour le moment.');
+    }
+  }
+
+  /// État de la commande livre + liens de téléchargement protégés.
+  static Future<Map<String, dynamic>?> statutBook({
+    String? orderId,
+    String? token,
+  }) async {
+    try {
+      final uri = Uri.parse(AppConfig.fonction('book-status')).replace(
+        queryParameters: <String, String>{
+          if (orderId != null && orderId.isNotEmpty) 'order_id': orderId,
+          if (token != null && token.isNotEmpty) 'token': token,
+        },
+      );
+      final reponse = await http.get(uri);
+      if (reponse.statusCode == 404) return null;
+      final corps = _map(jsonDecode(reponse.body));
+      if (reponse.statusCode >= 400) {
+        throw ApiException('${corps['error'] ?? 'Commande indisponible.'}');
+      }
+      return corps;
+    } catch (erreur) {
+      if (erreur is ApiException) rethrow;
+      throw ApiException('Impossible de charger votre commande.');
+    }
+  }
+
   /// Vérifie le paiement SasPay ou Paddle et déclenche la livraison.
   static Future<ResultatCommande> verifierPaiement({
     String? orderId,
