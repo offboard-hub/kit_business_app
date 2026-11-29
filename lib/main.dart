@@ -13,6 +13,7 @@ import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
 import 'pages/auth_page.dart';
 import 'pages/book_order_page.dart';
+import 'pages/communaute_page.dart';
 import 'pages/mes_book_orders_page.dart';
 import 'pages/guide_page.dart';
 import 'pages/home_page.dart';
@@ -326,6 +327,10 @@ class _EbookliveAppState extends State<EbookliveApp> {
 
         case '/guide':
           page = const GuidePage();
+          break;
+
+        case '/communaute':
+          page = const CommunautePage();
           break;
 
         case '/assistant':

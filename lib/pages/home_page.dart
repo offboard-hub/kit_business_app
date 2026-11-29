@@ -85,6 +85,8 @@ class _HomePageState extends State<HomePage> {
                             chargement: _chargementAvis,
                             onRafraichir: _chargerAvis,
                           ),
+                          const SizedBox(height: 54),
+                          _CommunauteCTA(onTap: () => _aller('/communaute')),
                           const SizedBox(height: 66),
                           _AppelFinal(
                             onBoutique: () => _aller('/boutique'),
@@ -1858,6 +1860,47 @@ class _DialogueAvisState extends State<_DialogueAvis> {
 // ============================================================================
 //  APPEL FINAL + PIED DE PAGE
 // ============================================================================
+class _CommunauteCTA extends StatelessWidget {
+  const _CommunauteCTA({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassCard(
+      miseEnAvant: true,
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: <Widget>[
+          const Icon(Icons.forum_rounded, color: K.or, size: 28),
+          const SizedBox(height: 8),
+          const Text(
+            'Vous avez déjà lancé votre activité ?',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: K.text, fontSize: 20, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Racontez votre métier, vos blocages et vos solutions. '
+            'Les retours utiles sont relus puis publiés pour aider les autres entrepreneurs.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: K.muted, fontSize: 12, height: 1.55),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: 280,
+            child: OrButton(
+              label: 'Parler de mon activité',
+              icone: Icons.edit_note_rounded,
+              onPressed: onTap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _AppelFinal extends StatelessWidget {
   const _AppelFinal({required this.onBoutique, required this.onStudio});
 
@@ -1947,6 +1990,7 @@ class _PiedDePage extends StatelessWidget {
             _LienPied(label: 'La Boutique', onTap: () => Navigator.pushNamed(context, '/boutique')),
             _LienPied(label: 'Studio Live', onTap: () => ouvrirStudioBientot(context)),
             _LienPied(label: 'Guide & Tutoriel', onTap: () => Navigator.pushNamed(context, '/guide')),
+            _LienPied(label: 'Communauté', onTap: () => Navigator.pushNamed(context, '/communaute')),
             _LienPied(label: 'CGV', onTap: () => Navigator.pushNamed(context, '/cgv')),
             _LienPied(
               label: 'Confidentialité',

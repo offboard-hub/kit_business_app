@@ -155,6 +155,38 @@ class ApiService {
     }
   }
 
+  /// Envoie un retour d'entrepreneur déjà lancé (modéré avant publication).
+  static Future<String> publierTemoignage({
+    required String prenom,
+    required String paysCode,
+    required String metierCode,
+    required String metierLabel,
+    required String anciennete,
+    required String message,
+    required bool consentPublication,
+    String? email,
+  }) async {
+    try {
+      final reponse = await _client.functions.invoke(
+        'publier-temoignage',
+        body: <String, dynamic>{
+          'prenom': prenom,
+          'pays_code': paysCode,
+          'metier_code': metierCode,
+          'metier_label': metierLabel,
+          'anciennete': anciennete,
+          'message': message,
+          'consent_publication': consentPublication,
+          if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+        },
+      );
+      final corps = _map(reponse.data);
+      return '${corps['message'] ?? 'Merci, votre message est bien reçu.'}';
+    } catch (erreur) {
+      throw ApiException(_messageErreur(erreur));
+    }
+  }
+
   /// Aperçu gratuit des 3 produits pour un métier et un pays.
   static Future<Map<String, dynamic>> apercuBook({
     required String metierCode,
