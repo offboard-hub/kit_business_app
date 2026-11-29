@@ -137,7 +137,7 @@ function donneesFeuilles(valeurs: SheetValeurs, devise: string) {
       return [
         l.produit, l.cout, l.prix, l.quantite,
         `=C${ligne}-B${ligne}`,
-        `=IF(C${ligne}=0,0,(C${ligne}-B${ligne})/C${ligne})`,
+        `=IF(C${ligne}=0;0;(C${ligne}-B${ligne})/C${ligne})`,
       ];
     }),
   ];
@@ -146,7 +146,7 @@ function donneesFeuilles(valeurs: SheetValeurs, devise: string) {
     ["Mois", "Ventes", "Clients", "Panier moyen"],
     ...valeurs.ventes.map((l, i) => [
       l.mois, l.ventes, l.clients,
-      `=IF(C${i + 3}=0,0,B${i + 3}/C${i + 3})`,
+      `=IF(C${i + 3}=0;0;B${i + 3}/C${i + 3})`,
     ]),
   ];
   const tresorerie: Array<Array<string | number>> = [
@@ -158,7 +158,7 @@ function donneesFeuilles(valeurs: SheetValeurs, devise: string) {
         l.mois,
         `='Suivi des ventes'!B${ligne}`,
         `='Coûts mensuels'!B${Math.min(i + 3, valeurs.couts_mensuels.length + 2)}`,
-        `=B${ligne}-C${ligne}+IF(ROW()=3,0,D${ligne - 1})`,
+        `=B${ligne}-C${ligne}+IF(ROW()=3;0;D${ligne - 1})`,
       ];
     }),
   ];
@@ -234,6 +234,12 @@ export async function creerFeuilleGoogle(
     headers: entetes,
     body: JSON.stringify({
       requests: [
+        {
+          updateSpreadsheetProperties: {
+            properties: { locale: "fr_FR", timeZone: "Africa/Casablanca" },
+            fields: "locale,timeZone",
+          },
+        },
         {
           updateSheetProperties: {
             properties: { sheetId: 0, title: noms[0] },
