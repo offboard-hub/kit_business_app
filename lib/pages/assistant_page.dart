@@ -287,7 +287,7 @@ class _Raccourcis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const raccourcis = <(IconData, String, String, String)>[
-      (Icons.storefront_rounded, 'La Boutique', '8 secteurs, 4 kits', '/boutique'),
+      (Icons.storefront_rounded, 'La Boutique', '7 métiers, 4 offres', '/boutique'),
       (Icons.sensors_rounded, 'Studio Live', '10 \$ / 30 jours', '/studio-live'),
       (Icons.menu_book_rounded, 'Guide & Tutoriel', '3 étapes illustrées', '/guide'),
     ];

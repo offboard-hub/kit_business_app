@@ -337,6 +337,19 @@ async function produireSheet(
   }).eq("id", produitId);
 }
 
+function sleep(ms: number): Promise<never> {
+  return new Promise((_, rej) => setTimeout(() => rej(new Error("Délai dépassé")), ms));
+}
+
+async function avecDelai<T>(promesse: Promise<T>, ms: number, libelle: string): Promise<T> {
+  return await Promise.race([
+    promesse,
+    sleep(ms).catch(() => {
+      throw new Error(`${libelle} : délai de ${Math.round(ms / 1000)} s dépassé.`);
+    }),
+  ]);
+}
+
 async function produireLivreV2(
   bo: BookOrder,
   contexte: ContexteBook,
@@ -477,7 +490,12 @@ async function produireSite(
     titre: OFFRES[type].titre,
     prix: Math.round(convertirDepuisXof(OFFRES[type].prixFcfa, bo.devise)),
   }));
-  const html = await genererSiteVitrine(profil, [], offres).catch((erreur) => {
+  const html = await Promise.race([
+    genererSiteVitrine(profil, [], offres),
+    new Promise<string>((_, rej) => {
+      setTimeout(() => rej(new Error("Site vitrine : délai IA dépassé")), 25_000);
+    }),
+  ]).catch((erreur) => {
     console.warn("book-delivery : site vitrine de secours", erreur);
     const cartes = offres.map((o) =>
       `<article><h2>${o.titre}</h2><p>${o.prix} ${bo.devise}</p>` +
@@ -539,8 +557,8 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
     try {
       if (type === "livre") await produireLivreV2(bo, contexte, String(produit.id));
       if (type === "prompts") await produirePromptsV2(bo, contexte, String(produit.id));
-      if (type === "sheet") await produireSheet(bo, contexte, String(produit.id));
-      if (type === "site") await produireSite(bo, contexte, String(produit.id));
+      if (type === "sheet") await avecDelai(produireSheet(bo, contexte, String(produit.id)), 90_000, "Sheet");
+      if (type === "site") await avecDelai(produireSite(bo, contexte, String(produit.id)), 75_000, "Site vitrine");
       produits.push({ type, libelle: libelleProduit(type) });
     } catch (erreur) {
       const message = erreur instanceof Error ? erreur.message : String(erreur);

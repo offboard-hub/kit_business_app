@@ -301,7 +301,7 @@ class FAQPage extends StatelessWidget {
           FAQItem(
             question: 'Comment fonctionne e-booklive ?',
             reponse:
-                'e-booklive réunit deux univers. Dans La Boutique, vous choisissez votre métier (8 secteurs ou « Autre métier »), '
+                'e-booklive réunit deux univers. Dans La Boutique, vous choisissez votre métier (7 secteurs ou « Autre métier »), '
                 'votre kit et votre pays : l\'IA rédige un livre stratégique, des prompts et un tableau de gestion, envoyés immédiatement après paiement. '
                 'Dans le Studio Live, vous activez une régie de vente en direct pour 10 USD / 30 jours, avec chat IA et Livre Guide offert.',
           ),

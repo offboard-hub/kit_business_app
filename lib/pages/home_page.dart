@@ -871,7 +871,7 @@ class _DeuxUnivers extends StatelessWidget {
               'Choisissez votre secteur, votre offre, puis recevez un livre '
               'stratégique, des prompts IA et un tableau de gestion générés pour vous.',
           points: const <String>[
-            '8 secteurs + « Autre métier »',
+            '7 secteurs + « Autre métier »',
             'Paiement en 2 étapes, sans compte',
             'Livraison immédiate par email',
           ],

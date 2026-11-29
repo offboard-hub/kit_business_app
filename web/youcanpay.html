@@ -102,7 +102,7 @@
         try {
           var result = await payment.confirm();
           if (result && result.status === 'succeeded') {
-            var cible = '/?commande=' + encodeURIComponent(order) + '&youcan=1';
+            var cible = '/mon-espace?commande=' + encodeURIComponent(order) + '&youcan=1';
             window.location.href = cible;
             return;
           }

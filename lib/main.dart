@@ -338,7 +338,9 @@ class _EbookliveAppState extends State<EbookliveApp> {
           break;
 
         case '/mon-espace':
-          page = const BookOrdersGate();
+          page = commandeId != null && commandeId.isNotEmpty
+              ? BookOrderPage(orderId: commandeId)
+              : const BookOrdersGate();
           break;
 
         case '/auth':

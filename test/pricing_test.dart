@@ -113,7 +113,7 @@ void main() {
     });
 
     test('les secteurs couvrent les 8 métiers + Autre', () {
-      expect(secteurs.length, 8);
+      expect(secteurs.length, 7);
       expect(secteurParCode('ecommerce')?.label, 'E-commerce & Mode');
       expect(secteurParCode('autre')?.label, 'Autre métier');
       expect(secteurParCode('inexistant'), isNull);

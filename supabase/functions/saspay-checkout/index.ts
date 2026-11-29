@@ -82,8 +82,8 @@ serve(async (req) => {
     if (!metier) return erreur("Choisissez un secteur valide.");
 
     const labelSaisi = nettoyer(corps.metier_label, 80);
-    if (codeMetier === "autre" && labelSaisi.length < 2) {
-      return erreur("Précisez votre métier en quelques mots (2 caractères minimum).");
+    if (codeMetier === "autre" && labelSaisi.length < 8) {
+      return erreur("Décrivez précisément votre métier (8 caractères minimum).");
     }
     const metierLabel = labelSaisi.length >= 2 ? labelSaisi : metier.label;
 
@@ -191,7 +191,7 @@ serve(async (req) => {
         nom: nomProjet,
         telephone,
         pays: pays.code,
-        returnUrl: `${SITE_URL}/?commande=${commande.id}`,
+        returnUrl: `${SITE_URL}/mon-espace?commande=${commande.id}`,
         metadata: {
           order_id: commande.id,
           kind: "kit",

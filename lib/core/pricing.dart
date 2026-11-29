@@ -62,18 +62,18 @@ const List<Secteur> secteurs = <Secteur>[
     icone: Icons.spa_rounded,
   ),
   Secteur(
-    code: 'formation',
-    label: 'Formation & Éducation',
-    description: 'Cours, coaching, écoles, ateliers et contenus payants.',
-    emoji: '🎓',
-    icone: Icons.school_rounded,
+    code: 'createur_contenu',
+    label: 'Créateur de contenu',
+    description: 'Vidéos, TikTok, Instagram, YouTube, personal branding et offres digitales.',
+    emoji: '🎬',
+    icone: Icons.video_camera_front_rounded,
   ),
   Secteur(
-    code: 'transport',
-    label: 'Transport & Logistique',
-    description: 'VTC, livraison, fret, location de véhicules et tournées.',
-    emoji: '🚚',
-    icone: Icons.local_shipping_rounded,
+    code: 'commercants',
+    label: 'Commerçants',
+    description: 'Boutique, marché, grossiste, détaillant et vente en ligne ou en présentiel.',
+    emoji: '🏪',
+    icone: Icons.storefront_rounded,
   ),
   Secteur(
     code: 'services_b2b',
@@ -81,13 +81,6 @@ const List<Secteur> secteurs = <Secteur>[
     description: 'Agence, conseil, freelance, marketing et sous-traitance.',
     emoji: '💼',
     icone: Icons.business_center_rounded,
-  ),
-  Secteur(
-    code: 'sante',
-    label: 'Santé',
-    description: 'Clinique, pharmacie, laboratoire, cabinet et bien-être.',
-    emoji: '🩺',
-    icone: Icons.health_and_safety_rounded,
   ),
 ];
 

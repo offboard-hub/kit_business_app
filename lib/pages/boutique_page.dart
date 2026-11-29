@@ -19,7 +19,7 @@ import 'paiement_en_attente_page.dart';
 
 /// ============================================================================
 ///  LA BOUTIQUE — parcours en 2 étapes
-///   1. Votre secteur (8 métiers + « Autre métier »)
+///   1. Votre secteur (7 métiers + « Autre métier »)
 ///   2. Votre kit, votre pays, votre paiement (SasPay ou Paddle)
 /// ============================================================================
 class BoutiquePage extends StatefulWidget {
@@ -99,7 +99,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
 
   bool get _etape1Valide {
     if (_secteur == null) return false;
-    if (_secteur!.code == 'autre') return _autre.text.trim().length >= 3;
+    if (_secteur!.code == 'autre') return _autre.text.trim().length >= 8;
     return true;
   }
 
@@ -130,8 +130,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
       _toast('Renseignez votre prénom (2 caractères minimum).');
       return;
     }
-    if (_activite.text.trim().length < 3) {
-      _toast('Précisez votre activité (3 caractères minimum).');
+    if (_activite.text.trim().length < 3 ||
+        (_secteur!.code == 'autre' && _activite.text.trim().length < 10)) {
+      _toast('Précisez votre activité avec au moins 10 caractères pour « Autre métier ».');
       return;
     }
     if (_cas == 'activite_existante' && _probleme.text.trim().length < 10) {

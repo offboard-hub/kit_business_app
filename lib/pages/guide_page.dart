@@ -26,7 +26,7 @@ class _GuidePageState extends State<GuidePage> {
       icone: Icons.storefront_rounded,
       couleur: Color(0xFFE7B84B),
       points: <String>[
-        'Choisissez votre secteur parmi les 8 métiers, ou « Autre métier » et décrivez votre activité.',
+        'Choisissez votre secteur parmi les 7 métiers, ou « Autre métier » et décrivez votre activité.',
         'Sélectionnez votre kit : Prompts IA, Sheet, Livre Stratégique ou Pack Complet.',
         'Choisissez votre pays : le prix s\'affiche dans votre devise locale (SasPay) ou en EUR/USD (Paddle).',
         'Renseignez le nom de votre projet, votre WhatsApp et votre email.',

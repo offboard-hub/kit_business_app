@@ -62,8 +62,8 @@ serve(async (req) => {
     const metier = kitParCode(codeMetier);
     if (!metier) return erreur("Choisissez un secteur valide.");
     const labelSaisi = nettoyer(corps.metier_label, 80);
-    if (codeMetier === "autre" && labelSaisi.length < 2) {
-      return erreur("Précisez votre métier en quelques mots.");
+    if (codeMetier === "autre" && labelSaisi.length < 8) {
+      return erreur("Décrivez précisément votre métier (8 caractères minimum).");
     }
     const metierLabel = labelSaisi.length >= 2 ? labelSaisi : metier.label;
 
@@ -153,8 +153,8 @@ serve(async (req) => {
       montant: tarif.montant,
       devise: tarif.devise,
       orderId,
-      successUrl: `${base}/?commande=${encodeURIComponent(orderId)}&youcan=1`,
-      errorUrl: `${base}/?commande=${encodeURIComponent(orderId)}&youcan=0`,
+      successUrl: `${base}/mon-espace?commande=${encodeURIComponent(orderId)}&youcan=1`,
+      errorUrl: `${base}/mon-espace?commande=${encodeURIComponent(orderId)}&youcan=0`,
     });
 
     const { error: erreurToken } = await admin
