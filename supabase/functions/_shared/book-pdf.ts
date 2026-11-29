@@ -340,6 +340,7 @@ export async function construirePdfPrompts(
     "Copiez chaque prompt dans ChatGPT, Claude ou DeepSeek. Remplacez les variables entre accolades par vos informations réelles. Vérifiez toujours les résultats avant de les utiliser.",
     { taille: 10.5, interligne: 16 },
   );
+  r.nouvellePage();
 
   for (const prompt of prompts) {
     r.assurer(90);

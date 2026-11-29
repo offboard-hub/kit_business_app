@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mes 20 prompts — e-booklive</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #07101F; color: #F3E9D2; font-family: Arial, Helvetica, sans-serif; padding: 22px; }
+    .entete { max-width: 760px; margin: 0 auto 20px; }
+    h1 { font-size: 24px; margin: 0 0 8px; color: #FFF; }
+    .entete p { color: #A7B0C0; font-size: 13px; line-height: 1.5; }
+    .pdf { display: inline-block; margin: 6px 0 16px; background: #E7B84B; color: #07101F; text-decoration: none; font-weight: 800; padding: 10px 14px; border-radius: 10px; font-size: 12px; }
+    .carte { max-width: 760px; margin: 0 auto 14px; background: #111827; border: 1px solid rgba(231,184,75,.25); border-radius: 14px; padding: 16px; }
+    .meta { color: #34D399; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    h2 { font-size: 16px; margin: 4px 0 6px; color: #FFF; }
+    .objectif { color: #A7B0C0; font-size: 12px; margin: 0 0 8px; }
+    pre { white-space: pre-wrap; background: #07101F; border: 1px solid #263244; border-radius: 9px; padding: 10px; font-family: inherit; font-size: 12px; line-height: 1.5; color: #F3E9D2; }
+    button { margin-top: 8px; border: 0; border-radius: 8px; background: #E7B84B; color: #07101F; font-weight: 800; padding: 8px 12px; font-size: 11px; cursor: pointer; }
+    .variables { color: #7F8BA3; font-size: 10px; margin: 8px 0 0; }
+    .erreur { max-width: 760px; margin: 30px auto; padding: 16px; border: 1px solid rgba(248,113,113,.35); background: rgba(248,113,113,.08); color: #FCA5A5; border-radius: 12px; }
+    @media (max-width: 600px) { body { padding: 12px; } .carte { padding: 12px; } }
+  </style>
+</head>
+<body>
+  <div class="entete">
+    <h1>Vos 20 prompts</h1>
+    <p id="intro">Chargement de vos prompts…</p>
+    <a id="pdf" class="pdf" href="#" hidden>Télécharger la version PDF</a>
+  </div>
+  <div id="liste"></div>
+  <div id="erreur" class="erreur" hidden></div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var token = params.get('token') || '';
+      var intro = document.getElementById('intro');
+      var pdf = document.getElementById('pdf');
+      var liste = document.getElementById('liste');
+      var erreur = document.getElementById('erreur');
+
+      function esc(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function afficherErreur(message) {
+        erreur.hidden = false;
+        erreur.textContent = message;
+        intro.textContent = 'Impossible d’afficher les prompts.';
+      }
+
+      if (!token) { afficherErreur('Lien incomplet. Revenez à votre espace.'); return; }
+
+      fetch('https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/book-prompts?format=json&token=' + encodeURIComponent(token), {
+        headers: { Accept: 'application/json' }
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (data) {
+        if (!data || !data.success) throw new Error(data && data.error ? data.error : 'Réponse invalide');
+        intro.textContent = 'Pour ' + (data.metier || '') + ' en ' + (data.pays || '') + '. Remplacez les variables entre accolades par vos informations réelles.';
+        if (data.pdf) { pdf.href = data.pdf; pdf.hidden = false; }
+        var cartes = (data.prompts || []).map(function (p) {
+          return '<article class="carte">' +
+            '<div class="meta">' + esc(p.categorie) + '</div>' +
+            '<h2>' + esc(p.titre) + '</h2>' +
+            '<p class="objectif">' + esc(p.objectif) + '</p>' +
+            '<pre>' + esc(p.prompt) + '</pre>' +
+            '<button type="button" onclick="copier(this)">Copier le prompt</button>' +
+            (Array.isArray(p.variables_a_remplacer) && p.variables_a_remplacer.length
+              ? '<p class="variables">Variables : ' + p.variables_a_remplacer.map(esc).join(', ') + '</p>'
+              : '') +
+            '</article>';
+        }).join('');
+        liste.innerHTML = cartes;
+        window.copier = async function (bouton) {
+          var bloc = bouton.parentElement.querySelector('pre');
+          try { await navigator.clipboard.writeText(bloc.innerText); bouton.textContent = 'Copié !'; }
+          catch (_) { bouton.textContent = 'Sélectionnez le texte'; }
+          setTimeout(function () { bouton.textContent = 'Copier le prompt'; }, 1800);
+        };
+      }).catch(function (e) {
+        afficherErreur(e && e.message ? e.message : 'Lien invalide ou expiré.');
+      });
+    })();
+  </script>
+</body>
+</html>

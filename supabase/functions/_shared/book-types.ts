@@ -167,14 +167,21 @@ export function validerPrompts(valeur: unknown): PromptBook[] {
   const liste = Array.isArray(objet.prompts) ? objet.prompts : [];
   const prompts = liste.map((item) => {
     const p = item as Record<string, unknown>;
+    const prompt = nettoyerTexte(p.prompt, 3000);
+    const declarees = Array.isArray(p.variables_a_remplacer)
+      ? p.variables_a_remplacer.map((v) => nettoyerTexte(v, 80)).filter(Boolean)
+      : [];
+    const trouvees = Array.from(prompt.matchAll(/\{([^{}]+)\}/g))
+      .map((m) => nettoyerTexte(m[1], 80))
+      .filter(Boolean);
+    const variables = Array.from(new Set([...declarees, ...trouvees])).slice(0, 12);
+
     return {
       categorie: nettoyerTexte(p.categorie, 40),
       titre: nettoyerTexte(p.titre, 160),
       objectif: nettoyerTexte(p.objectif, 300),
-      prompt: nettoyerTexte(p.prompt, 3000),
-      variables_a_remplacer: Array.isArray(p.variables_a_remplacer)
-        ? p.variables_a_remplacer.map((v) => nettoyerTexte(v, 80)).filter(Boolean).slice(0, 10)
-        : [],
+      prompt,
+      variables_a_remplacer: variables,
       exemple_de_resultat: nettoyerTexte(p.exemple_de_resultat, 1200),
     };
   }).filter((p) => p.titre && p.prompt);

@@ -363,9 +363,9 @@ export function lienProduitBook(token: string, type: string): string {
   return `${FONCTIONS_URL}/book-access?token=${encodeURIComponent(token)}&type=${encodeURIComponent(type)}`;
 }
 
-/** Lien protégé vers la version web des prompts. */
+/** Lien protégé vers la version web des prompts (page statique). */
 export function lienPromptsBook(token: string): string {
-  return `${FONCTIONS_URL}/book-prompts?token=${encodeURIComponent(token)}`;
+  return `${SITE_URL}/prompts.html?token=${encodeURIComponent(token)}`;
 }
 
 /** Boutique : kits métiers (paiement unique). */

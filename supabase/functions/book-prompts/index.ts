@@ -3,7 +3,7 @@
 // ============================================================================
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { corsHeaders, erreur } from "../_shared/cors.ts";
+import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerBookOrderParToken } from "../_shared/book-delivery.ts";
 import { lienProduitBook } from "../_shared/config.ts";
@@ -38,6 +38,21 @@ serve(async (req) => {
 
   const prompts = ((produit.preview_json as Record<string, unknown> | null)?.prompts ?? []) as Array<Record<string, unknown>>;
   const pdf = lienProduitBook(token, "prompts");
+
+  if (
+    url.searchParams.get("format") === "json" ||
+    (req.headers.get("accept") ?? "").includes("application/json")
+  ) {
+    return json({
+      success: true,
+      prenom: bo.prenom,
+      metier: bo.metier_label ?? bo.metier_code,
+      pays: bo.pays_label ?? bo.pays_code,
+      pdf,
+      prompts,
+    });
+  }
+
   const cartes = prompts.map((p) => `
     <article class="carte">
       <div class="meta">${echapper(p.categorie)}</div>
