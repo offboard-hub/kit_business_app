@@ -82,7 +82,8 @@ export function construireSiteSecours(
 
   const cartes = offres.map((offre, index) => {
     const texte = `Bonjour, je souhaite commander : ${offre.titre} (${prix(offre.prix, meta.devise)}).`;
-    return `<article class="offre${index === 1 ? " offre-mise" : ""}">
+    return `<!-- PRODUIT ${index + 1} : remplacez le titre, la description et le prix ci-dessous -->
+    <article class="offre${index === 1 ? " offre-mise" : ""}" data-produit="${index + 1}">
       <div class="offre-tete">
         <span class="offre-num">0${index + 1}</span>
         ${index === 1 ? '<span class="badge">Le plus choisi</span>' : ""}
@@ -172,6 +173,20 @@ export function construireSiteSecours(
 </style>
 </head>
 <body>
+<!--
+  ============================================================================
+  À PERSONNALISER AVANT MISE EN LIGNE
+  ----------------------------------------------------------------------------
+  1. WhatsApp : recherchez le numéro "${e(wa)}" et remplacez-le par le vôtre.
+  2. Produits  : cherchez "PRODUIT 1", "PRODUIT 2", "PRODUIT 3" plus bas.
+     Pour chaque produit, modifiez le titre (h3), la description (p) et le prix
+     (div class="prix"). Pour ajouter un produit, dupliquez un bloc <article>.
+  3. Paiements : la liste est dans la section .bande. Gardez uniquement les
+     moyens que vous acceptez réellement.
+  4. Netlify : enregistrez ce fichier sous le nom index.html, placez-le seul
+     dans un dossier, puis glissez ce dossier sur https://app.netlify.com/drop
+  ============================================================================
+-->
 <header><div class="conteneur barre">
   <div class="marque">${e(meta.nomProjet)}<span>.</span></div>
   <nav><a href="#offres">Offres</a><a href="#pourquoi">Pourquoi nous</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>

@@ -68,7 +68,7 @@ class _BookOrderPageState extends State<BookOrderPage> {
       case 'sheet':
         return 'Sheet de gestion (bonus Pack)';
       case 'site':
-        return 'Site vitrine (bonus Pack)';
+        return 'Site vitrine';
       default:
         return type;
     }

@@ -303,7 +303,7 @@ export function apercuDepuisModele(params: {
         ],
         devise: params.devise,
       },
-      message: "Le Sheet est offert en bonus dans le Pack Complet, avec le site vitrine.",
+      message: "Le Sheet est offert en bonus dans le Pack Complet. Le site vitrine est une offre séparée.",
     },
   };
 }

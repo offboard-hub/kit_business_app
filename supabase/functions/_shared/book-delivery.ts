@@ -100,7 +100,7 @@ function libelleProduit(type: TypeBook): string {
     ? "15 prompts + 10 scripts WhatsApp (PDF + web)"
     : type === "sheet"
     ? "Sheet de gestion (bonus Pack — Google Sheet / Excel)"
-    : "Site vitrine (bonus Pack — fichier HTML)";
+    : "Site vitrine";
 }
 
 async function sourcesPour(pays: string, metier: string): Promise<ContexteBook["sources"]> {
@@ -594,7 +594,7 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
     nomProjet: bo.nom_projet,
     metierLabel: bo.metier_label ?? bo.metier_code,
     paysLabel: bo.pays_label ?? bo.pays_code,
-    offre: bo.offre === "pack" ? "Pack complet (3 produits)" : libelleProduit(bo.offre),
+    offre: bo.offre === "pack" ? "Pack complet (4 produits)" : libelleProduit(bo.offre),
     accessToken: bo.access_token,
     produits,
     paiement: paiement

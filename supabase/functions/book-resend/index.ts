@@ -11,9 +11,9 @@ import { emailBookHtml, envoyerEmail } from "../_shared/delivery.ts";
 
 const LIBELLES: Record<string, string> = {
   livre: "Livre stratégique (PDF)",
-  prompts: "Pack de 20 prompts (PDF + web)",
+  prompts: "15 prompts + 10 scripts WhatsApp (PDF + web)",
   sheet: "Sheet de gestion (Google Sheet / Excel)",
-  site: "Site vitrine (bonus Pack — fichier HTML)",
+  site: "Site vitrine",
 };
 
 serve(async (req) => {
@@ -45,7 +45,7 @@ serve(async (req) => {
     nomProjet: bo.nom_projet,
     metierLabel: bo.metier_label ?? bo.metier_code,
     paysLabel: bo.pays_label ?? bo.pays_code,
-    offre: bo.offre === "pack" ? "Pack complet (3 produits)" : (LIBELLES[bo.offre] ?? bo.offre),
+    offre: bo.offre === "pack" ? "Pack complet (4 produits)" : (LIBELLES[bo.offre] ?? bo.offre),
     accessToken: bo.access_token,
     produits: prets.map((type) => ({ type: type as "livre" | "prompts" | "sheet" | "site", libelle: LIBELLES[type] ?? type })),
     paiement: paiement
@@ -64,5 +64,5 @@ serve(async (req) => {
     html,
   });
   if (!envoi.ok) return erreur(envoi.error ?? "Envoi email impossible.", 502);
-  return json({ success: true, email: bo.email });
+  return json({ success: true, email: bo.email, email_id: envoi.id ?? null });
 });

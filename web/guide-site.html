@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Guide — modifier et publier mon site</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #07101F; color: #F3E9D2; font-family: Arial, Helvetica, sans-serif; line-height: 1.6; }
+    main { max-width: 760px; margin: 0 auto; padding: 28px 18px 70px; }
+    a { color: #E7B84B; }
+    h1 { font-size: 26px; line-height: 1.15; margin: 0 0 8px; color: #fff; }
+    h2 { font-size: 18px; margin: 30px 0 6px; color: #fff; }
+    p, li { color: #B8C1CE; font-size: 13px; }
+    code { background: #111827; border: 1px solid #263244; border-radius: 6px; padding: 2px 5px; color: #F3E9D2; font-size: 12px; }
+    pre { background: #111827; border: 1px solid #263244; border-radius: 10px; padding: 12px; overflow-x: auto; color: #F3E9D2; font-size: 11.5px; }
+    .note { background: rgba(231,184,75,.08); border: 1px solid rgba(231,184,75,.3); border-radius: 12px; padding: 14px; margin: 16px 0; }
+    .retour { display: inline-block; margin-bottom: 18px; font-size: 12px; text-decoration: none; }
+    ol { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<main>
+  <a class="retour" href="/site.html">← Retour à mon site</a>
+  <h1>Modifier mes produits, mes prix et publier sur Netlify</h1>
+  <p>Votre site est un fichier <strong>index.html</strong>. Vous pouvez le modifier avec un simple éditeur de texte, sans savoir coder.</p>
+
+  <div class="note">
+    <strong>Où sont mes produits ?</strong><br>
+    Dans le fichier, cherchez <code>PRODUIT 1</code>, <code>PRODUIT 2</code> et <code>PRODUIT 3</code>.
+    Chaque produit est un bloc <code>&lt;article class="offre"&gt;</code>.
+  </div>
+
+  <h2>1. Télécharger le fichier</h2>
+  <p>Sur la page de votre site, cliquez sur <strong>Télécharger le HTML</strong>. Vous obtenez un fichier <code>.html</code>.</p>
+
+  <h2>2. Ouvrir le fichier</h2>
+  <p>Ouvrez-le avec le Bloc-notes (Windows), TextEdit (Mac) ou VS Code. Ne l’ouvrez pas dans Word.</p>
+
+  <h2>3. Modifier un produit</h2>
+  <p>Cherchez <code>PRODUIT 1</code>. Vous verrez :</p>
+  <pre>&lt;!-- PRODUIT 1 : remplacez le titre, la description et le prix --&gt;
+&lt;article class="offre" data-produit="1"&gt;
+  &lt;h3&gt;Livre stratégique&lt;/h3&gt;
+  &lt;p&gt;22 pages pour structurer votre activité.&lt;/p&gt;
+  &lt;div class="prix"&gt;5 000 FCFA&lt;/div&gt;
+  &lt;a ...&gt;Commander sur WhatsApp&lt;/a&gt;
+&lt;/article&gt;</pre>
+  <p>Remplacez :</p>
+  <ul>
+    <li>le titre entre <code>&lt;h3&gt;...&lt;/h3&gt;</code> par le nom de votre vêtement, plat, produit ou service ;</li>
+    <li>le texte entre <code>&lt;p&gt;...&lt;/p&gt;</code> par votre description ;</li>
+    <li>le prix entre <code>&lt;div class="prix"&gt;...&lt;/div&gt;</code> par votre prix réel.</li>
+  </ul>
+  <p>Pour un quatrième produit, copiez tout le bloc <code>&lt;article&gt;...&lt;/article&gt;</code> et collez-le juste après.</p>
+
+  <h2>4. Modifier le numéro WhatsApp</h2>
+  <p>Cherchez <code>wa.me/</code>. Tous les boutons doivent contenir votre numéro au format international, sans <code>+</code> ni espaces. Exemple : <code>wa.me/212621242761</code>.</p>
+
+  <h2>5. Modifier les moyens de paiement</h2>
+  <p>Dans la section <code>&lt;div class="bande"&gt;</code>, gardez uniquement ce que vous acceptez réellement : espèces, Orange Money, Wave, virement, carte…</p>
+
+  <h2>6. Publier sur Netlify Drop</h2>
+  <ol>
+    <li>Renommez le fichier en <code>index.html</code> s’il ne l’est pas déjà.</li>
+    <li>Créez un dossier vide sur votre ordinateur et mettez-y uniquement <code>index.html</code>.</li>
+    <li>Allez sur <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a>.</li>
+    <li>Glissez le dossier dans la zone indiquée.</li>
+    <li>Netlify vous donne une adresse du type <code>https://mon-site.netlify.app</code>.</li>
+    <li>Testez l’adresse sur votre téléphone, puis partagez-la.</li>
+  </ol>
+
+  <div class="note">
+    <strong>Astuce :</strong> si vous modifiez encore le fichier après la publication, retournez sur Netlify et glissez à nouveau le dossier pour mettre à jour le site.
+  </div>
+
+  <h2>7. Nom de domaine (optionnel)</h2>
+  <p>Dans Netlify, ouvrez <strong>Domain settings</strong> pour ajouter un domaine que vous possédez. Ce n’est pas obligatoire pour commencer.</p>
+
+  <h2>En cas de doute</h2>
+  <p>Ne publiez jamais un prix, un délai ou une garantie que vous ne pouvez pas tenir. Vérifiez le numéro WhatsApp et testez chaque bouton avant de partager le lien.</p>
+</main>
+</body>
+</html>
