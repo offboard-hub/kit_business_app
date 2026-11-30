@@ -358,9 +358,10 @@ aucune carte n'est demandée et aucun prélèvement automatique n'a lieu.
 - Les prix sont **recalculés côté serveur** (`prixEffectifXof`) : l'affichage
   front n'est jamais utilisé pour facturer.
 - **Indexation** : `web/sitemap.xml` (lastmod à jour) et bouton admin
-  « Soumettre le sitemap à Google » (`seo-submit`). Secret optionnel
-  `GSC_SERVICE_ACCOUNT_JSON` (compte de service Search Console, autorisation
-  « Complet » sur la propriété), sinon la soumission reste manuelle.
+  « Soumettre le sitemap à Google » (`seo-submit`). Secret `GSC_SERVICE_ACCOUNT_JSON`
+  (compte de service Search Console, autorisation « Complet » sur la propriété) ;
+  repli automatique sur `GOOGLE_SERVICE_ACCOUNT_JSON` s'il est déjà configuré.
+  Une soumission réelle a été effectuée avec succès le 30/11/2026.
 
 ### 4 bis.6 Routes Flutter concernées
 
