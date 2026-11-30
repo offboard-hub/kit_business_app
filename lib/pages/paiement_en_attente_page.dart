@@ -38,6 +38,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
   Timer? _minuteur;
   int _tentatives = 0;
   bool _verification = false;
+  bool _echec = false;
   String? _message;
   AbonnementStudio? _abonnement;
 
@@ -62,7 +63,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
     if (_verification) return;
     if (_tentatives >= _maxTentatives) {
       _minuteur?.cancel();
-      if (!silencieux && mounted) {
+      if (mounted) {
         setState(() => _message =
             'La confirmation tarde un peu. Si vous avez été débité, écrivez-nous sur WhatsApp : nous livrons manuellement.');
       }
@@ -82,6 +83,18 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
         provider: widget.checkout.fournisseur.api,
       );
       if (!mounted) return;
+
+      // Échec confirmé par la passerelle : arrêt du polling, message clair.
+      if (resultat.failed) {
+        _minuteur?.cancel();
+        setState(() {
+          _verification = false;
+          _echec = true;
+          _message = resultat.message ??
+              'Le paiement a échoué ou a été annulé. Vous pouvez réessayer.';
+        });
+        return;
+      }
 
       if (widget.checkout.book && resultat.paid) {
         _minuteur?.cancel();
@@ -260,23 +273,37 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(13),
                               decoration: BoxDecoration(
-                                color: K.or.withValues(alpha: 0.07),
+                                color: (_echec ? K.danger : K.or).withValues(alpha: 0.07),
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: K.or.withValues(alpha: 0.28)),
+                                border: Border.all(
+                                  color: (_echec ? K.danger : K.or).withValues(alpha: 0.28),
+                                ),
                               ),
                               child: Text(
                                 _message!,
-                                style: const TextStyle(color: K.text, fontSize: 12, height: 1.5),
+                                style: TextStyle(
+                                  color: _echec ? K.danger : K.text,
+                                  fontSize: 12,
+                                  height: 1.5,
+                                ),
                               ),
                             ),
                           ],
                           const SizedBox(height: 20),
-                          OrButton(
-                            label: 'J\'ai payé, vérifier maintenant',
-                            icone: Icons.refresh_rounded,
-                            chargement: _verification,
-                            onPressed: () => _verifier(),
-                          ),
+                          if (_echec)
+                            OrButton(
+                              label: 'Réessayer l\'achat',
+                              icone: Icons.shopping_bag_rounded,
+                              onPressed: () =>
+                                  Navigator.pushReplacementNamed(context, '/boutique'),
+                            )
+                          else
+                            OrButton(
+                              label: 'J\'ai payé, vérifier maintenant',
+                              icone: Icons.refresh_rounded,
+                              chargement: _verification,
+                              onPressed: () => _verifier(),
+                            ),
                           const SizedBox(height: 10),
                           Row(
                             children: <Widget>[

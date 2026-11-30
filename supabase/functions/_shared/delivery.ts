@@ -291,7 +291,7 @@ export function emailBienvenueHtml(params: {
 
     <p style="font-size:14px;line-height:1.7;color:#B9B4D6;margin:0 0 8px 0;">
       Paiement mobile money ou carte via <strong style="color:#F6EBD4;">SasPay</strong> dans 23 pays,
-      ou via <strong style="color:#F6EBD4;">YouCan Pay</strong> (MAD, EUR ou USD selon le pays) partout ailleurs.
+      ou via <strong style="color:#F6EBD4;">YouCan Pay</strong> (MAD au Maroc, USD ailleurs) partout ailleurs.
       Les montants locaux sont
       indicatifs ; le prix facturé est recalculé côté serveur.
       Livraison immédiate par email après le paiement, et liens affichés directement à l'écran.

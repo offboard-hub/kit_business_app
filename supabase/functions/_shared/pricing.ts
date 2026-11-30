@@ -204,11 +204,10 @@ export function montantPaddle(
   };
 }
 
-/** Devise YouCan Pay : MAD au Maroc, EUR en zone euro, USD sinon. */
-export function deviseYoucan(paysCode: string): "MAD" | "EUR" | "USD" {
-  if ((paysCode ?? "").toUpperCase() === "MA") return "MAD";
-  if (deviseLocale(paysCode) === "EUR") return "EUR";
-  return "USD";
+/** Devise YouCan Pay : MAD au Maroc, USD partout ailleurs
+ *  (la devise locale reste indicative). */
+export function deviseYoucan(paysCode: string): "MAD" | "USD" {
+  return (paysCode ?? "").trim().toUpperCase() === "MA" ? "MAD" : "USD";
 }
 
 export interface MontantYoucan {
@@ -228,10 +227,14 @@ export function montantYoucan(
   const devise = deviseYoucan(paysCode);
   const local = deviseLocale(paysCode);
   const reference = prixXofOverride ?? prixReferenceXof(kind, produit);
-  const montant = arrondirPrix(convertirDepuisXof(reference, devise), devise);
+  // Le Studio Live part de 10 USD (comme le frontend), pas de son équivalent XOF.
+  const montant = kind === "studio"
+    ? arrondirPrix((PRIX_STUDIO_USD / taux("USD")) * taux(devise), devise)
+    : arrondirPrix(convertirDepuisXof(reference, devise), devise);
+  const referenceLocale = kind === "studio" ? PRIX_STUDIO_XOF : reference;
   const indicatif = local === devise
     ? null
-    : arrondirPrix(convertirDepuisXof(reference, local), local);
+    : arrondirPrix(convertirDepuisXof(referenceLocale, local), local);
 
   return {
     montant,

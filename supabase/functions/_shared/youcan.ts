@@ -100,8 +100,11 @@ export async function tokeniserYoucan(params: {
     throw new Error(`YouCan Pay a refusé le paiement : ${message}`);
   }
 
-  const token = (donnees.token ?? {}) as Record<string, unknown>;
-  const tokenId = String(token.id ?? "");
+  // Le token peut être une chaîne (ancienne API) ou un objet { id } (v2).
+  const tokenBrut = donnees.token;
+  const tokenId = typeof tokenBrut === "string"
+    ? tokenBrut
+    : String((tokenBrut as Record<string, unknown> | null)?.id ?? "");
   if (!tokenId) throw new Error("YouCan Pay n'a pas renvoyé de token de paiement.");
 
   return {
@@ -113,10 +116,28 @@ export async function tokeniserYoucan(params: {
 export interface TransactionYoucan {
   id: string;
   statut: string;
+  /** Montant dans la devise de la transaction (unités majeures). */
   montant: number | null;
   devise: string | null;
+  /** Montant d'origine (avant conversion par la carte), si fourni. */
+  montantBase: number | null;
+  deviseBase: string | null;
   orderId: string | null;
   sandbox: boolean;
+}
+
+/** Statuts YouCan Pay considérés comme payés. */
+export function transactionYoucanPayee(statut: string): boolean {
+  return ["paid", "succeeded", "success", "completed", "captured"].includes(
+    (statut ?? "").trim().toLowerCase(),
+  );
+}
+
+/** Statuts YouCan Pay d'échec ou d'annulation. */
+export function transactionYoucanEchouee(statut: string): boolean {
+  return ["failed", "declined", "canceled", "cancelled", "expired", "refused"].includes(
+    (statut ?? "").trim().toLowerCase(),
+  );
 }
 
 /** Liste les transactions YouCan Pay et retrouve celle d'une commande. */
@@ -145,17 +166,35 @@ export async function transactionYoucanPourCommande(
   const lignes = Array.isArray(donnees.data)
     ? donnees.data as Array<Record<string, unknown>>
     : [];
-  const ligne = lignes.find((item) => String(item.order_id ?? "") === orderId);
-  if (!ligne) return null;
+  const candidates = lignes.filter((item) => String(item.order_id ?? "") === orderId);
+  if (!candidates.length) return null;
+
+  // Plusieurs transactions possibles (refus puis nouvel essai) : préférer la
+  // transaction payée, sinon un échec, sinon la plus récente.
+  const ligne = candidates.find((item) =>
+    transactionYoucanPayee(String(item.status ?? ""))
+  ) ??
+    candidates.find((item) => transactionYoucanEchouee(String(item.status ?? ""))) ??
+    candidates[0];
 
   const montantObj = (ligne.amount ?? {}) as Record<string, unknown>;
-  const montant = Number(montantObj.amount ?? 0);
+  // L'API v2 renvoie un « money object » en unités majeures (10.00 = 10,00).
+  const montantBrut = Number(montantObj.amount ?? 0);
+  const montant = Number.isFinite(montantBrut) ? montantBrut : null;
+
+  const baseObj = (ligne.base_amount ?? {}) as Record<string, unknown>;
+  const montantBaseBrut = Number(baseObj.amount ?? 0);
+  const montantBase = Number.isFinite(montantBaseBrut) && montantBaseBrut > 0
+    ? montantBaseBrut
+    : null;
 
   return {
     id: String(ligne.id ?? ""),
     statut: String(ligne.status ?? "").toLowerCase(),
-    montant: Number.isFinite(montant) ? montant : null,
+    montant,
     devise: montantObj.currency ? String(montantObj.currency).toUpperCase() : null,
+    montantBase,
+    deviseBase: baseObj.currency ? String(baseObj.currency).toUpperCase() : null,
     orderId: ligne.order_id ? String(ligne.order_id) : null,
     sandbox: false,
   };

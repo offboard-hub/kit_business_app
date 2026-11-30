@@ -9,7 +9,8 @@ import 'models.dart';
 ///
 ///  Prix de référence :
 ///   • Kits métiers : FCFA (XOF), tarifs existants conservés.
-///   • Studio Live  : 10 USD (source de vérité), converti dans la devise locale.
+///   • Studio Live  : 10 USD (source de vérité), SasPay en devise locale,
+///     YouCan Pay en MAD (Maroc) ou USD ailleurs.
 ///
 ///  Le montant réellement facturé est toujours recalculé par le serveur.
 ///  Ici, on affiche : prix local (SasPay) ou prix YouCan Pay + conversion indicative.
@@ -117,12 +118,9 @@ class Prix {
   /// Équivalent XOF de 10 USD au taux de référence (10 / 0,00165).
   static const int studioXof = 6061;
 
-  /// Devise YouCan Pay : MAD au Maroc, EUR en zone euro, USD sinon.
-  static String deviseYoucan(PaysMonde pays) {
-    if (pays.code == 'MA') return 'MAD';
-    if (pays.devise == 'EUR') return 'EUR';
-    return 'USD';
-  }
+  /// Devise YouCan Pay : MAD au Maroc, USD partout ailleurs
+  /// (la devise locale du pays reste affichée à titre indicatif).
+  static String deviseYoucan(PaysMonde pays) => pays.deviseYoucan;
 
   /// Montant d'un kit dans la devise réellement facturée.
   static num montantKit(int prixXof, PaysMonde pays) {
@@ -246,10 +244,6 @@ class Prix {
     final devise = deviseYoucan(pays);
     if (devise == 'MAD') {
       return 'Paiement sécurisé YouCan Pay en dirham (MAD), par carte bancaire. '
-          'Aucune donnée bancaire ne transite par nos serveurs.';
-    }
-    if (devise == 'EUR') {
-      return 'Paiement international sécurisé par carte via YouCan Pay, en euros (EUR). '
           'Aucune donnée bancaire ne transite par nos serveurs.';
     }
     return 'Paiement international sécurisé par carte via YouCan Pay, en USD. '

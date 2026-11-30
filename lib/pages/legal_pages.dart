@@ -68,7 +68,7 @@ e-booklive propose deux univers distincts :
 3. Prix et moyens de paiement
 Les kits sont affichés à partir de 3 000 FCFA (tarif de référence XOF). Le prix est automatiquement converti dans la devise du pays sélectionné :
 • dans les 23 pays couverts par SasPay, le débit est effectué dans la devise locale (XOF, XAF, CDF, GNF, NGN, GHS, SLE, KES, UGX, TZS, RWF, MWK, MZN, ZMW, INR) ;
-• dans les autres pays, YouCan Pay facture en MAD, EUR ou USD ; la conversion locale est affichée à titre indicatif.
+• dans les autres pays, YouCan Pay facture en MAD au Maroc et en USD ailleurs ; la conversion locale est affichée à titre indicatif.
 
 L'abonnement Studio Live est fixé à 10 USD pour 30 jours, converti dans la devise de facturation du pays sélectionné. Il n'est pas renouvelé automatiquement : le client choisit librement de se réabonner à l'expiration.
 
@@ -112,7 +112,7 @@ Hébergement
 Le site est hébergé par Netlify (www.netlify.com). Les fonctions serveur, la base de données et l'authentification sont hébergées par Supabase. Les salles vidéo du Studio Live reposent sur Jitsi Meet (meet.jit.si).
 
 Paiements
-Les paiements sont traités par SasPay (23 pays, devise locale) et YouCan Pay (reste du monde, MAD/EUR/USD). Aucune donnée de carte bancaire n'est stockée sur nos serveurs.
+Les paiements sont traités par SasPay (23 pays, devise locale) et YouCan Pay (reste du monde : MAD au Maroc, USD ailleurs). Aucune donnée de carte bancaire n'est stockée sur nos serveurs.
 
 Intelligence artificielle
 Les contenus des kits, les réponses du chat live et le Livre Guide sont générés par des modèles d'intelligence artificielle (DeepSeek et Gemini). Le client doit vérifier les informations avant utilisation, notamment les prix et mentions réglementaires de son secteur.
@@ -314,7 +314,7 @@ class FAQPage extends StatelessWidget {
           FAQItem(
             question: 'Combien coûte le Studio Live ?',
             reponse:
-                '10 USD pour 30 jours, converti dans la devise de votre pays au moment du paiement. '
+                '10 USD pour 30 jours. Via SasPay, le montant est débité dans la devise locale ; via YouCan Pay, en MAD au Maroc et en USD ailleurs (conversion indicative). '
                 'Sans engagement et sans reconduction automatique. Le Livre Guide Live personnalisé est inclus et offert.',
           ),
           FAQItem(
@@ -322,7 +322,7 @@ class FAQPage extends StatelessWidget {
             reponse:
                 'Tous les pays du monde sont disponibles. 23 pays sont encaissés par SasPay dans leur devise locale '
                 '(XOF, XAF, CDF, GNF, NGN, GHS, SLE, KES, UGX, TZS, RWF, MWK, MZN, ZMW, INR). '
-                'Pour les autres pays, YouCan Pay facture en MAD, EUR ou USD, avec conversion locale indicative.',
+                'Pour les autres pays, YouCan Pay facture en MAD au Maroc et en USD ailleurs, avec conversion locale indicative.',
           ),
           FAQItem(
             question: 'Comment payer depuis mon pays ?',

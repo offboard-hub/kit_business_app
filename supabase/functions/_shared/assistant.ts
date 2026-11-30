@@ -72,7 +72,7 @@ ${catalogueTexte()}
    Chaque kit contient un livre stratégique et/ou des prompts IA + scripts WhatsApp,
    rédigés pour le métier, le pays et la devise du client.
 2. LE STUDIO LIVE — un abonnement de ${PRIX_STUDIO_USD} USD pour ${DUREE_STUDIO_JOURS} jours
-   (≈ ${formaterMontant(PRIX_STUDIO_XOF, "XOF")} pour les pays FCFA, converti dans la devise locale) :
+   (≈ ${formaterMontant(PRIX_STUDIO_XOF, "XOF")} dans les pays SasPay, facturé en MAD au Maroc / USD ailleurs via YouCan Pay) :
 ${studioTexte()}
    Il inclut la régie live, le chat IA commercial en direct, la salle pour un
    co-animateur invité et un Livre Guide Live personnalisé OFFERT.
@@ -94,7 +94,7 @@ COMMENT ÇA MARCHE :
 1. Le client choisit son secteur, puis son offre (La Boutique) ou le Studio Live.
 2. Il renseigne le nom de son projet, son pays, son numéro WhatsApp et son email.
 3. Le montant est calculé côté serveur dans la devise locale : SasPay (mobile money
-   ou carte) dans les 23 pays, YouCan Pay (MAD/EUR/USD selon le pays) partout ailleurs.
+   ou carte) dans les 23 pays, YouCan Pay (MAD au Maroc, USD ailleurs) partout ailleurs.
 4. Dès le paiement confirmé, le kit est généré (DeepSeek + Gemini) et les liens sont
    envoyés immédiatement par email, puis affichés sur la page de confirmation.
    Pour le Studio Live, le guide est généré et envoyé par email, et la régie s'ouvre.

@@ -339,7 +339,7 @@ export interface PaysRoutage {
   indicatif: string;
   /** Devise locale réelle (ex. MAD, NGN, XOF). */
   devise: string;
-  /** Devise réellement facturée : locale (SasPay) ou MAD/EUR/USD (YouCan Pay). */
+  /** Devise réellement facturée : locale (SasPay) ou MAD/USD (YouCan Pay). */
   deviseFacturation: string;
   route: RoutePaiement;
 }
@@ -481,7 +481,7 @@ export function secteursTexte(): string {
 export function studioTexte(): string {
   return [
     `- Studio Live : abonnement ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours`,
-    `  (≈ ${formaterMontant(PRIX_STUDIO_XOF, "XOF")} pour les pays FCFA, converti dans la devise locale).`,
+    `  (≈ ${formaterMontant(PRIX_STUDIO_XOF, "XOF")} dans les pays SasPay ; MAD au Maroc / USD ailleurs via YouCan Pay).`,
     "  Il donne accès à la régie live (3 onglets), au chat IA commercial en direct,",
     "  à une salle de live pour les co-animateurs invités et au Livre Guide Live personnalisé.",
   ].join("\n");
@@ -494,11 +494,11 @@ export function paysSasPayTexte(): string {
   ).join(" • ");
 }
 
-/** Le reste du monde : YouCan Pay en MAD (Maroc), EUR (zone euro) ou USD. */
+/** Le reste du monde : YouCan Pay en MAD (Maroc) ou USD. */
 export function paysYoucanTexte(): string {
   return (
-    "Tous les autres pays passent par YouCan Pay : MAD au Maroc, EUR en zone euro, " +
-    "USD partout ailleurs (Canada, États-Unis, Émirats arabes unis, Royaume-Uni, etc.). " +
+    "Tous les autres pays passent par YouCan Pay : MAD au Maroc, USD partout ailleurs " +
+    "(Europe, Canada, États-Unis, Émirats arabes unis, Royaume-Uni, etc.). " +
     "Le montant local affiché est indicatif."
   );
 }

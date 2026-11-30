@@ -64,6 +64,10 @@ export async function demanderJson<T>(
         `book-ai : tentative ${tentative + 1} échouée (${utiliserGemini ? "Gemini" : "DeepSeek"})`,
         erreur instanceof Error ? erreur.message : erreur,
       );
+      // Backoff avant de réessayer (surcharge fournisseur / rate limit).
+      await new Promise<void>((resolve) =>
+        setTimeout(resolve, tentative === 0 ? 1200 : 3000)
+      );
     }
   }
 

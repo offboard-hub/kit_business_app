@@ -221,7 +221,7 @@ le **Studio Live** (10 USD / 30 jours). Le routage du paiement est automatique :
   SL, KE, UG, TZ, RW, MW, MZ, ZM, IN) → `saspay-checkout`, montant dans la
   devise locale.
 - **Tous les autres pays** → `create-youcan-checkout`, facturation en **MAD**
-  (Maroc), **EUR** (zone euro) ou **USD** ailleurs, conversion locale indicative.
+  (Maroc), **USD** partout ailleurs, conversion locale indicative.
 - **Paddle** : intégration conservée mais **désactivée** tant que le compte
   Paddle n'est pas validé (phase 2, voir 4 bis.3/4 bis.4).
 
@@ -238,6 +238,10 @@ l'ancien libellé `prompt` → `prompts` (achat des prompts seuls).
 `supabase/migrations/20260101001700_mode_live_boutique.sql` : table
 `boutique_mode_live`, RPC publique `boutique_live_etat()` et provider `admin`
 pour les achats de démonstration.
+
+`supabase/migrations/20260101001800_book_orders_fiabilite.sql` : colonnes
+`attempts`, `locked_at`, `delivered_email`, `email_error` pour la reprise
+contrôlée de la génération (max 5 tentatives) et l'email de livraison unique.
 
 ```bash
 supabase db push
@@ -311,11 +315,11 @@ Dans **YouCan Pay → Webhooks**, créez une destination :
 https://<project-ref>.supabase.co/functions/v1/youcanpay-webhook
 ```
 
-Événements : `transaction.paid`, `transaction.failed`, `transaction.canceled`,
-`transaction.declined`. La signature est vérifiée en **HMAC-SHA256** de la clé
-privée (`YOUCAN_SECRET_KEY`), dans l'en-tête `X-YOUCANPAY-SIGNATURE` : sans
-signature valide, la fonction répond `401`. Aucun secret supplémentaire à
-définir.
+Événements : `transaction.paid`, `transaction.failed` (et `transaction.refunded`
+si vous souhaitez tracer les remboursements). La signature est vérifiée en
+**HMAC-SHA256** de la clé privée (`YOUCAN_SECRET_KEY`), dans l'en-tête
+`X-YOUCANPAY-SIGNATURE` : sans signature valide, la fonction répond `401`.
+Aucun secret supplémentaire à définir.
 
 ### 4 bis.5 Webhook SasPay (inchangé, étendu au Studio)
 

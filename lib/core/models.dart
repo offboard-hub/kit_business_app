@@ -216,6 +216,7 @@ class ResultatCommande {
     required this.statut,
     required this.liens,
     required this.livraison,
+    this.failed = false,
     this.message,
     this.avertissements = const [],
     this.nomProjet,
@@ -232,6 +233,7 @@ class ResultatCommande {
 
   final String orderId;
   final bool paid;
+  final bool failed;
   final String statut;
   final LiensKit liens;
   final EtatLivraison livraison;
@@ -267,6 +269,7 @@ class ResultatCommande {
     return ResultatCommande(
       orderId: '${json['order_id'] ?? commande['id'] ?? ''}',
       paid: json['paid'] == true,
+      failed: json['failed'] == true,
       statut: '${json['statut'] ?? commande['statut'] ?? ''}',
       liens: LiensKit.fromJson(json['liens']),
       livraison: EtatLivraison.fromJson(json['livraison']),

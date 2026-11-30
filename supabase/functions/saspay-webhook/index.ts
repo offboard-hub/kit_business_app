@@ -131,15 +131,44 @@ serve(async (req) => {
       return json({ received: true, ignored: "commande introuvable" });
     }
 
-    if (evenement === "transaction.failed" || evenement === "transaction.cancelled") {
-      if (commande.statut === "EN_ATTENTE") {
-        await admin.from("orders").update({ statut: "ECHEC" }).eq("id", commande.id);
+    if (evenement !== "transaction.success") {
+      // Échec ou annulation : ne jamais écraser un paiement déjà réussi.
+      if (evenement === "transaction.failed" || evenement === "transaction.cancelled") {
+        await admin
+          .from("orders")
+          .update({ statut: "ECHEC" })
+          .eq("id", commande.id)
+          .in("statut", ["EN_ATTENTE"]);
+        const bookEchec = await chargerBookOrderParOrder(commande.id);
+        if (bookEchec) {
+          await admin
+            .from("book_orders")
+            .update({ statut: "ECHEC" })
+            .eq("id", bookEchec.id)
+            .in("statut", ["EN_ATTENTE"]);
+        }
       }
-      return json({ received: true, statut: "ECHEC", order_id: commande.id });
+      return json({ received: true, ignored: evenement });
     }
 
-    if (evenement !== "transaction.success") {
-      return json({ received: true, ignored: evenement });
+    // Contrôle du montant/devise quand le webhook les fournit (anti-sous-paiement).
+    const montantRecu = Number(
+      String(data.amount ?? data.montant ?? data.total ?? "").replace(",", "."),
+    );
+    if (Number.isFinite(montantRecu) && montantRecu > 0) {
+      const attendu = Number(commande.montant_local ?? commande.montant_fcfa ?? 0);
+      const deviseAttendue = String(commande.devise_locale ?? commande.devise ?? "").toUpperCase();
+      const deviseRecue = String(data.currency ?? data.devise ?? "").toUpperCase();
+      const entiere = DEVISES_ENTIERES.has(deviseAttendue);
+      const tolerance = entiere ? 1 : 0.02;
+      if (deviseRecue && attendu > 0 && deviseRecue !== deviseAttendue) {
+        console.error("Webhook SasPay : devise incohérente", { deviseRecue, deviseAttendue });
+        return erreur("Devise SasPay incohérente avec la commande.", 400);
+      }
+      if (attendu > 0 && montantRecu + tolerance < attendu) {
+        console.error("Webhook SasPay : montant insuffisant", { montantRecu, attendu });
+        return erreur("Montant SasPay insuffisant pour cette commande.", 400);
+      }
     }
 
     const paymentId = (data.payment_id ?? data.id ?? data.transaction_id) as string | undefined;
@@ -172,7 +201,11 @@ serve(async (req) => {
     // continue en tâche de fond.
     const bookOrder = await chargerBookOrderParOrder(commande.id);
     if (bookOrder) {
-      await admin.from("book_orders").update({ statut: "PAYE" }).eq("id", bookOrder.id);
+      await admin
+        .from("book_orders")
+        .update({ statut: "PAYE" })
+        .eq("id", bookOrder.id)
+        .in("statut", ["EN_ATTENTE", "ECHEC"]);
       enArrierePlan(livrerBookOrder(commande.id));
       return json({ received: true, order_id: commande.id, book_order_id: bookOrder.id, statut: "EN_COURS" }, 202);
     }

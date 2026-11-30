@@ -28,7 +28,7 @@ class _GuidePageState extends State<GuidePage> {
       points: <String>[
         'Choisissez votre secteur parmi les 7 métiers, ou « Autre métier » et décrivez votre activité.',
         'Sélectionnez votre kit : Prompts IA, Livre Stratégique ou Pack Complet.',
-        'Choisissez votre pays : le prix s\'affiche dans votre devise locale (SasPay) ou en MAD/EUR/USD (YouCan Pay).',
+        'Choisissez votre pays : le prix s\'affiche dans votre devise locale (SasPay) ou en MAD au Maroc / USD ailleurs (YouCan Pay).',
         'Renseignez le nom de votre projet, votre WhatsApp et votre email.',
         'Payez en mobile money ou par carte : le kit est généré et envoyé immédiatement par email.',
       ],
@@ -45,7 +45,7 @@ class _GuidePageState extends State<GuidePage> {
       icone: Icons.sensors_rounded,
       couleur: Color(0xFF34D399),
       points: <String>[
-        'Abonnez-vous pour 10 \$ / 30 jours, converti dans votre devise.',
+        'Abonnez-vous pour 10 \$ / 30 jours (SasPay en devise locale, ou YouCan Pay en MAD au Maroc / USD ailleurs).',
         'Choisissez vos plateformes : salle e-booklive, TikTok Live, YouTube Live, Instagram Live.',
         'Format : animez seul ou invitez un co-animateur avec un lien unique.',
         'Mode visuel : caméra produits (mode, accessoires) ou partage d\'écran (formation, logiciel).',
@@ -324,12 +324,12 @@ class _GuidePageState extends State<GuidePage> {
       (
         'Comment les prix sont-ils convertis ?',
         'Vous choisissez votre pays. Dans les 23 pays SasPay, le prix est calculé dans votre devise '
-            'locale et débité en local. Ailleurs, YouCan Pay facture en MAD, EUR ou USD, la conversion locale '
+            'locale et débité en local. Ailleurs, YouCan Pay facture en MAD au Maroc et en USD ailleurs, la conversion locale '
             'est affichée à titre indicatif.',
       ),
       (
         'Le Studio Live est-il vraiment à 10 \$ ?',
-        'Oui : 10 USD pour 30 jours, converti dans votre devise au moment du paiement. Aucun frais '
+        'Oui : 10 USD pour 30 jours. Via SasPay, il est débité dans la devise locale ; via YouCan Pay, en MAD au Maroc et en USD ailleurs (conversion indicative). Aucun frais '
             'caché, aucun engagement.',
       ),
       (
@@ -592,7 +592,7 @@ class _Illustration extends StatelessWidget {
         const SizedBox(height: 10),
         _lignePrix('Pack Complet', '7 000 FCFA', K.or),
         const SizedBox(height: 6),
-        _lignePrix('En EUR (YouCan Pay)', '10,67 €', K.emeraude),
+        _lignePrix('En USD (YouCan Pay)', '11,55 \$', K.emeraude),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -607,7 +607,7 @@ class _Illustration extends StatelessWidget {
               SizedBox(width: 6),
               Text('🇲🇦 Maroc · MAD', style: TextStyle(color: K.text, fontSize: 10)),
               Spacer(),
-              Text('≈ 115 MAD', style: TextStyle(color: K.faint, fontSize: 9)),
+              Text('114,80 DH', style: TextStyle(color: K.faint, fontSize: 9)),
             ],
           ),
         ),

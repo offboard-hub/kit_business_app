@@ -3,7 +3,43 @@
 //  Tous les modèles sont configurables par secret, avec des valeurs par défaut.
 // ============================================================================
 
+export {};
+
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+const ATTENTES_RETRY_MS = [800, 2000];
+
+/**
+ * Appel réseau IA avec réessai automatique sur 429/5xx et erreurs réseau.
+ * Indispensable quand plusieurs générations tournent en parallèle.
+ */
+async function fetchIA(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number,
+  libelle: string,
+): Promise<Response> {
+  let derniereErreur: unknown = null;
+  for (let tentative = 0; tentative < 3; tentative++) {
+    try {
+      const reponse = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+      if ((reponse.status === 429 || reponse.status >= 500) && tentative < 2) {
+        await new Promise<void>((resolve) => setTimeout(resolve, ATTENTES_RETRY_MS[tentative]));
+        continue;
+      }
+      return reponse;
+    } catch (erreur) {
+      derniereErreur = erreur;
+      if (tentative < 2) {
+        await new Promise<void>((resolve) => setTimeout(resolve, ATTENTES_RETRY_MS[tentative]));
+      }
+    }
+  }
+  throw new Error(
+    `${libelle} injoignable : ${
+      derniereErreur instanceof Error ? derniereErreur.message : String(derniereErreur)
+    }`,
+  );
+}
 
 export interface OptionsIA {
   json?: boolean;
@@ -23,7 +59,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
   if (options.systeme) messages.push({ role: "system", content: options.systeme });
   messages.push({ role: "user", content: prompt });
 
-  const reponse = await fetch(DEEPSEEK_URL, {
+  const reponse = await fetchIA(DEEPSEEK_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
     body: JSON.stringify({
@@ -33,8 +69,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
       messages,
       ...(options.json ? { response_format: { type: "json_object" } } : {}),
     }),
-    signal: AbortSignal.timeout(options.timeoutMs ?? 150_000),
-  });
+  }, options.timeoutMs ?? 150_000, "DeepSeek");
 
   if (!reponse.ok) {
     const detail = await reponse.text();
@@ -53,7 +88,7 @@ export async function appelGemini(prompt: string, options: OptionsIA = {}): Prom
   if (!cle) throw new Error("GEMINI_API_KEY n'est pas configurée.");
   const modele = Deno.env.get("GEMINI_MODEL") ?? "gemini-2.5-flash";
 
-  const reponse = await fetch(
+  const reponse = await fetchIA(
     `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${cle}`,
     {
       method: "POST",
@@ -66,8 +101,9 @@ export async function appelGemini(prompt: string, options: OptionsIA = {}): Prom
           ...(options.json ? { responseMimeType: "application/json" } : {}),
         },
       }),
-      signal: AbortSignal.timeout(options.timeoutMs ?? 180_000),
     },
+    options.timeoutMs ?? 180_000,
+    "Gemini",
   );
 
   if (!reponse.ok) {

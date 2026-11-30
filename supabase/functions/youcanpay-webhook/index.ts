@@ -10,6 +10,7 @@ import { adminClient } from "../_shared/supabase.ts";
 import { chargerCommande, livrerCommande } from "../_shared/fulfillment.ts";
 import { chargerBookOrderParOrder, livrerBookOrder } from "../_shared/book-delivery.ts";
 import { clePriveeYoucan, environnementYoucan } from "../_shared/youcan.ts";
+import { DEVISES_ENTIERES } from "../_shared/countries.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENEMENTS_PAYES = new Set(["transaction.paid"]);
@@ -81,36 +82,88 @@ serve(async (req) => {
     }
 
     if (echec) {
-      await admin.from("orders").update({ statut: "ECHEC" }).eq("id", orderId);
+      // Ne jamais écraser un paiement déjà réussi ou une livraison en cours.
+      await admin
+        .from("orders")
+        .update({ statut: "ECHEC" })
+        .eq("id", orderId)
+        .in("statut", ["EN_ATTENTE"]);
+      const bookEchec = await chargerBookOrderParOrder(orderId);
+      if (bookEchec) {
+        await admin
+          .from("book_orders")
+          .update({ statut: "ECHEC" })
+          .eq("id", bookEchec.id)
+          .in("statut", ["EN_ATTENTE"]);
+      }
       return json({ received: true, statut: "ECHEC" });
     }
 
+    // Montant d'origine (avant conversion carte) si fourni par YouCan.
+    const baseAmount = Number(
+      transaction.base_amount ?? transaction.baseAmount ?? NaN,
+    );
+    const baseDevise = String(
+      transaction.base_currency ?? transaction.baseCurrency ?? "",
+    ).toUpperCase();
     const montantCentimes = Number(transaction.amount);
     const devise = String(transaction.currency ?? "").toUpperCase();
-    const montant = Number.isFinite(montantCentimes) ? montantCentimes / 100 : null;
+    const attendu = Number(commande.montant_local ?? 0);
+    const deviseAttendue = String(commande.devise_locale ?? "").toUpperCase();
 
-    if (montant === null || Math.abs(montant - Number(commande.montant_local ?? 0)) > 0.01) {
-      console.error("youcanpay-webhook : montant incohérent", {
-        order: orderId,
-        attendu: commande.montant_local,
-        recu: montant,
-        devise,
-      });
-      return erreur("Montant YouCan Pay incohérent avec la commande.", 400);
+    let montantOrigine: number | null = null;
+    let deviseOrigine = "";
+    if (Number.isFinite(baseAmount) && baseAmount > 0 && baseDevise) {
+      // Certaines intégrations renvoient base_amount en unités majeures, d'autres
+      // en centimes : on retient la valeur cohérente avec le montant attendu.
+      montantOrigine = Math.abs(baseAmount - attendu) <= Math.abs(baseAmount / 100 - attendu)
+        ? baseAmount
+        : baseAmount / 100;
+      deviseOrigine = baseDevise;
+    } else if (Number.isFinite(montantCentimes) && devise) {
+      montantOrigine = montantCentimes / 100;
+      deviseOrigine = devise;
     }
-    if (commande.devise_locale && devise && commande.devise_locale.toUpperCase() !== devise) {
-      return erreur("Devise YouCan Pay incohérente avec la commande.", 400);
+
+    if (
+      montantOrigine !== null && deviseOrigine && deviseOrigine === deviseAttendue &&
+      attendu > 0
+    ) {
+      const entiere = DEVISES_ENTIERES.has(deviseAttendue);
+      const tolerance = entiere ? 1 : 0.02;
+      if (montantOrigine + tolerance < attendu) {
+        console.error("youcanpay-webhook : montant incohérent", {
+          order: orderId,
+          attendu,
+          recu: montantOrigine,
+          devise: deviseOrigine,
+        });
+        return erreur("Montant YouCan Pay incohérent avec la commande.", 400);
+      }
+    } else if (devise && deviseAttendue && devise !== deviseAttendue) {
+      // Paiement converti (ex. carte marocaine sur un prix USD) : on accepte,
+      // mais on ne remplace pas le montant d'origine de la commande.
+      console.warn("youcanpay-webhook : devise convertie acceptée", {
+        order: orderId,
+        devise,
+        deviseAttendue,
+      });
     }
 
     const transactionId = String(transaction.id ?? "");
+    const montantStocke = montantOrigine !== null && deviseOrigine === deviseAttendue
+      ? montantOrigine
+      : null;
     const { error } = await admin
       .from("orders")
       .update({
         statut: "PAYE",
         paid_at: new Date().toISOString(),
         youcan_transaction_id: transactionId || null,
-        ...(montant !== null ? { montant_local: montant } : {}),
-        ...(devise ? { devise_locale: devise } : {}),
+        ...(montantStocke !== null ? { montant_local: montantStocke } : {}),
+        ...(deviseOrigine && deviseOrigine === deviseAttendue
+          ? { devise_locale: deviseOrigine }
+          : {}),
       })
       .eq("id", orderId)
       .in("statut", ["EN_ATTENTE", "ECHEC"]);
@@ -118,7 +171,11 @@ serve(async (req) => {
 
     const bookOrder = await chargerBookOrderParOrder(orderId);
     if (bookOrder) {
-      await admin.from("book_orders").update({ statut: "PAYE" }).eq("id", bookOrder.id);
+      await admin
+        .from("book_orders")
+        .update({ statut: "PAYE" })
+        .eq("id", bookOrder.id)
+        .in("statut", ["EN_ATTENTE", "ECHEC"]);
       const runtime = (globalThis as {
         EdgeRuntime?: { waitUntil: (promesse: Promise<unknown>) => void };
       }).EdgeRuntime;

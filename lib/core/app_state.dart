@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import 'countries.dart';
+import 'detection_pays.dart';
 import 'pricing.dart';
 import 'stockage_pays.dart';
 import '../services/api.dart';
@@ -25,13 +26,21 @@ class CountryStore {
 
   static bool _initialise = false;
 
-  /// Restaure le pays choisi lors de la dernière visite.
+  /// Restaure le pays choisi lors de la dernière visite. À défaut, détecte
+  /// automatiquement le pays du visiteur (locale du navigateur) et enregistre
+  /// sa devise ; repli sur le Maroc si la détection échoue.
   static Future<void> initialiser() async {
     if (_initialise) return;
     _initialise = true;
     final code = await StockagePays.lire();
     if (code != null && code.isNotEmpty) {
       pays.value = paysParCode(code);
+      return;
+    }
+    final detecte = detecterCodePays();
+    if (detecte != null && detecte.isNotEmpty) {
+      pays.value = paysParCode(detecte);
+      unawaited(StockagePays.ecrire(pays.value.code));
     }
   }
 

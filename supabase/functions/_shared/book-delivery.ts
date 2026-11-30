@@ -66,6 +66,11 @@ export interface BookOrder {
   cas: "lancement" | "activite_existante";
   probleme: string | null;
   statut: string;
+  attempts?: number;
+  locked_at?: string | null;
+  delivered_email?: boolean;
+  email_error?: string | null;
+  updated_at?: string;
 }
 
 export async function chargerBookOrderParOrder(orderId: string): Promise<BookOrder | null> {
@@ -377,16 +382,35 @@ async function produireLivreV2(
   const profil = await nettoyerProfilBook(contexteV2);
   const pages: PageBook[] = [];
 
-  for (const bloc of BLOCS_PAGES) {
-    const pagesBloc = await genererPagesBloc(profil, contexteV2, bloc);
-    pages.push(...pagesBloc);
-    for (const page of pagesBloc) {
-      await admin.from("book_chapters").upsert({
-        book_product_id: produitId,
-        numero: page.numero,
-        payload: page,
-      }, { onConflict: "book_product_id,numero" });
+  // Deux blocs en parallèle : le temps total reste sous la limite des Edge
+  // Functions, sans saturer les modèles (retry/backoff en cas de 429).
+  const resultats = await mapLimite(BLOCS_PAGES, 2, async (bloc) => {
+    try {
+      const pagesBloc = await genererPagesBloc(profil, contexteV2, bloc);
+      for (const page of pagesBloc) {
+        await admin.from("book_chapters").upsert({
+          book_product_id: produitId,
+          numero: page.numero,
+          payload: page,
+        }, { onConflict: "book_product_id,numero" });
+      }
+      return pagesBloc;
+    } catch (erreur) {
+      // Un bloc en échec ne doit pas annuler les autres : la reprise
+      // régénérera les pages manquantes plus tard.
+      console.warn(
+        `book-delivery : bloc de pages ${bloc.bloc} en échec`,
+        erreur instanceof Error ? erreur.message : erreur,
+      );
+      return [] as PageBook[];
     }
+  });
+  for (const pagesBloc of resultats) pages.push(...pagesBloc);
+
+  if (pages.length < 6) {
+    throw new Error(
+      `Génération du livre insuffisante (${pages.length} pages). Réessayez dans un instant.`,
+    );
   }
 
   const triees = pages.sort((a, b) => a.numero - b.numero).slice(0, 22);
@@ -533,16 +557,63 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
   if (!bo) throw new Error("Commande livre introuvable.");
   if (bo.statut === "LIVRE") return;
 
+  // Verrou atomique : un seul worker génère à la fois. Reprise possible après
+  // un échec (`ERREUR`) ou après 10 min si un worker a été interrompu, avec
+  // un maximum de 5 tentatives pour éviter les boucles infinies.
+  const { data: etatActuel } = await admin
+    .from("book_orders")
+    .select("statut, updated_at, attempts")
+    .eq("id", bo.id)
+    .maybeSingle();
+  if (!etatActuel) throw new Error("Commande livre introuvable.");
+  if (etatActuel.statut === "LIVRE") return;
+
+  const tentatives = Number(etatActuel.attempts ?? 0);
+  if (tentatives >= 5) {
+    await admin
+      .from("book_orders")
+      .update({ statut: "ERREUR" })
+      .eq("id", bo.id)
+      .not("statut", "eq", "LIVRE");
+    console.error("book-delivery : nombre maximal de tentatives atteint", {
+      book_order: bo.id,
+      attempts: tentatives,
+    });
+    return;
+  }
+
+  if (etatActuel.statut === "EN_COURS") {
+    const age = Date.now() - new Date(String(etatActuel.updated_at)).getTime();
+    if (Number.isFinite(age) && age < 10 * 60 * 1000) {
+      console.log("book-delivery : génération déjà en cours", { book_order: bo.id });
+      return;
+    }
+    console.warn("book-delivery : reprise d'un verrou expiré", { book_order: bo.id, age });
+  }
+
+  const { data: verrou } = await admin
+    .from("book_orders")
+    .update({
+      statut: "EN_COURS",
+      paid_at: new Date().toISOString(),
+      attempts: tentatives + 1,
+      locked_at: new Date().toISOString(),
+    })
+    .eq("id", bo.id)
+    .eq("updated_at", String(etatActuel.updated_at))
+    .select("id")
+    .maybeSingle();
+  if (!verrou) {
+    // Un autre worker a pris le verrou entre-temps.
+    console.log("book-delivery : verrou déjà pris", { book_order: bo.id });
+    return;
+  }
+
   const { data: paiement } = await admin
     .from("orders")
     .select("numero_commande, provider, montant_local, devise_locale, montant_fcfa")
     .eq("id", bo.order_id)
     .maybeSingle();
-
-  await admin.from("book_orders").update({
-    statut: "EN_COURS",
-    paid_at: new Date().toISOString(),
-  }).eq("id", bo.id);
 
   const sources = await sourcesPour(bo.pays_code, bo.metier_code);
   const contexte = contexteDepuis(bo, sources);
@@ -550,7 +621,23 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
   const produits: Array<{ type: TypeBook; libelle: string }> = [];
   let erreurGlobale: string | null = null;
 
-  for (const type of types) {
+  // Reprise : on ne régénère pas les produits déjà prêts.
+  const { data: existants } = await admin
+    .from("book_products")
+    .select("type, statut")
+    .eq("book_order_id", bo.id);
+  const dejaPrets = new Set(
+    (existants ?? [])
+      .filter((produit: Record<string, unknown>) => produit.statut === "PRET")
+      .map((produit: Record<string, unknown>) => String(produit.type)),
+  );
+
+  const traiterProduit = async (type: TypeBook): Promise<void> => {
+    if (dejaPrets.has(type)) {
+      produits.push({ type, libelle: libelleProduit(type) });
+      return;
+    }
+
     const { data: produit, error } = await admin.from("book_products").upsert({
       book_order_id: bo.id,
       type,
@@ -559,7 +646,7 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
     }, { onConflict: "book_order_id,type" }).select("id").single();
     if (error || !produit) {
       erreurGlobale = `Création du produit ${type} impossible.`;
-      continue;
+      return;
     }
 
     try {
@@ -576,7 +663,11 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
         error_message: message.slice(0, 1000),
       }).eq("id", produit.id);
     }
-  }
+  };
+
+  // Le livre et les prompts sont indépendants : on les génère en parallèle pour
+  // tenir dans la limite de temps des Edge Functions, même en cas de charge.
+  await Promise.all(types.map(traiterProduit));
 
   if (produits.length === 0) {
     await admin.from("book_orders").update({
@@ -586,10 +677,44 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
     throw new Error(erreurGlobale ?? "Aucun produit généré.");
   }
 
+  const complet = produits.length === types.length;
+  const dernierEssai = tentatives + 1 >= 5;
+
   await admin.from("book_orders").update({
-    statut: produits.length === types.length ? "LIVRE" : "ERREUR",
+    statut: complet ? "LIVRE" : "ERREUR",
     delivered_at: new Date().toISOString(),
+    locked_at: null,
   }).eq("id", bo.id);
+
+  if (complet) {
+    await admin.from("orders").update({
+      statut: "LIVRE",
+      delivered_at: new Date().toISOString(),
+    }).eq("id", bo.order_id).in("statut", ["PAYE", "EN_COURS"]);
+  }
+
+  // Email : un seul envoi par commande. En cas d'échec partiel, on attend la
+  // reprise ; le dernier essai envoie quand même ce qui est prêt.
+  if (!complet && !dernierEssai) {
+    console.warn("book-delivery : livraison partielle, email reporté à la reprise", {
+      book_order: bo.id,
+      produits: produits.map((p) => p.type),
+    });
+    if (erreurGlobale) console.warn("book-delivery : erreur partielle", erreurGlobale);
+    return;
+  }
+
+  const { data: emailClaim } = await admin
+    .from("book_orders")
+    .update({ delivered_email: true, email_error: null })
+    .eq("id", bo.id)
+    .eq("delivered_email", false)
+    .select("id")
+    .maybeSingle();
+  if (!emailClaim) {
+    console.log("book-delivery : email déjà envoyé", { book_order: bo.id });
+    return;
+  }
 
   const html = emailBookHtml({
     prenom: bo.prenom,
@@ -631,6 +756,10 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
       email: bo.email,
       error: envoi.error,
     });
+    await admin.from("book_orders").update({
+      delivered_email: false,
+      email_error: String(envoi.error ?? "envoi impossible").slice(0, 500),
+    }).eq("id", bo.id);
   }
 
   if (erreurGlobale) {

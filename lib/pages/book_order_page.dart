@@ -24,20 +24,40 @@ class _BookOrderPageState extends State<BookOrderPage> {
   String? _erreur;
   bool _chargement = true;
   Timer? _minuteur;
+  DateTime? _derniereVerification;
 
   @override
   void initState() {
     super.initState();
     // Une fois la commande ouverte, on ne redirige plus automatiquement ici.
     DerniereCommande.effacer();
+    _verifierPaiement();
     _charger();
-    _minuteur = Timer.periodic(const Duration(seconds: 5), (_) => _charger(silencieux: true));
+    _minuteur = Timer.periodic(const Duration(seconds: 5), (_) async {
+      await _verifierPaiement();
+      await _charger(silencieux: true);
+    });
   }
 
   @override
   void dispose() {
     _minuteur?.cancel();
     super.dispose();
+  }
+
+  /// Déclenche la vérification active du paiement (surtout utile si le webhook
+  /// YouCan/SasPay arrive en retard). Throttle à 10 s.
+  Future<void> _verifierPaiement() async {
+    final maintenant = DateTime.now();
+    final derniere = _derniereVerification;
+    if (derniere != null && maintenant.difference(derniere).inSeconds < 10) return;
+    _derniereVerification = maintenant;
+    try {
+      await ApiService.verifierPaiement(orderId: widget.orderId);
+    } catch (_) {
+      // Le statut de la commande reste la source d'affichage.
+    }
+    if (mounted) setState(() {});
   }
 
   Future<void> _charger({bool silencieux = false}) async {
@@ -60,6 +80,16 @@ class _BookOrderPageState extends State<BookOrderPage> {
         _erreur = erreur is ApiException ? erreur.message : 'Impossible de charger la commande.';
       });
     }
+  }
+
+  Future<void> _relancer() async {
+    setState(() => _chargement = true);
+    try {
+      await ApiService.verifierPaiement(orderId: widget.orderId);
+    } catch (_) {
+      // La vérification serveur répond même en cas de génération en échec.
+    }
+    await _charger();
   }
 
   String _libelle(String type) {
@@ -96,6 +126,10 @@ class _BookOrderPageState extends State<BookOrderPage> {
     final produits = (statut?['produits'] as List<dynamic>? ?? const <dynamic>[]);
     final livre = statut?['statut'] == 'LIVRE';
     final enCours = statut?['statut'] == 'EN_COURS' || statut?['statut'] == 'PAYE';
+    final echecPaiement =
+        statut?['failed'] == true || statut?['paiement_statut'] == 'ECHEC';
+    final erreurGeneration = statut?['statut'] == 'ERREUR' && !echecPaiement;
+    final enErreur = erreurGeneration || echecPaiement;
 
     return Scaffold(
       body: PatternBackground(
@@ -113,9 +147,15 @@ class _BookOrderPageState extends State<BookOrderPage> {
                       child: Column(
                         children: <Widget>[
                           Icon(
-                            livre ? Icons.check_circle_rounded : Icons.hourglass_top_rounded,
+                            livre
+                                ? Icons.check_circle_rounded
+                                : (enErreur
+                                    ? Icons.error_outline_rounded
+                                    : Icons.hourglass_top_rounded),
                             size: 56,
-                            color: livre ? K.success : K.gold,
+                            color: livre
+                                ? K.success
+                                : (enErreur ? K.danger : K.gold),
                           ),
                           const SizedBox(height: 14),
                           Text(
@@ -143,11 +183,61 @@ class _BookOrderPageState extends State<BookOrderPage> {
                           Text(
                             livre
                                 ? 'Téléchargez chaque produit ci-dessous. Les mêmes liens vous ont été envoyés par email.'
-                                : 'La génération du livre et des prompts peut prendre quelques minutes. Cette page se met à jour automatiquement.',
+                                : (echecPaiement
+                                    ? 'Le paiement n\'a pas été confirmé. Aucun montant ne sera débité si le paiement a échoué.'
+                                    : (erreurGeneration
+                                        ? 'La génération a échoué après un incident technique. Vos produits sont relancés automatiquement ; vous pouvez aussi relancer maintenant.'
+                                        : 'La génération du livre et des prompts peut prendre quelques minutes. Cette page se met à jour automatiquement.')),
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: K.mist, fontSize: 13, height: 1.55),
                           ),
                           const SizedBox(height: 22),
+                          if (echecPaiement)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 18),
+                              child: GlassCard(
+                                child: Column(
+                                  children: <Widget>[
+                                    const Text(
+                                      'Le paiement a échoué ou a été annulé. Vous pouvez relancer l\'achat.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: K.danger, fontSize: 12, height: 1.5),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    OrButton(
+                                      label: 'Retour à la boutique',
+                                      icone: Icons.shopping_bag_rounded,
+                                      hauteur: 44,
+                                      onPressed: () =>
+                                          Navigator.pushNamed(context, '/boutique'),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else if (erreurGeneration)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 18),
+                              child: GlassCard(
+                                child: Column(
+                                  children: <Widget>[
+                                    const Text(
+                                      'La génération sera retentée automatiquement (5 tentatives maximum). '
+                                      'Vous pouvez aussi la relancer manuellement.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(color: K.mist, fontSize: 12, height: 1.5),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    OrButton(
+                                      label: 'Relancer la génération',
+                                      icone: Icons.refresh_rounded,
+                                      hauteur: 44,
+                                      onPressed: _relancer,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                           if (_chargement)
                             const Padding(
                               padding: EdgeInsets.all(30),

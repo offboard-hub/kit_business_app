@@ -43,10 +43,10 @@ void main() {
       expect(paysParCode('MA').libelleRoute, 'YouCan Pay · MAD');
     });
 
-    test('le reste du monde passe par YouCan Pay (MAD, EUR ou USD)', () {
+    test('le reste du monde passe par YouCan Pay (MAD au Maroc, USD ailleurs)', () {
       expect(paysParCode('MA').viaSasPay, isFalse);
       expect(paysParCode('MA').deviseYoucan, 'MAD');
-      expect(paysParCode('FR').deviseYoucan, 'EUR');
+      expect(paysParCode('FR').deviseYoucan, 'USD');
       expect(paysParCode('US').deviseYoucan, 'USD');
       expect(paysParCode('AE').deviseYoucan, 'USD');
       // Paddle (phase 2, après validation) facture en USD.
@@ -84,11 +84,12 @@ void main() {
       expect(devis.indicatif, isNull);
     });
 
-    test('YouCan Pay : MAD au Maroc, EUR en zone euro, USD ailleurs', () {
+    test('YouCan Pay : MAD au Maroc, USD ailleurs + conversion locale indicative', () {
       final fr = Prix.devisKit(9000, paysParCode('FR'));
-      expect(fr.devise, 'EUR');
-      expect(fr.montant, 13.72);
-      expect(fr.principal, '13,72 €');
+      expect(fr.devise, 'USD');
+      expect(fr.montant, 14.85);
+      expect(fr.principal, '14,85 \$');
+      expect(fr.indicatif, '≈ 13,72 €');
       expect(fr.fournisseur.name, 'youcan');
 
       final ma = Prix.devisKit(9000, paysParCode('MA'));
@@ -101,6 +102,7 @@ void main() {
       final us = Prix.devisKit(9000, paysParCode('US'));
       expect(us.devise, 'USD');
       expect(us.montant, 14.85);
+      expect(us.indicatif, isNull);
     });
 
     test('Studio Live = 10 USD / 99,39 MAD converti automatiquement', () {
@@ -110,9 +112,10 @@ void main() {
       expect(Prix.montantStudio(paysParCode('NG')), 15500);
 
       final fr = Prix.devisStudio(paysParCode('FR'));
-      expect(fr.devise, 'EUR');
-      expect(fr.montant, 9.24);
-      expect(fr.principal, '9,24 €');
+      expect(fr.devise, 'USD');
+      expect(fr.montant, 10);
+      expect(fr.principal, '10,00 \$');
+      expect(fr.indicatif, '≈ 9,24 €');
 
       final ma = Prix.devisStudio(paysParCode('MA'));
       expect(ma.devise, 'MAD');

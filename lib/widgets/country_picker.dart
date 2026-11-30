@@ -111,7 +111,9 @@ class RoutePaiementBandeau extends StatelessWidget {
     final couleur = sas ? K.or : K.emeraude;
     final texte = sas
         ? 'SasPay · débité en ${pays.devise} (mobile money ou carte)'
-        : 'YouCan Pay · facturé en ${pays.deviseYoucan}, TVA gérée (≈ ${pays.devise} en local)';
+        : (pays.deviseYoucan == pays.devise
+            ? 'YouCan Pay · facturé en ${pays.deviseYoucan} (carte bancaire)'
+            : 'YouCan Pay · facturé en ${pays.deviseYoucan}, TVA gérée (≈ ${pays.devise} en local)');
     return Row(
       children: <Widget>[
         Icon(

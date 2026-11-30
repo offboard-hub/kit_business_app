@@ -2,8 +2,8 @@
 //  RÉFÉRENTIEL MONDIAL DES PAYS, DEVISES ET ROUTES DE PAIEMENT — e-booklive
 //
 //  • 23 pays encaissés par SasPay dans leur devise locale (voir CODES_SASPAY).
-//  • Tous les autres pays passent par Paddle en USD, avec une conversion
-//    locale purement indicative (USD par défaut pour tous les pays Paddle).
+//  • Les autres pays passent par YouCan Pay (MAD au Maroc, USD ailleurs),
+//    avec une conversion locale purement indicative.
 //  • Les taux sont exprimés en « 1 XOF = X devise ». Ils sont identiques à
 //    `lib/core/countries.dart` (frontend) : toute modification doit être faite
 //    dans les deux fichiers.
@@ -611,11 +611,10 @@ export function devisePaddle(_code: string | null | undefined): "USD" {
   return "USD";
 }
 
-/** Devise facturée par YouCan Pay : MAD au Maroc, EUR en zone euro, USD sinon. */
-export function deviseYoucan(code: string | null | undefined): "MAD" | "EUR" | "USD" {
-  if ((code ?? "").trim().toUpperCase() === "MA") return "MAD";
-  if (deviseLocale(code) === "EUR") return "EUR";
-  return "USD";
+/** Devise facturée par YouCan Pay : MAD au Maroc, USD partout ailleurs
+ *  (la devise locale reste indicative). */
+export function deviseYoucan(code: string | null | undefined): "MAD" | "USD" {
+  return (code ?? "").trim().toUpperCase() === "MA" ? "MAD" : "USD";
 }
 
 /** Nom français du pays, ou le code brut si le pays est inconnu. */
@@ -628,7 +627,7 @@ export function indicatifPays(code: string | null | undefined): string {
   return paysMonde(code)?.indicatif ?? "";
 }
 
-/** Devise réellement facturée : locale (SasPay) ou MAD/EUR/USD (YouCan Pay). */
+/** Devise réellement facturée : locale (SasPay) ou MAD/USD (YouCan Pay). */
 export function deviseFacturation(code: string | null | undefined): string {
   return estPaysSasPay(code) ? deviseLocale(code) : deviseYoucan(code);
 }

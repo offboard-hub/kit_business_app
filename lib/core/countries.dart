@@ -3,8 +3,8 @@
 //
 //  • Tous les pays du monde (recherche instantanée + drapeaux).
 //  • 23 pays encaissés par SasPay dans leur devise locale.
-//  • Tous les autres pays passent par YouCan Pay (MAD au Maroc, EUR en zone
-//    euro, USD ailleurs), avec une conversion locale indicative.
+//  • Tous les autres pays passent par YouCan Pay (MAD au Maroc, USD ailleurs),
+//    avec une conversion locale indicative.
 //    L'intégration Paddle est conservée pour la phase 2 (validation en cours).
 //
 //  Les taux sont exprimés en « 1 XOF = X devise ». Ils sont volontairement
@@ -310,12 +310,8 @@ class PaysMonde {
   String get devisePaddle => 'USD';
 
   /// Devise réellement facturée par YouCan Pay :
-  /// MAD au Maroc, EUR en zone euro, USD sinon.
-  String get deviseYoucan {
-    if (code == 'MA') return 'MAD';
-    if (devise == 'EUR') return 'EUR';
-    return 'USD';
-  }
+  /// MAD au Maroc, USD partout ailleurs (la devise locale reste indicative).
+  String get deviseYoucan => code == 'MA' ? 'MAD' : 'USD';
 
   /// Devise réellement facturée pour ce pays (SasPay ou YouCan Pay).
   String get deviseFacturation => sasPay ? devise : deviseYoucan;

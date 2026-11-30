@@ -55,9 +55,16 @@ Lien co-animateur : `/live/:roomId?invite=<token>` — le spectateur rejoint via
 - **23 pays SasPay** en devise locale : XOF (ML, SN, CI, BF, BJ, TG, NE), XAF (CM,
   GA, CG), CDF (CD), GNF (GN), NGN (NG), GHS (GH), SLE (SL), KES (KE), UGX (UG),
   TZS (TZ), RWF (RW), MWK (MW), MZN (MZ), ZMW (ZM), INR (IN).
-- **Reste du monde : YouCan Pay** en **MAD** (Maroc), **EUR** (zone euro) ou
-  **USD** ailleurs, conversion locale indicative. Paddle reste intégré mais
+- **Reste du monde : YouCan Pay** en **MAD** (Maroc) ou **USD** ailleurs, avec
+  conversion locale indicative. Paddle reste intégré mais
   désactivé tant que le compte Paddle n'est pas validé (phase 2).
+- **Pays détecté automatiquement** au premier chargement (fuseau horaire puis
+  locale du navigateur) ; l'utilisateur peut toujours changer de pays, son
+  choix est mémorisé.
+- **Détection des paiements** : vérification active SasPay/YouCan Pay à chaque
+  retour (sans dépendre du webhook) ; succès et échec affichés au client.
+- **Génération résiliente** : verrou atomique, reprise automatique (5 tentatives
+  max), relance depuis la page de suivi et email unique.
 - Le montant est **toujours recalculé côté serveur** ; aucun prix client n'est
   accepté. Les clés YouCan Pay sont configurées par secrets (`YOUCAN_*`).
 

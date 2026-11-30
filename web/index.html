@@ -701,6 +701,17 @@
     })();
   </script>
 
+  <script>
+    /* Fuseau horaire exposé à Flutter : sert à détecter automatiquement le pays
+       (plus fiable que la locale, souvent générique comme « fr-FR »). */
+    (function () {
+      try {
+        window.__EBOOKLIVE_TZ__ = (Intl.DateTimeFormat().resolvedOptions().timeZone || '');
+      } catch (_) {
+        window.__EBOOKLIVE_TZ__ = '';
+      }
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

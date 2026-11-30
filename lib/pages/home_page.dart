@@ -195,7 +195,11 @@ class _BlocTexteHero extends StatelessWidget {
               children: <Widget>[
                 const Puce(texte: 'e-booklive', icone: Icons.travel_explore_rounded),
                 Puce(
-                  texte: pays.viaSasPay ? 'Prix en ${pays.devise}' : 'Prix en ${pays.deviseYoucan}',
+                  texte: pays.viaSasPay
+                      ? 'Prix en ${pays.devise}'
+                      : (pays.deviseYoucan == pays.devise
+                          ? 'Prix en ${pays.deviseYoucan}'
+                          : 'Prix en ${pays.deviseYoucan} (≈ ${pays.devise})'),
                   icone: Icons.payments_rounded,
                   couleur: K.emeraude,
                 ),

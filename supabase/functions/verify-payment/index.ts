@@ -16,6 +16,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { OFFRES, type TypeProduit } from "../_shared/config.ts";
+import { DEVISES_ENTIERES } from "../_shared/countries.ts";
 import {
   paiementDepuisRequete,
   sessionDepuisRequete,
@@ -34,7 +35,13 @@ import {
   type Commande,
   type ResultatLivraison,
 } from "../_shared/fulfillment.ts";
-import { chargerBookOrderParOrder } from "../_shared/book-delivery.ts";
+import { chargerBookOrderParOrder, livrerBookOrder, type BookOrder } from "../_shared/book-delivery.ts";
+import { enArrierePlan } from "../_shared/background.ts";
+import {
+  transactionYoucanEchouee,
+  transactionYoucanPayee,
+  transactionYoucanPourCommande,
+} from "../_shared/youcan.ts";
 import {
   activerAbonnementStudio,
   chargerAbonnement,
@@ -43,12 +50,120 @@ import {
 } from "../_shared/studio.ts";
 import {
   recupererTransactionPaddle,
+  transactionPaddleEchouee,
   transactionPaddlePayee,
 } from "../_shared/paddle.ts";
 
 const STATUTS_PAYES = new Set(["SUCCESS", "PAID", "PAYE", "COMPLETED", "SUCCEEDED"]);
+const STATUTS_ECHEC = new Set([
+  "FAILED",
+  "ECHEC",
+  "CANCELLED",
+  "CANCELED",
+  "DECLINED",
+  "EXPIRED",
+  "FAIL",
+]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const DEVISES_DECIMALES = new Set(["EUR", "USD", "GBP", "CHF", "CAD", "AUD"]);
+
+/**
+ * Réponse d'une commande « livre » : déclenche (ou relance) la génération si le
+ * paiement est confirmé. Le verrou de `livrerBookOrder` évite les doublons.
+ */
+async function reponseBookOrder(
+  commande: Commande,
+  bookOrder: BookOrder,
+  paye: boolean,
+  message?: string,
+): Promise<Response> {
+  const admin = adminClient();
+  if (paye) {
+    // Échec précédent : ne pas relancer en boucle. Attente de 60 s entre deux
+    // tentatives, et arrêt définitif après 5 tentatives.
+    if (bookOrder.statut === "ERREUR") {
+      const { data: etat } = await admin
+        .from("book_orders")
+        .select("attempts, updated_at")
+        .eq("id", bookOrder.id)
+        .maybeSingle();
+      const tentatives = Number(etat?.attempts ?? 0);
+      if (tentatives >= 5) {
+        return json({
+          success: true,
+          paid: true,
+          order_id: commande.id,
+          book_order_id: bookOrder.id,
+          book_statut: "ERREUR",
+          source: "book",
+          retry: false,
+          message:
+            "La génération a échoué après plusieurs tentatives. Contactez le support WhatsApp.",
+        });
+      }
+      const age = Date.now() - new Date(String(etat?.updated_at ?? 0)).getTime();
+      if (Number.isFinite(age) && age < 60_000) {
+        return json({
+          success: true,
+          paid: true,
+          order_id: commande.id,
+          book_order_id: bookOrder.id,
+          book_statut: "ERREUR",
+          source: "book",
+          retry: true,
+          message: "Nouvelle tentative de génération dans quelques instants.",
+        });
+      }
+    }
+
+    await admin
+      .from("book_orders")
+      .update({ statut: "PAYE", paid_at: new Date().toISOString() })
+      .eq("id", bookOrder.id)
+      .in("statut", ["EN_ATTENTE", "ECHEC"]);
+
+    if (bookOrder.statut !== "LIVRE") {
+      enArrierePlan(livrerBookOrder(commande.id));
+    }
+    const livre = bookOrder.statut === "LIVRE";
+    return json({
+      success: true,
+      paid: true,
+      order_id: commande.id,
+      book_order_id: bookOrder.id,
+      book_statut: bookOrder.statut,
+      source: "book",
+      message: livre
+        ? "Vos produits sont prêts. Consultez votre email ou votre espace."
+        : (message ?? "Paiement confirmé. Préparation de vos produits en cours."),
+    });
+  }
+
+  return json({
+    success: true,
+    paid: false,
+    order_id: commande.id,
+    book_order_id: bookOrder.id,
+    book_statut: bookOrder.statut,
+    source: "book",
+    message: message ?? "Paiement en attente de confirmation. Actualisez dans quelques instants.",
+  });
+}
+
+/** Marque la commande et ses produits comme échoués (paiement refusé/annulé). */
+async function marquerEchec(
+  commande: Commande,
+  bookOrder: BookOrder | null,
+): Promise<void> {
+  const admin = adminClient();
+  await admin
+    .from("orders")
+    .update({ statut: "ECHEC" })
+    .eq("id", commande.id)
+    .in("statut", ["EN_ATTENTE", "PAYE", "ECHEC"]);
+  if (bookOrder) {
+    await admin.from("book_orders").update({ statut: "ECHEC" }).eq("id", bookOrder.id);
+  }
+}
 
 function nombreCorps(corps: Record<string, unknown>, ...cles: string[]): string | null {
   for (const cle of cles) {
@@ -79,10 +194,39 @@ function controlerMontant(
   if (montant === null) {
     return "Le montant du paiement n'a pas pu être vérifié. Contactez le support.";
   }
-  const tolerance = DEVISES_DECIMALES.has(devise.toUpperCase()) ? 0.02 : 1;
+  const tolerance = DEVISES_ENTIERES.has(devise.toUpperCase()) ? 1 : 0.02;
   if (montant + tolerance < attendu) {
     return `Montant reçu insuffisant (${montant} ${devise} pour ${attendu} attendus). Contactez le support.`;
   }
+  return null;
+}
+
+/**
+ * Contrôle d'un paiement YouCan Pay. On privilégie le montant d'origine
+ * (`base_amount`) : une carte marocaine peut payer un prix USD et YouCan
+ * rapporte alors un montant converti en MAD.
+ */
+function controlerMontantYoucan(
+  transaction: {
+    montant: number | null;
+    devise: string | null;
+    montantBase: number | null;
+    deviseBase: string | null;
+  },
+  commande: Commande,
+): string | null {
+  const attendu = montantAttendu(commande);
+  const devise = deviseAttendue(commande);
+  if (
+    transaction.montantBase !== null && transaction.deviseBase &&
+    transaction.deviseBase.toUpperCase() === devise.toUpperCase()
+  ) {
+    return controlerMontant(transaction.montantBase, transaction.deviseBase, attendu, devise);
+  }
+  if (transaction.devise && transaction.devise.toUpperCase() === devise.toUpperCase()) {
+    return controlerMontant(transaction.montant, transaction.devise, attendu, devise);
+  }
+  // Devise convertie (ex. USD → MAD) : on ne bloque pas sur un montant converti.
   return null;
 }
 
@@ -433,19 +577,11 @@ serve(async (req) => {
     }
 
     const bookOrder = await chargerBookOrderParOrder(commande.id);
-    if (bookOrder) {
-      const livre = bookOrder.statut === "LIVRE";
-      return json({
-        success: true,
-        paid: commande.statut === "PAYE" || livre || bookOrder.statut === "EN_COURS",
-        order_id: commande.id,
-        book_order_id: bookOrder.id,
-        book_statut: bookOrder.statut,
-        source: "book",
-        message: livre
-          ? "Vos produits sont prêts. Consultez votre email ou votre espace."
-          : "Paiement confirmé. Préparation de vos produits en cours.",
-      });
+
+    // Paiement déjà confirmé (webhook ou appel précédent) : on renvoie l'état
+    // et on relance la génération si elle a échoué (reprise idempotente).
+    if (bookOrder && ["PAYE", "LIVRE", "EN_COURS"].includes(commande.statut)) {
+      return await reponseBookOrder(commande, bookOrder, true);
     }
 
     if (commande.statut === "LIVRE" && commande.kit_id) {
@@ -456,22 +592,104 @@ serve(async (req) => {
 
     // ---------------- Kit YouCan Pay ----------------
     if (provider === "youcan") {
-      if (commande.statut === "PAYE" || commande.statut === "EN_COURS" || commande.statut === "LIVRE") {
+      // Vérification ACTIVE auprès de YouCan Pay : ne dépend pas du webhook.
+      // Permet de détecter le succès (et l'échec) dès que le client revient.
+      let paye = ["PAYE", "LIVRE", "EN_COURS"].includes(commande.statut);
+      let echec = STATUTS_ECHEC.has(commande.statut.toUpperCase());
+      let message: string | undefined;
+
+      if (!paye && !echec) {
+        let transaction = null;
+        try {
+          transaction = await transactionYoucanPourCommande(commande.id);
+        } catch (erreurYoucan) {
+          console.warn(
+            "verify-payment : lecture YouCan Pay impossible",
+            erreurYoucan instanceof Error ? erreurYoucan.message : erreurYoucan,
+          );
+        }
+
+        if (transaction) {
+          if (transactionYoucanPayee(transaction.statut)) {
+            const problemeMontant = controlerMontantYoucan(transaction, commande);
+            if (problemeMontant) return erreur(problemeMontant, 402);
+
+            const deviseAttendueCommande = deviseAttendue(commande);
+            const deviseTransaction = (
+              transaction.deviseBase ?? transaction.devise ?? ""
+            ).toUpperCase();
+            const montantTransaction = transaction.montantBase ?? transaction.montant;
+            const montantStocke = deviseTransaction === deviseAttendueCommande.toUpperCase()
+              ? montantTransaction
+              : null;
+            const { data: passagePaye } = await admin
+              .from("orders")
+              .update({
+                statut: "PAYE",
+                paid_at: new Date().toISOString(),
+                youcan_transaction_id: transaction.id || null,
+                ...(montantStocke !== null ? { montant_local: montantStocke } : {}),
+                ...(deviseTransaction === deviseAttendueCommande.toUpperCase() && deviseTransaction
+                  ? { devise_locale: deviseTransaction }
+                  : {}),
+              })
+              .eq("id", commande.id)
+              .in("statut", ["EN_ATTENTE", "ECHEC"])
+              .select("id")
+              .maybeSingle();
+
+            if (passagePaye) {
+              await journaliserTransaction({
+                userId: commande.user_id,
+                provider: "youcan",
+                token: transaction.id || null,
+                produitType: commande.produit_type,
+                montant: montantStocke ?? montantAttendu(commande),
+                devise: deviseTransaction || deviseAttendueCommande,
+              });
+            }
+            paye = true;
+          } else if (transactionYoucanEchouee(transaction.statut)) {
+            await marquerEchec(commande, bookOrder);
+            echec = true;
+            message = "Le paiement YouCan Pay a échoué ou a été annulé. Vous pouvez réessayer.";
+          } else {
+            message = `Paiement YouCan Pay en cours (statut ${transaction.statut || "pending"}). Actualisez dans quelques instants.`;
+          }
+        }
+      }
+
+      if (echec) {
+        return json({
+          success: true,
+          paid: false,
+          order_id: commande.id,
+          statut: "ECHEC",
+          source: "youcan",
+          provider: "youcan",
+          failed: true,
+          message: message ?? "Le paiement YouCan Pay a échoué. Vous pouvez réessayer.",
+        });
+      }
+
+      if (paye) {
+        if (bookOrder) return await reponseBookOrder(commande, bookOrder, true);
         try {
           return reponseKit(await livrerCommande(commande.id));
         } catch (erreurLivraison) {
-          const message = erreurLivraison instanceof Error
+          const texte = erreurLivraison instanceof Error
             ? erreurLivraison.message
             : String(erreurLivraison);
           return json({
             success: false,
             paid: true,
             order_id: commande.id,
-            error: `Paiement confirmé, mais la génération a échoué : ${message}`,
+            error: `Paiement confirmé, mais la génération a échoué : ${texte}`,
             retry: true,
           }, 502);
         }
       }
+
       return json({
         success: true,
         paid: false,
@@ -479,7 +697,8 @@ serve(async (req) => {
         statut: commande.statut,
         source: "youcan",
         provider: "youcan",
-        message: "Paiement en attente de confirmation YouCan Pay. Actualisez dans quelques instants.",
+        message: message ??
+          "Paiement en attente de confirmation YouCan Pay. Actualisez dans quelques instants.",
       });
     }
 
@@ -494,6 +713,19 @@ serve(async (req) => {
         const transaction = await recupererTransactionPaddle(transactionId);
 
         if (!transactionPaddlePayee(transaction.statut)) {
+          if (transactionPaddleEchouee(transaction.statut)) {
+            await marquerEchec(commande, bookOrder);
+            return json({
+              success: true,
+              paid: false,
+              order_id: commande.id,
+              statut: "ECHEC",
+              paddle_status: transaction.statut,
+              source: "paddle",
+              failed: true,
+              message: "Le paiement Paddle a échoué ou a été annulé. Vous pouvez réessayer.",
+            });
+          }
           return json({
             success: true,
             paid: false,
@@ -602,6 +834,19 @@ serve(async (req) => {
     }
 
     if (!paye) {
+      if (STATUTS_ECHEC.has((statutSaspay || "").toUpperCase())) {
+        await marquerEchec(commande, bookOrder);
+        return json({
+          success: true,
+          paid: false,
+          order_id: commande.id,
+          statut: "ECHEC",
+          saspay_status: statutSaspay,
+          source,
+          failed: true,
+          message: "Le paiement SasPay a échoué ou a été annulé. Vous pouvez réessayer.",
+        });
+      }
       return json({
         success: true,
         paid: false,
@@ -665,6 +910,8 @@ serve(async (req) => {
         devise: deviseAttendue(commande),
       });
     }
+
+    if (bookOrder) return await reponseBookOrder(commande, bookOrder, true);
 
     try {
       return reponseKit(await livrerCommande(commande.id));

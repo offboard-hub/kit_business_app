@@ -21,7 +21,7 @@ import 'paiement_en_attente_page.dart';
 
 /// ============================================================================
 ///  STUDIO LIVE — page publique
-///  Abonnement 10 USD / 30 jours, converti dans la devise du pays choisi.
+///  Abonnement 10 USD / 30 jours (SasPay en devise locale, YouCan en MAD/USD).
 ///  Régie pro, co-animateur, chat IA et Livre Guide offert.
 /// ============================================================================
 class StudioLivePage extends StatefulWidget {
@@ -1004,7 +1004,7 @@ class _CommentCaMarche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const etapes = <(String, String)>[
-      ('Abonnez-vous', '10 USD / 30 jours, converti dans votre devise, SasPay ou YouCan Pay.'),
+      ('Abonnez-vous', '10 USD / 30 jours : SasPay en devise locale, YouCan Pay en MAD (Maroc) ou USD ailleurs.'),
       ('Préparez votre live', 'Choisissez vos plateformes, votre format, votre mode visuel et votre fiche produit.'),
       ('Animez et vendez', 'Ouvrez la salle Jitsi, laissez le chat IA répondre, suivez votre Livre Guide.'),
     ];

@@ -27,7 +27,7 @@ serve(async (req) => {
 
   const { data: paiement } = await adminClient()
     .from("orders")
-    .select("numero_commande")
+    .select("numero_commande, statut, provider, paid_at")
     .eq("id", bo.order_id)
     .maybeSingle();
 
@@ -38,6 +38,10 @@ serve(async (req) => {
     numero_commande: paiement?.numero_commande ?? null,
     offre: bo.offre,
     statut: bo.statut,
+    paiement_statut: paiement?.statut ?? null,
+    provider: paiement?.provider ?? null,
+    paye: ["PAYE", "LIVRE"].includes(String(paiement?.statut ?? "")),
+    failed: String(paiement?.statut ?? "") === "ECHEC",
     produits: (produits ?? []).map((p: Record<string, unknown>) => ({
       type: p.type,
       statut: p.statut,
