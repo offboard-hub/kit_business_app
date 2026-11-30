@@ -78,9 +78,15 @@
           clearTimeout(secours);
         }, { once: true });
         try {
-          window.location.replace(
-            'ebooklive://mon-espace?commande=' + encodeURIComponent(order)
-          );
+          // Iframe invisible : si l'app n'est pas installée, on bascule sur le
+          // web après le délai ; si elle est installée, elle s'ouvre directement.
+          var iframe = document.createElement('iframe');
+          iframe.style.display = 'none';
+          iframe.src = 'ebooklive://mon-espace?commande=' + encodeURIComponent(order);
+          document.body.appendChild(iframe);
+          setTimeout(function () {
+            if (iframe.parentNode) iframe.remove();
+          }, 1500);
         } catch (_) {
           clearTimeout(secours);
           window.location.replace(web);

@@ -726,8 +726,15 @@
         if (chemin !== '/mon-espace' || !commande || !mobile) return;
         if (sessionStorage.getItem('ebooklive_app_tente')) return;
         sessionStorage.setItem('ebooklive_app_tente', '1');
-        window.location.href =
-          'ebooklive://mon-espace?commande=' + encodeURIComponent(commande);
+        // Iframe invisible : si l'app n'est pas installée, le navigateur reste
+        // sur la page web (aucune page d'erreur).
+        var iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = 'ebooklive://mon-espace?commande=' + encodeURIComponent(commande);
+        document.body.appendChild(iframe);
+        setTimeout(function () {
+          if (iframe.parentNode) iframe.remove();
+        }, 1500);
       } catch (_) {}
     })();
   </script>
