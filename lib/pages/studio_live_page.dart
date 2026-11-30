@@ -303,7 +303,7 @@ class _TexteHero extends StatelessWidget {
                     couleur: K.or,
                   ),
                 Puce(
-                  texte: pays.viaSasPay ? 'Paiement ${pays.devise}' : 'Paiement ${pays.devisePaddle}',
+                  texte: pays.viaSasPay ? 'Paiement ${pays.devise}' : 'Paiement ${pays.deviseYoucan}',
                   icone: Icons.public_rounded,
                   couleur: K.emeraude,
                 ),
@@ -1004,7 +1004,7 @@ class _CommentCaMarche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const etapes = <(String, String)>[
-      ('Abonnez-vous', '10 USD / 30 jours, converti dans votre devise, SasPay ou Paddle.'),
+      ('Abonnez-vous', '10 USD / 30 jours, converti dans votre devise, SasPay ou YouCan Pay.'),
       ('Préparez votre live', 'Choisissez vos plateformes, votre format, votre mode visuel et votre fiche produit.'),
       ('Animez et vendez', 'Ouvrez la salle Jitsi, laissez le chat IA répondre, suivez votre Livre Guide.'),
     ];

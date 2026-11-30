@@ -119,7 +119,7 @@ async function agentDecortiqueur(theme: string, transcript: string): Promise<Rec
 Thème de la vidéo : "${theme}"
 ${contexte}
 
-Notre offre : kits business clés en main (livre stratégique, prompts IA, Google Sheet), de 3 000 à 9 000 FCFA,
+Notre offre : kits business clés en main (livre stratégique et prompts IA), de 3 000 à 7 000 FCFA,
 vendus sur WhatsApp et par email. Nos Lives OBS tournent sur YouTube.
 
 Décortique la vidéo sans complaisance et réponds UNIQUEMENT avec ce JSON :
@@ -227,7 +227,7 @@ async function agentCopywriter(
   const prompt = `Rôle : copywriter de direct response, spécialiste des réseaux sociaux en Afrique francophone.
 Thème : "${theme}"
 Analyse : ${JSON.stringify(decorticage)}
-Offre : kits business clés en main de 3 000 à 9 000 FCFA. Lien d'achat : ${lienAchat()}
+Offre : kits business clés en main de 3 000 à 7 000 FCFA. Lien d'achat : ${lienAchat()}
 
 Rédige un contenu NATIVEMENT différent pour chaque réseau (pas de simple copier-coller).
 Tous les prix doivent être en FCFA. Réponds UNIQUEMENT avec ce JSON :

@@ -158,7 +158,7 @@ Retourne UNIQUEMENT ce JSON, une entrée par page du bloc ${bloc.bloc} (numéros
     }
   ]
 }
-Les champs non pertinents sont vides. Pages 19-21 : checklist avec jours, durée et action précise. Page 22 : étapes Netlify Drop + renvoi vers le Sheet et les prompts fournis.`;
+Les champs non pertinents sont vides. Pages 19-21 : checklist avec jours, durée et action précise. Page 22 : plan de mise en ligne de l'activité (réseaux, WhatsApp, premières ventes) et renvoi vers les prompts fournis.`;
 
   return demanderJson(
     prompt,

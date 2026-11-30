@@ -1,6 +1,8 @@
 // ============================================================================
-//  BOOK DELIVERY — orchestre les 3 produits, stocke chaque morceau, PDF,
-//  classeur Excel, email unique et liens protégés.
+//  BOOK DELIVERY — orchestre le livre + les prompts, stocke chaque morceau,
+//  PDF, email unique et liens protégés.
+//  Les anciennes offres `sheet` et `site` restent livrables lorsqu'une commande
+//  a déjà été payée, mais ne font plus partie du Pack Complet.
 // ============================================================================
 
 import { SITE_URL, OFFRES } from "./config.ts";
@@ -89,7 +91,8 @@ export async function chargerBookOrderParToken(token: string): Promise<BookOrder
 }
 
 function produitsPourOffre(offre: BookOrder["offre"]): TypeBook[] {
-  if (offre === "pack") return ["livre", "prompts", "sheet", "site"];
+  // Pack Complet = livre + prompts (le Sheet et le site vitrine ne sont plus vendus).
+  if (offre === "pack") return ["livre", "prompts"];
   return [offre];
 }
 
@@ -99,7 +102,7 @@ function libelleProduit(type: TypeBook): string {
     : type === "prompts"
     ? "15 prompts + 10 scripts WhatsApp (PDF + web)"
     : type === "sheet"
-    ? "Sheet de gestion (bonus Pack — Google Sheet / Excel)"
+    ? "Sheet de gestion (Google Sheet / Excel)"
     : "Site vitrine";
 }
 
@@ -594,7 +597,7 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
     nomProjet: bo.nom_projet,
     metierLabel: bo.metier_label ?? bo.metier_code,
     paysLabel: bo.pays_label ?? bo.pays_code,
-    offre: bo.offre === "pack" ? "Pack complet (4 produits)" : libelleProduit(bo.offre),
+    offre: bo.offre === "pack" ? "Pack Complet (Livre + Prompts)" : libelleProduit(bo.offre),
     accessToken: bo.access_token,
     produits,
     paiement: paiement
@@ -607,11 +610,28 @@ export async function livrerBookOrder(orderId: string): Promise<void> {
       : undefined,
   });
 
-  await envoyerEmail({
+  // Envoi de l'email de livraison : un nouvel essai en cas d'erreur réseau
+  // transitoire, puis trace explicite si Resend refuse toujours.
+  let envoi = await envoyerEmail({
     to: bo.email,
     subject: `Vos produits sont prêts — ${bo.nom_projet}`,
     html,
   });
+  if (!envoi.ok) {
+    await new Promise<void>((resolve) => setTimeout(resolve, 1500));
+    envoi = await envoyerEmail({
+      to: bo.email,
+      subject: `Vos produits sont prêts — ${bo.nom_projet}`,
+      html,
+    });
+  }
+  if (!envoi.ok) {
+    console.error("book-delivery : email de livraison non envoyé", {
+      book_order: bo.id,
+      email: bo.email,
+      error: envoi.error,
+    });
+  }
 
   if (erreurGlobale) {
     console.warn("book-delivery : livraison partielle", erreurGlobale);

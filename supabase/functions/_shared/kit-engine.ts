@@ -306,13 +306,13 @@ export async function genererContenu(input: KitInput, typeProduit: TypeProduit):
     }));
   }
 
-  if (typeProduit === "sheet" || typeProduit === "pack") {
+  if (typeProduit === "sheet") {
     taches.push(produireDonneesSheet(input, strategie).then((valeur) => {
       sheetData = valeur;
     }));
   }
 
-  // Les trois rédactions sont indépendantes : on les lance en parallèle pour
+  // Les rédactions sont indépendantes : on les lance en parallèle pour
   // rester sous la limite de 150 secondes des Edge Functions.
   await Promise.all(taches);
 
@@ -325,7 +325,7 @@ export async function genererContenu(input: KitInput, typeProduit: TypeProduit):
         `Le Google Sheet n'a pas pu être créé automatiquement (${erreur instanceof Error ? erreur.message : String(erreur)}).`,
       );
     }
-  } else if (typeProduit === "sheet" || typeProduit === "pack") {
+  } else if (typeProduit === "sheet") {
     sheetData = sheetParDefaut(input);
     avertissements.push("Tableau de gestion généré en mode standard (IA indisponible).");
   }

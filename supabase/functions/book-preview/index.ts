@@ -1,5 +1,5 @@
 // ============================================================================
-//  book-preview — aperçus gratuits (livre, prompts, sheet), mis en cache.
+//  book-preview — aperçus gratuits (livre + prompts), mis en cache.
 // ============================================================================
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";

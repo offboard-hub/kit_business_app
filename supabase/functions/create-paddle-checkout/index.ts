@@ -13,6 +13,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import {
   OFFRES,
+  estOffreEnVente,
   kitParCode,
   paysParCode,
   telephoneE164,
@@ -123,6 +124,9 @@ serve(async (req) => {
     if (kind === "kit") {
       const brutProduit = nettoyer(corps.produit_type, 10).toLowerCase();
       if (!estTypeProduit(brutProduit)) return erreur("Choisissez une offre valide.");
+      if (!estOffreEnVente(brutProduit)) {
+        return erreur("Cette offre n'est plus disponible. Rechargez La Boutique.", 400);
+      }
       produit = brutProduit;
     }
 

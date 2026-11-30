@@ -12,7 +12,7 @@ import 'models.dart';
 ///   • Studio Live  : 10 USD (source de vérité), converti dans la devise locale.
 ///
 ///  Le montant réellement facturé est toujours recalculé par le serveur.
-///  Ici, on affiche : prix local (SasPay) ou prix Paddle + conversion indicative.
+///  Ici, on affiche : prix local (SasPay) ou prix YouCan Pay + conversion indicative.
 /// ============================================================================
 
 /// Secteur proposé à l'étape 1 de La Boutique.
@@ -101,7 +101,7 @@ Secteur? secteurParCode(String? code) {
   return null;
 }
 
-/// Les 4 kits proposés dans La Boutique (tarifs FCFA existants).
+/// Les 3 kits proposés dans La Boutique (tarifs FCFA existants).
 const List<Offre> kitsBoutique = offres;
 
 /// ============================================================================
@@ -243,8 +243,13 @@ class Prix {
       return 'Paiement sécurisé SasPay, débité en ${pays.devise} '
           '(mobile money ou carte). Aucune donnée bancaire ne transite par nos serveurs.';
     }
-    if (deviseYoucan(pays) == 'MAD') {
+    final devise = deviseYoucan(pays);
+    if (devise == 'MAD') {
       return 'Paiement sécurisé YouCan Pay en dirham (MAD), par carte bancaire. '
+          'Aucune donnée bancaire ne transite par nos serveurs.';
+    }
+    if (devise == 'EUR') {
+      return 'Paiement international sécurisé par carte via YouCan Pay, en euros (EUR). '
           'Aucune donnée bancaire ne transite par nos serveurs.';
     }
     return 'Paiement international sécurisé par carte via YouCan Pay, en USD. '

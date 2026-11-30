@@ -27,8 +27,8 @@ class _GuidePageState extends State<GuidePage> {
       couleur: Color(0xFFE7B84B),
       points: <String>[
         'Choisissez votre secteur parmi les 7 métiers, ou « Autre métier » et décrivez votre activité.',
-        'Sélectionnez votre kit : Prompts IA, Sheet, Livre Stratégique ou Pack Complet.',
-        'Choisissez votre pays : le prix s\'affiche dans votre devise locale (SasPay) ou en EUR/USD (Paddle).',
+        'Sélectionnez votre kit : Prompts IA, Livre Stratégique ou Pack Complet.',
+        'Choisissez votre pays : le prix s\'affiche dans votre devise locale (SasPay) ou en MAD/EUR/USD (YouCan Pay).',
         'Renseignez le nom de votre projet, votre WhatsApp et votre email.',
         'Payez en mobile money ou par carte : le kit est généré et envoyé immédiatement par email.',
       ],
@@ -324,7 +324,7 @@ class _GuidePageState extends State<GuidePage> {
       (
         'Comment les prix sont-ils convertis ?',
         'Vous choisissez votre pays. Dans les 23 pays SasPay, le prix est calculé dans votre devise '
-            'locale et débité en local. Ailleurs, Paddle facture en EUR ou USD, la conversion locale '
+            'locale et débité en local. Ailleurs, YouCan Pay facture en MAD, EUR ou USD, la conversion locale '
             'est affichée à titre indicatif.',
       ),
       (
@@ -590,9 +590,9 @@ class _Illustration extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        _lignePrix('Pack Complet', '9 000 FCFA', K.or),
+        _lignePrix('Pack Complet', '7 000 FCFA', K.or),
         const SizedBox(height: 6),
-        _lignePrix('En EUR (Paddle)', '13,72 €', K.emeraude),
+        _lignePrix('En EUR (YouCan Pay)', '10,67 €', K.emeraude),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -607,7 +607,7 @@ class _Illustration extends StatelessWidget {
               SizedBox(width: 6),
               Text('🇲🇦 Maroc · MAD', style: TextStyle(color: K.text, fontSize: 10)),
               Spacer(),
-              Text('≈ 165 MAD', style: TextStyle(color: K.faint, fontSize: 9)),
+              Text('≈ 115 MAD', style: TextStyle(color: K.faint, fontSize: 9)),
             ],
           ),
         ),

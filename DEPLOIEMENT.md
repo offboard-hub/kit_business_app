@@ -1,4 +1,4 @@
-# Déploiement — e-booklive (kits FCFA + paiement international Paddle)
+# Déploiement — e-booklive (kits FCFA + paiement international YouCan Pay)
 
 Ce guide couvre **tout ce qui est nécessaire pour mettre le projet en production** :
 base de données, secrets Supabase, déploiement des Edge Functions, configuration
@@ -88,15 +88,19 @@ L'application n'écrit jamais de `.mp4` dans Supabase Storage (plan gratuit 1 Go
 | `SASPAY_WEBHOOK_SECRET` | ✅ (recommandé) | `signing_secret` affiché à la création du webhook SasPay |
 | `SASPAY_BASE_URL` | ❌ | Défaut `https://api.saspay.me/api/v1` (utile pour un sandbox) |
 | `SASPAY_PAYMENT_LINK` | ❌ (legacy) | Ancien lien de paiement réutilisable — plus utilisé : les CTA pointent vers `/boutique` |
-| `PADDLE_API_KEY` | ✅ (hors 23 pays SasPay) | Clé API Paddle Billing (`pdl_live_...` ou `pdl_sdbx_...`) — developer.paddle.com |
-| `PADDLE_CLIENT_TOKEN` | ✅ (Paddle) | Jeton public Paddle.js (`live_...` / `test_...`). Alias accepté : `PADDLE_TOKEN_KIT`. |
-| `PADDLE_WEBHOOK_SECRET` | ✅ (Paddle) | Secret de signature du webhook Paddle (`pdl_ntfset_...`) |
-| `PADDLE_ENVIRONNEMENT` | ✅ | `sandbox` ou `production` (nom historique français ; `PADDLE_ENVIRONMENT` accepté aussi). Aucun défaut : le checkout échoue si absent. |
-| `PADDLE_PRICE_KIT_PROMPT` | ✅ (Paddle) | Price ID du kit Prompts IA (USD) |
-| `PADDLE_PRICE_KIT_SHEET` | ✅ (Paddle) | Price ID du kit Sheet Automatisé (USD) |
-| `PADDLE_PRICE_KIT_LIVRE` | ✅ (Paddle) | Price ID du kit Livre Stratégique (USD) |
-| `PADDLE_PRICE_KIT_PACK` | ✅ (Paddle) | Price ID du Pack Complet (USD) |
-| `PADDLE_PRICE_STUDIO` | ✅ (Paddle) | Price ID de l'abonnement Studio Live (USD, 10 USD) |
+| `YOUCAN_PUBLISHABLE_KEY` | ✅ (hors 23 pays SasPay) | Clé publique YouCan Pay (`pub_...`) — tableau de bord YouCan Pay |
+| `YOUCAN_SECRET_KEY` | ✅ (hors 23 pays SasPay) | Clé privée YouCan Pay (`pri_...`) — reste côté serveur |
+| `YOUCAN_PUBLISHABLE_KEY_SANDBOX` | ❌ | Clé publique sandbox (`pub_sandbox_...`), si `YOUCAN_MODE=sandbox` |
+| `YOUCAN_SECRET_KEY_SANDBOX` | ❌ | Clé privée sandbox (`pri_sandbox_...`), si `YOUCAN_MODE=sandbox` |
+| `YOUCAN_MODE` | ❌ | `live` (défaut) ou `sandbox` |
+| `PADDLE_API_KEY` | ❌ (phase 2) | Clé API Paddle Billing — **inactif tant que le compte Paddle n'est pas validé** |
+| `PADDLE_CLIENT_TOKEN` | ❌ (phase 2) | Jeton public Paddle.js (`live_...` / `test_...`). Alias accepté : `PADDLE_TOKEN_KIT`. |
+| `PADDLE_WEBHOOK_SECRET` | ❌ (phase 2) | Secret de signature du webhook Paddle (`pdl_ntfset_...`) |
+| `PADDLE_ENVIRONNEMENT` | ❌ (phase 2) | `sandbox` ou `production` (nom historique français ; `PADDLE_ENVIRONMENT` accepté aussi). |
+| `PADDLE_PRICE_KIT_PROMPT` | ❌ (phase 2) | Price ID du kit Prompts IA (USD) |
+| `PADDLE_PRICE_KIT_LIVRE` | ❌ (phase 2) | Price ID du kit Livre Stratégique (USD) |
+| `PADDLE_PRICE_KIT_PACK` | ❌ (phase 2) | Price ID du Pack Complet Livre + Prompts (USD) |
+| `PADDLE_PRICE_STUDIO` | ❌ (phase 2) | Price ID de l'abonnement Studio Live (USD, 10 USD) |
 | `PADDLE_PRICE_*_EUR` | ❌ (obsolète) | Plus utilisées : Paddle facture en USD par défaut. |
 | `SITE_URL` | ✅ | URL publique du site **sans slash final**, ex. `https://e-booklive.offboard-hub.com` |
 | `WHATSAPP_AIDE_NUMBER` | ✅ | Numéro d'aide WhatsApp au format international **sans `+`**, ex. `22670123456` |
@@ -105,9 +109,9 @@ L'application n'écrit jamais de `.mp4` dans Supabase Storage (plan gratuit 1 Go
 | `SUPPORT_EMAIL` | ❌ | Adresse de réponse (`reply_to`) des emails |
 | `DEEPSEEK_API_KEY` | ✅ | platform.deepseek.com — stratégie, prompts, assistant, copy vidéo |
 | `DEEPSEEK_MODEL` | ❌ | Défaut `deepseek-chat` |
-| `GEMINI_API_KEY` | ✅ | aistudio.google.com — rédaction du livre, du sheet, décorticage vidéo |
+| `GEMINI_API_KEY` | ✅ | aistudio.google.com — rédaction du livre et des prompts, décorticage vidéo |
 | `GEMINI_MODEL` | ❌ | Défaut `gemini-2.5-flash` |
-| `GOOGLE_WORKSPACE_CREDENTIALS` | ✅ | JSON **complet** de la clé du compte de service Google (Sheets + Drive) |
+| `GOOGLE_WORKSPACE_CREDENTIALS` | ❌ (legacy) | JSON **complet** de la clé du compte de service Google (Sheets + Drive) — utile uniquement pour les anciennes commandes « Sheet » |
 | `ADMIN_EMAILS` | ❌ | Emails administrateurs séparés par des virgules (alternative à `is_admin`) |
 | `YOUTUBE_CLIENT_ID` | ✅ (robot + distribution) | Google Cloud → OAuth 2.0 Client |
 | `YOUTUBE_CLIENT_SECRET` | ✅ (robot + distribution) | Google Cloud → OAuth 2.0 Client |
@@ -173,7 +177,7 @@ vérifie elle-même l'identité) :
 
 ```bash
 for f in generate-kit verify-payment view-kit saspay-checkout saspay-webhook \
-         create-paddle-checkout paddle-webhook generate-live-guide live-auto-chat \
+         create-youcan-checkout youcanpay-webhook generate-live-guide live-auto-chat \
          studio-room admin-check welcome-email site-assistant youtube-live-bot \
          video-agency-pipeline tiktok-auth; do
   supabase functions deploy "$f" --no-verify-jwt
@@ -185,10 +189,12 @@ Fonctions déployées :
 | Fonction | Rôle |
 |---|---|
 | `saspay-checkout` | Crée la commande (kit) ou l'abonnement Studio + la session SasPay |
-| `create-paddle-checkout` | Crée la commande/abonnement + la transaction Paddle en USD |
-| `verify-payment` | Vérifie SasPay **ou** Paddle, livre le kit ou active le Studio |
+| `create-youcan-checkout` | Crée la commande/abonnement + le token YouCan Pay (pays hors SasPay) |
+| `verify-payment` | Vérifie SasPay **ou** YouCan Pay (ou Paddle en phase 2), livre le kit ou active le Studio |
 | `saspay-webhook` | Confirmation SasPay (signature HMAC) + livraison/activation idempotente |
-| `paddle-webhook` | Confirmation Paddle (signature `Paddle-Signature`) + livraison/activation |
+| `youcanpay-webhook` | Confirmation YouCan Pay + livraison/activation idempotente |
+| `create-paddle-checkout` | *(phase 2)* Commande/abonnement + transaction Paddle |
+| `paddle-webhook` | *(phase 2)* Confirmation Paddle (signature `Paddle-Signature`) |
 | `generate-live-guide` | Génère le Livre Guide Live (JWT propriétaire requis) |
 | `live-auto-chat` | Chat IA « Awa » du live (DeepSeek) + historique des messages |
 | `studio-room` | Session publique minimale d'une salle live (jeton d'invitation / JWT) |
@@ -202,7 +208,7 @@ Fonctions déployées :
 
 ---
 
-## 4 bis. Refonte e-booklive — Paddle & Studio Live
+## 4 bis. Refonte e-booklive — YouCan Pay & Studio Live
 
 Cette refonte ajoute **deux univers** : La Boutique (kits, paiement unique) et
 le **Studio Live** (10 USD / 30 jours). Le routage du paiement est automatique :
@@ -210,30 +216,37 @@ le **Studio Live** (10 USD / 30 jours). Le routage du paiement est automatique :
 - **23 pays SasPay** (ML, SN, CI, BF, BJ, TG, NE, CM, GA, CG, CD, GN, NG, GH,
   SL, KE, UG, TZ, RW, MW, MZ, ZM, IN) → `saspay-checkout`, montant dans la
   devise locale.
-- **Tous les autres pays** → `create-paddle-checkout`, facturation **USD par
-  défaut**, conversion locale indicative.
+- **Tous les autres pays** → `create-youcan-checkout`, facturation en **MAD**
+  (Maroc), **EUR** (zone euro) ou **USD** ailleurs, conversion locale indicative.
+- **Paddle** : intégration conservée mais **désactivée** tant que le compte
+  Paddle n'est pas validé (phase 2, voir 4 bis.3/4 bis.4).
 
-### 4 bis.1 Migration à appliquer
+### 4 bis.1 Migrations à appliquer
 
 `supabase/migrations/20260101000500_paddle_et_studio_live.sql` (idempotente) :
 colonnes Paddle sur `orders`, tables `studio_subscriptions`, `studio_guides`,
 `studio_live_sessions`, `studio_live_messages`, RLS, temps réel et fonctions
 `studio_a_acces`, `mon_abonnement_studio`, `studio_session_publique`.
 
+`supabase/migrations/20260101001600_normalisation_offre_prompts.sql` : corrige
+l'ancien libellé `prompt` → `prompts` (achat des prompts seuls).
+
 ```bash
 supabase db push
 ```
 
-### 4 bis.2 Secrets Paddle à définir
+### 4 bis.2 Secrets YouCan Pay à définir (actif)
 
 ```bash
-supabase secrets set PADDLE_ENVIRONNEMENT=sandbox
-supabase secrets set PADDLE_API_KEY=pdl_sdbx_xxx
-supabase secrets set PADDLE_CLIENT_TOKEN=test_xxx
-supabase secrets set PADDLE_WEBHOOK_SECRET=pdl_ntfset_xxx
+supabase secrets set YOUCAN_PUBLISHABLE_KEY=pub_xxx
+supabase secrets set YOUCAN_SECRET_KEY=pri_xxx
+# Optionnel, pour tester en sandbox :
+# supabase secrets set YOUCAN_MODE=sandbox
+# supabase secrets set YOUCAN_PUBLISHABLE_KEY_SANDBOX=pub_sandbox_xxx
+# supabase secrets set YOUCAN_SECRET_KEY_SANDBOX=pri_sandbox_xxx
 ```
 
-### 4 bis.3 Price IDs Paddle (Products → Prices)
+### 4 bis.3 *(Phase 2 — après validation Paddle)* Price IDs Paddle
 
 Créez dans Paddle un **prix one-time par offre, en USD**. C'est la devise de
 facturation **par défaut pour tous les pays Paddle** ; les prix EUR ne sont plus
@@ -242,13 +255,19 @@ utilisés.
 | Variable | Offre | Montant conseillé (USD) |
 |---|---|---|
 | `PADDLE_PRICE_KIT_PROMPT` | Prompts IA | 4,95 |
-| `PADDLE_PRICE_KIT_SHEET` | Sheet Automatisé | 5,78 |
 | `PADDLE_PRICE_KIT_LIVRE` | Livre Stratégique | 8,25 |
-| `PADDLE_PRICE_KIT_PACK` | Pack Complet | 14,85 |
+| `PADDLE_PRICE_KIT_PACK` | Pack Complet (livre + prompts) | 11,55 |
 | `PADDLE_PRICE_STUDIO` | Studio Live 30 jours | 10,00 |
 
 Les variantes `_EUR` sont **obsolètes** : ne les créez pas. Les montants locaux
 sont purement indicatifs ; Paddle débite le prix USD.
+
+> **⚠️ Changement de prix du Pack (7 000 FCFA)** : l'ancien price ID du Pack
+> correspondait à ≈ 14,85 USD (9 000 FCFA). Créez un **nouveau** prix one-time à
+> **11,55 USD** dans Paddle, puis remplacez `PADDLE_PRICE_KIT_PACK` par ce
+> nouveau price ID. Sans cette mise à jour, les clients Paddle paieraient
+> l'ancien montant. Les price IDs `PADDLE_PRICE_KIT_SHEET` et
+> `PADDLE_PRICE_KIT_SITE` ne sont plus utilisés (offres retirées de la vente).
 
 > **Tous ces prix doivent être des prix one-time** (pas de facturation
 > récurrente) : le Studio Live est un accès de 30 jours géré par l'application,
@@ -258,7 +277,7 @@ sont purement indicatifs ; Paddle débite le prix USD.
 > Sans `PADDLE_PRICE_KIT_*`, `create-paddle-checkout` renvoie une erreur
 > explicite en français : c'est volontaire (aucun paiement au mauvais prix).
 
-### 4 bis.4 Webhook Paddle à configurer
+### 4 bis.4 *(Phase 2 — après validation Paddle)* Webhook Paddle
 
 Dans **Paddle → Developer Tools → Notifications**, créez une destination :
 
@@ -276,6 +295,20 @@ https://<project-ref>.supabase.co/functions/v1/paddle-webhook
 Copiez le secret de signature dans `PADDLE_WEBHOOK_SECRET` (fenêtre de 300 s,
 signature `Paddle-Signature: ts=…;h1=…`).
 
+### 4 bis.4 bis Webhook YouCan Pay à configurer (actif)
+
+Dans **YouCan Pay → Webhooks**, créez une destination :
+
+```
+https://<project-ref>.supabase.co/functions/v1/youcanpay-webhook
+```
+
+Événements : `transaction.paid`, `transaction.failed`, `transaction.canceled`,
+`transaction.declined`. La signature est vérifiée en **HMAC-SHA256** de la clé
+privée (`YOUCAN_SECRET_KEY`), dans l'en-tête `X-YOUCANPAY-SIGNATURE` : sans
+signature valide, la fonction répond `401`. Aucun secret supplémentaire à
+définir.
+
 ### 4 bis.5 Webhook SasPay (inchangé, étendu au Studio)
 
 La destination existante `…/functions/v1/saspay-webhook` traite désormais les
@@ -285,7 +318,7 @@ kits **et** les abonnements Studio Live (`metadata.subscription_id`, `kind`).
 
 ### 4 bis.5 bis Essai gratuit Studio Live (3 jours)
 
-L'essai est **applicatif** : aucun prix d'essai n'est créé chez Paddle ou SasPay,
+L'essai est **applicatif** : aucun prix d'essai n'est créé chez YouCan Pay ou SasPay,
 aucune carte n'est demandée et aucun prélèvement automatique n'a lieu.
 
 - Migration : `supabase/migrations/20260101000600_studio_essai_gratuit.sql`.
@@ -307,7 +340,7 @@ aucune carte n'est demandée et aucun prélèvement automatique n'a lieu.
 |---|---|
 | `/boutique` | Kits métiers, choix du secteur et du pays |
 | `/studio-live` | Essai 3 jours + abonnement Studio Live (10 USD / 30 jours) |
-| `/?commande=<id>` | Retour SasPay/Paddle pour un kit (`verify-payment`) |
+| `/?commande=<id>` | Retour SasPay / YouCan Pay pour un kit (`verify-payment`) |
 | `/studio-live?abonnement=<id>` | Paiement Studio en attente (`verify-payment`) |
 | `/studio/regie` | Régie de l'abonné (sessions, chat, guide) |
 | `/live/:roomId?invite=<token>` | Salle publique / co-animateur (`studio-room`) |
@@ -319,14 +352,18 @@ Le site doit servir ces URLs en **path** (plus de `/#/`) : réécriture SPA vers
 ### 4 bis.7 Vérifications rapides
 
 ```bash
-# Refus attendu : signature Paddle absente → 401
-curl -i -X POST "https://<project-ref>.supabase.co/functions/v1/paddle-webhook" \
+# Refus attendu : signature YouCan Pay absente → 401
+curl -i -X POST "https://<project-ref>.supabase.co/functions/v1/youcanpay-webhook" \
   -H "Content-Type: application/json" -d '{}'
 
-# Refus attendu : pays Paddle envoyé à saspay-checkout → message explicite
+# Refus attendu : pays YouCan Pay envoyé à saspay-checkout → message explicite
 curl -s -X POST "https://<project-ref>.supabase.co/functions/v1/saspay-checkout" \
   -H "Content-Type: application/json" \
   -d '{"kind":"kit","metier_code":"ecommerce","nom_projet":"Test","pays_code":"MA","whatsapp":"600000000","email":"test@example.com","produit_type":"pack"}'
+
+# Phase 2 (après validation Paddle) : refus attendu si signature Paddle absente → 401
+curl -i -X POST "https://<project-ref>.supabase.co/functions/v1/paddle-webhook" \
+  -H "Content-Type: application/json" -d '{}'
 ```
 
 ---
@@ -344,10 +381,10 @@ curl -s -X POST "https://<project-ref>.supabase.co/functions/v1/saspay-checkout"
    ouvre `checkout_url`, puis `verify-payment` vérifie
    `GET /payments/{payment_id}/verify/` — **seul `SUCCESS` autorise la livraison**.
 
-> YouCan Pay et PaySaS ne sont plus utilisés. Paddle reste utilisé pour les pays
-> hors SasPay (voir §4 bis) : les deux prestataires coexistent désormais. Si
-> d'anciennes clés YouCan Pay existent dans vos secrets Supabase, supprimez-les :
-> `supabase secrets unset YOUCAN_*`.
+> **YouCan Pay est le prestataire international actif** pour les pays hors
+> SasPay (voir §4 bis.2 et §4 bis.4 bis). Paddle reste intégré mais désactivé
+> tant que son compte n'est pas validé. Les anciennes clés PaySaS ne sont plus
+> utilisées.
 
 ---
 
@@ -388,7 +425,11 @@ La table `avis_site` est créée par la migration `20260101000200_avis_site.sql`
 
 ---
 
-## 8. Google Sheets (compte de service)
+## 8. Google Sheets (compte de service — anciennes commandes)
+
+> Le Sheet n'est plus vendu dans La Boutique. Cette configuration ne sert plus
+> qu'à honorer les anciennes commandes « Sheet » déjà payées ; elle est
+> facultative pour le catalogue actuel.
 
 1. Google Cloud Console → activez **Google Sheets API** et **Google Drive API**.
 2. Créez un **compte de service**, générez une clé JSON.
@@ -396,7 +437,7 @@ La table `avis_site` est créée par la migration `20260101000200_avis_site.sql`
    (via `--env-file`, une seule ligne ou JSON indenté avec guillemets).
 4. Le compte de service crée le classeur et le partage en écriture (`anyone`).
    Sur un compte Google Workspace restreint, autorisez la création de fichiers Drive
-   pour ce compte de service, sinon le kit sera livré sans Google Sheet (le reste fonctionne).
+   pour ce compte de service, sinon l'ancienne commande sera livrée sans Google Sheet.
 
 ---
 
@@ -507,8 +548,10 @@ Le fichier `netlify.toml` est déjà prêt (plugin Flutter, `build/web`).
 
 ## 13. Checklist de recette après déploiement
 
-- [ ] La page d'accueil affiche **3 000 / 3 500 / 5 000 / 9 000 FCFA** (aucun « DH »).
-- [ ] Les 6 kits métiers sont sélectionnables en 1 clic.
+- [ ] La page d'accueil affiche **3 000 / 5 000 / 7 000 FCFA** (aucun « DH »).
+- [ ] Les 7 secteurs + « Autre métier » sont sélectionnables en 1 clic.
+- [ ] La Boutique n'affiche que **3 offres** : Prompts IA, Livre Stratégique, Pack Complet (sans Site vitrine ni Sheet).
+- [ ] Le Pack Complet livre **un livre + des prompts** (2 produits).
 - [ ] Le bouton **Aide WhatsApp** ouvre bien `https://wa.me/<numéro>`.
 - [ ] Un paiement SasPay de test débloque la génération, affiche les liens et
       envoie l'email Resend.
@@ -535,8 +578,8 @@ Le fichier `netlify.toml` est déjà prêt (plugin Flutter, `build/web`).
 | `Paiement invalide` / lien absent | Clé en mode test mais numéro non sandbox | Utiliser un numéro de test SasPay |
 | Email non reçu | Domaine Resend non vérifié ou expéditeur invalide | Vérifier le domaine + `RESEND_FROM_EMAIL` |
 | `Jeton Google refusé` | Refresh token expiré (mode Testing) | Repasser l'app OAuth en production |
-| `Création Google Sheet impossible` | API Drive/Sheets désactivée | Activer les deux API dans Google Cloud |
-| `Le Google Sheet n'a pas pu être créé` | Compte de service restreint | Autoriser la création Drive |
+| `Création Google Sheet impossible` | API Drive/Sheets désactivée (anciennes commandes Sheet) | Activer les deux API dans Google Cloud |
+| `Le Google Sheet n'a pas pu être créé` | Compte de service restreint (anciennes commandes Sheet) | Autoriser la création Drive |
 | Vidéo trop lourde | Limite Edge Function | Compresser sous 90 Mo ou utiliser une URL externe |
 | `Accès réservé à l'administrateur` | Profil non admin | `update profiles set is_admin = true ...` |
 | Aucun email | Domaine Resend non vérifié | Vérifier le domaine + `RESEND_FROM_EMAIL` |

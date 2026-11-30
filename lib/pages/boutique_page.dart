@@ -20,7 +20,7 @@ import 'paiement_en_attente_page.dart';
 /// ============================================================================
 ///  LA BOUTIQUE — parcours en 2 étapes
 ///   1. Votre secteur (7 métiers + « Autre métier »)
-///   2. Votre kit, votre pays, votre paiement (SasPay ou Paddle)
+///   2. Votre kit, votre pays, votre paiement (SasPay ou YouCan Pay)
 /// ============================================================================
 class BoutiquePage extends StatefulWidget {
   const BoutiquePage({super.key, this.metierInitial, this.offreInitiale});
@@ -616,7 +616,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
                       ],
                     ),
                   ),
-                  BadgeFournisseur(nom: pays.viaSasPay ? 'SasPay' : 'Paddle'),
+                  BadgeFournisseur(nom: pays.viaSasPay ? 'SasPay' : 'YouCan'),
                   const SizedBox(width: 10),
                   PaysSelector(compact: true),
                 ],

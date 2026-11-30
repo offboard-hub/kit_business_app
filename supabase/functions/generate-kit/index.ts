@@ -57,7 +57,8 @@ serve(async (req) => {
     const precisions = String(corps.precisions ?? corps.problemeClient ?? "").trim().slice(0, 1000);
     if (nomProjet.length < 2) throw new Error("Renseignez le nom de votre projet.");
 
-    cout = typeProduit === "pack" ? 3 : 1;
+    // Pack Complet = livre + prompts (2 produits).
+    cout = typeProduit === "pack" ? 2 : 1;
 
     // Débit atomique des crédits + création de la ligne kit (fonction SQL).
     const { data: rpcData, error: rpcError } = await admin.rpc("use_credits", {

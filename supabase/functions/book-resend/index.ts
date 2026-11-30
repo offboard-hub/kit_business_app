@@ -45,7 +45,7 @@ serve(async (req) => {
     nomProjet: bo.nom_projet,
     metierLabel: bo.metier_label ?? bo.metier_code,
     paysLabel: bo.pays_label ?? bo.pays_code,
-    offre: bo.offre === "pack" ? "Pack complet (4 produits)" : (LIBELLES[bo.offre] ?? bo.offre),
+    offre: bo.offre === "pack" ? `Pack Complet (${prets.length} produits)` : (LIBELLES[bo.offre] ?? bo.offre),
     accessToken: bo.access_token,
     produits: prets.map((type) => ({ type: type as "livre" | "prompts" | "sheet" | "site", libelle: LIBELLES[type] ?? type })),
     paiement: paiement

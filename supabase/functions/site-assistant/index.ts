@@ -1,7 +1,7 @@
 // ============================================================================
 //  site-assistant — Bulle de chat IA du site (DeepSeek / « Awa »).
-//  Elle connaît les deux univers (La Boutique + Studio Live), les 8 secteurs,
-//  les tarifs kits, le Studio Live 10 USD, les 23 pays SasPay + Paddle et le
+//  Elle connaît les deux univers (La Boutique + Studio Live), les 7 secteurs,
+//  les tarifs kits, le Studio Live 10 USD, les 23 pays SasPay + YouCan Pay et le
 //  Guide & Tutoriel. Elle redirige vers /boutique, /studio-live ou /guide.
 //  Aucun webhook WhatsApp : le contact WhatsApp se fait via le bouton wa.me.
 // ============================================================================

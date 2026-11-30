@@ -55,7 +55,8 @@ class ApiService {
   }
 
   // --------------------------------------------------------------------------
-  //  CHECKOUT — routage SasPay / Paddle (kits & Studio Live)
+  //  CHECKOUT — routage SasPay / YouCan Pay (kits & Studio Live)
+  //  Paddle est conservé pour la phase 2 (validation du compte Paddle).
   // --------------------------------------------------------------------------
   static String _fonctionCheckout(Fournisseur fournisseur) =>
       switch (fournisseur) {
@@ -195,7 +196,7 @@ class ApiService {
     }
   }
 
-  /// Aperçu gratuit des 3 produits pour un métier et un pays.
+  /// Aperçu gratuit du livre et des prompts pour un métier et un pays.
   static Future<Map<String, dynamic>> apercuBook({
     required String metierCode,
     required String paysCode,
@@ -244,7 +245,7 @@ class ApiService {
     }
   }
 
-  /// Vérifie le paiement SasPay ou Paddle et déclenche la livraison.
+  /// Vérifie le paiement SasPay ou YouCan Pay et déclenche la livraison.
   static Future<ResultatCommande> verifierPaiement({
     String? orderId,
     String? subscriptionId,

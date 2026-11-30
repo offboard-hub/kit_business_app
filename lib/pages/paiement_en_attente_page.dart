@@ -13,7 +13,7 @@ import 'confirmation_page.dart';
 import 'studio_regie_page.dart';
 
 /// ============================================================================
-///  PAGE D'ATTENTE — vérifie le paiement SasPay ou Paddle, puis ouvre
+///  PAGE D'ATTENTE — vérifie le paiement SasPay ou YouCan Pay, puis ouvre
 ///  la livraison du kit (ConfirmationPage) ou la régie Studio Live.
 /// ============================================================================
 class PaiementEnAttentePage extends StatefulWidget {

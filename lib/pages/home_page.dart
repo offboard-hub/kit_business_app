@@ -174,7 +174,7 @@ class _BlocTexteHero extends StatelessWidget {
               children: <Widget>[
                 const Puce(texte: 'e-booklive', icone: Icons.travel_explore_rounded),
                 Puce(
-                  texte: pays.viaSasPay ? 'Prix en ${pays.devise}' : 'Prix en ${pays.devisePaddle}',
+                  texte: pays.viaSasPay ? 'Prix en ${pays.devise}' : 'Prix en ${pays.deviseYoucan}',
                   icone: Icons.payments_rounded,
                   couleur: K.emeraude,
                 ),
@@ -732,18 +732,24 @@ class _MiniPaiement extends StatelessWidget {
           children: <Widget>[
             Icon(confirme ? Icons.check_circle_rounded : Icons.lock_rounded, color: K.emeraude, size: 17),
             const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  confirme ? 'Commande confirmée' : 'Lien de paiement sécurisé',
-                  style: const TextStyle(color: K.text, fontSize: 10.5, fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  confirme ? 'Robe wax · paiement reçu' : 'SasPay / Paddle · en 1 clic',
-                  style: const TextStyle(color: K.faint, fontSize: 8.5),
-                ),
-              ],
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    confirme ? 'Commande confirmée' : 'Lien de paiement sécurisé',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: K.text, fontSize: 10.5, fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    confirme ? 'Robe wax · paiement reçu' : 'SasPay / YouCan Pay · en 1 clic',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: K.faint, fontSize: 8.5),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -869,7 +875,7 @@ class _DeuxUnivers extends StatelessWidget {
           titre: 'Des kits business\nsur mesure',
           description:
               'Choisissez votre secteur, votre offre, puis recevez un livre '
-              'stratégique, des prompts IA et un tableau de gestion générés pour vous.',
+              'stratégique et des prompts IA générés pour votre activité.',
           points: const <String>[
             '7 secteurs + « Autre métier »',
             'Paiement en 2 étapes, sans compte',
@@ -877,7 +883,7 @@ class _DeuxUnivers extends StatelessWidget {
           ],
           icone: Icons.storefront_rounded,
           couleur: K.or,
-          route: 'SasPay & Paddle',
+          route: 'SasPay & YouCan Pay',
           onTap: onBoutique,
           cta: 'Choisir mon kit',
           prix: _PrixBoutique(),
@@ -1118,9 +1124,13 @@ class _CarteUniversState extends State<_CarteUnivers> {
                         children: <Widget>[
                           Icon(Icons.lock_outline_rounded, size: 12, color: K.faint),
                           const SizedBox(width: 5),
-                          Text(
-                            widget.route,
-                            style: const TextStyle(color: K.faint, fontSize: 10),
+                          Expanded(
+                            child: Text(
+                              widget.route,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: K.faint, fontSize: 10),
+                            ),
                           ),
                         ],
                       ),
@@ -1231,7 +1241,7 @@ class _BandeauConfiance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const elements = <(IconData, String, String)>[
-      (Icons.public_rounded, 'Tous les pays', '23 pays SasPay en devise locale, Paddle ailleurs'),
+      (Icons.public_rounded, 'Tous les pays', '23 pays SasPay en devise locale, YouCan Pay ailleurs'),
       (Icons.lock_rounded, 'Paiement sécurisé', 'Mobile money, carte, TVA gérée'),
       (Icons.bolt_rounded, 'Livraison immédiate', 'Liens à l\'écran et par email'),
       (Icons.auto_awesome_rounded, 'IA DeepSeek & Gemini', 'Un contenu écrit pour votre métier'),
@@ -1403,7 +1413,7 @@ class _SectionPays extends StatelessWidget {
           surtitre: 'Partout dans le monde',
           titre: 'Votre pays, votre devise',
           sousTitre: 'Sélectionnez votre pays : tous les prix se convertissent automatiquement. '
-              'SasPay encaisse en devise locale dans 23 pays, Paddle couvre le reste du monde.',
+              'SasPay encaisse en devise locale dans 23 pays, YouCan Pay couvre le reste du monde.',
           centre: true,
         ),
         const SizedBox(height: 24),
@@ -1412,7 +1422,7 @@ class _SectionPays extends StatelessWidget {
           child: ValueListenableBuilder<PaysMonde>(
             valueListenable: CountryStore.pays,
             builder: (context, pays, _) {
-              final kit = Prix.devisKit(9000, pays);
+              final kit = Prix.devisKit(7000, pays);
               final studio = Prix.devisStudio(pays);
               return Column(
                 children: <Widget>[
@@ -1439,7 +1449,7 @@ class _SectionPays extends StatelessWidget {
                           ],
                         ),
                       ),
-                      BadgeFournisseur(nom: pays.viaSasPay ? 'SasPay' : 'Paddle'),
+                      BadgeFournisseur(nom: pays.viaSasPay ? 'SasPay' : 'YouCan'),
                       const SizedBox(width: 12),
                       const PaysSelector(compact: true),
                     ],

@@ -8,7 +8,7 @@ import '../services/api.dart';
 import '../widgets/app_header.dart';
 import '../widgets/whatsapp.dart';
 
-/// Page de suivi et de téléchargement des 3 produits achetés.
+/// Page de suivi et de téléchargement des produits achetés.
 class BookOrderPage extends StatefulWidget {
   const BookOrderPage({super.key, required this.orderId});
 
@@ -66,7 +66,7 @@ class _BookOrderPageState extends State<BookOrderPage> {
       case 'prompts':
         return '15 prompts + 10 scripts WhatsApp';
       case 'sheet':
-        return 'Sheet de gestion (bonus Pack)';
+        return 'Sheet de gestion (ancienne offre)';
       case 'site':
         return 'Site vitrine';
       default:
@@ -140,7 +140,7 @@ class _BookOrderPageState extends State<BookOrderPage> {
                           Text(
                             livre
                                 ? 'Téléchargez chaque produit ci-dessous. Les mêmes liens vous ont été envoyés par email.'
-                                : 'La génération du livre, des prompts et du sheet peut prendre quelques minutes. Cette page se met à jour automatiquement.',
+                                : 'La génération du livre et des prompts peut prendre quelques minutes. Cette page se met à jour automatiquement.',
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: K.mist, fontSize: 13, height: 1.55),
                           ),

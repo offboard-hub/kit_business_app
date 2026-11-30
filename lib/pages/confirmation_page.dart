@@ -453,7 +453,7 @@ class _ConfirmationPageState extends State<ConfirmationPage> {
           Text(
             '1. Ouvrez le livre et enregistrez-le en PDF (bouton en haut de la page).\n'
             '2. Copiez les prompts dans ChatGPT, Gemini ou DeepSeek avec vos propres chiffres.\n'
-            '3. Remplacez les données du Google Sheet par vos ventes réelles dès aujourd\'hui.',
+            '3. Notez vos ventes réelles pour ajuster vos prix et vos marges.',
             style: TextStyle(color: K.mist, fontSize: 12, height: 1.6),
           ),
           SizedBox(height: 8),

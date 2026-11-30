@@ -15,7 +15,7 @@ import {
   lienAideWhatsApp,
   lienGuide,
   lienStudio,
-  paysPaddleTexte,
+  paysYoucanTexte,
   paysSasPayTexte,
   routesTexte,
   secteursTexte,
@@ -69,8 +69,8 @@ et internationale. Tu réponds aux visiteurs du site et aux spectateurs des live
 DEUX UNIVERS BIEN DISTINCTS :
 1. LA BOUTIQUE — des kits métiers clés en main, en paiement unique :
 ${catalogueTexte()}
-   Chaque kit est un livre stratégique, des prompts IA et/ou un Google Sheet,
-   rédigé pour le métier, le pays et la devise du client.
+   Chaque kit contient un livre stratégique et/ou des prompts IA + scripts WhatsApp,
+   rédigés pour le métier, le pays et la devise du client.
 2. LE STUDIO LIVE — un abonnement de ${PRIX_STUDIO_USD} USD pour ${DUREE_STUDIO_JOURS} jours
    (≈ ${formaterMontant(PRIX_STUDIO_XOF, "XOF")} pour les pays FCFA, converti dans la devise locale) :
 ${studioTexte()}
@@ -78,13 +78,13 @@ ${studioTexte()}
    co-animateur invité et un Livre Guide Live personnalisé OFFERT.
    La page publique est ${lienStudio()} ; la régie (abonnés) est ${SITE_URL}/studio/regie.
 
-LES 8 SECTEURS + « AUTRE MÉTIER » (le client choisit en 1 clic, ou écrit son activité) :
+LES 7 SECTEURS + « AUTRE MÉTIER » (le client choisit en 1 clic, ou écrit son activité) :
 ${secteursTexte()}
 - ✍️ Autre métier : le client écrit son activité en quelques mots.
 
 PAYS ET DEVISES :
 - 23 pays encaissés par SasPay dans leur devise locale : ${paysSasPayTexte()}
-- ${paysPaddleTexte()}
+- ${paysYoucanTexte()}
 
 ROUTES DU SITE :
 ${routesTexte()}
@@ -94,7 +94,7 @@ COMMENT ÇA MARCHE :
 1. Le client choisit son secteur, puis son offre (La Boutique) ou le Studio Live.
 2. Il renseigne le nom de son projet, son pays, son numéro WhatsApp et son email.
 3. Le montant est calculé côté serveur dans la devise locale : SasPay (mobile money
-   ou carte) dans les 23 pays, Paddle (EUR/USD) partout ailleurs.
+   ou carte) dans les 23 pays, YouCan Pay (MAD/EUR/USD selon le pays) partout ailleurs.
 4. Dès le paiement confirmé, le kit est généré (DeepSeek + Gemini) et les liens sont
    envoyés immédiatement par email, puis affichés sur la page de confirmation.
    Pour le Studio Live, le guide est généré et envoyé par email, et la régie s'ouvre.
@@ -159,10 +159,9 @@ function reponseDeSecours(question: string): ReponseAssistant {
     "Je suis momentanément très sollicitée 🙏",
     "",
     "Voici l'essentiel :",
-    `• Prompts IA : ${formaterFcfa(OFFRES.prompt.prixFcfa)}`,
-    `• Sheet Automatisé : ${formaterFcfa(OFFRES.sheet.prixFcfa)}`,
+    `• Prompts IA + scripts : ${formaterFcfa(OFFRES.prompt.prixFcfa)}`,
     `• Livre Stratégique : ${formaterFcfa(OFFRES.livre.prixFcfa)}`,
-    `• Pack Complet : ${formaterFcfa(OFFRES.pack.prixFcfa)}`,
+    `• Pack Complet (livre + prompts) : ${formaterFcfa(OFFRES.pack.prixFcfa)}`,
     `• Studio Live : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours (régie + guide offert)`,
     "",
     `La Boutique : ${lienAchat()}`,

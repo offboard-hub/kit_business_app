@@ -22,11 +22,14 @@ export interface PaiementEmail {
   montantFcfa?: number | null;
 }
 
-/** Ligne « Payé via SasPay — 23 000 NGN » (ou montant FCFA de référence). */
+/** Ligne « Payé via YouCan Pay — 23 000 NGN » (ou montant FCFA de référence). */
 function lignePaiement(paiement: PaiementEmail | undefined): string {
   if (!paiement) return "";
-  const fournisseur = (paiement.provider ?? "").toLowerCase() === "paddle"
+  const provider = (paiement.provider ?? "").toLowerCase();
+  const fournisseur = provider === "paddle"
     ? "Paddle"
+    : provider === "youcan"
+    ? "YouCan Pay"
     : "SasPay";
   if (paiement.montant && paiement.devise) {
     return `Payé via ${fournisseur} — ${formaterMontant(paiement.montant, paiement.devise)}.`;
@@ -56,7 +59,8 @@ export async function envoyerEmail(params: {
   replyTo?: string;
 }): Promise<ResultatEnvoi> {
   const cle = Deno.env.get("RESEND_API_KEY");
-  const from = Deno.env.get("RESEND_FROM_EMAIL") ?? "Kit Business <bonjour@kit-business.africa>";
+  const from = Deno.env.get("RESEND_FROM_EMAIL") ??
+    "e-booklive <bonjour@e-booklive.offboard-hub.com>";
 
   if (!cle) {
     return { ok: false, canal: "email", error: "RESEND_API_KEY non configurée." };
@@ -150,13 +154,12 @@ export function emailLivraisonHtml(params: {
     </div>
 
     <p style="font-size:14px;line-height:1.6;color:#B9B4D6;margin:0 0 8px 0;">
-      Livre, prompts et tableau de gestion sont lisibles directement dans le navigateur.
-      Le tableau se télécharge en CSV (Excel) et se copie en un clic dans Google Sheets.
+      Vos documents sont lisibles directement dans le navigateur et téléchargeables au format PDF.
     </p>
     <p style="font-size:14px;line-height:1.6;color:#B9B4D6;margin:0 0 24px 0;">
       Besoin d'aide ? <a href="${lienAideWhatsApp()}" style="color:#E8B04B;">Écrivez-nous sur WhatsApp</a>.
     </p>
-    <p style="font-size:12px;color:#6F6A8A;">© Kit Business — ${SITE_URL}</p>
+    <p style="font-size:12px;color:#6F6A8A;">© e-booklive — ${SITE_URL}</p>
   </div>
 </body></html>`;
 }
@@ -235,8 +238,8 @@ export function emailBienvenueHtml(params: {
            (20 messages par jour). Aucune carte n'a été demandée et aucun prélèvement
            ne sera effectué à la fin de l'essai.`
         : `Voici ce que nous faisons, simplement : nous transformons votre métier en un
-           <strong style="color:#F6EBD4;">kit business clés en main</strong> — livre stratégique,
-           prompts IA et Google Sheet de gestion — rédigé pour votre pays et votre activité,
+           <strong style="color:#F6EBD4;">kit business clés en main</strong> — livre stratégique
+           et prompts IA + scripts WhatsApp — rédigé pour votre pays et votre activité,
            avec tous les montants en FCFA.`}
     </p>
 
@@ -258,17 +261,16 @@ export function emailBienvenueHtml(params: {
     <div style="background:#1F1B55;border:1px solid rgba(232,176,75,0.35);border-radius:18px;padding:20px 22px;margin:24px 0;">
       <p style="margin:0 0 10px 0;font-size:15px;color:#F6EBD4;"><strong>Nos offres</strong></p>
       <p style="margin:0;line-height:1.9;font-size:14px;color:#B9B4D6;">
-        🤖 Prompts IA — ${formaterFcfa(3000)}<br>
-        📊 Sheet Automatisé — ${formaterFcfa(3500)}<br>
-        📘 Livre Stratégique — ${formaterFcfa(5000)}<br>
-        💎 Pack Complet (le plus choisi) — ${formaterFcfa(9000)}
+        🤖 Prompts IA + scripts — ${formaterFcfa(OFFRES.prompt.prixFcfa)}<br>
+        📘 Livre Stratégique 22 pages — ${formaterFcfa(OFFRES.livre.prixFcfa)}<br>
+        💎 Pack Complet (livre + prompts) — ${formaterFcfa(OFFRES.pack.prixFcfa)}
       </p>
     </div>
 
-    <p style="margin:0 0 12px 0;font-size:15px;color:#F6EBD4;"><strong>Vos 8 kits métiers + Autre métier</strong></p>
+    <p style="margin:0 0 12px 0;font-size:15px;color:#F6EBD4;"><strong>Vos 7 secteurs + Autre métier</strong></p>
     <p style="margin:0 0 24px 0;line-height:1.9;font-size:14px;color:#B9B4D6;">
       🛍️ E-commerce &amp; Mode · 🏠 Immobilier · 🍲 Restauration · 💅 Beauté &amp; Bien-être<br>
-      🎓 Formation &amp; Éducation · 🚚 Transport &amp; Logistique · 💼 Services B2B · 🩺 Santé · ✍️ Autre métier
+      🎬 Créateur de contenu · 🏪 Commerçants · 💼 Services B2B · ✍️ Autre métier
     </p>
 
     <div style="background:#1F1B55;border:1px solid rgba(52,211,153,0.35);border-radius:18px;padding:20px 22px;margin:24px 0;">
@@ -286,7 +288,8 @@ export function emailBienvenueHtml(params: {
 
     <p style="font-size:14px;line-height:1.7;color:#B9B4D6;margin:0 0 8px 0;">
       Paiement mobile money ou carte via <strong style="color:#F6EBD4;">SasPay</strong> dans 23 pays,
-      ou via <strong style="color:#F6EBD4;">Paddle</strong> en USD partout ailleurs. Les montants locaux sont
+      ou via <strong style="color:#F6EBD4;">YouCan Pay</strong> (MAD, EUR ou USD selon le pays) partout ailleurs.
+      Les montants locaux sont
       indicatifs ; le prix facturé est recalculé côté serveur.
       Livraison immédiate par email après le paiement, et liens affichés directement à l'écran.
     </p>

@@ -81,7 +81,7 @@ class _MesBookOrdersPageState extends State<MesBookOrdersPage> {
   String _offre(String valeur) {
     switch (valeur) {
       case 'pack':
-        return 'Pack complet — 3 produits';
+        return 'Pack complet';
       case 'livre':
         return 'Livre stratégique';
       case 'prompts':

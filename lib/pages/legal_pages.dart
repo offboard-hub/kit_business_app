@@ -7,7 +7,7 @@ import '../widgets/logo_ebooklive.dart';
 /// ============================================================================
 ///  PAGES LÉGALES ET FAQ — e-booklive
 ///  La Boutique (kits métiers) & Studio Live (abonnement 10 USD / 30 jours).
-///  Paiement SasPay (23 pays, devise locale) ou Paddle (reste du monde).
+///  Paiement SasPay (23 pays, devise locale) ou YouCan Pay (reste du monde).
 /// ============================================================================
 class PageTexteLegal extends StatelessWidget {
   const PageTexteLegal({super.key, required this.titre, required this.contenu});
@@ -62,19 +62,19 @@ Les présentes Conditions Générales de Vente (CGV) régissent les relations en
 
 2. Produits et services
 e-booklive propose deux univers distincts :
-• La Boutique : des kits business numériques générés à la demande par intelligence artificielle — Livre stratégique 22 pages, Prompts IA + scripts WhatsApp, Site vitrine et Pack complet — rédigés pour le métier déclaré par le client. Le Sheet est offert en bonus dans le Pack complet.
+• La Boutique : des kits business numériques générés à la demande par intelligence artificielle — Livre stratégique 22 pages, Prompts IA + scripts WhatsApp et Pack complet (livre + prompts) — rédigés pour le métier déclaré par le client.
 • Studio Live : un abonnement de 30 jours donnant accès à une régie live (Jitsi Meet), au partage d'écran, à un co-animateur à distance, à un chat IA commercial et à un Livre Guide Live personnalisé.
 
 3. Prix et moyens de paiement
 Les kits sont affichés à partir de 3 000 FCFA (tarif de référence XOF). Le prix est automatiquement converti dans la devise du pays sélectionné :
 • dans les 23 pays couverts par SasPay, le débit est effectué dans la devise locale (XOF, XAF, CDF, GNF, NGN, GHS, SLE, KES, UGX, TZS, RWF, MWK, MZN, ZMW, INR) ;
-• dans les autres pays, Paddle facture en USD, la conversion locale étant affichée à titre indicatif, avec TVA gérée par Paddle lorsque applicable.
+• dans les autres pays, YouCan Pay facture en MAD, EUR ou USD ; la conversion locale est affichée à titre indicatif.
 
 L'abonnement Studio Live est fixé à 10 USD pour 30 jours, converti dans la devise de facturation du pays sélectionné. Il n'est pas renouvelé automatiquement : le client choisit librement de se réabonner à l'expiration.
 
-Le paiement est exigible immédiatement. Selon le pays, il s'effectue via SasPay (mobile money ou carte) ou via Paddle (carte bancaire et moyens internationaux). Aucune donnée bancaire ne transite par nos serveurs.
+Le paiement est exigible immédiatement. Selon le pays, il s'effectue via SasPay (mobile money ou carte) ou via YouCan Pay (carte bancaire et moyens internationaux). Aucune donnée bancaire ne transite par nos serveurs.
 
-Pour les transactions traitées par Paddle, Paddle agit comme revendeur officiel (« Merchant of Record ») et ses conditions de paiement s'appliquent à la transaction.
+Pour les transactions traitées par YouCan Pay, les conditions de paiement du prestataire s'appliquent à la transaction.
 
 4. Droit de rétractation et remboursement
 S'agissant de contenus numériques fournis immédiatement, le client renonce à son droit de rétractation dès la génération du kit ou l'activation de l'abonnement. En cas d'échec technique empêchant la livraison, le paiement est remboursé ou une nouvelle génération est proposée sans frais.
@@ -112,7 +112,7 @@ Hébergement
 Le site est hébergé par Netlify (www.netlify.com). Les fonctions serveur, la base de données et l'authentification sont hébergées par Supabase. Les salles vidéo du Studio Live reposent sur Jitsi Meet (meet.jit.si).
 
 Paiements
-Les paiements sont traités par SasPay (23 pays, devise locale) et Paddle (reste du monde, TVA gérée). Paddle agit comme revendeur officiel (« Merchant of Record ») pour les transactions qu'il traite. Aucune donnée de carte bancaire n'est stockée sur nos serveurs.
+Les paiements sont traités par SasPay (23 pays, devise locale) et YouCan Pay (reste du monde, MAD/EUR/USD). Aucune donnée de carte bancaire n'est stockée sur nos serveurs.
 
 Intelligence artificielle
 Les contenus des kits, les réponses du chat live et le Livre Guide sont générés par des modèles d'intelligence artificielle (DeepSeek et Gemini). Le client doit vérifier les informations avant utilisation, notamment les prix et mentions réglementaires de son secteur.
@@ -171,7 +171,7 @@ Les données sont traitées par :
 • Supabase (authentification, base de données, fonctions serveur) ;
 • Netlify (hébergement du site) ;
 • Resend (emails transactionnels) ;
-• Paddle et SasPay (paiements) ;
+• YouCan Pay et SasPay (paiements) ;
 • Jitsi Meet (salles vidéo du Studio Live) ;
 • DeepSeek et Gemini (génération de contenus et réponses du chat IA).
 Ces prestataires n'utilisent vos données que pour fournir leurs services.
@@ -214,7 +214,7 @@ class RemboursementPage extends StatelessWidget {
 Dernière mise à jour : 26 novembre 2026
 
 1. Produits numériques
-Les kits (Livre stratégique, Prompts IA + scripts WhatsApp, Site vitrine, Pack complet) sont des contenus numériques générés à la demande et livrés immédiatement après le paiement. Conformément aux règles applicables aux contenus numériques fournis immédiatement, le client renonce à son droit de rétractation une fois le kit généré et les liens de livraison mis à disposition.
+Les kits (Livre stratégique, Prompts IA + scripts WhatsApp, Pack complet) sont des contenus numériques générés à la demande et livrés immédiatement après le paiement. Conformément aux règles applicables aux contenus numériques fournis immédiatement, le client renonce à son droit de rétractation une fois le kit généré et les liens de livraison mis à disposition.
 
 2. Cas de remboursement
 Un remboursement peut être accordé si :
@@ -234,8 +234,8 @@ L'abonnement Studio Live donne accès à 30 jours de service et n'est pas renouv
 • le motif de la demande et, si possible, une capture du problème.
 Nous accusons réception sous 2 jours ouvrés et répondons sous 14 jours. Un remboursement accepté est effectué sur le moyen de paiement d'origine, généralement sous 5 à 10 jours ouvrés selon le prestataire.
 
-5. Paiements Paddle et SasPay
-Les remboursements sont traités via le prestataire ayant encaissé le paiement (Paddle ou SasPay). Les délais bancaires peuvent s'ajouter à notre délai de traitement.
+5. Paiements YouCan Pay et SasPay
+Les remboursements sont traités via le prestataire ayant encaissé le paiement (YouCan Pay ou SasPay). Les délais bancaires peuvent s'ajouter à notre délai de traitement.
 
 6. Contact
 Email : ${AppConfig.emailSupport}
@@ -302,14 +302,14 @@ class FAQPage extends StatelessWidget {
             question: 'Comment fonctionne e-booklive ?',
             reponse:
                 'e-booklive réunit deux univers. Dans La Boutique, vous choisissez votre métier (7 secteurs ou « Autre métier »), '
-                'votre kit et votre pays : l\'IA rédige un livre stratégique, des prompts et un tableau de gestion, envoyés immédiatement après paiement. '
+                'votre kit et votre pays : l\'IA rédige un livre stratégique et des prompts, envoyés immédiatement après paiement. '
                 'Dans le Studio Live, vous activez une régie de vente en direct pour 10 USD / 30 jours, avec chat IA et Livre Guide offert.',
           ),
           FAQItem(
             question: 'Quels sont les prix des kits ?',
             reponse:
-                'Prompts IA + scripts WhatsApp : 3 000 FCFA. Livre Stratégique 22 pages : 5 000 FCFA. Site vitrine : 3 500 FCFA. '
-                'Pack Complet : 9 000 FCFA (livre + prompts + scripts + site vitrine + Sheet en bonus). Paiement unique, sans abonnement. Les prix sont convertis automatiquement dans la devise de votre pays.',
+                'Prompts IA + scripts WhatsApp : 3 000 FCFA. Livre Stratégique 22 pages : 5 000 FCFA. '
+                'Pack Complet : 7 000 FCFA (livre + prompts + scripts). Paiement unique, sans abonnement. Les prix sont convertis automatiquement dans la devise de votre pays.',
           ),
           FAQItem(
             question: 'Combien coûte le Studio Live ?',
@@ -322,13 +322,13 @@ class FAQPage extends StatelessWidget {
             reponse:
                 'Tous les pays du monde sont disponibles. 23 pays sont encaissés par SasPay dans leur devise locale '
                 '(XOF, XAF, CDF, GNF, NGN, GHS, SLE, KES, UGX, TZS, RWF, MWK, MZN, ZMW, INR). '
-                'Pour les autres pays, Paddle facture en EUR ou USD, avec conversion locale indicative et TVA gérée.',
+                'Pour les autres pays, YouCan Pay facture en MAD, EUR ou USD, avec conversion locale indicative.',
           ),
           FAQItem(
             question: 'Comment payer depuis mon pays ?',
             reponse:
                 'Sélectionnez votre pays : la route de paiement s\'affiche automatiquement. SasPay propose mobile money et carte dans les 23 pays concernés. '
-                'Paddle couvre le reste du monde par carte bancaire et moyens internationaux.',
+                'YouCan Pay couvre le reste du monde par carte bancaire et moyens internationaux.',
           ),
           FAQItem(
             question: 'Quand vais-je recevoir mon kit ?',

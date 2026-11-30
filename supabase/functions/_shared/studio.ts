@@ -469,7 +469,7 @@ function planDeSecours(
       },
       {
         objection: "Je ne fais pas confiance aux paiements en ligne.",
-        reponse: "Le paiement passe par un prestataire sécurisé (SasPay ou Paddle), pas par nos serveurs. Nous ne voyons jamais vos données bancaires.",
+        reponse: "Le paiement passe par un prestataire sécurisé (SasPay ou YouCan Pay), pas par nos serveurs. Nous ne voyons jamais vos données bancaires.",
       },
       {
         objection: "Je peux trouver ça gratuitement sur Internet.",

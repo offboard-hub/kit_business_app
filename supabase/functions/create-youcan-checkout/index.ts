@@ -8,7 +8,9 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import {
   OFFRES,
   SITE_URL,
+  estOffreEnVente,
   kitParCode,
+  offreBook,
   paysParCode,
   telephoneE164,
   type TypeProduit,
@@ -87,6 +89,9 @@ serve(async (req) => {
 
     const typeBrut = nettoyer(corps.produit_type, 20).toLowerCase();
     if (!estTypeProduit(typeBrut)) return erreur("Choisissez une offre valide.");
+    if (!estOffreEnVente(typeBrut)) {
+      return erreur("Cette offre n'est plus disponible. Rechargez La Boutique.", 400);
+    }
     const produit = typeBrut as TypeProduit;
 
     const tarif = montantYoucan("kit", produit, pays.code);
@@ -143,7 +148,7 @@ serve(async (req) => {
       devise: tarif.devise,
       montant_fcfa: referenceXof,
       montant_local: tarif.montant,
-      offre: produit,
+      offre: offreBook(produit),
       statut: "EN_ATTENTE",
     });
     if (erreurBook) throw new Error("Impossible d'enregistrer la commande du livre.");

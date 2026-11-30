@@ -44,7 +44,7 @@ export interface Commande {
   created_at: string;
   paid_at: string | null;
   delivered_at: string | null;
-  /** Prestataire de paiement : 'saspay' | 'paddle'. */
+  /** Prestataire de paiement : 'saspay' | 'youcan' | 'paddle' (phase 2). */
   provider: string | null;
   paddle_transaction_id: string | null;
   /** Montant réellement facturé et sa devise (null pour les anciennes lignes). */

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 
-/// Aperçu gratuit des 3 produits : sommaire, chapitre, prompts, dashboard.
+/// Aperçu gratuit du livre stratégique et des prompts IA.
 class ApercuBookDialog extends StatefulWidget {
   const ApercuBookDialog({
     super.key,
@@ -83,7 +83,7 @@ class _ApercuBookDialogState extends State<ApercuBookDialog> {
               else
                 Expanded(
                   child: DefaultTabController(
-                    length: 3,
+                    length: 2,
                     child: Column(
                       children: <Widget>[
                         const TabBar(
@@ -93,7 +93,6 @@ class _ApercuBookDialogState extends State<ApercuBookDialog> {
                           tabs: <Widget>[
                             Tab(text: 'Livre'),
                             Tab(text: 'Prompts'),
-                            Tab(text: 'Sheet'),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -102,7 +101,6 @@ class _ApercuBookDialogState extends State<ApercuBookDialog> {
                             children: <Widget>[
                               _ongletLivre(),
                               _ongletPrompts(),
-                              _ongletSheet(),
                             ],
                           ),
                         ),
@@ -212,55 +210,6 @@ class _ApercuBookDialogState extends State<ApercuBookDialog> {
             padding: const EdgeInsets.only(bottom: 3),
             child: Text('• $titre', style: const TextStyle(color: K.mist, fontSize: 10.5)),
           ),
-      ],
-    );
-  }
-
-  Widget _ongletSheet() {
-    final sheet = (_apercu?['sheet'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
-    final onglet = (sheet['premier_onglet'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
-    final colonnes = (onglet['colonnes'] as List<dynamic>? ?? const <dynamic>[]);
-    final lignes = (onglet['lignes'] as List<dynamic>? ?? const <dynamic>[]);
-
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 16),
-      children: <Widget>[
-        const Text('Aperçu du premier onglet', style: TextStyle(color: K.or, fontSize: 11, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Text('${onglet['titre'] ?? ''} (${onglet['devise'] ?? ''})',
-            style: const TextStyle(color: K.text, fontSize: 12, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Table(
-          border: TableBorder.all(color: K.border, width: 0.5),
-          children: <TableRow>[
-            TableRow(
-              decoration: BoxDecoration(color: K.or.withValues(alpha: 0.08)),
-              children: <Widget>[
-                for (final c in colonnes)
-                  Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Text('$c', style: const TextStyle(color: K.or, fontSize: 9.5, fontWeight: FontWeight.w800)),
-                  ),
-              ],
-            ),
-            for (final l in lignes)
-              TableRow(
-                children: <Widget>[
-                  for (final v in (l as List<dynamic>))
-                    Padding(
-                      padding: const EdgeInsets.all(5),
-                      child: Text('$v', style: const TextStyle(color: K.mist, fontSize: 9.5)),
-                    ),
-                ],
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
-        const Text('Tableau de bord', style: TextStyle(color: K.or, fontSize: 11, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text('${(sheet['dashboard'] as Map?)?['graphiques'] ?? ''}', style: const TextStyle(color: K.mist, fontSize: 10.5)),
-        const SizedBox(height: 8),
-        Text('${sheet['message'] ?? ''}', style: const TextStyle(color: K.faint, fontSize: 10)),
       ],
     );
   }

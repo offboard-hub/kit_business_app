@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kit_business_app/core/config.dart';
 import 'package:kit_business_app/core/countries.dart';
 import 'package:kit_business_app/core/pricing.dart';
 
@@ -28,12 +29,14 @@ void main() {
       expect(paysParCode('SN').viaSasPay, isTrue);
     });
 
-    test('le reste du monde passe par Paddle en USD', () {
+    test('le reste du monde passe par YouCan Pay (MAD, EUR ou USD)', () {
       expect(paysParCode('MA').viaSasPay, isFalse);
+      expect(paysParCode('MA').deviseYoucan, 'MAD');
+      expect(paysParCode('FR').deviseYoucan, 'EUR');
+      expect(paysParCode('US').deviseYoucan, 'USD');
+      expect(paysParCode('AE').deviseYoucan, 'USD');
+      // Paddle (phase 2, après validation) facture en USD.
       expect(paysParCode('MA').devisePaddle, 'USD');
-      expect(paysParCode('FR').devisePaddle, 'USD');
-      expect(paysParCode('US').devisePaddle, 'USD');
-      expect(paysParCode('AE').devisePaddle, 'USD');
     });
 
     test('la recherche ignore les accents et trouve par devise', () {
@@ -112,11 +115,32 @@ void main() {
       expect(Prix.symbole('INR'), '₹');
     });
 
-    test('les secteurs couvrent les 8 métiers + Autre', () {
+    test('les 7 secteurs + Autre métier sont proposés', () {
       expect(secteurs.length, 7);
       expect(secteurParCode('ecommerce')?.label, 'E-commerce & Mode');
       expect(secteurParCode('autre')?.label, 'Autre métier');
       expect(secteurParCode('inexistant'), isNull);
+    });
+  });
+
+  group('Catalogue de La Boutique', () {
+    test('le Site vitrine et le Sheet ne sont plus vendus', () {
+      expect(kitsBoutique.length, 3);
+      expect(kitsBoutique.any((offre) => offre.apiType == 'site'), isFalse);
+      expect(kitsBoutique.any((offre) => offre.apiType == 'sheet'), isFalse);
+    });
+
+    test('le Pack Complet coûte 7 000 FCFA et contient livre + prompts', () {
+      final pack = kitsBoutique.firstWhere((offre) => offre.apiType == 'pack');
+      expect(pack.prix, 7000);
+      expect(pack.titre, 'Pack Complet');
+      expect(pack.description.toLowerCase(), contains('livre'));
+      expect(pack.description.toLowerCase(), contains('prompts'));
+    });
+
+    test('les anciennes offres restent affichables pour les commandes passées', () {
+      expect(offreParApiType('site').titre, 'Site vitrine');
+      expect(offreParApiType('sheet').titre, 'Sheet de gestion');
     });
   });
 }

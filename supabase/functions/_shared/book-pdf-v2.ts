@@ -224,9 +224,9 @@ export async function construirePdfLivreV2(
     }
     if (page.numero === 22) {
       r.encadre(
-        "Mettre en ligne",
-        "1. Téléchargez votre site vitrine. 2. Déposez-le sur Netlify Drop. 3. Vérifiez le lien WhatsApp. " +
-          "Votre Sheet et vos prompts sont dans les liens de votre espace.",
+        "Passer à l'action",
+        "1. Vérifiez votre numéro WhatsApp et vos offres. 2. Publiez votre première offre sur vos réseaux. " +
+          "3. Utilisez les prompts fournis pour vendre et relancer. Vos liens restent disponibles dans votre espace.",
       );
     }
   }

@@ -12,23 +12,22 @@ chat IA et Livre Guide (Studio Live).
 ## Les deux univers
 
 ### 1. La Boutique — kits métiers
-Parcours en 2 étapes : choix du secteur (8 métiers ou « Autre métier »), puis choix
-du kit, du pays et paiement. L'IA (DeepSeek + Gemini) génère un livre stratégique,
-des prompts et un tableau de gestion, livrés par email (Resend).
+Parcours en 2 étapes : choix du secteur (7 métiers ou « Autre métier »), puis choix
+du kit, du pays et paiement. L'IA (DeepSeek + Gemini) génère un livre stratégique et
+des prompts, livrés par email (Resend).
 
 | Kit | Prix de référence |
 |---|---|
 | Prompts IA | 3 000 FCFA |
-| Sheet Automatisé | 3 500 FCFA |
 | Livre Stratégique | 5 000 FCFA |
-| Pack Complet *(le plus choisi)* | 9 000 FCFA |
+| Pack Complet *(le plus choisi)* | 7 000 FCFA |
 
 ### 2. Studio Live — essai 3 jours, puis 10 USD / 30 jours
 - **Essai gratuit 3 jours**, sans carte ni paiement : régie, co-animateur et chat IA
   (20 messages IA/jour). Le Livre Guide reste réservé aux abonnés payants.
 - Un seul essai par utilisateur, email confirmé requis, jamais prolongeable.
 - **Abonnement 10 USD / 30 jours** (bouton « S'abonner maintenant : 10 USD / 30 jours »),
-  converti dans la devise du pays et encaissé par SasPay ou Paddle.
+  converti dans la devise du pays et encaissé par SasPay ou YouCan Pay.
 - Régie en 3 onglets :
 - **Préparer mon Live** : plateformes (salle e-booklive, TikTok, YouTube, Instagram),
   format solo/duo, caméra produits ou partage d'écran, Fiche Produit IA.
@@ -47,10 +46,11 @@ Lien co-animateur : `/live/:roomId?invite=<token>` — le spectateur rejoint via
 - **23 pays SasPay** en devise locale : XOF (ML, SN, CI, BF, BJ, TG, NE), XAF (CM,
   GA, CG), CDF (CD), GNF (GN), NGN (NG), GHS (GH), SLE (SL), KES (KE), UGX (UG),
   TZS (TZ), RWF (RW), MWK (MW), MZN (MZ), ZMW (ZM), INR (IN).
-- **Reste du monde : Paddle** en **USD par défaut**, TVA gérée,
-  conversion locale indicative.
+- **Reste du monde : YouCan Pay** en **MAD** (Maroc), **EUR** (zone euro) ou
+  **USD** ailleurs, conversion locale indicative. Paddle reste intégré mais
+  désactivé tant que le compte Paddle n'est pas validé (phase 2).
 - Le montant est **toujours recalculé côté serveur** ; aucun prix client n'est
-  accepté. Les price IDs Paddle sont configurés par secrets (`PADDLE_PRICE_*`).
+  accepté. Les clés YouCan Pay sont configurées par secrets (`YOUCAN_*`).
 
 ---
 
@@ -97,7 +97,7 @@ docs/          architecture, plan, revues DB/code, vérification build
 - **État global** : `CountryStore` (pays persisté, prix partout), `AssistantState`
   (conversation partagée bulle / pleine page).
 - **Sécurité** : RLS sur les tables Studio, écritures service_role uniquement,
-  index uniques anti-rejeu paiement, webhooks signés (SasPay/Paddle), admin-check.
+  index uniques anti-rejeu paiement, webhooks signés (SasPay/YouCan Pay), admin-check.
 
 ---
 
@@ -129,16 +129,17 @@ La configuration Supabase (URL + clé publishable) est dans `lib/core/config.dar
 
 Tout est détaillé dans [`DEPLOIEMENT.md`](DEPLOIEMENT.md) :
 1. appliquer les migrations (`supabase db push`) ;
-2. déployer les 16 Edge Functions (`supabase functions deploy`) ;
-3. renseigner les secrets (SasPay, Paddle + price IDs, Resend, DeepSeek, Gemini) ;
-4. configurer le webhook Paddle et le webhook SasPay ;
+2. déployer toutes les Edge Functions (`supabase functions deploy`) ;
+3. renseigner les secrets (SasPay, YouCan Pay, Resend, DeepSeek, Gemini) ;
+4. configurer le webhook SasPay et les clés YouCan Pay ;
 5. vérifier `flutter analyze`, `flutter test`, `flutter build web --release` ;
 6. déployer sur Netlify (build command dans `netlify.toml`).
 
 Points de vigilance avant production :
-- créer les **price IDs Paddle USD** et les renseigner ;
+- poser les **clés YouCan Pay** (`YOUCAN_PUBLISHABLE_KEY`, `YOUCAN_SECRET_KEY`) ;
+- Paddle (phase 2) : créer les **price IDs USD** et les renseigner après validation du compte ;
 - dédoublonner `saspay_payment_id` avant l'index unique ;
-- tester la CSP Netlify en préproduction (CanvasKit local + Jitsi + Paddle) ;
+- tester la CSP Netlify en préproduction (CanvasKit local + Jitsi + YouCan Pay) ;
 - trancher le risque F03 (accès régie par email sans confirmation d'email).
 
 ---
@@ -150,7 +151,7 @@ Points de vigilance avant production :
 - [`docs/REVUE_DB.md`](docs/REVUE_DB.md) — revue RLS/migration et contre-revue.
 - [`docs/REVUE_CODE.md`](docs/REVUE_CODE.md) — revue code/sécurité et contre-revue.
 - [`docs/BUILD_VERIFICATION.md`](docs/BUILD_VERIFICATION.md) — artefacts et release.
-- [`docs/PADDLE_SANDBOX_TEST.md`](docs/PADDLE_SANDBOX_TEST.md) — audit sandbox et procédure de test Paddle.
+- [`docs/PADDLE_SANDBOX_TEST.md`](docs/PADDLE_SANDBOX_TEST.md) — audit sandbox Paddle (phase 2, validation en cours).
 - [`docs/RAPPORT_FINITIONS_2026-11-24.md`](docs/RAPPORT_FINITIONS_2026-11-24.md) — rapport des finitions, tests Supabase et rendu éditorial.
 - [`docs/SEO_GOOGLE_SEARCH_CONSOLE.md`](docs/SEO_GOOGLE_SEARCH_CONSOLE.md) — vérification Google Search Console, robots et sitemap.
 - [`docs/tests_rls_studio.sql`](docs/tests_rls_studio.sql) — tests RLS manuels.

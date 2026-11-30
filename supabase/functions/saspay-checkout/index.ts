@@ -1,8 +1,8 @@
 // ============================================================================
 //  saspay-checkout — Commande (kit) ou abonnement (Studio Live) + session SasPay.
 //
-//  23 pays SasPay uniquement : les autres pays sont facturés via Paddle
-//  (`create-paddle-checkout`). Le montant est TOUJOURS recalculé côté serveur
+//  23 pays SasPay uniquement : les autres pays sont facturés via YouCan Pay
+//  (`create-youcan-checkout`). Le montant est TOUJOURS recalculé côté serveur
 //  par pricing.ts dans la devise locale — aucun montant client n'est accepté.
 // ============================================================================
 
@@ -11,7 +11,9 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import {
   OFFRES,
   SITE_URL,
+  estOffreEnVente,
   kitParCode,
+  offreBook,
   paysParCode,
   telephoneE164,
   type TypeProduit,
@@ -72,7 +74,7 @@ serve(async (req) => {
     if (!pays) return erreur("Choisissez votre pays dans la liste.");
     if (pays.route !== "saspay") {
       return erreur(
-        "Ce pays est facturé via Paddle. Utilisez le paiement international (EUR/USD).",
+        "Ce pays est facturé via YouCan Pay. Utilisez le paiement international.",
         400,
       );
     }
@@ -117,6 +119,9 @@ serve(async (req) => {
     if (kind === "kit") {
       const brutProduit = nettoyer(corps.produit_type, 10).toLowerCase();
       if (!estTypeProduit(brutProduit)) return erreur("Choisissez une offre valide.");
+      if (!estOffreEnVente(brutProduit)) {
+        return erreur("Cette offre n'est plus disponible. Rechargez La Boutique.", 400);
+      }
       produit = brutProduit;
     }
 
@@ -178,7 +183,7 @@ serve(async (req) => {
         devise: tarif.devise,
         montant_fcfa: offre.prixFcfa,
         montant_local: tarif.montant,
-        offre: produit,
+        offre: offreBook(produit as TypeProduit),
         statut: "EN_ATTENTE",
       });
       if (erreurBook) throw new Error("Impossible d'enregistrer la commande du livre.");

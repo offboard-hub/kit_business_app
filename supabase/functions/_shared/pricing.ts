@@ -1,7 +1,7 @@
 // ============================================================================
 //  PRIX ET CONVERSIONS — source de vérité des montants facturés.
 //
-//  • Kits métiers : prix de référence en XOF / FCFA (3 000 / 3 500 / 5 000 / 9 000).
+//  • Kits métiers : prix de référence en XOF / FCFA (3 000 / 5 000 / 7 000).
 //  • Studio Live  : 10 USD pour 30 jours (source de vérité).
 //  • SasPay       : montant converti dans la devise locale du pays.
 //  • Paddle       : montant en USD (par défaut pour tous les pays Paddle), avec
@@ -29,10 +29,12 @@ export type TypeAchat = "kit" | "studio";
 /** Tarifs de référence des kits, en XOF (FCFA). */
 export const PRIX_KITS_XOF: Record<TypeProduit, number> = {
   prompt: 3000,
+  // `sheet` et `site` ne sont plus vendus : les tarifs restent pour les
+  // commandes passées et l'affichage historique.
   sheet: 3500,
   livre: 5000,
   site: 3500,
-  pack: 9000,
+  pack: 7000,
 };
 
 /** Studio Live : prix de référence en USD pour 30 jours. */

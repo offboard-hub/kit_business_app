@@ -9,7 +9,7 @@ import '../core/theme.dart';
 /// ============================================================================
 ///  SÉLECTEUR DE PAYS DU MONDE
 ///  Recherche instantanée (nom, code, devise, indicatif), drapeaux, et badge
-///  de la route de paiement (SasPay dans la devise locale / Paddle EUR-USD).
+///  de la route de paiement (SasPay dans la devise locale / YouCan Pay MAD-EUR-USD).
 /// ============================================================================
 
 /// Ouvre la boîte de dialogue de sélection et mémorise le pays choisi.
@@ -111,7 +111,7 @@ class RoutePaiementBandeau extends StatelessWidget {
     final couleur = sas ? K.or : K.emeraude;
     final texte = sas
         ? 'SasPay · débité en ${pays.devise} (mobile money ou carte)'
-        : 'Paddle · facturé en ${pays.devisePaddle}, TVA gérée (≈ ${pays.devise} en local)';
+        : 'YouCan Pay · facturé en ${pays.deviseYoucan}, TVA gérée (≈ ${pays.devise} en local)';
     return Row(
       children: <Widget>[
         Icon(
@@ -211,7 +211,7 @@ class _DialoguePaysState extends State<_DialoguePays> {
                         ),
                         SizedBox(height: 3),
                         Text(
-                          '23 pays en devise locale via SasPay · reste du monde via Paddle.',
+                          '23 pays en devise locale via SasPay · reste du monde via YouCan Pay.',
                           style: TextStyle(color: K.muted, fontSize: 11.5),
                         ),
                       ],
@@ -351,8 +351,8 @@ class _LignePays extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               BadgeFournisseur(
-                nom: pays.viaSasPay ? 'SasPay' : 'Paddle',
-                actif: pays.viaSasPay,
+                nom: pays.viaSasPay ? 'SasPay' : 'YouCan',
+                actif: true,
               ),
               const SizedBox(width: 8),
               Icon(

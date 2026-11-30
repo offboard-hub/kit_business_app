@@ -303,7 +303,7 @@ export function apercuDepuisModele(params: {
         ],
         devise: params.devise,
       },
-      message: "Le Sheet est offert en bonus dans le Pack Complet. Le site vitrine est une offre séparée.",
+      message: "Le Pack Complet contient le livre 22 pages et les prompts IA + scripts WhatsApp.",
     },
   };
 }

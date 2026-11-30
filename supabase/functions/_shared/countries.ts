@@ -592,7 +592,8 @@ export function estPaysSasPay(code: string | null | undefined): boolean {
   return paysSasPay(code) !== undefined;
 }
 
-/** Route de paiement : SasPay pour les 23 pays, Paddle pour tous les autres. */
+/** Route de paiement : SasPay pour les 23 pays, YouCan Pay pour les autres
+ *  (`paddle` reste la clé interne pour la phase 2 Paddle). */
 export function routePaiement(code: string | null | undefined): RoutePaiement {
   return estPaysSasPay(code) ? "saspay" : "paddle";
 }
@@ -603,11 +604,17 @@ export function deviseLocale(code: string | null | undefined): string {
 }
 
 /**
- * Devise de facturation Paddle : USD par défaut pour tous les pays Paddle.
- * (Maroc, Algérie, Tunisie, Libye, Égypte, Soudan), USD sinon.
+ * Devise Paddle : USD par défaut pour les pays hors SasPay
+ * (intégration conservée pour la phase 2, après validation du compte).
  */
-/** Devise Paddle : USD par défaut pour tous les pays hors SasPay. */
 export function devisePaddle(_code: string | null | undefined): "USD" {
+  return "USD";
+}
+
+/** Devise facturée par YouCan Pay : MAD au Maroc, EUR en zone euro, USD sinon. */
+export function deviseYoucan(code: string | null | undefined): "MAD" | "EUR" | "USD" {
+  if ((code ?? "").trim().toUpperCase() === "MA") return "MAD";
+  if (deviseLocale(code) === "EUR") return "EUR";
   return "USD";
 }
 
@@ -621,7 +628,7 @@ export function indicatifPays(code: string | null | undefined): string {
   return paysMonde(code)?.indicatif ?? "";
 }
 
-/** Devise réellement facturée : locale (SasPay) ou USD (Paddle). */
+/** Devise réellement facturée : locale (SasPay) ou MAD/EUR/USD (YouCan Pay). */
 export function deviseFacturation(code: string | null | undefined): string {
-  return estPaysSasPay(code) ? deviseLocale(code) : devisePaddle(code);
+  return estPaysSasPay(code) ? deviseLocale(code) : deviseYoucan(code);
 }

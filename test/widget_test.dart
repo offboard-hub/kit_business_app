@@ -120,7 +120,11 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Choisissez votre kit'), findsOneWidget);
+    expect(find.text('Prompts IA + scripts'), findsWidgets);
+    expect(find.text('Livre Stratégique'), findsWidgets);
     expect(find.text('Pack Complet'), findsWidgets);
+    expect(find.text('Site vitrine'), findsNothing);
+    expect(find.text('Sheet'), findsNothing);
     expect(find.text('Votre pays'), findsOneWidget);
   });
 }

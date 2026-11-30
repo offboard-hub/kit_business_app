@@ -94,6 +94,7 @@ class Offre {
   String get prixAffiche => AppConfig.fcfa(prix);
 }
 
+/// Offres réellement vendues dans La Boutique.
 const List<Offre> offres = [
   Offre(
     type: TypeOffre.prompts,
@@ -116,30 +117,45 @@ const List<Offre> offres = [
     icone: Icons.menu_book_rounded,
   ),
   Offre(
-    type: TypeOffre.site,
-    apiType: 'site',
-    productId: 'site-vitrine-ebooklive',
-    titre: 'Site vitrine',
-    description: 'Un site HTML autonome, mobile-first, avec offres et bouton WhatsApp.',
-    prix: 3500,
-    credits: 1,
-    icone: Icons.language_rounded,
-  ),
-  Offre(
     type: TypeOffre.pack,
     apiType: 'pack',
     productId: '54e2150a-1648-4119-a4df-208bcb121c27',
     titre: 'Pack Complet',
-    description: 'Livre 22 pages + prompts + scripts + site vitrine + Sheet en bonus.',
-    prix: 9000,
-    credits: 4,
+    description: 'Livre 22 pages + prompts IA + scripts WhatsApp, rédigés pour votre métier.',
+    prix: 7000,
+    credits: 2,
     icone: Icons.workspace_premium_rounded,
     populaire: true,
   ),
 ];
 
+/// Offres retirées de la vente : conservées uniquement pour afficher
+/// correctement les commandes déjà payées (site vitrine et Sheet).
+const List<Offre> offresRetirees = [
+  Offre(
+    type: TypeOffre.sheet,
+    apiType: 'sheet',
+    productId: 'd4b7a69e-1720-4038-8da8-cf782fed24e9',
+    titre: 'Sheet de gestion',
+    description: 'Google Sheet de ventes, stocks, marges et point mort (ancien bonus Pack).',
+    prix: 3500,
+    credits: 1,
+    icone: Icons.table_chart_rounded,
+  ),
+  Offre(
+    type: TypeOffre.site,
+    apiType: 'site',
+    productId: 'site-vitrine-ebooklive',
+    titre: 'Site vitrine',
+    description: 'Ancienne offre Site vitrine (livrée aux commandes passées).',
+    prix: 3500,
+    credits: 1,
+    icone: Icons.language_rounded,
+  ),
+];
+
 Offre offreParApiType(String apiType) {
-  return offres.firstWhere(
+  return <Offre>[...offres, ...offresRetirees].firstWhere(
     (offre) => offre.apiType == apiType,
     orElse: () => offres.last,
   );

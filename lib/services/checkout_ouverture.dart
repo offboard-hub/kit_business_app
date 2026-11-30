@@ -6,8 +6,8 @@ import '../core/models.dart';
 import '../core/theme.dart';
 import 'paddle_checkout.dart';
 
-/// Lance le paiement : overlay Paddle.js en priorité, sinon page hébergée
-/// SasPay / Paddle.
+/// Lance le paiement : page hébergée SasPay / YouCan Pay, avec l'overlay
+/// Paddle.js conservé pour la phase 2 (validation du compte Paddle).
 ///
 /// ⚠️ Paddle peut renvoyer une `checkout_url` sur notre propre domaine
 /// (`https://e-booklive.offboard-hub.com?_ptxn=…`). Ouvrir ce lien comme une

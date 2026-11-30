@@ -3,8 +3,9 @@
 //
 //  • Tous les pays du monde (recherche instantanée + drapeaux).
 //  • 23 pays encaissés par SasPay dans leur devise locale.
-//  • Tous les autres pays passent par Paddle en USD, avec une conversion
-//    locale purement indicative. USD par défaut pour tous les pays Paddle.
+//  • Tous les autres pays passent par YouCan Pay (MAD au Maroc, EUR en zone
+//    euro, USD ailleurs), avec une conversion locale indicative.
+//    L'intégration Paddle est conservée pour la phase 2 (validation en cours).
 //
 //  Les taux sont exprimés en « 1 XOF = X devise ». Ils sont volontairement
 //  simples à mettre à jour : une seule table `tauxXof` à ajuster.
@@ -13,7 +14,7 @@
 //  facturé : le prix affiché ici est indicatif, jamais envoyé comme montant.
 // ============================================================================
 
-/// Zone géographique — sert à choisir la devise de facturation Paddle.
+/// Zone géographique — sert à choisir la devise de facturation YouCan Pay.
 enum Region {
   afriqueNord,
   afriqueOuest,
@@ -304,11 +305,20 @@ class PaysMonde {
   /// Le pays est-il encaissé par SasPay dans sa devise locale ?
   final bool sasPay;
 
-  /// Devise de facturation Paddle : USD par défaut pour tous les pays Paddle.
+  /// Devise de facturation Paddle (intégration conservée pour la phase 2,
+  /// après validation du compte Paddle).
   String get devisePaddle => 'USD';
 
-  /// Devise réellement facturée pour ce pays.
-  String get deviseFacturation => sasPay ? devise : devisePaddle;
+  /// Devise réellement facturée par YouCan Pay :
+  /// MAD au Maroc, EUR en zone euro, USD sinon.
+  String get deviseYoucan {
+    if (code == 'MA') return 'MAD';
+    if (devise == 'EUR') return 'EUR';
+    return 'USD';
+  }
+
+  /// Devise réellement facturée pour ce pays (SasPay ou YouCan Pay).
+  String get deviseFacturation => sasPay ? devise : deviseYoucan;
 
   /// Taux : 1 XOF = X devise locale.
   double get taux => tauxXof[devise] ?? 1;
@@ -317,7 +327,7 @@ class PaysMonde {
 
   bool get viaSasPay => sasPay;
 
-  String get libelleRoute => sasPay ? 'SasPay · $devise' : 'Paddle · $devisePaddle';
+  String get libelleRoute => sasPay ? 'SasPay · $devise' : 'YouCan Pay · $deviseYoucan';
 
   /// « 🇲🇦 Maroc · MAD » — utilisé dans les listes.
   String get libelleComplet => '$drapeau $nom · $devise';

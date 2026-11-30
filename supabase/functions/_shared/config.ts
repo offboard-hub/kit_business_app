@@ -2,8 +2,9 @@
 //  CONFIGURATION MÉTIER — e-booklive (La Boutique + Studio Live)
 //  Source unique de vérité partagée par toutes les Edge Functions.
 //
-//  • 8 secteurs + « Autre métier » (alias des anciens codes conservés).
-//  • Tous les pays du monde : 23 pays SasPay + Paddle pour le reste.
+//  • 7 secteurs + « Autre métier » (alias des anciens codes conservés).
+//  • Tous les pays du monde : 23 pays SasPay + YouCan Pay pour le reste
+//    (Paddle conservé pour la phase 2, après validation du compte).
 //  • Tarifs kits en XOF, Studio Live 10 USD / 30 jours (voir pricing.ts).
 // ============================================================================
 
@@ -40,6 +41,8 @@ export interface Offre {
   prixFcfa: number;
   credits: number;
   populaire: boolean;
+  /** Vrai si l'offre est encore proposée dans La Boutique. */
+  enVente: boolean;
 }
 
 /** Tarifs officiels en FCFA — plus aucun prix en dirham. */
@@ -52,15 +55,17 @@ export const OFFRES: Record<TypeProduit, Offre> = {
     prixFcfa: PRIX_KITS_XOF.prompt,
     credits: 1,
     populaire: false,
+    enVente: true,
   },
   sheet: {
     type: "sheet",
     productId: "d4b7a69e-1720-4038-8da8-cf782fed24e9",
-    titre: "Sheet Automatisé (bonus Pack)",
-    description: "Google Sheet de ventes, stocks, marges et point mort, offert dans le Pack.",
+    titre: "Sheet Automatisé (ancienne offre)",
+    description: "Ancien bonus Pack — conservé pour les commandes déjà payées.",
     prixFcfa: PRIX_KITS_XOF.sheet,
     credits: 1,
     populaire: false,
+    enVente: false,
   },
   livre: {
     type: "livre",
@@ -70,29 +75,51 @@ export const OFFRES: Record<TypeProduit, Offre> = {
     prixFcfa: PRIX_KITS_XOF.livre,
     credits: 1,
     populaire: false,
+    enVente: true,
   },
   site: {
     type: "site",
     productId: "site-vitrine-ebooklive",
-    titre: "Site vitrine",
-    description: "Un site HTML autonome, mobile-first, avec offres et bouton WhatsApp.",
+    titre: "Site vitrine (ancienne offre)",
+    description: "Ancienne offre Site vitrine — conservée pour les commandes déjà payées.",
     prixFcfa: PRIX_KITS_XOF.site,
     credits: 1,
     populaire: false,
+    enVente: false,
   },
   pack: {
     type: "pack",
     productId: "54e2150a-1648-4119-a4df-208bcb121c27",
     titre: "Pack Complet",
-    description: "Livre 22 pages + prompts + scripts + site vitrine + Sheet en bonus.",
+    description: "Livre 22 pages + prompts IA + scripts WhatsApp, rédigés pour votre métier.",
     prixFcfa: PRIX_KITS_XOF.pack,
-    credits: 4,
+    credits: 2,
     populaire: true,
+    enVente: true,
   },
 };
 
+/** Offres réellement en vente aujourd'hui (La Boutique). */
+export const OFFRES_VENTE: Offre[] = Object.values(OFFRES).filter((offre) => offre.enVente);
+
+/** Type d'offre stocké dans `book_orders.offre` (pluriel historique `prompts`). */
+export type OffreBook = "livre" | "prompts" | "sheet" | "site" | "pack";
+
+/**
+ * Convertit le type de produit (`prompt`) en libellé d'offre historique
+ * (`prompts`) attendu par la contrainte `book_orders.offre` et `book_products.type`.
+ */
+export function offreBook(produit: TypeProduit): OffreBook {
+  return produit === "prompt" ? "prompts" : (produit as OffreBook);
+}
+
+/** Vrai si l'offre peut encore être achetée. */
+export function estOffreEnVente(produit: TypeProduit | string | null | undefined): boolean {
+  return !!produit && produit in OFFRES && OFFRES[produit as TypeProduit].enVente;
+}
+
 // ----------------------------------------------------------------------------
-//  2. SECTEURS ET KITS MÉTIERS (8 secteurs + Autre métier)
+//  2. SECTEURS ET KITS MÉTIERS (7 secteurs + Autre métier)
 // ----------------------------------------------------------------------------
 
 export interface Secteur {
@@ -102,7 +129,7 @@ export interface Secteur {
   emoji: string;
 }
 
-/** Les 8 secteurs proposés à l'étape 1 de La Boutique. */
+/** Les 7 secteurs proposés à l'étape 1 de La Boutique. */
 export const SECTEURS: Secteur[] = [
   {
     code: "ecommerce",
@@ -252,7 +279,7 @@ const MOTS_CLES: Record<string, string[]> = {
   autre: ["activité personnalisée", "projet libre", "métier spécifique"],
 };
 
-/** Les kits métiers clés en main (8 secteurs + Autre métier). */
+/** Les kits métiers clés en main (7 secteurs + Autre métier). */
 export const KITS_METIERS: KitMetier[] = TOUS_SECTEURS.map((secteur) => ({
   ...secteur,
   promesse: PROMESSES[secteur.code] ?? SECTEUR_AUTRE.description,
@@ -312,7 +339,7 @@ export interface PaysRoutage {
   indicatif: string;
   /** Devise locale réelle (ex. MAD, NGN, XOF). */
   devise: string;
-  /** Devise réellement facturée : locale (SasPay) ou EUR/USD (Paddle). */
+  /** Devise réellement facturée : locale (SasPay) ou MAD/EUR/USD (YouCan Pay). */
   deviseFacturation: string;
   route: RoutePaiement;
 }
@@ -431,9 +458,9 @@ export function formaterFcfa(montant: number): string {
 //  6. TEXTES POUR L'ASSISTANT IA (Awa)
 // ----------------------------------------------------------------------------
 
-/** Récapitulatif texte des offres (utilisé par l'assistant IA). */
+/** Récapitulatif texte des offres en vente (utilisé par l'assistant IA). */
 export function catalogueTexte(): string {
-  return Object.values(OFFRES)
+  return OFFRES_VENTE
     .map(
       (o) =>
         `- ${o.titre} : ${formaterFcfa(o.prixFcfa)}${o.populaire ? " (le plus choisi)" : ""} — ${o.description}`,
@@ -445,7 +472,7 @@ export function kitsTexte(): string {
   return KITS_METIERS.map((k) => `- ${k.emoji} ${k.label} : ${k.promesse}`).join("\n");
 }
 
-/** Les 8 secteurs (sans « Autre métier »). */
+/** Les 7 secteurs (sans « Autre métier »). */
 export function secteursTexte(): string {
   return SECTEURS.map((s) => `- ${s.emoji} ${s.label} : ${s.description}`).join("\n");
 }
@@ -467,18 +494,20 @@ export function paysSasPayTexte(): string {
   ).join(" • ");
 }
 
-/** Le reste du monde : Paddle en EUR (Europe + Maghreb) ou USD. */
-export function paysPaddleTexte(): string {
+/** Le reste du monde : YouCan Pay en MAD (Maroc), EUR (zone euro) ou USD. */
+export function paysYoucanTexte(): string {
   return (
-    "Tous les autres pays passent par Paddle : EUR pour l'Europe et le Maghreb " +
-    "(Maroc, Algérie, Tunisie, Libye, Égypte, Soudan), USD partout ailleurs " +
-    "(Canada, États-Unis, Émirats arabes unis, Royaume-Uni, etc.). " +
+    "Tous les autres pays passent par YouCan Pay : MAD au Maroc, EUR en zone euro, " +
+    "USD partout ailleurs (Canada, États-Unis, Émirats arabes unis, Royaume-Uni, etc.). " +
     "Le montant local affiché est indicatif."
   );
 }
 
+/** @deprecated Ancien nom (Paddle phase 2) — utiliser `paysYoucanTexte()`. */
+export const paysPaddleTexte = paysYoucanTexte;
+
 export function paysTexte(): string {
-  return `PAYS SASPAY (23) : ${paysSasPayTexte()}\nPAYS PADDLE : ${paysPaddleTexte()}`;
+  return `PAYS SASPAY (23) : ${paysSasPayTexte()}\nPAYS YOUCAN PAY : ${paysYoucanTexte()}`;
 }
 
 /** Routes du site à connaître par l'assistant. */
