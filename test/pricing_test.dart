@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kit_business_app/core/config.dart';
 import 'package:kit_business_app/core/countries.dart';
+import 'package:kit_business_app/core/models.dart';
 import 'package:kit_business_app/core/pricing.dart';
 
 void main() {
@@ -27,6 +28,19 @@ void main() {
       expect(paysParCode('CD').devise, 'CDF');
       expect(paysParCode('IN').devise, 'INR');
       expect(paysParCode('SN').viaSasPay, isTrue);
+    });
+
+    test('SasPay pour les 23 pays, YouCan Pay ailleurs', () {
+      // Pays SasPay : le tunnel propose bien SasPay.
+      expect(Prix.fournisseur(paysParCode('CI')), Fournisseur.sasPay);
+      expect(Prix.fournisseur(paysParCode('SN')), Fournisseur.sasPay);
+      expect(Prix.fournisseur(paysParCode('CM')), Fournisseur.sasPay);
+      // Maroc (pays par défaut) et reste du monde : YouCan Pay.
+      expect(Prix.fournisseur(paysParCode('MA')), Fournisseur.youcan);
+      expect(Prix.fournisseur(paysParCode('FR')), Fournisseur.youcan);
+      expect(Prix.fournisseur(paysParCode('US')), Fournisseur.youcan);
+      expect(paysParCode('CI').libelleRoute, 'SasPay · XOF');
+      expect(paysParCode('MA').libelleRoute, 'YouCan Pay · MAD');
     });
 
     test('le reste du monde passe par YouCan Pay (MAD, EUR ou USD)', () {
