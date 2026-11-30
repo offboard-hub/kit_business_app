@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/derniere_commande.dart';
 import '../core/links.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
@@ -27,6 +28,8 @@ class _BookOrderPageState extends State<BookOrderPage> {
   @override
   void initState() {
     super.initState();
+    // Une fois la commande ouverte, on ne redirige plus automatiquement ici.
+    DerniereCommande.effacer();
     _charger();
     _minuteur = Timer.periodic(const Duration(seconds: 5), (_) => _charger(silencieux: true));
   }

@@ -10,9 +10,11 @@ import '../core/models.dart';
 import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
+import '../services/boutique_live_store.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/logo_ebooklive.dart';
+import '../widgets/mode_live_banner.dart';
 import '../widgets/site_assistant_chat.dart';
 import '../widgets/studio_bientot.dart';
 
@@ -36,6 +38,18 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _chargerAvis();
+    BoutiqueLiveStore.charger();
+    BoutiqueLiveStore.etat.addListener(_surModeLive);
+  }
+
+  void _surModeLive() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    BoutiqueLiveStore.etat.removeListener(_surModeLive);
+    super.dispose();
   }
 
   Future<void> _chargerAvis() async {
@@ -68,6 +82,13 @@ class _HomePageState extends State<HomePage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
                           _Hero(onBoutique: () => _aller('/boutique'), onStudio: () => ouvrirStudioBientot(context)),
+                          ValueListenableBuilder<EtatBoutiqueLive>(
+                            valueListenable: BoutiqueLiveStore.etat,
+                            builder: (context, live, _) => Padding(
+                              padding: const EdgeInsets.only(top: 18),
+                              child: ModeLiveBanner(etat: live),
+                            ),
+                          ),
                           const SizedBox(height: 34),
                           _DeuxUnivers(
                             onBoutique: () => _aller('/boutique'),
@@ -1422,7 +1443,11 @@ class _SectionPays extends StatelessWidget {
           child: ValueListenableBuilder<PaysMonde>(
             valueListenable: CountryStore.pays,
             builder: (context, pays, _) {
-              final kit = Prix.devisKit(7000, pays);
+              final live = BoutiqueLiveStore.etat.value;
+              final kit = Prix.devisKit(
+                live.prixEffectif(7000, apiType: 'pack'),
+                pays,
+              );
               final studio = Prix.devisStudio(pays);
               return Column(
                 children: <Widget>[

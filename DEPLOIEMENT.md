@@ -112,6 +112,7 @@ L'application n'écrit jamais de `.mp4` dans Supabase Storage (plan gratuit 1 Go
 | `GEMINI_API_KEY` | ✅ | aistudio.google.com — rédaction du livre et des prompts, décorticage vidéo |
 | `GEMINI_MODEL` | ❌ | Défaut `gemini-2.5-flash` |
 | `GOOGLE_WORKSPACE_CREDENTIALS` | ❌ (legacy) | JSON **complet** de la clé du compte de service Google (Sheets + Drive) — utile uniquement pour les anciennes commandes « Sheet » |
+| `GSC_SERVICE_ACCOUNT_JSON` | ❌ (indexation) | JSON du compte de service Search Console (autorisation « Complet ») pour `seo-submit` |
 | `ADMIN_EMAILS` | ❌ | Emails administrateurs séparés par des virgules (alternative à `is_admin`) |
 | `YOUTUBE_CLIENT_ID` | ✅ (robot + distribution) | Google Cloud → OAuth 2.0 Client |
 | `YOUTUBE_CLIENT_SECRET` | ✅ (robot + distribution) | Google Cloud → OAuth 2.0 Client |
@@ -177,7 +178,8 @@ vérifie elle-même l'identité) :
 
 ```bash
 for f in generate-kit verify-payment view-kit saspay-checkout saspay-webhook \
-         create-youcan-checkout youcanpay-webhook generate-live-guide live-auto-chat \
+         create-youcan-checkout youcanpay-webhook admin-boutique-live seo-submit \
+         generate-live-guide live-auto-chat \
          studio-room admin-check welcome-email site-assistant youtube-live-bot \
          video-agency-pipeline tiktok-auth; do
   supabase functions deploy "$f" --no-verify-jwt
@@ -195,6 +197,8 @@ Fonctions déployées :
 | `youcanpay-webhook` | Confirmation YouCan Pay + livraison/activation idempotente |
 | `create-paddle-checkout` | *(phase 2)* Commande/abonnement + transaction Paddle |
 | `paddle-webhook` | *(phase 2)* Confirmation Paddle (signature `Paddle-Signature`) |
+| `admin-boutique-live` | Active/désactive le mode live (remise Pack 5-10 %, 2-3 h) — admin uniquement |
+| `seo-submit` | Soumet le sitemap à Google Search Console — admin uniquement |
 | `generate-live-guide` | Génère le Livre Guide Live (JWT propriétaire requis) |
 | `live-auto-chat` | Chat IA « Awa » du live (DeepSeek) + historique des messages |
 | `studio-room` | Session publique minimale d'une salle live (jeton d'invitation / JWT) |
@@ -230,6 +234,10 @@ colonnes Paddle sur `orders`, tables `studio_subscriptions`, `studio_guides`,
 
 `supabase/migrations/20260101001600_normalisation_offre_prompts.sql` : corrige
 l'ancien libellé `prompt` → `prompts` (achat des prompts seuls).
+
+`supabase/migrations/20260101001700_mode_live_boutique.sql` : table
+`boutique_mode_live`, RPC publique `boutique_live_etat()` et provider `admin`
+pour les achats de démonstration.
 
 ```bash
 supabase db push
@@ -333,6 +341,22 @@ aucune carte n'est demandée et aucun prélèvement automatique n'a lieu.
 
 > Sans confirmation d'email activée dans Supabase, l'essai restera refusé
 > (`P0002`). Activez `Confirm email` ou utilisez un compte déjà confirmé.
+
+### 4 bis.5 ter Mode live boutique (admin) et indexation
+
+- **Mode live** : depuis `/admin-videos`, l'administrateur active une remise de
+  **5 à 10 %** sur le Pack Complet pendant **2 ou 3 heures**
+  (`admin-boutique-live`, table `boutique_mode_live`).
+- Pendant le live, l'administrateur peut **acheter en démonstration gratuite** :
+  `saspay-checkout` / `create-youcan-checkout` vérifient le JWT admin et la
+  période live, créent une commande `provider = 'admin'` puis déclenchent la
+  livraison réelle. Les autres clients paient le prix remisé.
+- Les prix sont **recalculés côté serveur** (`prixEffectifXof`) : l'affichage
+  front n'est jamais utilisé pour facturer.
+- **Indexation** : `web/sitemap.xml` (lastmod à jour) et bouton admin
+  « Soumettre le sitemap à Google » (`seo-submit`). Secret optionnel
+  `GSC_SERVICE_ACCOUNT_JSON` (compte de service Search Console, autorisation
+  « Complet » sur la propriété), sinon la soumission reste manuelle.
 
 ### 4 bis.6 Routes Flutter concernées
 
@@ -552,6 +576,10 @@ Le fichier `netlify.toml` est déjà prêt (plugin Flutter, `build/web`).
 - [ ] Les 7 secteurs + « Autre métier » sont sélectionnables en 1 clic.
 - [ ] La Boutique n'affiche que **3 offres** : Prompts IA, Livre Stratégique, Pack Complet (sans Site vitrine ni Sheet).
 - [ ] Le Pack Complet livre **un livre + des prompts** (2 produits).
+- [ ] Mode live : depuis `/admin-videos`, activer 5-10 % / 2-3 h, vérifier le Pack remisé côté boutique, puis l'achat **démo admin gratuit** livré immédiatement.
+- [ ] En mode live, un visiteur non admin voit le Pack remisé et paie normalement.
+- [ ] Le mode live se désactive seul après `ends_at`.
+- [ ] Indexation : `/sitemap.xml` à jour et bouton admin « Soumettre le sitemap à Google ».
 - [ ] Le bouton **Aide WhatsApp** ouvre bien `https://wa.me/<numéro>`.
 - [ ] Un paiement SasPay de test débloque la génération, affiche les liens et
       envoie l'email Resend.

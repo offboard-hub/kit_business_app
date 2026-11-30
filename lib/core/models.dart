@@ -47,6 +47,7 @@ class CheckoutCree {
     this.fournisseur = Fournisseur.sasPay,
     this.kind = 'kit',
     this.book = false,
+    this.demo = false,
     this.montantIndicatif,
     this.deviseIndicative,
   });
@@ -66,6 +67,7 @@ class CheckoutCree {
   final Fournisseur fournisseur;
   final String kind;
   final bool book;
+  final bool demo;
   final num? montantIndicatif;
   final String? deviseIndicative;
 
@@ -90,9 +92,61 @@ class CheckoutCree {
       fournisseur: Fournisseur.depuis('${json['provider'] ?? ''}'),
       kind: '${json['kind'] ?? 'kit'}',
       book: json['book'] == true,
+      demo: json['demo'] == true,
       montantIndicatif: json['montant_indicatif'] as num?,
       deviseIndicative:
           json['devise_indicative'] == null ? null : '${json['devise_indicative']}',
+    );
+  }
+}
+
+// ============================================================================
+//  MODE LIVE BOUTIQUE — remise temporaire du Pack Complet par l'admin.
+// ============================================================================
+class EtatBoutiqueLive {
+  const EtatBoutiqueLive({this.actif = false, this.remisePct = 0, this.endsAt});
+
+  final bool actif;
+  final int remisePct;
+  final DateTime? endsAt;
+
+  /// Vrai uniquement si le mode est actif, la remise valide et la fin future.
+  bool get actifMaintenant {
+    if (!actif || remisePct < 5 || remisePct > 10) return false;
+    if (endsAt == null) return true;
+    return endsAt!.isAfter(DateTime.now());
+  }
+
+  /// Prix effectif d'un kit : remise uniquement sur le Pack Complet.
+  int prixEffectif(int prixBase, {required String apiType}) {
+    if (apiType != 'pack' || !actifMaintenant) return prixBase;
+    return ((prixBase * (100 - remisePct)) / 100).round();
+  }
+
+  Duration? get restant {
+    if (!actifMaintenant || endsAt == null) return null;
+    return endsAt!.difference(DateTime.now());
+  }
+
+  String get compteARebours {
+    final duree = restant;
+    if (duree == null) return '';
+    final heures = duree.inHours;
+    final minutes = duree.inMinutes.remainder(60);
+    if (heures > 0) return '$heures h ${minutes.toString().padLeft(2, '0')} min';
+    return '${minutes < 1 ? 1 : minutes} min';
+  }
+
+  String get libelleRemise => '−$remisePct %';
+
+  factory EtatBoutiqueLive.fromJson(Map<String, dynamic> json) {
+    final actif = json['actif'] == true;
+    final remise = (json['remise_pct'] as num?)?.toInt() ?? 0;
+    final fin = json['ends_at'] == null ? null : DateTime.tryParse('${json['ends_at']}');
+    return EtatBoutiqueLive(
+      actif: actif,
+      remisePct: actif ? remise : 0,
+      endsAt: actif ? fin : null,
     );
   }
 }

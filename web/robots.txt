@@ -6,6 +6,7 @@ Disallow: /admin-videos
 Disallow: /mon-espace
 Disallow: /studio/regie
 Disallow: /kit.html
+Disallow: /youcanpay.html
 Disallow: /live/
 Disallow: /paiement-en-attente
 Disallow: /confirmation

@@ -22,6 +22,15 @@ des prompts, livrés par email (Resend).
 | Livre Stratégique | 5 000 FCFA |
 | Pack Complet *(le plus choisi)* | 7 000 FCFA |
 
+#### Mode live (administrateur)
+- Depuis `/admin-videos`, l'administrateur active le **mode live** : le Pack Complet
+  est remisé de **5 à 10 %** pendant **2 ou 3 heures**.
+- Pendant le live, l'administrateur peut **acheter en démonstration gratuite**
+  (livraison immédiate, aucun paiement) pour montrer le résultat ; les autres
+  clients paient normalement le prix remisé.
+- L'état est public (RPC `boutique_live_etat`), mais les prix sont **recalculés
+  côté serveur** dans les checkouts (table `boutique_mode_live`).
+
 ### 2. Studio Live — essai 3 jours, puis 10 USD / 30 jours
 - **Essai gratuit 3 jours**, sans carte ni paiement : régie, co-animateur et chat IA
   (20 messages IA/jour). Le Livre Guide reste réservé aux abonnés payants.
@@ -136,11 +145,12 @@ Tout est détaillé dans [`DEPLOIEMENT.md`](DEPLOIEMENT.md) :
 6. déployer sur Netlify (build command dans `netlify.toml`).
 
 Points de vigilance avant production :
-- poser les **clés YouCan Pay** (`YOUCAN_PUBLISHABLE_KEY`, `YOUCAN_SECRET_KEY`) ;
+- poser les **clés YouCan Pay** (`YOUCAN_PUBLISHABLE_KEY`, `YOUCAN_SECRET_KEY`) et `YOUCAN_MODE=live` ;
 - Paddle (phase 2) : créer les **price IDs USD** et les renseigner après validation du compte ;
 - dédoublonner `saspay_payment_id` avant l'index unique ;
 - tester la CSP Netlify en préproduction (CanvasKit local + Jitsi + YouCan Pay) ;
-- trancher le risque F03 (accès régie par email sans confirmation d'email).
+- trancher le risque F03 (accès régie par email sans confirmation d'email) ;
+- indexation : `GSC_SERVICE_ACCOUNT_JSON` + bouton admin « Soumettre le sitemap à Google ».
 
 ---
 

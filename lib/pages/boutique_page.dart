@@ -5,16 +5,20 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/app_state.dart';
 import '../core/config.dart';
 import '../core/countries.dart';
+import '../core/derniere_commande.dart';
 import '../core/models.dart';
 import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
+import '../services/boutique_live_store.dart';
 import '../services/checkout_ouverture.dart';
 import '../widgets/app_header.dart';
 import '../widgets/apercu_book_dialog.dart';
 import '../widgets/country_picker.dart';
+import '../widgets/mode_live_banner.dart';
 import '../widgets/site_assistant_chat.dart';
 import '../widgets/whatsapp.dart';
+import 'book_order_page.dart';
 import 'paiement_en_attente_page.dart';
 
 /// ============================================================================
@@ -48,10 +52,13 @@ class _BoutiquePageState extends State<BoutiquePage> {
   Offre _offre = offres.last;
   bool _chargement = false;
   String _cas = 'lancement';
+  EtatBoutiqueLive _live = const EtatBoutiqueLive();
+  bool _admin = false;
 
   @override
   void initState() {
     super.initState();
+    _chargerModeLive();
     if (widget.metierInitial != null) {
       _secteur = secteurParCode(widget.metierInitial) ??
           secteurs.firstWhere(
@@ -76,6 +83,22 @@ class _BoutiquePageState extends State<BoutiquePage> {
       // Supabase indisponible (tests/preview) : le champ reste vide.
     }
   }
+
+  Future<void> _chargerModeLive() async {
+    await BoutiqueLiveStore.charger();
+    final admin = await ApiService.estAdmin();
+    if (!mounted) return;
+    setState(() {
+      _live = BoutiqueLiveStore.etat.value;
+      _admin = admin;
+    });
+  }
+
+  /// Prix affiché d'une offre, remise live appliquée au Pack Complet.
+  int _prixOffre(Offre offre) =>
+      _live.prixEffectif(offre.prix, apiType: offre.apiType);
+
+  bool get _demoDisponible => _admin && _live.actifMaintenant;
 
   @override
   void dispose() {
@@ -172,6 +195,23 @@ class _BoutiquePageState extends State<BoutiquePage> {
       if (!mounted) return;
       setState(() => _chargement = false);
 
+      // Mode live : achat de démonstration admin, livré immédiatement.
+      if (checkout.demo) {
+        DerniereCommande.effacer();
+        _toast('Mode live : démonstration admin, aucun paiement.', couleur: K.success);
+        await Navigator.pushReplacement(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => BookOrderPage(orderId: checkout.orderId),
+          ),
+        );
+        return;
+      }
+
+      // Mémorise la commande pour revenir dans l'espace après le paiement.
+      await DerniereCommande.ecrire(checkout.orderId);
+      if (!mounted) return;
+
       final ouvert = await lancerCheckout(context, checkout);
       if (!mounted) return;
       if (!ouvert) {
@@ -225,6 +265,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           _enTete(),
+                          if (_live.actifMaintenant) ...<Widget>[
+                            const SizedBox(height: 16),
+                            ModeLiveBanner(etat: _live, admin: _admin),
+                          ],
                           const SizedBox(height: 22),
                           _indicateurEtapes(),
                           const SizedBox(height: 28),
@@ -276,8 +320,8 @@ class _BoutiquePageState extends State<BoutiquePage> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Deux étapes suffisent. Le reste — livre stratégique, prompts IA, tableau '
-          'de gestion — est rédigé pour votre métier et votre pays.',
+          'Deux étapes suffisent. Le reste — livre stratégique et prompts IA — '
+          'est rédigé pour votre métier et votre pays.',
           style: TextStyle(color: K.muted, fontSize: 13.5, height: 1.6),
         ),
       ],
@@ -571,6 +615,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
                     child: _CarteKit(
                       offre: offre,
                       pays: pays,
+                      live: _live,
                       metierCode: _secteur?.code ?? 'ecommerce',
                       metierLabel: _metierLabel,
                       selectionne: _offre.apiType == offre.apiType,
@@ -771,7 +816,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
     return ValueListenableBuilder<PaysMonde>(
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
-        final devis = Prix.devisKit(_offre.prix, pays);
+        final prixEffectif = _prixOffre(_offre);
+        final remiseActive = prixEffectif < _offre.prix;
+        final devis = Prix.devisKit(prixEffectif, pays);
+        final devisPlein = remiseActive ? Prix.devisKit(_offre.prix, pays) : null;
         final fournisseur = Prix.fournisseur(pays);
 
         return GlassCard(
@@ -830,6 +878,15 @@ class _BoutiquePageState extends State<BoutiquePage> {
                           letterSpacing: -0.6,
                         ),
                       ),
+                      if (devisPlein != null)
+                        Text(
+                          devisPlein.principal,
+                          style: const TextStyle(
+                            color: K.faint,
+                            fontSize: 11,
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
                       if (devis.indicatif != null)
                         Text(
                           devis.indicatif!,
@@ -839,6 +896,20 @@ class _BoutiquePageState extends State<BoutiquePage> {
                   ),
                 ],
               ),
+              if (remiseActive) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  'Mode live : Pack Complet ${_live.libelleRemise} encore ${_live.compteARebours}.',
+                  style: const TextStyle(color: K.clay, fontSize: 10.5, fontWeight: FontWeight.w700),
+                ),
+              ],
+              if (_demoDisponible) ...<Widget>[
+                const SizedBox(height: 4),
+                const Text(
+                  'Administrateur en mode live : achat de démonstration gratuit, livré immédiatement.',
+                  style: TextStyle(color: K.emeraude, fontSize: 10, height: 1.4),
+                ),
+              ],
               const SizedBox(height: 6),
               const Text(
                 'Paiement unique · TVA incluse · aucun abonnement',
@@ -846,8 +917,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
               ),
               const SizedBox(height: 16),
               OrButton(
-                label: 'Payer avec ${fournisseur.libelle}',
-                icone: Icons.lock_rounded,
+                label: _demoDisponible
+                    ? 'Acheter en démo (gratuit)'
+                    : 'Payer avec ${fournisseur.libelle}',
+                icone: _demoDisponible ? Icons.visibility_rounded : Icons.lock_rounded,
                 chargement: _chargement,
                 hauteur: 52,
                 onPressed: _chargement ? null : _payer,
@@ -1051,6 +1124,7 @@ class _CarteKit extends StatelessWidget {
   const _CarteKit({
     required this.offre,
     required this.pays,
+    required this.live,
     required this.metierCode,
     required this.metierLabel,
     required this.selectionne,
@@ -1059,6 +1133,7 @@ class _CarteKit extends StatelessWidget {
 
   final Offre offre;
   final PaysMonde pays;
+  final EtatBoutiqueLive live;
   final String metierCode;
   final String metierLabel;
   final bool selectionne;
@@ -1066,7 +1141,10 @@ class _CarteKit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final devis = Prix.devisKit(offre.prix, pays);
+    final prixEffectif = live.prixEffectif(offre.prix, apiType: offre.apiType);
+    final remiseActive = prixEffectif < offre.prix;
+    final devis = Prix.devisKit(prixEffectif, pays);
+    final devisPlein = remiseActive ? Prix.devisKit(offre.prix, pays) : null;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -1116,6 +1194,26 @@ class _CarteKit extends StatelessWidget {
                   ),
                 ),
               ],
+              if (remiseActive) ...<Widget>[
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: K.clay.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(color: K.clay.withValues(alpha: 0.5)),
+                  ),
+                  child: Text(
+                    'MODE LIVE ${live.libelleRemise}',
+                    style: const TextStyle(
+                      color: K.clay,
+                      fontSize: 8.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 9),
               Text(
                 offre.description,
@@ -1124,14 +1222,33 @@ class _CarteKit extends StatelessWidget {
                 style: const TextStyle(color: K.muted, fontSize: 10.5, height: 1.4),
               ),
               const SizedBox(height: 9),
-              Text(
-                devis.principal,
-                style: const TextStyle(
-                  color: K.orSoft,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.4,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Text(
+                    devis.principal,
+                    style: const TextStyle(
+                      color: K.orSoft,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  if (devisPlein != null) ...<Widget>[
+                    const SizedBox(width: 7),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 2),
+                      child: Text(
+                        devisPlein.principal,
+                        style: const TextStyle(
+                          color: K.faint,
+                          fontSize: 11,
+                          decoration: TextDecoration.lineThrough,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               if (devis.indicatif != null)
                 Text(

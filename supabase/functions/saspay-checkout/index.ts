@@ -23,11 +23,19 @@ import {
   estTypeProduit,
   libelleOffre,
   montantSasPay,
+  prixEffectifXof,
   prixReferenceXof,
   type TypeAchat,
 } from "../_shared/pricing.ts";
 import { creerSessionCheckout } from "../_shared/saspay.ts";
-import { adminClient, utilisateurCourant } from "../_shared/supabase.ts";
+import {
+  adminClient,
+  estAdminUtilisateur,
+  utilisateurCourant,
+} from "../_shared/supabase.ts";
+import { enArrierePlan } from "../_shared/background.ts";
+import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
+import { livrerBookOrder } from "../_shared/book-delivery.ts";
 
 interface CorpsRequete {
   kind?: string;
@@ -125,11 +133,101 @@ serve(async (req) => {
       produit = brutProduit;
     }
 
-    const tarif = montantSasPay(kind, produit, pays.code);
-    const referenceXof = prixReferenceXof(kind, produit);
+    const live = kind === "kit" ? await lireEtatBoutiqueLive() : null;
+    const prixXofEffectif = kind === "kit" && produit && live?.actif
+      ? prixEffectifXof(produit, live.remisePct)
+      : undefined;
+
+    const tarif = montantSasPay(kind, produit, pays.code, prixXofEffectif);
+    const referenceXof = prixXofEffectif ?? prixReferenceXof(kind, produit);
 
     const utilisateur = await utilisateurCourant(req);
     const admin = adminClient();
+
+    // ------------------------------------------------------------------
+    // 2 bis. MODE LIVE — ACHAT DE DÉMONSTRATION ADMINISTRATEUR (gratuit)
+    // ------------------------------------------------------------------
+    const demo = kind === "kit" && !!produit && live?.actif && !!utilisateur &&
+      await estAdminUtilisateur(utilisateur);
+    if (demo && produit) {
+      const offre = OFFRES[produit as TypeProduit];
+      const now = new Date().toISOString();
+      const { data: commandeDemo, error: erreurDemo } = await admin
+        .from("orders")
+        .insert({
+          user_id: utilisateur!.id,
+          email,
+          prenom,
+          nom_projet: nomProjet,
+          metier_code: metier.code,
+          metier_label: metierLabel,
+          produit_type: offre.type,
+          montant_fcfa: referenceXof,
+          devise: "XOF",
+          montant_local: 0,
+          devise_locale: "XOF",
+          pays_code: pays.code,
+          pays_label: pays.nom,
+          indicatif: pays.indicatif,
+          whatsapp: telephone,
+          precisions: precisions || null,
+          statut: "PAYE",
+          provider: "admin",
+          kind: "kit",
+          paid_at: now,
+        })
+        .select("id")
+        .single();
+      if (erreurDemo || !commandeDemo) {
+        throw new Error(`Création de la démonstration impossible : ${erreurDemo?.message ?? "inconnu"}`);
+      }
+
+      const { error: erreurBookDemo } = await admin.from("book_orders").insert({
+        order_id: commandeDemo.id,
+        user_id: utilisateur!.id,
+        email,
+        prenom,
+        nom_projet: nomProjet,
+        metier_code: metier.code,
+        metier_label: metierLabel,
+        activite: labelSaisi || metierLabel,
+        description: precisions || null,
+        cas,
+        probleme: probleme || null,
+        pays_code: pays.code,
+        pays_label: pays.nom,
+        devise: "XOF",
+        montant_fcfa: referenceXof,
+        montant_local: 0,
+        offre: offreBook(produit as TypeProduit),
+        statut: "PAYE",
+        paid_at: now,
+      });
+      if (erreurBookDemo) {
+        throw new Error("Impossible d'enregistrer la démonstration.");
+      }
+
+      enArrierePlan(livrerBookOrder(String(commandeDemo.id)));
+
+      return json({
+        success: true,
+        provider: "admin",
+        kind: "kit",
+        book: true,
+        demo: true,
+        order_id: commandeDemo.id,
+        subscription_id: null,
+        session_id: "",
+        transaction_id: "",
+        checkout_url: "",
+        montant: 0,
+        devise: "XOF",
+        montant_fcfa: referenceXof,
+        offre: offre.titre,
+        metier: metierLabel,
+        pays: pays.nom,
+      });
+    }
 
     // ------------------------------------------------------------------
     // 2. KIT : COMMANDE EN_ATTENTE (montant local recalculé)
@@ -146,7 +244,7 @@ serve(async (req) => {
           metier_code: metier.code,
           metier_label: metierLabel,
           produit_type: offre.type,
-          montant_fcfa: offre.prixFcfa,
+          montant_fcfa: referenceXof,
           devise: "XOF",
           montant_local: tarif.montant,
           devise_locale: tarif.devise,
@@ -181,7 +279,7 @@ serve(async (req) => {
         pays_code: pays.code,
         pays_label: pays.nom,
         devise: tarif.devise,
-        montant_fcfa: offre.prixFcfa,
+        montant_fcfa: referenceXof,
         montant_local: tarif.montant,
         offre: offreBook(produit as TypeProduit),
         statut: "EN_ATTENTE",

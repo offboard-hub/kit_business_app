@@ -19,9 +19,13 @@ import {
   estTypeProduit,
   libelleOffre,
   montantYoucan,
+  prixEffectifXof,
   prixReferenceXof,
 } from "../_shared/pricing.ts";
-import { adminClient, utilisateurCourant } from "../_shared/supabase.ts";
+import { adminClient, estAdminUtilisateur, utilisateurCourant } from "../_shared/supabase.ts";
+import { enArrierePlan } from "../_shared/background.ts";
+import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
+import { livrerBookOrder } from "../_shared/book-delivery.ts";
 import { clePubliqueYoucan, environnementYoucan, tokeniserYoucan } from "../_shared/youcan.ts";
 
 interface CorpsRequete {
@@ -94,10 +98,102 @@ serve(async (req) => {
     }
     const produit = typeBrut as TypeProduit;
 
-    const tarif = montantYoucan("kit", produit, pays.code);
-    const referenceXof = prixReferenceXof("kit", produit);
+    const live = await lireEtatBoutiqueLive();
+    const prixXofEffectif = live.actif
+      ? prixEffectifXof(produit, live.remisePct)
+      : undefined;
+    const tarif = montantYoucan("kit", produit, pays.code, prixXofEffectif);
+    const referenceXof = prixXofEffectif ?? prixReferenceXof("kit", produit);
     const admin = adminClient();
     const utilisateur = await utilisateurCourant(req);
+
+    // ------------------------------------------------------------------
+    // MODE LIVE — ACHAT DE DÉMONSTRATION ADMINISTRATEUR (gratuit)
+    // ------------------------------------------------------------------
+    if (live.actif && utilisateur && await estAdminUtilisateur(utilisateur)) {
+      const offre = OFFRES[produit];
+      const now = new Date().toISOString();
+      const { data: commandeDemo, error: erreurDemo } = await admin
+        .from("orders")
+        .insert({
+          user_id: utilisateur.id,
+          email,
+          prenom,
+          nom_projet: nomProjet,
+          metier_code: metier.code,
+          metier_label: metierLabel,
+          produit_type: produit,
+          montant_fcfa: referenceXof,
+          devise: "XOF",
+          montant_local: 0,
+          devise_locale: "XOF",
+          pays_code: pays.code,
+          pays_label: pays.nom,
+          indicatif: pays.indicatif,
+          whatsapp: telephone,
+          precisions: nettoyer(corps.precisions, 1000) || null,
+          statut: "PAYE",
+          provider: "admin",
+          kind: "kit",
+          paid_at: now,
+        })
+        .select("id")
+        .single();
+      if (erreurDemo || !commandeDemo) {
+        throw new Error(`Création de la démonstration impossible : ${erreurDemo?.message ?? "inconnu"}`);
+      }
+
+      const { error: erreurBookDemo } = await admin.from("book_orders").insert({
+        order_id: commandeDemo.id,
+        user_id: utilisateur.id,
+        email,
+        prenom,
+        nom_projet: nomProjet,
+        metier_code: metier.code,
+        metier_label: metierLabel,
+        activite: labelSaisi || metierLabel,
+        description: nettoyer(corps.precisions, 1000) || null,
+        cas,
+        probleme: probleme || null,
+        pays_code: pays.code,
+        pays_label: pays.nom,
+        devise: "XOF",
+        montant_fcfa: referenceXof,
+        montant_local: 0,
+        offre: offreBook(produit),
+        statut: "PAYE",
+        paid_at: now,
+      });
+      if (erreurBookDemo) {
+        throw new Error("Impossible d'enregistrer la démonstration.");
+      }
+
+      enArrierePlan(livrerBookOrder(String(commandeDemo.id)));
+
+      return json({
+        success: true,
+        provider: "admin",
+        kind: "kit",
+        book: true,
+        demo: true,
+        order_id: commandeDemo.id,
+        subscription_id: null,
+        transaction_id: "",
+        token_id: "",
+        public_key: "",
+        checkout_url: "",
+        environment: "production",
+        montant: 0,
+        devise: "XOF",
+        montant_indicatif: null,
+        devise_indicative: null,
+        montant_fcfa: referenceXof,
+        offre: offre.titre,
+        metier: metierLabel,
+        pays: pays.nom,
+        duree_jours: 0,
+      });
+    }
 
     const { data: commande, error: erreurInsertion } = await admin
       .from("orders")

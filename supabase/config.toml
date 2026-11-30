@@ -135,3 +135,13 @@ entrypoint = "./functions/tiktok-auth/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/admin-check/index.ts"
+
+[functions.admin-boutique-live]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/admin-boutique-live/index.ts"
+
+[functions.seo-submit]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/seo-submit/index.ts"

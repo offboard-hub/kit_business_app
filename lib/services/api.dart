@@ -648,25 +648,75 @@ class ApiService {
   }
 
   static Future<bool> estAdmin() async {
-    final utilisateur = _client.auth.currentUser;
-    if (utilisateur == null) return false;
-
-    // 1. Rôle explicite en base (profiles.is_admin).
     try {
-      final profil = await _client
-          .from('profiles')
-          .select('is_admin')
-          .eq('id', utilisateur.id)
-          .maybeSingle();
-      if (profil?['is_admin'] == true) return true;
-    } catch (_) {}
+      final utilisateur = _client.auth.currentUser;
+      if (utilisateur == null) return false;
 
-    // 2. Liste ADMIN_EMAILS côté serveur (jamais exposée au client).
-    try {
+      // 1. Rôle explicite en base (profiles.is_admin).
+      try {
+        final profil = await _client
+            .from('profiles')
+            .select('is_admin')
+            .eq('id', utilisateur.id)
+            .maybeSingle();
+        if (profil?['is_admin'] == true) return true;
+      } catch (_) {}
+
+      // 2. Liste ADMIN_EMAILS côté serveur (jamais exposée au client).
       final reponse = await _client.functions.invoke('admin-check');
       return _map(reponse.data)['is_admin'] == true;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// État public du mode live de La Boutique (remise Pack temporaire).
+  static Future<EtatBoutiqueLive> etatBoutiqueLive() async {
+    try {
+      final reponse = await _client.rpc('boutique_live_etat');
+      final brut = reponse is List && reponse.isNotEmpty ? reponse.first : reponse;
+      return EtatBoutiqueLive.fromJson(_map(brut));
+    } catch (_) {
+      return const EtatBoutiqueLive();
+    }
+  }
+
+  /// Active/désactive le mode live (administrateur uniquement).
+  static Future<EtatBoutiqueLive> reglerModeLive({
+    required bool actif,
+    int remisePct = 5,
+    int heures = 3,
+  }) async {
+    try {
+      final reponse = await _client.functions.invoke(
+        'admin-boutique-live',
+        body: <String, dynamic>{
+          'actif': actif,
+          'remise_pct': remisePct,
+          'heures': heures,
+        },
+      );
+      final donnees = _map(reponse.data);
+      if (donnees['success'] != true) {
+        throw ApiException('${donnees['message'] ?? donnees['error'] ?? 'Réglage impossible.'}');
+      }
+      return EtatBoutiqueLive.fromJson(_map(donnees['etat']));
+    } catch (erreur) {
+      throw ApiException(_messageErreur(erreur));
+    }
+  }
+
+  /// Soumet le sitemap à Google Search Console (administrateur uniquement).
+  static Future<String> soumettreSitemap() async {
+    try {
+      final reponse = await _client.functions.invoke('seo-submit');
+      final donnees = _map(reponse.data);
+      if (donnees['success'] != true) {
+        throw ApiException('${donnees['error'] ?? 'Soumission impossible.'}');
+      }
+      return '${donnees['sitemap'] ?? 'sitemap.xml'}';
+    } catch (erreur) {
+      throw ApiException(_messageErreur(erreur));
     }
   }
 

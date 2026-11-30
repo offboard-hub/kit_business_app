@@ -25,9 +25,11 @@ import {
   estTypeProduit,
   libelleOffre,
   montantPaddle,
+  prixEffectifXof,
   prixReferenceXof,
   type TypeAchat,
 } from "../_shared/pricing.ts";
+import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
 import { taux } from "../_shared/countries.ts";
 import {
   clientTokenPaddle,
@@ -130,8 +132,15 @@ serve(async (req) => {
       produit = brutProduit;
     }
 
-    const tarif = montantPaddle(kind, produit, pays.code);
-    const referenceXof = prixReferenceXof(kind, produit);
+    // Mode live : remise Pack. (Paddle est en phase 2 : le price ID Paddle doit
+    // être aligné sur le prix remisé avant d'activer ce prestataire.)
+    const live = kind === "kit" ? await lireEtatBoutiqueLive() : null;
+    const prixXofEffectif = kind === "kit" && produit && live?.actif
+      ? prixEffectifXof(produit, live.remisePct)
+      : undefined;
+
+    const tarif = montantPaddle(kind, produit, pays.code, prixXofEffectif);
+    const referenceXof = prixXofEffectif ?? prixReferenceXof(kind, produit);
     const priceId = priceIdPaddle(kind, produit, tarif.devise);
     const offre = kind === "kit"
       ? OFFRES[produit as TypeProduit].titre

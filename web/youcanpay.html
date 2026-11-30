@@ -35,7 +35,7 @@
     <div id="payment"></div>
     <button id="payer" type="button" disabled>Préparation du paiement…</button>
     <div id="erreur" class="erreur"></div>
-    <a class="retour" href="/">Retour au site</a>
+    <a class="retour" id="espace" href="/mon-espace">Voir mon espace</a>
   </main>
 
   <script src="https://youcanpay.com/yp.js"></script>
@@ -47,6 +47,10 @@
       var order = params.get('order') || '';
       var bouton = document.getElementById('payer');
       var zoneErreur = document.getElementById('erreur');
+      var lienEspace = document.getElementById('espace');
+      if (lienEspace && order) {
+        lienEspace.href = '/mon-espace?commande=' + encodeURIComponent(order);
+      }
 
       function afficherErreur(message) {
         zoneErreur.textContent = message;

@@ -8,6 +8,8 @@ import '../core/models.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/video_picker.dart';
+import '../widgets/admin_mode_live_card.dart';
+import '../widgets/admin_seo_card.dart';
 import '../widgets/app_header.dart';
 
 /// ============================================================================
@@ -705,6 +707,10 @@ class _AdminVideosPageState extends State<AdminVideosPage> {
                             style: TextStyle(color: K.mist, fontSize: 12.5, height: 1.5),
                           ),
                           const SizedBox(height: 14),
+                          const AdminModeLiveCard(),
+                          const SizedBox(height: 14),
+                          const AdminSeoCard(),
+                          const SizedBox(height: 18),
                           _blocEssais(),
                           const SizedBox(height: 18),
                           _blocTiktok(),

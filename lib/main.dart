@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/app_state.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
+import 'core/derniere_commande.dart';
 import 'core/url_strategy.dart';
 import 'pages/admin_guard_page.dart';
 import 'pages/assistant_page.dart';
@@ -288,7 +289,13 @@ class _EbookliveAppState extends State<EbookliveApp> {
     final retourTiktok = (codeTiktok != null && codeTiktok.isNotEmpty) ||
         (erreurTiktok != null && stateTiktok != null);
 
-    final commandeId = uri.queryParameters['commande'];
+    final commandeUrl = uri.queryParameters['commande'];
+    final commandeMemorisee = (commandeUrl == null || commandeUrl.isEmpty)
+        ? DerniereCommande.lireSync()
+        : null;
+    final commandeId = (commandeUrl != null && commandeUrl.isNotEmpty)
+        ? commandeUrl
+        : commandeMemorisee;
 
     if (nom == '/' && retourTiktok && !_retourTiktokConsomme) {
       _retourTiktokConsomme = true;
@@ -303,6 +310,7 @@ class _EbookliveAppState extends State<EbookliveApp> {
         commandeId.isNotEmpty &&
         !_commandeConsommee) {
       _commandeConsommee = true;
+      if (commandeMemorisee != null) DerniereCommande.effacer();
       page = BookOrderPage(orderId: commandeId);
     } else {
       switch (nom) {
@@ -338,6 +346,7 @@ class _EbookliveAppState extends State<EbookliveApp> {
           break;
 
         case '/mon-espace':
+          if (commandeMemorisee != null) DerniereCommande.effacer();
           page = commandeId != null && commandeId.isNotEmpty
               ? BookOrderPage(orderId: commandeId)
               : const BookOrdersGate();

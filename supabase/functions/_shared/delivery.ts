@@ -26,6 +26,9 @@ export interface PaiementEmail {
 function lignePaiement(paiement: PaiementEmail | undefined): string {
   if (!paiement) return "";
   const provider = (paiement.provider ?? "").toLowerCase();
+  if (provider === "admin") {
+    return "Mode live — démonstration administrateur (gratuit).";
+  }
   const fournisseur = provider === "paddle"
     ? "Paddle"
     : provider === "youcan"

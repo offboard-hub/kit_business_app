@@ -87,6 +87,17 @@ export function prixReferenceXof(
 }
 
 /**
+ * Prix effectif d'un kit pendant le mode live : le Pack Complet bénéficie
+ * d'une remise de 5 à 10 %. Les autres offres ne changent pas.
+ */
+export function prixEffectifXof(produit: TypeProduit, remisePct: number): number {
+  const base = PRIX_KITS_XOF[produit];
+  const remise = Math.min(10, Math.max(0, Math.round(Number(remisePct) || 0)));
+  if (produit !== "pack" || remise <= 0) return base;
+  return Math.max(1, Math.round((base * (100 - remise)) / 100));
+}
+
+/**
  * Arrondi commercial — copie conforme de `Prix.arrondir` (frontend) :
  *  - devises « entières » : 500 si ≥ 10 000, 100 si ≥ 1 000, sinon entier ;
  *  - autres devises : deux décimales.
@@ -139,9 +150,10 @@ export function montantSasPay(
   kind: TypeAchat,
   produit: TypeProduit | string | null | undefined,
   paysCode: string,
+  prixXofOverride?: number,
 ): MontantSasPay {
   const devise = deviseLocale(paysCode);
-  const reference = prixReferenceXof(kind, produit);
+  const reference = prixXofOverride ?? prixReferenceXof(kind, produit);
   return {
     montant: arrondirPrix(convertirDepuisXof(reference, devise), devise),
     devise,
@@ -167,20 +179,22 @@ export function montantPaddle(
   kind: TypeAchat,
   produit: TypeProduit | string | null | undefined,
   paysCode: string,
+  prixXofOverride?: number,
 ): MontantPaddle {
   const devise = devisePaddle(paysCode);
   const local = deviseLocale(paysCode);
 
+  const reference = prixXofOverride ?? (kind === "studio"
+    ? PRIX_STUDIO_XOF
+    : prixReferenceXof("kit", produit));
+
   const montant = kind === "studio"
     ? arrondirPrix((PRIX_STUDIO_USD / taux("USD")) * taux(devise), devise)
-    : arrondirPrix(convertirDepuisXof(prixReferenceXof("kit", produit), devise), devise);
+    : arrondirPrix(convertirDepuisXof(reference, devise), devise);
 
-  const referenceLocale = kind === "studio"
-    ? PRIX_STUDIO_XOF
-    : prixReferenceXof("kit", produit);
   const indicatif = local === devise
     ? null
-    : arrondirPrix(convertirDepuisXof(referenceLocale, local), local);
+    : arrondirPrix(convertirDepuisXof(reference, local), local);
 
   return {
     montant,
@@ -209,10 +223,11 @@ export function montantYoucan(
   kind: TypeAchat,
   produit: TypeProduit | string | null | undefined,
   paysCode: string,
+  prixXofOverride?: number,
 ): MontantYoucan {
   const devise = deviseYoucan(paysCode);
   const local = deviseLocale(paysCode);
-  const reference = prixReferenceXof(kind, produit);
+  const reference = prixXofOverride ?? prixReferenceXof(kind, produit);
   const montant = arrondirPrix(convertirDepuisXof(reference, devise), devise);
   const indicatif = local === devise
     ? null
