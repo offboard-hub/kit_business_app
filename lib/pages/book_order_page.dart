@@ -130,6 +130,9 @@ class _BookOrderPageState extends State<BookOrderPage> {
         statut?['failed'] == true || statut?['paiement_statut'] == 'ECHEC';
     final erreurGeneration = statut?['statut'] == 'ERREUR' && !echecPaiement;
     final enErreur = erreurGeneration || echecPaiement;
+    final paiementStatut = '${statut?['paiement_statut'] ?? ''}';
+    final paiementEnAttente = !livre && !enErreur &&
+        (paiementStatut.isEmpty || paiementStatut == 'EN_ATTENTE');
 
     return Scaffold(
       body: PatternBackground(
@@ -159,7 +162,13 @@ class _BookOrderPageState extends State<BookOrderPage> {
                           ),
                           const SizedBox(height: 14),
                           Text(
-                            livre ? 'Vos produits sont prêts' : 'Paiement reçu, préparation en cours',
+                            livre
+                                ? 'Vos produits sont prêts'
+                                : (echecPaiement
+                                    ? 'Paiement non confirmé'
+                                    : (paiementEnAttente
+                                        ? 'Paiement en attente de confirmation'
+                                        : 'Paiement reçu, préparation en cours')),
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: K.sand,
@@ -185,13 +194,25 @@ class _BookOrderPageState extends State<BookOrderPage> {
                                 ? 'Téléchargez chaque produit ci-dessous. Les mêmes liens vous ont été envoyés par email.'
                                 : (echecPaiement
                                     ? 'Le paiement n\'a pas été confirmé. Aucun montant ne sera débité si le paiement a échoué.'
-                                    : (erreurGeneration
-                                        ? 'La génération a échoué après un incident technique. Vos produits sont relancés automatiquement ; vous pouvez aussi relancer maintenant.'
-                                        : 'La génération du livre et des prompts peut prendre quelques minutes. Cette page se met à jour automatiquement.')),
+                                    : (paiementEnAttente
+                                        ? 'Si vous venez de payer, la confirmation peut prendre quelques instants. Actualisez ou vérifiez maintenant.'
+                                        : (erreurGeneration
+                                            ? 'La génération a échoué après un incident technique. Vos produits sont relancés automatiquement ; vous pouvez aussi relancer maintenant.'
+                                            : 'La génération du livre et des prompts peut prendre quelques minutes. Cette page se met à jour automatiquement.'))),
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: K.mist, fontSize: 13, height: 1.55),
                           ),
                           const SizedBox(height: 22),
+                          if (paiementEnAttente)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 18),
+                              child: OrButton(
+                                label: 'J\'ai payé, vérifier maintenant',
+                                icone: Icons.refresh_rounded,
+                                hauteur: 44,
+                                onPressed: _relancer,
+                              ),
+                            ),
                           if (echecPaiement)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 18),

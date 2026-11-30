@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -7,6 +8,23 @@ Future<bool> ouvrirLien(String url) async {
   if (uri == null || !uri.hasScheme) return false;
   try {
     return await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Ouvre la page de paiement. Sur le web, on reste dans le MÊME onglet :
+/// le `success_url` de la passerelle ramène alors automatiquement le client sur
+/// son espace (pas de popup bloquée, pas de second onglet à retrouver).
+Future<bool> ouvrirPaiement(String url) async {
+  final uri = Uri.tryParse(url);
+  if (uri == null || !uri.hasScheme) return false;
+  try {
+    return await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: kIsWeb ? '_self' : null,
+    );
   } catch (_) {
     return false;
   }

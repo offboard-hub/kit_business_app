@@ -215,6 +215,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
       final ouvert = await lancerCheckout(context, checkout);
       if (!mounted) return;
       if (!ouvert) {
+        DerniereCommande.effacer();
         _toast(
           'Le paiement n\'a pas pu être ouvert. Réessayez ou contactez-nous sur WhatsApp.',
           couleur: K.danger,
@@ -234,6 +235,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
         ),
       );
       if (!mounted) return;
+      // Paiement non confirmé (page fermée/annulée) : on oublie la commande
+      // pour ne pas rouvrir un ancien achat au prochain retour.
+      DerniereCommande.effacer();
       setState(() => _chargement = false);
     } catch (erreur) {
       if (!mounted) return;

@@ -35,7 +35,7 @@ Future<bool> lancerCheckout(BuildContext context, CheckoutCree checkout) async {
       if (context.mounted) await _dialogueLien(context, '');
       return false;
     }
-    final ouvert = await ouvrirLien(checkout.checkoutUrl);
+    final ouvert = await ouvrirPaiement(checkout.checkoutUrl);
     if (!ouvert && context.mounted) {
       await _dialogueLien(context, checkout.checkoutUrl);
     }

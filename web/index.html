@@ -712,6 +712,25 @@
       }
     })();
   </script>
+  <script>
+    /* Retour mobile après paiement (SasPay/YouCan) : si la page de retour
+       /mon-espace?commande=… est ouverte dans un navigateur mobile, on tente
+       d'ouvrir directement l'application native via son schéma. Si l'app n'est
+       pas installée, la page web reste affichée normalement. */
+    (function () {
+      try {
+        var chemin = window.location.pathname.replace(/\/+$/, '');
+        var params = new URLSearchParams(window.location.search);
+        var commande = params.get('commande');
+        var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (chemin !== '/mon-espace' || !commande || !mobile) return;
+        if (sessionStorage.getItem('ebooklive_app_tente')) return;
+        sessionStorage.setItem('ebooklive_app_tente', '1');
+        window.location.href =
+          'ebooklive://mon-espace?commande=' + encodeURIComponent(commande);
+      } catch (_) {}
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

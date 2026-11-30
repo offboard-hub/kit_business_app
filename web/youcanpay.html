@@ -59,6 +59,34 @@
         bouton.textContent = 'Réessayer';
       }
 
+      // Après paiement : sur mobile, on tente de rouvrir l'application native
+      // (schéma ebooklive://) ; sinon on revient sur l'espace web de la commande.
+      // Dans tous les cas, le client ne retourne jamais sur l'accueil.
+      function retournerEspace() {
+        var web = '/mon-espace?commande=' + encodeURIComponent(order) + '&youcan=1';
+        var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        if (!mobile) {
+          window.location.replace(web);
+          return;
+        }
+        var parti = false;
+        var secours = setTimeout(function () {
+          if (!parti) window.location.replace(web);
+        }, 1400);
+        window.addEventListener('blur', function () {
+          parti = true;
+          clearTimeout(secours);
+        }, { once: true });
+        try {
+          window.location.replace(
+            'ebooklive://mon-espace?commande=' + encodeURIComponent(order)
+          );
+        } catch (_) {
+          clearTimeout(secours);
+          window.location.replace(web);
+        }
+      }
+
       if (!token || !key) {
         afficherErreur('Lien de paiement incomplet. Revenez à la boutique et relancez le paiement.');
         return;
@@ -106,8 +134,7 @@
         try {
           var result = await payment.confirm();
           if (result && result.status === 'succeeded') {
-            var cible = '/mon-espace?commande=' + encodeURIComponent(order) + '&youcan=1';
-            window.location.href = cible;
+            retournerEspace();
             return;
           }
           afficherErreur(result && result.error && result.error.message

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Indispensable en release pour Supabase, paiements et emails. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="kit_business_app"
         android:name="${applicationName}"
@@ -23,6 +25,14 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Retour automatique depuis le navigateur de paiement mobile :
+                 ebooklive://mon-espace?commande=… -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="ebooklive" android:host="mon-espace"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

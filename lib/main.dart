@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,6 +28,9 @@ import 'widgets/studio_bientot.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Précharge la dernière commande (accès synchrone pour le routage).
+  await DerniereCommande.initialiser();
+
   // URL propres sur le web : /boutique, /studio-live, /live/<room>…
   configurerUrl();
 
@@ -43,9 +47,11 @@ class EbookliveApp extends StatefulWidget {
   State<EbookliveApp> createState() => _EbookliveAppState();
 }
 
-class _EbookliveAppState extends State<EbookliveApp> {
+class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver {
   static const Duration _dureeMinimale = Duration(milliseconds: 1400);
 
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+  bool _retourCommandeEnCours = false;
   double _progression = 0.06;
   String _message = 'Initialisation de la plateforme…';
   Object? _erreur;
@@ -56,7 +62,44 @@ class _EbookliveAppState extends State<EbookliveApp> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _demarrer();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Retour depuis le navigateur de paiement (surtout sur mobile) : on ramène
+    // automatiquement le client sur sa commande si un achat était en cours.
+    // Sur le web, le retour par URL et la page d'attente s'en occupent déjà.
+    if (!kIsWeb && state == AppLifecycleState.resumed) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _retournerVersEspace());
+    }
+  }
+
+  /// Ouvre la page de la dernière commande mémorisée (mobile ou ordinateur).
+  Future<void> _retournerVersEspace() async {
+    if (_retourCommandeEnCours || !_pret) return;
+    final orderId = DerniereCommande.lireSync();
+    if (orderId == null || orderId.isEmpty) return;
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    _retourCommandeEnCours = true;
+    try {
+      DerniereCommande.effacer();
+      await navigator.pushNamed(
+        '/mon-espace',
+        arguments: <String, dynamic>{'commande': orderId},
+      );
+    } finally {
+      _retourCommandeEnCours = false;
+    }
   }
 
   Future<void> _demarrer() async {
@@ -102,6 +145,9 @@ class _EbookliveAppState extends State<EbookliveApp> {
       await Future<void>.delayed(const Duration(milliseconds: 460));
       if (!mounted) return;
       setState(() => _pret = true);
+      // Sur mobile, l'app peut avoir été relancée alors qu'un paiement venait
+      // d'être fait : on rouvre l'espace de la commande mémorisée.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _retournerVersEspace());
     } catch (erreur) {
       if (!mounted) return;
       setState(() => _erreur = erreur);
@@ -113,6 +159,7 @@ class _EbookliveAppState extends State<EbookliveApp> {
     return MaterialApp(
       title: 'e-booklive — La Boutique & Studio Live',
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigatorKey,
       theme: _theme(),
       initialRoute: _routeInitiale(),
       onGenerateRoute: _genererRoute,
@@ -280,6 +327,7 @@ class _EbookliveAppState extends State<EbookliveApp> {
     final arguments = settings.arguments;
     final uri = Uri.base;
     Widget page;
+    RouteSettings routeSettings = settings;
 
     // Retour OAuth TikTok : /?code=…&state=…
     final codeTiktok = uri.queryParameters['code'];
@@ -290,12 +338,20 @@ class _EbookliveAppState extends State<EbookliveApp> {
         (erreurTiktok != null && stateTiktok != null);
 
     final commandeUrl = uri.queryParameters['commande'];
-    final commandeMemorisee = (commandeUrl == null || commandeUrl.isEmpty)
-        ? DerniereCommande.lireSync()
-        : null;
+    String? commandeArguments;
+    if (arguments is Map) {
+      final valeur = arguments['commande'];
+      if (valeur is String && valeur.trim().isNotEmpty) {
+        commandeArguments = valeur.trim();
+      }
+    }
+    final commandeMemorisee =
+        (commandeUrl == null || commandeUrl.isEmpty) && commandeArguments == null
+            ? DerniereCommande.lireSync()
+            : null;
     final commandeId = (commandeUrl != null && commandeUrl.isNotEmpty)
         ? commandeUrl
-        : commandeMemorisee;
+        : (commandeArguments ?? commandeMemorisee);
 
     if (nom == '/' && retourTiktok && !_retourTiktokConsomme) {
       _retourTiktokConsomme = true;
@@ -312,6 +368,10 @@ class _EbookliveAppState extends State<EbookliveApp> {
       _commandeConsommee = true;
       if (commandeMemorisee != null) DerniereCommande.effacer();
       page = BookOrderPage(orderId: commandeId);
+      routeSettings = RouteSettings(
+        name: '/mon-espace',
+        arguments: <String, dynamic>{'commande': commandeId},
+      );
     } else {
       switch (nom) {
         case '/boutique':
@@ -347,9 +407,15 @@ class _EbookliveAppState extends State<EbookliveApp> {
 
         case '/mon-espace':
           if (commandeMemorisee != null) DerniereCommande.effacer();
-          page = commandeId != null && commandeId.isNotEmpty
-              ? BookOrderPage(orderId: commandeId)
-              : const BookOrdersGate();
+          if (commandeId != null && commandeId.isNotEmpty) {
+            page = BookOrderPage(orderId: commandeId);
+            routeSettings = RouteSettings(
+              name: '/mon-espace',
+              arguments: <String, dynamic>{'commande': commandeId},
+            );
+          } else {
+            page = const BookOrdersGate();
+          }
           break;
 
         case '/auth':
@@ -402,7 +468,7 @@ class _EbookliveAppState extends State<EbookliveApp> {
     }
 
     return PageRouteBuilder<dynamic>(
-      settings: settings,
+      settings: routeSettings,
       transitionDuration: const Duration(milliseconds: 280),
       reverseTransitionDuration: const Duration(milliseconds: 200),
       pageBuilder: (context, animation, secondaryAnimation) => page,
@@ -442,6 +508,15 @@ class _ObservateurUrl extends NavigatorObserver {
       parametres['invite'] = actuel['invite']!;
     } else if (nom == '/studio-live' && actuel['abonnement'] != null) {
       parametres['abonnement'] = actuel['abonnement']!;
+    } else if (nom == '/mon-espace') {
+      String? commande = actuel['commande'];
+      final arguments = route.settings.arguments;
+      if (arguments is Map && arguments['commande'] is String) {
+        commande = arguments['commande'] as String;
+      }
+      if (commande != null && commande.isNotEmpty) {
+        parametres['commande'] = commande;
+      }
     }
 
     final uri = Uri(

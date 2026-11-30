@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/derniere_commande.dart';
 import '../core/links.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
@@ -87,6 +88,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
       // Échec confirmé par la passerelle : arrêt du polling, message clair.
       if (resultat.failed) {
         _minuteur?.cancel();
+        DerniereCommande.effacer();
         setState(() {
           _verification = false;
           _echec = true;
@@ -98,6 +100,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
 
       if (widget.checkout.book && resultat.paid) {
         _minuteur?.cancel();
+        DerniereCommande.effacer();
         setState(() => _verification = false);
         Navigator.pushReplacement(
           context,
@@ -114,6 +117,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
 
         if (resultat.paid && abonnement != null && abonnement.estActif) {
           _minuteur?.cancel();
+          DerniereCommande.effacer();
           setState(() => _verification = false);
           Navigator.pushReplacement(
             context,
@@ -323,7 +327,10 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                                   label: 'Annuler',
                                   plein: false,
                                   hauteur: 44,
-                                  onPressed: () => Navigator.maybePop(context),
+                                  onPressed: () {
+                                    DerniereCommande.effacer();
+                                    Navigator.maybePop(context);
+                                  },
                                 ),
                               ),
                             ],

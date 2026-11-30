@@ -63,6 +63,10 @@ Lien co-animateur : `/live/:roomId?invite=<token>` — le spectateur rejoint via
   choix est mémorisé.
 - **Détection des paiements** : vérification active SasPay/YouCan Pay à chaque
   retour (sans dépendre du webhook) ; succès et échec affichés au client.
+- **Retour automatique à l'espace** après achat : URL
+  `/mon-espace?commande=…` conservée (F5/favori), même onglet sur le web, et
+  réouverture automatique dans l'app mobile au retour du navigateur de paiement
+  (commande persistée 30 min via `shared_preferences`).
 - **Génération résiliente** : verrou atomique, reprise automatique (5 tentatives
   max), relance depuis la page de suivi et email unique.
 - Le montant est **toujours recalculé côté serveur** ; aucun prix client n'est
