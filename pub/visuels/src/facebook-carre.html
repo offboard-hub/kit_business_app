@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Facebook / Instagram — e-booklive</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .canvas { width: 1080px; height: 1080px; }
+  .content { padding: 62px 62px 54px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top .pill { font-size: 14px; padding: 10px 18px; letter-spacing: 2px; }
+  .main { display: grid; grid-template-columns: 0.97fr 1.03fr; gap: 18px; margin-top: 54px; align-items: start; }
+  .left h1 { margin: 0; font-size: 82px; line-height: 0.96; letter-spacing: -3px; font-weight: 900; color: #f4f7fc; }
+  .left h1 .gold-text { display: block; }
+  .left .sub { margin-top: 26px; font-size: 28px; line-height: 1.36; color: #93a3b8; font-weight: 600; max-width: 500px; }
+  .left .sub b { color: #e8edf5; }
+  .left .offer { margin-top: 34px; display: flex; align-items: flex-end; gap: 12px; }
+  .left .offer .value { font-size: 74px; font-weight: 900; color: #f6d98a; letter-spacing: -3px; line-height: 0.9; white-space: nowrap; }
+  .left .offer .unit { font-size: 26px; font-weight: 800; color: #93a3b8; letter-spacing: 1px; padding-bottom: 8px; }
+  .left .offer .note { padding-bottom: 8px; font-size: 17px; color: #7c8ca3; line-height: 1.3; max-width: 120px; }
+  .right { position: relative; height: 590px; }
+  .book {
+    position: absolute; left: 0; top: 12px; width: 292px; height: 438px; border-radius: 12px 22px 22px 12px;
+    background: linear-gradient(155deg, #162136, #0c1422 70%);
+    border: 1px solid rgba(231, 184, 75, 0.45);
+    box-shadow: 26px 30px 60px rgba(0, 0, 0, 0.55), inset 10px 0 0 rgba(231, 184, 75, 0.12);
+    transform: rotate(-6deg); padding: 28px 26px;
+  }
+  .book .book-kicker { font-size: 12px; letter-spacing: 2.6px; color: #34d399; font-weight: 800; text-transform: uppercase; }
+  .book .book-title { margin-top: 16px; font-size: 38px; line-height: 1.02; font-weight: 900; color: #f6d98a; letter-spacing: -1px; }
+  .book .book-line { width: 66px; height: 3px; background: linear-gradient(90deg,#e7b84b,#34d399); margin: 18px 0; border-radius: 4px; }
+  .book .book-sub { font-size: 17px; line-height: 1.34; color: #93a3b8; font-weight: 600; }
+  .book .book-badge { position: absolute; bottom: 24px; left: 26px; font-size: 13px; letter-spacing: 2px; color: #e8edf5; font-weight: 800; }
+  .phone {
+    position: absolute; right: 0; top: 258px; width: 246px; height: 336px; border-radius: 34px;
+    background: linear-gradient(165deg, #1a2436, #0b1220); border: 1px solid rgba(232,237,245,0.14);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.6); padding: 17px 15px; transform: rotate(3deg);
+  }
+  .phone .notch { width: 68px; height: 7px; border-radius: 999px; background: #090d16; margin: 0 auto 14px; }
+  .chat-head { display: flex; align-items: center; gap: 9px; padding-bottom: 11px; border-bottom: 1px solid rgba(232,237,245,0.08); }
+  .chat-head .avatar { width: 30px; height: 30px; border-radius: 50%; background: #25d366; display: grid; place-items: center; color: #06210f; font-weight: 900; font-size: 16px; }
+  .chat-head .name { font-size: 13px; font-weight: 800; }
+  .chat-head .status { font-size: 10px; color: #34d399; }
+  .bubble { margin-top: 9px; padding: 9px 11px; border-radius: 12px 12px 12px 4px; background: #1d2a40; font-size: 11px; line-height: 1.32; color: #dfe7f2; max-width: 94%; }
+  .bubble.me { margin-left: auto; border-radius: 14px 14px 4px 14px; background: rgba(37, 211, 102, 0.16); border: 1px solid rgba(37, 211, 102, 0.32); color: #d9ffe6; }
+  .bubble b { color: #f6d98a; }
+  .bullet-row { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  .chip { font-size: 16px; font-weight: 800; color: #e8edf5; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(232,237,245,0.14); background: rgba(232,237,245,0.04); }
+  .bottom { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 22px; padding-top: 26px; border-top: 1px solid rgba(232,237,245,0.08); }
+  .bottom .cta { font-size: 25px; padding: 20px 28px; }
+  .bottom .cta .arrow { width: 44px; height: 44px; font-size: 22px; }
+  .bottom .url { text-align: right; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="glow gold" style="width:460px;height:460px;left:-160px;top:-160px"></div>
+  <div class="glow green" style="width:520px;height:520px;right:-220px;bottom:-180px"></div>
+  <div class="content">
+    <div class="top">
+      <div class="brand">
+        <div class="brand-mark" style="width:52px;height:52px;border-radius:15px;font-size:31px">e</div>
+        <div>
+          <div class="brand-name" style="font-size:28px"><em>e</em>-booklive</div>
+          <div class="brand-tag" style="font-size:12px;letter-spacing:2.6px">La boutique · Studio Live</div>
+        </div>
+      </div>
+      <div class="pill"><span class="dot"></span> Offre du moment</div>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <h1>ARRÊTE DE<br>BRICOLER<span class="gold-text">TON BUSINESS.</span></h1>
+        <div class="sub">Un kit complet, <b>écrit pour ton métier</b> : le plan, les prompts et les scripts pour vendre avec méthode.</div>
+        <div class="offer">
+          <div class="value">7 000</div>
+          <div class="unit">FCFA</div>
+          <div class="note">Pack complet<br>livré par email</div>
+        </div>
+        <div class="bullet-row">
+          <div class="chip">22 pages</div>
+          <div class="chip">15 prompts IA</div>
+          <div class="chip">10 scripts</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="book">
+          <div class="book-kicker">Le guide stratégique</div>
+          <div class="book-title">TON<br>BUSINESS<br>EN 22<br>PAGES</div>
+          <div class="book-line"></div>
+          <div class="book-sub">Le plan d'action<br>adapté à ton métier.</div>
+          <div class="book-badge">E-BOOKLIVE</div>
+        </div>
+        <div class="phone">
+          <div class="notch"></div>
+          <div class="chat-head">
+            <div class="avatar">e</div>
+            <div><div class="name">Ton kit business</div><div class="status">en ligne</div></div>
+          </div>
+          <div class="bubble">Bonjour 👋 Voici ton <b>Livre + 15 prompts + 10 scripts WhatsApp</b>.</div>
+          <div class="bubble me">Merci ! Je commence par quoi ?</div>
+          <div class="bubble">Par le plan de la page 3 : <b>3 étapes pour relancer tes ventes</b>.</div>
+          <div class="bubble me">C'est clair. Je m'y mets maintenant.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="cta"><span>Je commande mon kit</span><span class="arrow">→</span></div>
+      <div class="url"><strong>e-booklive</strong><br><span class="small" style="font-size:15px">Paiement sécurisé · Livraison email</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

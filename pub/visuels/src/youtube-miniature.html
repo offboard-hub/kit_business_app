@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Miniature YouTube — e-booklive</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .canvas { width: 1280px; height: 720px; }
+  .content { padding: 52px 58px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top .brand-mark { width: 50px; height: 50px; border-radius: 14px; font-size: 30px; }
+  .top .brand-name { font-size: 27px; }
+  .top .brand-tag { font-size: 11px; letter-spacing: 2.4px; }
+  .top .pill { font-size: 13px; padding: 9px 16px; letter-spacing: 1.8px; }
+  .main { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 30px; align-items: center; flex: 1; margin-top: 22px; }
+  .left .kicker { font-size: 17px; letter-spacing: 3px; color: #34d399; font-weight: 900; text-transform: uppercase; }
+  .left h1 { margin: 14px 0 0; font-size: 86px; line-height: 0.94; letter-spacing: -3.5px; font-weight: 900; color: #f4f7fc; }
+  .left h1 .red { color: #f87171; }
+  .left h1 .gold-text { color: #f6d98a; }
+  .left .sub { margin-top: 18px; font-size: 26px; font-weight: 700; color: #93a3b8; }
+  .left .sub b { color: #e8edf5; }
+  .badge { margin-top: 24px; display: inline-flex; align-items: center; gap: 14px; padding: 14px 22px; border-radius: 18px; background: rgba(231,184,75,0.10); border: 1px solid rgba(231,184,75,0.4); }
+  .badge .num { font-size: 30px; font-weight: 900; color: #f6d98a; }
+  .badge .txt { font-size: 17px; line-height: 1.25; font-weight: 800; color: #e8edf5; letter-spacing: 0.4px; }
+  .right { position: relative; height: 100%; }
+  .big3 {
+    position: absolute; right: 4px; top: -8px;
+    font-size: 420px; line-height: 1; font-weight: 900; letter-spacing: -30px;
+    color: transparent; -webkit-text-stroke: 4px rgba(231,184,75,0.55);
+    text-shadow: 0 0 90px rgba(231,184,75,0.22);
+  }
+  .card-float {
+    position: absolute; left: 0; bottom: 10px; width: 330px; padding: 26px;
+    border-radius: 26px; transform: rotate(-3deg);
+    background: linear-gradient(160deg, rgba(26,36,54,0.96), rgba(12,19,32,0.92));
+    border: 1px solid rgba(52,211,153,0.35);
+    box-shadow: 0 26px 70px rgba(0,0,0,0.55);
+  }
+  .card-float .t { font-size: 15px; letter-spacing: 2.4px; text-transform: uppercase; color: #34d399; font-weight: 900; }
+  .card-float .h { margin-top: 10px; font-size: 30px; line-height: 1.06; font-weight: 900; color: #f4f7fc; }
+  .card-float .p { margin-top: 14px; font-size: 22px; font-weight: 900; color: #f6d98a; }
+  .card-float .u { font-size: 15px; color: #93a3b8; font-weight: 700; }
+  [class="corner"] { position: absolute; width: 120px; height: 120px; border: 3px solid rgba(52,211,153,0.4); border-radius: 26px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="glow gold" style="width:520px;height:520px;right:-160px;top:-180px"></div>
+  <div class="glow green" style="width:440px;height:440px;left:-180px;bottom:-200px"></div>
+  <div class="content">
+    <div class="top">
+      <div class="brand">
+        <div class="brand-mark">e</div>
+        <div>
+          <div class="brand-name"><em>e</em>-booklive</div>
+          <div class="brand-tag">La boutique · Studio Live</div>
+        </div>
+      </div>
+      <div class="pill"><span class="dot"></span> Pour entrepreneurs</div>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <div class="kicker">Le plan d'action en 22 pages</div>
+        <h1>3 ERREURS<br>QUI TE FONT<br><span class="red">PERDRE</span> DES <span class="gold-text">CLIENTS.</span></h1>
+        <div class="sub">Et comment les corriger <b>dès aujourd'hui</b>.</div>
+        <div class="badge">
+          <div class="num">22</div>
+          <div class="txt">PAGES QUI<br>CHANGENT TA VENTE</div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="big3">3</div>
+        <div class="card-float">
+          <div class="t">Le guide</div>
+          <div class="h">Ton business,<br>enfin structuré.</div>
+          <div class="p">5 000 FCFA</div>
+          <div class="u">Livré par email · e-booklive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

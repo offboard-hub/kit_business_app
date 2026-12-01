@@ -56,3 +56,5 @@ supabase/.temp/
 .npm-cache/
 .tools/
 *.log
+
+pub/*.zip

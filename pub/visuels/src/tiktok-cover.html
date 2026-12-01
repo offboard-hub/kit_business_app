@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>TikTok / Reels — e-booklive</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .canvas { width: 1080px; height: 1920px; }
+  .content { padding: 86px 78px 90px; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .badge-live {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 15px; font-weight: 800; letter-spacing: 2.6px; color: #34d399;
+    text-transform: uppercase;
+  }
+  .badge-live i { width: 10px; height: 10px; border-radius: 50%; background: #34d399; box-shadow: 0 0 18px #34d399; }
+  .headline { margin-top: 78px; }
+  .headline .kicker { font-size: 22px; font-weight: 800; letter-spacing: 4px; color: #93a3b8; text-transform: uppercase; }
+  .headline h1 {
+    margin: 18px 0 0; font-size: 118px; line-height: 0.94; letter-spacing: -4px;
+    font-weight: 900; color: #f4f7fc;
+  }
+  .headline h1 span { display: block; }
+  .headline .accent {
+    margin-top: 26px; font-size: 44px; line-height: 1.14; font-weight: 800; color: #e7b84b;
+    max-width: 880px;
+  }
+  .pack { margin-top: 54px; padding: 40px 38px 36px; }  .pack-head { display: flex; align-items: center; justify-content: space-between; }
+  .pack-head .label { font-size: 18px; letter-spacing: 3px; text-transform: uppercase; color: #93a3b8; font-weight: 800; }
+  .pack-head .save {
+    font-size: 16px; font-weight: 900; color: #0a0f19; background: #34d399;
+    padding: 9px 16px; border-radius: 999px; letter-spacing: 0.4px;
+  }
+  .pack h2 { margin: 16px 0 24px; font-size: 50px; line-height: 1.02; font-weight: 900; letter-spacing: -1px; }
+  .items { display: flex; flex-direction: column; gap: 18px; }
+  .item { display: flex; align-items: center; gap: 18px; font-size: 29px; font-weight: 700; color: #e8edf5; }
+  .item b { color: #f6d98a; }
+  .promise { margin-top: 34px; display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; color: #cdd8e8; }
+  .promise .check { width: 40px; height: 40px; font-size: 22px; }
+  .metiers { margin-top: 26px; }
+  .metiers .label { font-size: 15px; letter-spacing: 3px; color: #7c8ca3; font-weight: 900; text-transform: uppercase; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .chip { font-size: 17px; font-weight: 800; color: #cdd8e8; padding: 9px 15px; border-radius: 999px; border: 1px solid rgba(232,237,245,0.14); background: rgba(232,237,245,0.04); }
+  .bottom { margin-top: auto; }
+  .price-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 34px; }
+  .price .value { font-size: 86px; }
+  .price .old { font-size: 26px; color: #7c8ca3; text-decoration: line-through; font-weight: 700; }
+  .cta { margin-top: 30px; width: 100%; }
+  .foot { margin-top: 24px; display: flex; align-items: center; justify-content: space-between; }
+  .foot .small { font-size: 19px; }
+  .foot .url { font-size: 21px; }
+  .side-note {    position: absolute; right: -120px; top: 520px; transform: rotate(90deg);
+    font-size: 16px; letter-spacing: 5px; color: rgba(147, 163, 184, 0.45); font-weight: 800; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="grid"></div>
+  <div class="glow gold" style="width:520px;height:520px;left:-180px;top:-120px"></div>
+  <div class="glow green" style="width:460px;height:460px;right:-200px;bottom:260px"></div>
+  <div class="side-note">E-BOOKLIVE • PACK COMPLET</div>
+  <div class="content">
+    <div class="top">
+      <div class="brand">
+        <div class="brand-mark">e</div>
+        <div>
+          <div class="brand-name"><em>e</em>-booklive</div>
+          <div class="brand-tag">La boutique · Studio Live</div>
+        </div>
+      </div>
+      <div class="badge-live"><i></i> Nouveau</div>
+    </div>
+
+    <div class="headline">
+      <div class="kicker">Pour les entrepreneurs</div>
+      <h1><span>TON</span><span>BUSINESS</span><span class="gold-text">STAGNE&nbsp;?</span></h1>
+      <div class="accent">Le problème n'est pas ton produit.<br>C'est ton <span style="color:#34d399">système</span>.</div>
+    </div>
+
+    <div class="pack card">
+      <div class="pack-head">
+        <div class="label">Le Pack Complet</div>
+        <div class="save">LE PLUS CHOISI</div>
+      </div>
+      <h2>Ton plan d'action,<br><span class="gold-text">prêt à appliquer.</span></h2>
+      <div class="items">
+        <div class="item"><span class="check">✓</span><span><b>Livre stratégique</b> — 22 pages</span></div>
+        <div class="item"><span class="check">✓</span><span><b>15 prompts IA</b> prêts à copier</span></div>
+        <div class="item"><span class="check">✓</span><span><b>10 scripts WhatsApp</b> de vente</span></div>
+      </div>
+    </div>
+
+    <div class="promise"><span class="check">✓</span><span>Un seul paiement. Un plan clair pour toute l'année.</span></div>
+    <div class="metiers">
+      <div class="label">Déjà adapté à ton métier</div>
+      <div class="chips">
+        <div class="chip">E-commerce</div>
+        <div class="chip">Restauration</div>
+        <div class="chip">Beauté</div>
+        <div class="chip">Services</div>
+        <div class="chip">Import / Export</div>
+        <div class="chip">Freelance</div>
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="price-row">
+        <div class="price">
+          <div class="value gold-text">7 000</div>
+          <div class="unit">FCFA</div>
+        </div>
+        <div class="small" style="text-align:right;max-width:330px;line-height:1.4">
+          Écrit pour ton métier,<br>ton pays et ta devise.
+        </div>
+      </div>
+      <div class="cta">
+        <span>Je commande mon kit</span>
+        <span class="arrow">→</span>
+      </div>
+      <div class="foot">
+        <div class="small">🔒 Paiement sécurisé · Livré par email</div>
+        <div class="url"><strong>e-booklive</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
