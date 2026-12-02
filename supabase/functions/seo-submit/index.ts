@@ -111,6 +111,60 @@ serve(async (req) => {
     const sitemap = `${site}/sitemap.xml`;
     const jeton = await jetonGoogle(compte);
 
+    const corps = await req.json().catch(() => ({} as Record<string, unknown>));
+    if (corps.action === "inspect") {
+      const urls = Array.isArray(corps.urls)
+        ? corps.urls.filter((u): u is string => typeof u === "string").slice(0, 20)
+        : [];
+      if (!urls.length) return erreur("Aucune URL à inspecter.", 400);
+
+      const resultats = [];
+      for (const inspectionUrl of urls) {
+        try {
+          const reponse = await fetch(
+            "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+            {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${jeton}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ inspectionUrl, siteUrl: `${site}/` }),
+              signal: AbortSignal.timeout(30_000),
+            },
+          );
+          const donnees = await reponse.json().catch(() => ({}));
+          if (!reponse.ok) {
+            resultats.push({
+              url: inspectionUrl,
+              ok: false,
+              status: reponse.status,
+              error: (donnees as Record<string, unknown>).error ?? donnees,
+            });
+            continue;
+          }
+          const r = (donnees as Record<string, unknown>).inspectionResult as
+            | Record<string, unknown>
+            | undefined;
+          const idx = r?.indexStatusResult as Record<string, unknown> | undefined;
+          resultats.push({
+            url: inspectionUrl,
+            ok: true,
+            verdict: idx?.verdict ?? null,
+            coverageState: idx?.coverageState ?? null,
+            indexingState: idx?.indexingState ?? null,
+            robotsTxtState: idx?.robotsTxtState ?? null,
+            lastCrawlTime: idx?.lastCrawlTime ?? null,
+            googleCanonical: idx?.googleCanonical ?? null,
+            userCanonical: idx?.userCanonical ?? null,
+          });
+        } catch (e) {
+          resultats.push({ url: inspectionUrl, ok: false, error: String(e) });
+        }
+      }
+      return json({ success: true, site, inspected_at: new Date().toISOString(), results: resultats });
+    }
+
     const url = "https://www.googleapis.com/webmasters/v3/sites/" +
       `${encodeURIComponent(site + "/")}/sitemaps/${encodeURIComponent(sitemap)}`;
     const reponse = await fetch(url, {
