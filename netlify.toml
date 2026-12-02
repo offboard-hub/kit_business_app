@@ -9,11 +9,6 @@
 [build.environment]
   FLUTTER_VERSION = "3.47.9"
 
-# Canonical / title / description côté serveur, par route publique.
-[[edge_functions]]
-  path = "/*"
-  function = "canonical"
-
 # URL propres (path strategy) : /boutique, /studio-live, /live/<salle>…
 # Netlify sert d'abord les fichiers existants, puis renvoie index.html.
 [[redirects]]
