@@ -10,7 +10,53 @@
   FLUTTER_VERSION = "3.47.9"
 
 # URL propres (path strategy) : /boutique, /studio-live, /live/<salle>…
-# Netlify sert d'abord les fichiers existants, puis renvoie index.html.
+# Les pages publiques ont leur propre HTML (canonical/title/meta corrects),
+# puis Netlify sert index.html pour le reste.
+[[redirects]]
+  from = "/boutique"
+  to = "/boutique.html"
+  status = 200
+
+[[redirects]]
+  from = "/studio-live"
+  to = "/studio-live.html"
+  status = 200
+
+[[redirects]]
+  from = "/guide"
+  to = "/guide.html"
+  status = 200
+
+[[redirects]]
+  from = "/faq"
+  to = "/faq.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/contact.html"
+  status = 200
+
+[[redirects]]
+  from = "/cgv"
+  to = "/cgv.html"
+  status = 200
+
+[[redirects]]
+  from = "/confidentialite"
+  to = "/confidentialite.html"
+  status = 200
+
+[[redirects]]
+  from = "/remboursement"
+  to = "/remboursement.html"
+  status = 200
+
+[[redirects]]
+  from = "/mentions-legales"
+  to = "/mentions-legales.html"
+  status = 200
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

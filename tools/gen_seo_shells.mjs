@@ -1,0 +1,87 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const index = fs.readFileSync(path.join(root, "web", "index.html"), "utf8");
+
+const pages = {
+  "boutique": {
+    title: "La Boutique — kits business sur mesure | e-booklive",
+    description: "Choisissez votre secteur et votre offre : livre 22 pages, prompts IA + scripts et Pack complet adaptés à votre métier et à votre pays.",
+  },
+  "studio-live": {
+    title: "Studio Live — régie live et chat IA | e-booklive",
+    description: "Régie live professionnelle, co-animateur, chat IA commercial et Livre Guide. Essai gratuit 3 jours, puis 10 USD / 30 jours.",
+  },
+  "guide": {
+    title: "Guide & Tutoriel — commander, animer, vendre | e-booklive",
+    description: "Le guide pas à pas pour choisir votre kit, ouvrir votre Studio Live et vendre en direct.",
+  },
+  "faq": {
+    title: "FAQ et aide | e-booklive",
+    description: "Réponses aux questions fréquentes sur les kits business et le Studio Live e-booklive.",
+  },
+  "contact": {
+    title: "Contact et assistance | e-booklive",
+    description: "Contactez e-booklive par email ou WhatsApp pour vos commandes, paiements et données personnelles.",
+  },
+  "cgv": {
+    title: "Conditions générales de vente | e-booklive",
+    description: "Conditions de vente des kits business et du Studio Live e-booklive : prix, paiement, livraison et rétractation.",
+  },
+  "confidentialite": {
+    title: "Politique de confidentialité | e-booklive",
+    description: "Comment e-booklive collecte, utilise et protège vos données personnelles.",
+  },
+  "remboursement": {
+    title: "Politique de remboursement | e-booklive",
+    description: "Conditions et procédure de remboursement des kits et du Studio Live e-booklive.",
+  },
+  "mentions-legales": {
+    title: "Mentions légales | e-booklive",
+    description: "Éditeur, hébergement, paiements et informations légales du site e-booklive.",
+  },
+};
+
+const base = "https://e-booklive.offboard-hub.com";
+const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
+
+for (const [route, page] of Object.entries(pages)) {
+  let html = index;
+  // Le build Flutter ne traite que index.html : on fige la base pour les coquilles.
+  html = html.replaceAll("$FLUTTER_BASE_HREF", "/");
+  html = html.replace(
+    '<link rel="canonical" href="https://e-booklive.offboard-hub.com/">',
+    `<link rel="canonical" href="${base}/${route}">`,
+  );
+  html = html.replace(
+    '<meta property="og:url" content="https://e-booklive.offboard-hub.com/">',
+    `<meta property="og:url" content="${base}/${route}">`,
+  );
+  html = html.replace(
+    /<title>[^<]*<\/title>/,
+    `<title>${esc(page.title)}</title>`,
+  );
+  html = html.replace(
+    /<meta name="description" content="[^"]*">/,
+    `<meta name="description" content="${esc(page.description)}">`,
+  );
+  html = html.replace(
+    /<meta property="og:title" content="[^"]*">/,
+    `<meta property="og:title" content="${esc(page.title)}">`,
+  );
+  html = html.replace(
+    /<meta property="og:description" content="[^"]*">/,
+    `<meta property="og:description" content="${esc(page.description)}">`,
+  );
+  html = html.replace(
+    /<meta name="twitter:title" content="[^"]*">/,
+    `<meta name="twitter:title" content="${esc(page.title)}">`,
+  );
+  html = html.replace(
+    /<meta name="twitter:description" content="[^"]*">/,
+    `<meta name="twitter:description" content="${esc(page.description)}">`,
+  );
+  fs.writeFileSync(path.join(root, "web", `${route}.html`), html, "utf8");
+  console.log(`web/${route}.html`);
+}
