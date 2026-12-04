@@ -58,3 +58,10 @@ supabase/.temp/
 *.log
 
 pub/*.zip
+
+# Outils locaux CrewAI / PDF / rendus de travail
+/crewai/
+/tools/crewai/
+/tools/pdf/
+/pub/
+

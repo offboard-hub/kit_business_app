@@ -145,3 +145,9 @@ entrypoint = "./functions/admin-boutique-live/index.ts"
 enabled = true
 verify_jwt = false
 entrypoint = "./functions/seo-submit/index.ts"
+
+[functions.cv-africa]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/cv-africa/index.ts"
+

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/app_state.dart';
+import 'core/bibliotheque.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
 import 'core/derniere_commande.dart';
@@ -13,6 +14,8 @@ import 'core/url_strategy.dart';
 import 'pages/admin_guard_page.dart';
 import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
+import 'pages/ebook_boutique_page.dart';
+import 'pages/cv_africa_page.dart';
 import 'pages/auth_page.dart';
 import 'pages/book_order_page.dart';
 import 'pages/communaute_page.dart';
@@ -402,6 +405,19 @@ class _EbookliveAppState extends State<EbookliveApp>
             offre = arguments['offre'] as String?;
           }
           page = BoutiquePage(metierInitial: metier, offreInitiale: offre);
+          break;
+
+        case '/ebook-maroc':
+          page = const EbookBoutiquePage(boutique: BoutiqueEbook.maroc);
+          break;
+
+        case '/ebook-africa':
+          page = const EbookBoutiquePage(boutique: BoutiqueEbook.afrique);
+          break;
+
+        case '/ebook-africa/cv':
+        case '/cv-africa':
+          page = const CvAfricaPage();
           break;
 
         case '/studio-live':

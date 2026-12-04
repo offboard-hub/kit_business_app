@@ -60,9 +60,12 @@ class _BoutiquePageState extends State<BoutiquePage> {
     super.initState();
     _chargerModeLive();
     if (widget.metierInitial != null) {
-      _secteur = secteurParCode(widget.metierInitial) ??
+      _secteur =
+          secteurParCode(widget.metierInitial) ??
           secteurs.firstWhere(
-            (s) => s.label.toLowerCase().contains(widget.metierInitial!.toLowerCase()),
+            (s) => s.label.toLowerCase().contains(
+              widget.metierInitial!.toLowerCase(),
+            ),
             orElse: () => secteurs.first,
           );
       if (_secteur?.code == 'autre') _autre.text = widget.metierInitial!;
@@ -75,7 +78,8 @@ class _BoutiquePageState extends State<BoutiquePage> {
     }
     try {
       final metadata = Supabase.instance.client.auth.currentUser?.userMetadata;
-      final prenom = '${metadata?['prenom'] ?? metadata?['full_name'] ?? ''}'.trim();
+      final prenom = '${metadata?['prenom'] ?? metadata?['full_name'] ?? ''}'
+          .trim();
       if (prenom.isNotEmpty) {
         _prenom.text = prenom.split(RegExp(r'\s+')).first;
       }
@@ -129,14 +133,21 @@ class _BoutiquePageState extends State<BoutiquePage> {
   void _allerEtape(int etape) {
     setState(() => _etape = etape);
     if (_defilement.hasClients) {
-      _defilement.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
+      _defilement.animateTo(
+        0,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+      );
     }
   }
 
   void _toast(String message, {Color couleur = K.or}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: couleur == K.or ? null : couleur),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: couleur == K.or ? null : couleur,
+      ),
     );
   }
 
@@ -155,7 +166,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
     }
     if (_activite.text.trim().length < 3 ||
         (_secteur!.code == 'autre' && _activite.text.trim().length < 10)) {
-      _toast('Précisez votre activité avec au moins 10 caractères pour « Autre métier ».');
+      _toast(
+        'Précisez votre activité avec au moins 10 caractères pour « Autre métier ».',
+      );
       return;
     }
     if (_cas == 'activite_existante' && _probleme.text.trim().length < 10) {
@@ -167,7 +180,8 @@ class _BoutiquePageState extends State<BoutiquePage> {
       _toast('Renseignez un numéro WhatsApp valide.');
       return;
     }
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(_email.text.trim())) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
+        .hasMatch(_email.text.trim())) {
       _toast('Renseignez un email valide pour recevoir votre kit.');
       return;
     }
@@ -198,7 +212,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
       // Mode live : achat de démonstration admin, livré immédiatement.
       if (checkout.demo) {
         DerniereCommande.effacer();
-        _toast('Mode live : démonstration admin, aucun paiement.', couleur: K.success);
+        _toast(
+          'Mode live : démonstration admin, aucun paiement.',
+          couleur: K.success,
+        );
         await Navigator.pushReplacement(
           context,
           MaterialPageRoute<void>(
@@ -243,7 +260,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
       if (!mounted) return;
       setState(() => _chargement = false);
       _toast(
-        erreur is ApiException ? erreur.message : 'Paiement indisponible pour le moment.',
+        erreur is ApiException
+            ? erreur.message
+            : 'Paiement indisponible pour le moment.',
         couleur: K.danger,
       );
     }
@@ -394,7 +413,8 @@ class _BoutiquePageState extends State<BoutiquePage> {
             final colonnes = contraintes.maxWidth > 900
                 ? 3
                 : (contraintes.maxWidth > 560 ? 2 : 1);
-            final largeur = (contraintes.maxWidth - (colonnes - 1) * 12) / colonnes;
+            final largeur =
+                (contraintes.maxWidth - (colonnes - 1) * 12) / colonnes;
             final tous = <Secteur>[...secteurs, secteurAutre];
             return Wrap(
               spacing: 12,
@@ -435,11 +455,17 @@ class _BoutiquePageState extends State<BoutiquePage> {
               Expanded(
                 child: Row(
                   children: <Widget>[
-                    Icon(Icons.check_circle_rounded, color: K.emeraude, size: 17),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      color: K.emeraude,
+                      size: 17,
+                    ),
                     const SizedBox(width: 7),
                     Expanded(
                       child: Text(
-                        _secteur!.code == 'autre' ? _autre.text.trim() : _secteur!.label,
+                        _secteur!.code == 'autre'
+                            ? _autre.text.trim()
+                            : _secteur!.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -594,7 +620,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
           ),
           TextButton(
             onPressed: () => _allerEtape(0),
-            child: const Text('Modifier', style: TextStyle(color: K.muted, fontSize: 11.5)),
+            child: const Text(
+              'Modifier',
+              style: TextStyle(color: K.muted, fontSize: 11.5),
+            ),
           ),
         ],
       ),
@@ -605,32 +634,202 @@ class _BoutiquePageState extends State<BoutiquePage> {
     return ValueListenableBuilder<PaysMonde>(
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
-        return LayoutBuilder(
-          builder: (context, contraintes) {
-            final colonnes = contraintes.maxWidth > 720 ? 2 : 1;
-            final largeur = (contraintes.maxWidth - (colonnes - 1) * 11) / colonnes;
-            return Wrap(
-              spacing: 11,
-              runSpacing: 11,
-              children: <Widget>[
-                for (final offre in offres)
-                  SizedBox(
-                    width: largeur,
-                    child: _CarteKit(
-                      offre: offre,
-                      pays: pays,
-                      live: _live,
-                      metierCode: _secteur?.code ?? 'ecommerce',
-                      metierLabel: _metierLabel,
-                      selectionne: _offre.apiType == offre.apiType,
-                      onTap: () => setState(() => _offre = offre),
+        return Container(
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: <Color>[Color(0xFF0B1626), Color(0xFF101F35)],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: K.or.withValues(alpha: 0.22)),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.30),
+                blurRadius: 26,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: K.or.withValues(alpha: 0.10),
+                      borderRadius: BorderRadius.circular(11),
+                      border: Border.all(color: K.or.withValues(alpha: 0.35)),
+                    ),
+                    child: const Icon(
+                      Icons.local_library_rounded,
+                      color: K.or,
+                      size: 20,
                     ),
                   ),
-              ],
-            );
-          },
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Text(
+                          'LA BIBLIOTHÈQUE STRATÉGIQUE',
+                          style: TextStyle(
+                            color: K.orSoft,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Des livres pensés comme des outils de décision.',
+                          style: TextStyle(
+                            color: K.muted.withValues(alpha: 0.95),
+                            fontSize: 11.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    '${offres.length} ouvrages',
+                    style: const TextStyle(color: K.faint, fontSize: 10),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Stack(
+                clipBehavior: Clip.none,
+                children: <Widget>[
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      height: 16,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: <Color>[
+                            Color(0xFF5A3A20),
+                            Color(0xFF8B5E34),
+                            Color(0xFF3A2415),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: <BoxShadow>[
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.55),
+                            blurRadius: 14,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: <Widget>[
+                        for (var i = 0; i < offres.length; i++) ...<Widget>[
+                          _CarteKit(
+                            offre: offres[i],
+                            pays: pays,
+                            live: _live,
+                            selectionne: _offre.apiType == offres[i].apiType,
+                            onTap: () => setState(() => _offre = offres[i]),
+                          ),
+                          if (i < offres.length - 1) const SizedBox(width: 16),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                switchInCurve: Curves.easeOutCubic,
+                child: Container(
+                  key: ValueKey<String>(_offre.apiType),
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(13, 12, 10, 12),
+                  decoration: BoxDecoration(
+                    color: K.surface.withValues(alpha: 0.52),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(color: K.or.withValues(alpha: 0.18)),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Icon(_offre.icone, color: K.or, size: 18),
+                      const SizedBox(width: 9),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              _offre.titre,
+                              style: const TextStyle(
+                                color: K.text,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              _offre.description,
+                              style: const TextStyle(
+                                color: K.muted,
+                                fontSize: 10.5,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _apercuOffre,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(horizontal: 7),
+                          minimumSize: const Size(0, 30),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text(
+                          'Aperçu',
+                          style: TextStyle(
+                            color: K.or,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         );
       },
+    );
+  }
+
+  void _apercuOffre() {
+    final pays = CountryStore.pays.value;
+    showDialog<void>(
+      context: context,
+      builder: (_) => ApercuBookDialog(
+        metierCode: _secteur?.code ?? 'ecommerce',
+        metierLabel: _metierLabel,
+        paysCode: pays.code,
+      ),
     );
   }
 
@@ -660,7 +859,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
                         ),
                         Text(
                           '${pays.devise} · ${pays.indicatif}',
-                          style: const TextStyle(color: K.faint, fontSize: 10.5),
+                          style: const TextStyle(
+                            color: K.faint,
+                            fontSize: 10.5,
+                          ),
                         ),
                       ],
                     ),
@@ -705,7 +907,10 @@ class _BoutiquePageState extends State<BoutiquePage> {
                 selected: _cas == 'lancement',
                 onSelected: (_) => setState(() => _cas = 'lancement'),
                 selectedColor: K.or.withValues(alpha: 0.2),
-                labelStyle: TextStyle(color: _cas == 'lancement' ? K.or : K.muted, fontSize: 10.5),
+                labelStyle: TextStyle(
+                  color: _cas == 'lancement' ? K.or : K.muted,
+                  fontSize: 10.5,
+                ),
                 side: BorderSide(color: _cas == 'lancement' ? K.or : K.border),
               ),
               ChoiceChip(
@@ -713,8 +918,13 @@ class _BoutiquePageState extends State<BoutiquePage> {
                 selected: _cas == 'activite_existante',
                 onSelected: (_) => setState(() => _cas = 'activite_existante'),
                 selectedColor: K.or.withValues(alpha: 0.2),
-                labelStyle: TextStyle(color: _cas == 'activite_existante' ? K.or : K.muted, fontSize: 10.5),
-                side: BorderSide(color: _cas == 'activite_existante' ? K.or : K.border),
+                labelStyle: TextStyle(
+                  color: _cas == 'activite_existante' ? K.or : K.muted,
+                  fontSize: 10.5,
+                ),
+                side: BorderSide(
+                  color: _cas == 'activite_existante' ? K.or : K.border,
+                ),
               ),
             ],
           ),
@@ -763,7 +973,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
               return TextField(
                 controller: _whatsapp,
                 keyboardType: TextInputType.phone,
-                inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.digitsOnly,
+                ],
                 style: const TextStyle(color: K.text),
                 decoration: champ(
                   label: 'Numéro WhatsApp',
@@ -823,7 +1035,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
         final prixEffectif = _prixOffre(_offre);
         final remiseActive = prixEffectif < _offre.prix;
         final devis = Prix.devisKit(prixEffectif, pays);
-        final devisPlein = remiseActive ? Prix.devisKit(_offre.prix, pays) : null;
+        final devisPlein = remiseActive
+            ? Prix.devisKit(_offre.prix, pays)
+            : null;
         final fournisseur = Prix.fournisseur(pays);
 
         return GlassCard(
@@ -904,14 +1118,22 @@ class _BoutiquePageState extends State<BoutiquePage> {
                 const SizedBox(height: 6),
                 Text(
                   'Mode live : Pack Complet ${_live.libelleRemise} encore ${_live.compteARebours}.',
-                  style: const TextStyle(color: K.clay, fontSize: 10.5, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    color: K.clay,
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
               if (_demoDisponible) ...<Widget>[
                 const SizedBox(height: 4),
                 const Text(
                   'Administrateur en mode live : achat de démonstration gratuit, livré immédiatement.',
-                  style: TextStyle(color: K.emeraude, fontSize: 10, height: 1.4),
+                  style: TextStyle(
+                    color: K.emeraude,
+                    fontSize: 10,
+                    height: 1.4,
+                  ),
                 ),
               ],
               const SizedBox(height: 6),
@@ -924,7 +1146,9 @@ class _BoutiquePageState extends State<BoutiquePage> {
                 label: _demoDisponible
                     ? 'Acheter en démo (gratuit)'
                     : 'Payer avec ${fournisseur.libelle}',
-                icone: _demoDisponible ? Icons.visibility_rounded : Icons.lock_rounded,
+                icone: _demoDisponible
+                    ? Icons.visibility_rounded
+                    : Icons.lock_rounded,
                 chargement: _chargement,
                 hauteur: 52,
                 onPressed: _chargement ? null : _payer,
@@ -938,7 +1162,11 @@ class _BoutiquePageState extends State<BoutiquePage> {
                   Expanded(
                     child: Text(
                       Prix.explicationRoute(pays),
-                      style: const TextStyle(color: K.faint, fontSize: 9.5, height: 1.45),
+                      style: const TextStyle(
+                        color: K.faint,
+                        fontSize: 9.5,
+                        height: 1.45,
+                      ),
                     ),
                   ),
                 ],
@@ -1008,8 +1236,8 @@ class _PastilleEtape extends StatelessWidget {
                 color: fait
                     ? K.or
                     : actif
-                        ? K.or.withValues(alpha: 0.14)
-                        : Colors.transparent,
+                    ? K.or.withValues(alpha: 0.14)
+                    : Colors.transparent,
                 shape: BoxShape.circle,
                 border: Border.all(color: couleur.withValues(alpha: 0.6)),
               ),
@@ -1078,8 +1306,8 @@ class _CarteSecteurState extends State<_CarteSecteur> {
               color: widget.selectionne
                   ? K.or.withValues(alpha: 0.65)
                   : _survol
-                      ? K.borderLight
-                      : K.border,
+                  ? K.borderLight
+                  : K.border,
               width: widget.selectionne ? 1.5 : 1,
             ),
           ),
@@ -1103,7 +1331,11 @@ class _CarteSecteurState extends State<_CarteSecteur> {
                     const SizedBox(height: 3),
                     Text(
                       widget.secteur.description,
-                      style: const TextStyle(color: K.muted, fontSize: 10.5, height: 1.4),
+                      style: const TextStyle(
+                        color: K.muted,
+                        fontSize: 10.5,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -1129,8 +1361,6 @@ class _CarteKit extends StatelessWidget {
     required this.offre,
     required this.pays,
     required this.live,
-    required this.metierCode,
-    required this.metierLabel,
     required this.selectionne,
     required this.onTap,
   });
@@ -1138,10 +1368,17 @@ class _CarteKit extends StatelessWidget {
   final Offre offre;
   final PaysMonde pays;
   final EtatBoutiqueLive live;
-  final String metierCode;
-  final String metierLabel;
   final bool selectionne;
   final VoidCallback onTap;
+
+  static String _couverture(Offre offre) {
+    return switch (offre.type) {
+      TypeOffre.livre => 'assets/boutique/livre-strategique.png',
+      TypeOffre.prompts => 'assets/boutique/prompts-ia.png',
+      TypeOffre.pack => 'assets/boutique/pack-complet.png',
+      _ => 'assets/boutique/livre-strategique.png',
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1149,142 +1386,253 @@ class _CarteKit extends StatelessWidget {
     final remiseActive = prixEffectif < offre.prix;
     final devis = Prix.devisKit(prixEffectif, pays);
     final devisPlein = remiseActive ? Prix.devisKit(offre.prix, pays) : null;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(15),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: selectionne ? K.or.withValues(alpha: 0.08) : K.surface.withValues(alpha: 0.5),
-            borderRadius: BorderRadius.circular(15),
-            border: Border.all(
-              color: selectionne ? K.or.withValues(alpha: 0.7) : K.border,
-              width: selectionne ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Icon(offre.icone, color: K.or, size: 19),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      offre.titre,
-                      style: const TextStyle(
-                        color: K.text,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+
+    return Semantics(
+      button: true,
+      label: 'Choisir ${offre.titre}',
+      child: Tooltip(
+        message: 'Choisir ${offre.titre}',
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            child: SizedBox(
+              width: 186,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOutCubic,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.58),
+                      blurRadius: 18,
+                      offset: const Offset(0, 13),
+                    ),
+                    if (selectionne)
+                      BoxShadow(
+                        color: K.or.withValues(alpha: 0.38),
+                        blurRadius: 24,
+                        spreadRadius: 1,
                       ),
-                    ),
-                  ),
-                  if (selectionne)
-                    const Icon(Icons.check_circle_rounded, color: K.or, size: 17),
-                ],
-              ),
-              if (offre.populaire) ...<Widget>[
-                const SizedBox(height: 6),
-                const Text(
-                  'LE PLUS CHOISI',
-                  style: TextStyle(
-                    color: K.or,
-                    fontSize: 8.5,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 0.7,
-                  ),
-                ),
-              ],
-              if (remiseActive) ...<Widget>[
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: K.clay.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(7),
-                    border: Border.all(color: K.clay.withValues(alpha: 0.5)),
-                  ),
-                  child: Text(
-                    'MODE LIVE ${live.libelleRemise}',
-                    style: const TextStyle(
-                      color: K.clay,
-                      fontSize: 8.5,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: 9),
-              Text(
-                offre.description,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: K.muted, fontSize: 10.5, height: 1.4),
-              ),
-              const SizedBox(height: 9),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(
-                    devis.principal,
-                    style: const TextStyle(
-                      color: K.orSoft,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                  if (devisPlein != null) ...<Widget>[
-                    const SizedBox(width: 7),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(
-                        devisPlein.principal,
-                        style: const TextStyle(
-                          color: K.faint,
-                          fontSize: 11,
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                    ),
                   ],
-                ],
-              ),
-              if (devis.indicatif != null)
-                Text(
-                  devis.indicatif!,
-                  style: const TextStyle(color: K.faint, fontSize: 9),
                 ),
-              const SizedBox(height: 2),
-              InkWell(
-                onTap: () => showDialog<void>(
-                  context: context,
-                  builder: (_) => ApercuBookDialog(
-                    metierCode: metierCode,
-                    metierLabel: metierLabel,
-                    paysCode: pays.code,
+                child: Transform.rotate(
+                  angle: selectionne ? 0 : (offre.populaire ? -0.012 : 0.008),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(9),
+                    child: Stack(
+                      children: <Widget>[
+                        Image.asset(
+                          _couverture(offre),
+                          width: 186,
+                          height: 279,
+                          fit: BoxFit.cover,
+                          filterQuality: FilterQuality.high,
+                          errorBuilder: (context, error, stack) => Container(
+                            width: 186,
+                            height: 279,
+                            color: K.surface,
+                            child: const Icon(
+                              Icons.menu_book_rounded,
+                              color: K.or,
+                              size: 42,
+                            ),
+                          ),
+                        ),
+                        // reflet de vitrine
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: <Color>[
+                                    Colors.white.withValues(alpha: 0.13),
+                                    Colors.transparent,
+                                    Colors.black.withValues(alpha: 0.10),
+                                  ],
+                                  stops: const <double>[0, 0.42, 1],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // filet doré du livre
+                        Positioned.fill(
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(9),
+                                border: Border.all(
+                                  color: K.or.withValues(
+                                    alpha: selectionne ? 0.80 : 0.22,
+                                  ),
+                                  width: selectionne ? 1.6 : 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        // bas du livre : prix lisible
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          child: Container(
+                            padding: const EdgeInsets.fromLTRB(11, 30, 10, 10),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Colors.transparent,
+                                  Colors.black.withValues(alpha: 0.86),
+                                ],
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  offre.titre,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFFF4EFE6),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 0.1,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: Text(
+                                        devis.principal,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          color: K.orSoft,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: -0.3,
+                                        ),
+                                      ),
+                                    ),
+                                    if (devisPlein != null)
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 1,
+                                          left: 5,
+                                        ),
+                                        child: Text(
+                                          devisPlein.principal,
+                                          style: const TextStyle(
+                                            color: Color(0xFFB9B3A8),
+                                            fontSize: 9,
+                                            decoration:
+                                                TextDecoration.lineThrough,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (offre.populaire)
+                          Positioned(
+                            top: 10,
+                            left: 9,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF090D16)
+                                    .withValues(alpha: 0.88),
+                                borderRadius: BorderRadius.circular(5),
+                                border: Border.all(
+                                  color: K.or.withValues(alpha: 0.55),
+                                ),
+                              ),
+                              child: const Text(
+                                'LE PLUS CHOISI',
+                                style: TextStyle(
+                                  color: K.orSoft,
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.45,
+                                ),
+                              ),
+                            ),
+                          ),
+                        if (remiseActive)
+                          Positioned(
+                            top: offre.populaire ? 34 : 10,
+                            left: 9,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: K.clay.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: Text(
+                                'LIVE ${live.libelleRemise}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 7,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.35,
+                                ),
+                              ),
+                            ),
+                          ),
+                        Positioned(
+                          top: 9,
+                          right: 9,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 160),
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: selectionne
+                                  ? K.or
+                                  : Colors.black.withValues(alpha: 0.42),
+                              border: Border.all(
+                                color: selectionne
+                                    ? K.orSoft
+                                    : Colors.white.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: Icon(
+                              selectionne
+                                  ? Icons.check_rounded
+                                  : Icons.add_rounded,
+                              color: selectionne
+                                  ? const Color(0xFF111827)
+                                  : Colors.white,
+                              size: 15,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 3),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Icon(Icons.visibility_rounded, size: 12, color: K.or),
-                      SizedBox(width: 4),
-                      Text(
-                        'Aperçu gratuit',
-                        style: TextStyle(color: K.or, fontSize: 9.5, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -1307,7 +1655,10 @@ class _LigneRecap extends StatelessWidget {
         children: <Widget>[
           SizedBox(
             width: 66,
-            child: Text(libelle, style: const TextStyle(color: K.faint, fontSize: 10.5)),
+            child: Text(
+              libelle,
+              style: const TextStyle(color: K.faint, fontSize: 10.5),
+            ),
           ),
           Expanded(
             child: Text(

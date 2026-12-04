@@ -9,7 +9,8 @@ class AppConfig {
 
   // --- Supabase (clé publishable : publique par nature) ----------------------
   static const String supabaseUrl = 'https://ynephuutnazdnjhsdlsy.supabase.co';
-  static const String supabaseKey = 'sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8';
+  static const String supabaseKey =
+      'sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8';
 
   // --- Identité et contacts --------------------------------------------------
   static const String siteUrl = String.fromEnvironment(
@@ -58,7 +59,11 @@ class AppConfig {
   }
 
   /// Construit un lien de consultation protégé par jeton.
-  static String lienKit({required String kitId, required String jeton, required String type}) {
+  static String lienKit({
+    required String kitId,
+    required String jeton,
+    required String type,
+  }) {
     return '${fonction('view-kit')}?id=$kitId&token=$jeton&type=$type';
   }
 }
@@ -155,9 +160,8 @@ const List<Offre> offresRetirees = [
 ];
 
 Offre offreParApiType(String apiType) {
-  return <Offre>[...offres, ...offresRetirees].firstWhere(
-    (offre) => offre.apiType == apiType,
-    orElse: () => offres.last,
-  );
+  return <Offre>[
+    ...offres,
+    ...offresRetirees,
+  ].firstWhere((offre) => offre.apiType == apiType, orElse: () => offres.last);
 }
-
