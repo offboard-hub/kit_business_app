@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/app_state.dart';
+import '../core/links.dart';
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
+import '../widgets/country_picker.dart';
 import '../widgets/site_assistant_chat.dart';
 
 /// ============================================================================
@@ -243,7 +246,12 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                 '1. Ton identité',
                 'Les infos qui apparaîtront en haut du CV.',
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: PaysSelector(compact: true),
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: <Widget>[
                   Expanded(child: _champ(_prenom, 'Prénom', 'Fatima')),
@@ -504,7 +512,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
               ),
               const SizedBox(height: 5),
               const Text(
-                'PDF professionnel envoyé par email via Resend. Vérifie ton adresse avant l’envoi.',
+                'PDF professionnel envoyé par email via Resend après paiement SasPay. Vérifie ton adresse et ton pays.',
                 style: TextStyle(color: K.muted, fontSize: 10.5, height: 1.5),
               ),
               const SizedBox(height: 10),
@@ -522,21 +530,21 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                     ),
                   ),
                   const Puce(
-                    texte: 'Paiement à brancher',
-                    icone: Icons.schedule_rounded,
+                    texte: 'SasPay · mobile money',
+                    icone: Icons.phone_android_rounded,
                   ),
                 ],
               ),
               const SizedBox(height: 10),
               OrButton(
-                label: _emailEnvoye ? 'CV envoyé ✓' : 'Recevoir par email',
+                label: _emailEnvoye ? 'CV envoyé ✓' : 'Payer avec SasPay',
                 icone: _emailEnvoye
                     ? Icons.check_rounded
                     : Icons.mark_email_read_rounded,
                 chargement: _envoiEnCours,
                 onPressed: _envoiEnCours || contenu == null || _emailEnvoye
                     ? null
-                    : () => _generer(envoyer: true),
+                    : _payerSasPay,
               ),
               if (_modeLocal) ...<Widget>[
                 const SizedBox(height: 8),
@@ -800,6 +808,63 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
             ]
           : <Map<String, String>>[],
     };
+  }
+
+  Future<void> _payerSasPay() async {
+    final pays = CountryStore.pays.value;
+    if (!pays.sasPay) {
+      setState(
+        () => _erreur = 'SasPay est disponible en Afrique francophone. Sélectionne un pays SasPay.',
+      );
+      return;
+    }
+    if (_prenom.text.trim().length < 2 ||
+        _nom.text.trim().length < 2 ||
+        !_email.text.contains('@') ||
+        _poste.text.trim().length < 3) {
+      setState(
+        () => _erreur =
+            'Renseigne ton prénom, ton nom, un email valide et le poste visé.',
+      );
+      return;
+    }
+    setState(() {
+      _erreur = null;
+      _message = null;
+      _envoiEnCours = true;
+    });
+    try {
+      final reponse = await Supabase.instance.client.functions.invoke(
+        'cv-africa-checkout',
+        body: <String, dynamic>{
+          'prenom': _prenom.text.trim(),
+          'nom': _nom.text.trim(),
+          'email': _email.text.trim(),
+          'telephone': _telephone.text.trim(),
+          'ville': _ville.text.trim(),
+          'poste': _poste.text.trim(),
+          'formation': _formation.text.trim(),
+          'experiences': _experiences.text.trim(),
+          'competences': _competences.text.trim(),
+          'langues': _langues.text.trim(),
+          'qualites': _qualites.text.trim(),
+          'template': _modele,
+          'offre': _offre,
+          'pays_code': pays.code,
+        },
+      );
+      final donnees = reponse.data is Map
+          ? Map<String, dynamic>.from(reponse.data as Map)
+          : <String, dynamic>{};
+      final url = donnees['checkout_url']?.toString() ?? '';
+      if (url.isEmpty) throw StateError('Paiement indisponible.');
+      await ouvrirPaiement(url);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _erreur = 'Paiement SasPay impossible : $e');
+    } finally {
+      if (mounted) setState(() => _envoiEnCours = false);
+    }
   }
 
   Future<void> _generer({bool envoyer = false}) async {

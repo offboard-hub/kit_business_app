@@ -69,6 +69,7 @@ flutter:
     - assets/splash/
     - assets/boutique/
     - assets/bibliotheque/maroc/
+    - assets/bibliotheque/afrique/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

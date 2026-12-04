@@ -57,6 +57,7 @@ class LivreEbook {
     this.pdfUrl,
     this.nouveau = false,
     this.ratioCouverture = 2 / 3,
+    this.prixFcfa,
   });
 
   final String id;
@@ -78,6 +79,9 @@ class LivreEbook {
 
   /// Ratio largeur / hauteur de la couverture (2/3 par défaut, 3/4 possible).
   final double ratioCouverture;
+
+  /// Prix de référence en FCFA, utilisé pour la remise du mode live.
+  final int? prixFcfa;
 }
 
 /// Catalogue Ebook Maroc.
@@ -103,7 +107,24 @@ const List<LivreEbook> livresMaroc = <LivreEbook>[
 
 /// Catalogue Ebook Africa.
 const List<LivreEbook> livresAfrique = <LivreEbook>[
-  // Le premier livre arrive ici.
+  LivreEbook(
+    id: 'objectif-entretien-48h',
+    titre: 'Objectif Entretien',
+    auteur: 'e-booklive',
+    description:
+        'Le guide intensif des 48 heures pour décrocher le poste : plan d’action '
+        'heure par heure, méthode STAR, réponses aux questions pièges, gestion du '
+        'trac et préparation des questions à poser au recruteur.',
+    couverture: 'assets/bibliotheque/afrique/objectif-entretien-48h.png',
+    categorie: 'Emploi',
+    prixAffiche: '1 000 FCFA',
+    pages: 6,
+    langue: 'Français',
+    pdfUrl: null,
+    nouveau: true,
+    ratioCouverture: 2 / 3,
+    prixFcfa: 1000,
+  ),
 ];
 
 List<LivreEbook> livresPour(BoutiqueEbook boutique) =>

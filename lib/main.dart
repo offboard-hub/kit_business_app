@@ -16,6 +16,7 @@ import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
 import 'pages/ebook_boutique_page.dart';
 import 'pages/cv_africa_page.dart';
+import 'pages/delivery_status_page.dart';
 import 'pages/auth_page.dart';
 import 'pages/book_order_page.dart';
 import 'pages/communaute_page.dart';
@@ -413,6 +414,35 @@ class _EbookliveAppState extends State<EbookliveApp>
 
         case '/ebook-africa':
           page = const EbookBoutiquePage(boutique: BoutiqueEbook.afrique);
+          break;
+
+        case '/ebook-maroc/merci':
+          page = DeliveryStatusPage(
+            fonction: 'ebook-maroc-verify',
+            token: uri.queryParameters['ebook'] ?? '',
+            titre: 'Merci pour votre achat',
+            retour: '/ebook-maroc',
+          );
+          break;
+
+        case '/ebook-africa/merci':
+          page = DeliveryStatusPage(
+            fonction: 'ebook-africa-verify',
+            token: uri.queryParameters['order'] ?? '',
+            sessionId: uri.queryParameters['session_id'],
+            titre: 'Merci pour votre achat',
+            retour: '/ebook-africa',
+          );
+          break;
+
+        case '/ebook-africa/cv/merci':
+          page = DeliveryStatusPage(
+            fonction: 'cv-africa-verify',
+            token: uri.queryParameters['order'] ?? '',
+            sessionId: uri.queryParameters['session_id'],
+            titre: 'Merci pour votre paiement',
+            retour: '/ebook-africa/cv',
+          );
           break;
 
         case '/ebook-africa/cv':

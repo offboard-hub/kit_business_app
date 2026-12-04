@@ -151,3 +151,36 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/cv-africa/index.ts"
 
+
+[functions.ebook-maroc-checkout]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/ebook-maroc-checkout/index.ts"
+
+[functions.ebook-maroc-verify]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/ebook-maroc-verify/index.ts"
+
+
+[functions.cv-africa-checkout]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/cv-africa-checkout/index.ts"
+
+[functions.cv-africa-verify]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/cv-africa-verify/index.ts"
+
+
+[functions.ebook-africa-checkout]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/ebook-africa-checkout/index.ts"
+
+[functions.ebook-africa-verify]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/ebook-africa-verify/index.ts"
+

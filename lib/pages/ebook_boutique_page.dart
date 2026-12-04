@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/app_state.dart';
 import '../core/bibliotheque.dart';
 import '../core/config.dart';
 import '../core/links.dart';
+import '../core/models.dart';
 import '../core/theme.dart';
+import '../services/api.dart';
+import '../services/boutique_live_store.dart';
 import '../widgets/app_header.dart';
+import '../widgets/country_picker.dart';
+import '../widgets/mode_live_banner.dart';
 import '../widgets/site_assistant_chat.dart';
 
 /// ============================================================================
@@ -23,6 +30,36 @@ class EbookBoutiquePage extends StatefulWidget {
 class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
   final TextEditingController _recherche = TextEditingController();
   String _categorie = 'Tous';
+  EtatBoutiqueLive _live = const EtatBoutiqueLive();
+  bool _admin = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _chargerLive();
+  }
+
+  Future<void> _chargerLive() async {
+    try {
+      await BoutiqueLiveStore.charger();
+      final admin = await ApiService.estAdmin();
+      if (!mounted) return;
+      setState(() {
+        _live = BoutiqueLiveStore.etat.value;
+        _admin = admin;
+      });
+    } catch (_) {
+      // Le mode live ne doit jamais bloquer l’affichage de la librairie.
+    }
+  }
+
+  String _prixAfficheLivre(LivreEbook livre) {
+    if (_live.actifMaintenant && livre.prixFcfa != null) {
+      final prix = (livre.prixFcfa! * (100 - _live.remisePct) / 100).round();
+      return AppConfig.fcfa(prix);
+    }
+    return livre.prixAffiche;
+  }
 
   @override
   void dispose() {
@@ -66,6 +103,10 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           _hero(),
+                          if (_live.actifMaintenant) ...<Widget>[
+                            const SizedBox(height: 14),
+                            ModeLiveBanner(etat: _live, admin: _admin),
+                          ],
                           if (_boutique == BoutiqueEbook.afrique) ...<Widget>[
                             const SizedBox(height: 14),
                             _cvAfricaTeaser(),
@@ -504,6 +545,7 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
                       width: largeur,
                       child: _CarteLivre(
                         livre: livre,
+                        prixAffiche: _prixAfficheLivre(livre),
                         onTap: () => _ouvrirLivre(livre),
                       ),
                     ),
@@ -745,7 +787,7 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
                   Row(
                     children: <Widget>[
                       Text(
-                        livre.prixAffiche,
+                        _prixAfficheLivre(livre),
                         style: const TextStyle(
                           color: K.orSoft,
                           fontSize: 27,
@@ -853,6 +895,79 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
     );
   }
 
+  Future<void> _payerLivre(LivreEbook livre) async {
+    if (_boutique == BoutiqueEbook.maroc) {
+      await _payerYoucan(livre);
+    } else {
+      await _payerSasPayLivre(livre);
+    }
+  }
+
+  Future<void> _payerSasPayLivre(LivreEbook livre) async {
+    final infos = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (context) => _SasPayBookDialog(
+        livre: livre,
+        prixAffiche: _prixAfficheLivre(livre),
+      ),
+    );
+    if (infos == null || !mounted) return;
+    try {
+      final reponse = await Supabase.instance.client.functions.invoke(
+        'ebook-africa-checkout',
+        body: <String, dynamic>{
+          'email': infos['email'],
+          'prenom': infos['prenom'],
+          'nom': infos['nom'] ?? '',
+          'telephone': infos['telephone'] ?? '',
+          'pays_code': infos['pays_code'] ?? 'SN',
+        },
+      );
+      final donnees = reponse.data is Map
+          ? Map<String, dynamic>.from(reponse.data as Map)
+          : <String, dynamic>{};
+      final url = donnees['checkout_url']?.toString() ?? '';
+      if (url.isEmpty) throw StateError('Paiement indisponible.');
+      await ouvrirPaiement(url);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Paiement SasPay impossible : $e')),
+      );
+    }
+  }
+
+  Future<void> _payerYoucan(LivreEbook livre) async {
+    final infos = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (context) => _YoucanFormDialog(
+        livre: livre,
+        prixAffiche: _prixAfficheLivre(livre),
+      ),
+    );
+    if (infos == null || !mounted) return;
+    try {
+      final reponse = await Supabase.instance.client.functions.invoke(
+        'ebook-maroc-checkout',
+        body: <String, dynamic>{
+          'email': infos['email'],
+          'prenom': infos['prenom'],
+          'nom': infos['nom'] ?? '',
+        },
+      );
+      final donnees = reponse.data is Map
+          ? Map<String, dynamic>.from(reponse.data as Map)
+          : <String, dynamic>{};
+      final url = donnees['checkout_url']?.toString() ?? '';
+      if (url.isEmpty) throw StateError('Paiement indisponible.');
+      await ouvrirPaiement(url);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Paiement impossible : $e')));
+    }
+  }
+
   Future<void> _ouvrirLivre(LivreEbook livre) async {
     await showGeneralDialog<void>(
       context: context,
@@ -863,7 +978,8 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
       pageBuilder: (context, animation, secondaryAnimation) =>
           _LivreDetailDialog(
             livre: livre,
-            onCommander: () => _commanderLivre(livre),
+            prixAffiche: _prixAfficheLivre(livre),
+            onCommander: () => _payerLivre(livre),
           ),
       transitionBuilder: (context, animation, secondaryAnimation, child) {
         final courbe = CurvedAnimation(
@@ -886,23 +1002,262 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
       },
     );
   }
+}
 
-  Future<void> _commanderLivre(LivreEbook livre) async {
-    final message = Uri.encodeComponent(
-      'Bonjour, je souhaite commander « ${livre.titre} » (${livre.prixAffiche}). '
-      'Merci de m’envoyer le lien de paiement sécurisé.',
+class _SasPayBookDialog extends StatefulWidget {
+  const _SasPayBookDialog({required this.livre, required this.prixAffiche});
+
+  final LivreEbook livre;
+  final String prixAffiche;
+
+  @override
+  State<_SasPayBookDialog> createState() => _SasPayBookDialogState();
+}
+
+class _SasPayBookDialogState extends State<_SasPayBookDialog> {
+  final TextEditingController _prenom = TextEditingController();
+  final TextEditingController _nom = TextEditingController();
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _telephone = TextEditingController();
+  String? _erreur;
+
+  @override
+  void dispose() {
+    _prenom.dispose();
+    _nom.dispose();
+    _email.dispose();
+    _telephone.dispose();
+    super.dispose();
+  }
+
+  void _valider() {
+    final pays = CountryStore.pays.value;
+    if (!pays.sasPay) {
+      setState(() => _erreur = 'Choisis un pays SasPay (Afrique francophone).');
+      return;
+    }
+    if (_prenom.text.trim().length < 2 ||
+        !_email.text.contains('@') ||
+        _telephone.text.replaceAll(RegExp(r'\D'), '').length < 6) {
+      setState(
+        () => _erreur = 'Renseigne ton prénom, ton email et ton téléphone.',
+      );
+      return;
+    }
+    Navigator.of(context).pop(<String, String>{
+      'prenom': _prenom.text.trim(),
+      'nom': _nom.text.trim(),
+      'email': _email.text.trim(),
+      'telephone': _telephone.text.trim(),
+      'pays_code': pays.code,
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: K.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: K.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              const Puce(
+                texte: 'PAIEMENT SASPAY',
+                icone: Icons.phone_android_rounded,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Recevoir « ${widget.livre.titre} » par email',
+                style: const TextStyle(
+                  color: K.text,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${widget.prixAffiche} · PDF envoyé par Resend après paiement.',
+                style: const TextStyle(color: K.muted, fontSize: 11),
+              ),
+              const SizedBox(height: 12),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: PaysSelector(compact: true),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _prenom,
+                decoration: const InputDecoration(labelText: 'Prénom'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _nom,
+                decoration: const InputDecoration(labelText: 'Nom'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email de livraison',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _telephone,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'Téléphone / mobile money',
+                ),
+              ),
+              if (_erreur != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  _erreur!,
+                  style: const TextStyle(color: K.danger, fontSize: 10.5),
+                ),
+              ],
+              const SizedBox(height: 14),
+              SizedBox(
+                width: double.infinity,
+                child: OrButton(
+                  label: 'Payer avec SasPay',
+                  icone: Icons.phone_android_rounded,
+                  onPressed: _valider,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
-    await ouvrirLienAvecRetour(
-      context,
-      'https://wa.me/${AppConfig.whatsappAide}?text=$message',
+  }
+}
+
+class _YoucanFormDialog extends StatefulWidget {
+  const _YoucanFormDialog({required this.livre, required this.prixAffiche});
+
+  final LivreEbook livre;
+  final String prixAffiche;
+
+  @override
+  State<_YoucanFormDialog> createState() => _YoucanFormDialogState();
+}
+
+class _YoucanFormDialogState extends State<_YoucanFormDialog> {
+  final TextEditingController _prenom = TextEditingController();
+  final TextEditingController _nom = TextEditingController();
+  final TextEditingController _email = TextEditingController();
+  String? _erreur;
+
+  @override
+  void dispose() {
+    _prenom.dispose();
+    _nom.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  void _valider() {
+    if (_prenom.text.trim().length < 2 ||
+        !_email.text.contains('@') ||
+        !_email.text.contains('.')) {
+      setState(() => _erreur = 'Renseignez votre prénom et un email valide.');
+      return;
+    }
+    Navigator.of(context).pop(<String, String>{
+      'prenom': _prenom.text.trim(),
+      'nom': _nom.text.trim(),
+      'email': _email.text.trim(),
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: K.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: K.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Puce(texte: 'PAIEMENT YOUCAN PAY', icone: Icons.lock_rounded),
+            const SizedBox(height: 10),
+            Text(
+              'Recevoir « ${widget.livre.titre} » par email',
+              style: const TextStyle(
+                color: K.text,
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${widget.prixAffiche} · PDF envoyé via Resend après paiement.',
+              style: const TextStyle(color: K.muted, fontSize: 11),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _prenom,
+              decoration: const InputDecoration(labelText: 'Prénom'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _nom,
+              decoration: const InputDecoration(labelText: 'Nom (optionnel)'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email de livraison',
+              ),
+            ),
+            if (_erreur != null) ...<Widget>[
+              const SizedBox(height: 8),
+              Text(
+                _erreur!,
+                style: const TextStyle(color: K.danger, fontSize: 10.5),
+              ),
+            ],
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: OrButton(
+                label: 'Payer avec YouCan Pay',
+                icone: Icons.credit_card_rounded,
+                onPressed: _valider,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class _LivreDetailDialog extends StatelessWidget {
-  const _LivreDetailDialog({required this.livre, required this.onCommander});
+  const _LivreDetailDialog({
+    required this.livre,
+    required this.prixAffiche,
+    required this.onCommander,
+  });
 
   final LivreEbook livre;
+  final String prixAffiche;
   final VoidCallback onCommander;
 
   @override
@@ -1000,7 +1355,7 @@ class _LivreDetailDialog extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         Text(
-                          livre.prixAffiche,
+                          prixAffiche,
                           style: const TextStyle(
                             color: K.orSoft,
                             fontSize: 27,
@@ -1073,7 +1428,7 @@ class _LivreDetailDialog extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: OrButton(
-                  label: 'Commander — ${livre.prixAffiche}',
+                  label: 'Commander — $prixAffiche',
                   icone: Icons.shopping_bag_rounded,
                   onPressed: onCommander,
                 ),
@@ -1081,8 +1436,9 @@ class _LivreDetailDialog extends StatelessWidget {
               const SizedBox(height: 8),
               const Center(
                 child: Text(
-                  'Un conseiller confirme votre commande sur WhatsApp.',
-                  style: TextStyle(color: K.faint, fontSize: 9.5),
+                  'Paiement sécurisé YouCan Pay · PDF envoyé par email via Resend.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: K.faint, fontSize: 9.5, height: 1.4),
                 ),
               ),
             ],
@@ -1094,9 +1450,14 @@ class _LivreDetailDialog extends StatelessWidget {
 }
 
 class _CarteLivre extends StatelessWidget {
-  const _CarteLivre({required this.livre, required this.onTap});
+  const _CarteLivre({
+    required this.livre,
+    required this.prixAffiche,
+    required this.onTap,
+  });
 
   final LivreEbook livre;
+  final String prixAffiche;
   final VoidCallback onTap;
 
   @override
@@ -1242,7 +1603,7 @@ class _CarteLivre extends StatelessWidget {
                       children: <Widget>[
                         Expanded(
                           child: Text(
-                            livre.prixAffiche,
+                            prixAffiche,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
