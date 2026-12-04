@@ -47,8 +47,9 @@ class EbookliveApp extends StatefulWidget {
   State<EbookliveApp> createState() => _EbookliveAppState();
 }
 
-class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver {
-  static const Duration _dureeMinimale = Duration(milliseconds: 1400);
+class _EbookliveAppState extends State<EbookliveApp>
+    with WidgetsBindingObserver {
+  static const Duration _dureeMinimale = Duration(milliseconds: 1000);
 
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
   bool _retourCommandeEnCours = false;
@@ -78,7 +79,9 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
     // automatiquement le client sur sa commande si un achat était en cours.
     // Sur le web, le retour par URL et la page d'attente s'en occupent déjà.
     if (!kIsWeb && state == AppLifecycleState.resumed) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _retournerVersEspace());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _retournerVersEspace(),
+      );
     }
   }
 
@@ -119,7 +122,7 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
 
       if (!mounted) return;
       setState(() {
-        _progression = 0.52;
+        _progression = 0.48;
         _message = 'Chargement de vos préférences et de votre devise…';
       });
 
@@ -127,7 +130,7 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
 
       if (!mounted) return;
       setState(() {
-        _progression = 0.78;
+        _progression = 0.84;
         _message = 'Ouverture de La Boutique et du Studio Live…';
       });
 
@@ -142,12 +145,14 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
         _message = 'Bienvenue sur e-booklive.';
       });
 
-      await Future<void>.delayed(const Duration(milliseconds: 460));
+      await Future<void>.delayed(const Duration(milliseconds: 220));
       if (!mounted) return;
       setState(() => _pret = true);
       // Sur mobile, l'app peut avoir été relancée alors qu'un paiement venait
       // d'être fait : on rouvre l'espace de la commande mémorisée.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _retournerVersEspace());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _retournerVersEspace(),
+      );
     } catch (erreur) {
       if (!mounted) return;
       setState(() => _erreur = erreur);
@@ -244,7 +249,11 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
         color: K.or,
         linearTrackColor: K.surfaceAlt,
       ),
-      dividerTheme: const DividerThemeData(color: K.border, thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(
+        color: K.border,
+        thickness: 1,
+        space: 1,
+      ),
       dialogTheme: DialogThemeData(
         backgroundColor: K.surface,
         surfaceTintColor: Colors.transparent,
@@ -275,14 +284,20 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
         indicatorColor: K.or,
         dividerColor: K.border,
         labelStyle: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-        unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 13.5),
+        unselectedLabelStyle: TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: 13.5,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: K.bg.withValues(alpha: 0.45),
         hintStyle: const TextStyle(color: K.faint, fontSize: 13),
         labelStyle: const TextStyle(color: K.muted, fontSize: 13),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(13),
           borderSide: const BorderSide(color: K.border),
@@ -333,8 +348,10 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
     final codeTiktok = uri.queryParameters['code'];
     final stateTiktok = uri.queryParameters['state'];
     final erreurTiktok =
-        uri.queryParameters['error_description'] ?? uri.queryParameters['error'];
-    final retourTiktok = (codeTiktok != null && codeTiktok.isNotEmpty) ||
+        uri.queryParameters['error_description'] ??
+        uri.queryParameters['error'];
+    final retourTiktok =
+        (codeTiktok != null && codeTiktok.isNotEmpty) ||
         (erreurTiktok != null && stateTiktok != null);
 
     final commandeUrl = uri.queryParameters['commande'];
@@ -346,9 +363,10 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
       }
     }
     final commandeMemorisee =
-        (commandeUrl == null || commandeUrl.isEmpty) && commandeArguments == null
-            ? DerniereCommande.lireSync()
-            : null;
+        (commandeUrl == null || commandeUrl.isEmpty) &&
+            commandeArguments == null
+        ? DerniereCommande.lireSync()
+        : null;
     final commandeId = (commandeUrl != null && commandeUrl.isNotEmpty)
         ? commandeUrl
         : (commandeArguments ?? commandeMemorisee);
@@ -358,8 +376,9 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
       page = TiktokCallbackPage(
         code: codeTiktok ?? '',
         state: stateTiktok,
-        erreurTiktok:
-            codeTiktok == null || codeTiktok.isEmpty ? erreurTiktok : null,
+        erreurTiktok: codeTiktok == null || codeTiktok.isEmpty
+            ? erreurTiktok
+            : null,
       );
     } else if (nom == '/' &&
         commandeId != null &&
@@ -382,10 +401,7 @@ class _EbookliveAppState extends State<EbookliveApp> with WidgetsBindingObserver
             metier = arguments['metier'] as String?;
             offre = arguments['offre'] as String?;
           }
-          page = BoutiquePage(
-            metierInitial: metier,
-            offreInitiale: offre,
-          );
+          page = BoutiquePage(metierInitial: metier, offreInitiale: offre);
           break;
 
         case '/studio-live':
@@ -552,11 +568,11 @@ class _ComportementDefilement extends MaterialScrollBehavior {
 
   @override
   Set<PointerDeviceKind> get dragDevices => <PointerDeviceKind>{
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.trackpad,
-        PointerDeviceKind.stylus,
-      };
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+  };
 
   @override
   Widget buildOverscrollIndicator(

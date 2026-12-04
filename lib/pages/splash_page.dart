@@ -34,6 +34,37 @@ class SplashPage extends StatelessWidget {
         fit: StackFit.expand,
         children: <Widget>[
           const ColoredBox(color: K.bg),
+          // Fond de bureau flou, volontairement très discret.
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: 0.22,
+                child: Image(
+                  image: AssetImage('assets/splash/fond.jpg'),
+                  fit: BoxFit.cover,
+                  filterQuality: FilterQuality.low,
+                ),
+              ),
+            ),
+          ),
+          // Voile sombre pour garder le logo et la jauge parfaitement lisibles.
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      K.bg.withValues(alpha: 0.42),
+                      K.bg.withValues(alpha: 0.62),
+                      K.bg.withValues(alpha: 0.88),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned(
             top: -280,
             left: -200,
@@ -125,7 +156,7 @@ class _Barre extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             child: TweenAnimationBuilder<double>(
               tween: Tween<double>(begin: 0, end: valeur),
-              duration: const Duration(milliseconds: 620),
+              duration: const Duration(milliseconds: 420),
               curve: Curves.easeOutCubic,
               builder: (context, animee, _) {
                 return Align(
@@ -171,7 +202,10 @@ class _Confiance extends StatelessWidget {
       spacing: 16,
       runSpacing: 8,
       children: const <Widget>[
-        _MiniPreuve(icone: Icons.lock_outline_rounded, texte: 'Paiement sécurisé'),
+        _MiniPreuve(
+          icone: Icons.lock_outline_rounded,
+          texte: 'Paiement sécurisé',
+        ),
         _MiniPreuve(icone: Icons.public_rounded, texte: 'Tous les pays'),
         _MiniPreuve(icone: Icons.bolt_rounded, texte: 'Livraison immédiate'),
       ],
@@ -199,11 +233,7 @@ class _MiniPreuve extends StatelessWidget {
 }
 
 class _Erreur extends StatelessWidget {
-  const _Erreur({
-    required this.erreur,
-    this.onReessayer,
-    this.onContinuer,
-  });
+  const _Erreur({required this.erreur, this.onReessayer, this.onContinuer});
 
   final Object erreur;
   final VoidCallback? onReessayer;
@@ -239,7 +269,11 @@ class _Erreur extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: K.muted, fontSize: 11.5, height: 1.5),
+                style: const TextStyle(
+                  color: K.muted,
+                  fontSize: 11.5,
+                  height: 1.5,
+                ),
               ),
             ],
           ),
@@ -256,7 +290,8 @@ class _Erreur extends StatelessWidget {
                   onPressed: onContinuer,
                 ),
               ),
-            if (onContinuer != null && onReessayer != null) const SizedBox(width: 10),
+            if (onContinuer != null && onReessayer != null)
+              const SizedBox(width: 10),
             if (onReessayer != null)
               Expanded(
                 child: OrButton(
@@ -276,7 +311,11 @@ class _Erreur extends StatelessWidget {
 }
 
 class _Halo extends StatelessWidget {
-  const _Halo({required this.couleur, required this.taille, required this.opacite});
+  const _Halo({
+    required this.couleur,
+    required this.taille,
+    required this.opacite,
+  });
 
   final Color couleur;
   final double taille;
@@ -291,7 +330,10 @@ class _Halo extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
-            colors: <Color>[couleur.withValues(alpha: opacite), couleur.withValues(alpha: 0)],
+            colors: <Color>[
+              couleur.withValues(alpha: opacite),
+              couleur.withValues(alpha: 0),
+            ],
           ),
         ),
       ),

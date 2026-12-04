@@ -132,6 +132,20 @@ class _PeintreLogo extends CustomPainter {
           colors: <Color>[Color(0x5534D399), Color(0x00090D16)],
         ).createShader(const Rect.fromLTWH(-20, -20, 136, 136));
       canvas.drawCircle(const Offset(48, 48), 66, lueur);
+
+      // Lumière dorée douce autour des pages du livre.
+      final lueurLivre = Paint()
+        ..shader =
+            RadialGradient(
+              colors: <Color>[
+                _orClair.withValues(alpha: 0.20 + 0.16 * pulsation),
+                _or.withValues(alpha: 0.05),
+                const Color(0x00E7B84B),
+              ],
+            ).createShader(
+              Rect.fromCircle(center: const Offset(48, 64), radius: 42),
+            );
+      canvas.drawCircle(const Offset(48, 64), 40 + 4 * pulsation, lueurLivre);
     }
 
     if (avecFond) {
@@ -184,6 +198,17 @@ class _PeintreLogo extends CustomPainter {
     canvas.drawPath(pageGauche, encreLivre);
     canvas.drawPath(pageDroite, encreLivre);
 
+    // Liseré lumineux sur les pages : la lumière « respire » avec les ondes.
+    if (halo) {
+      final lisere = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..color = _orClair.withValues(alpha: 0.18 + 0.22 * pulsation)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+      canvas.drawPath(pageGauche, lisere);
+      canvas.drawPath(pageDroite, lisere);
+    }
+
     // Pli central + lignes de texte discrètes.
     final pli = Paint()
       ..color = _encre.withValues(alpha: 0.55)
@@ -210,18 +235,36 @@ class _PeintreLogo extends CustomPainter {
     for (var i = 0; i < rayons.length; i++) {
       final seuil = (i + 1) / (rayons.length + 0.6);
       if (progression < seuil) continue;
-      final opacite = 0.55 + 0.45 * (1 - i / rayons.length);
+      final opacite =
+          (0.55 + 0.45 * (1 - i / rayons.length)) * (0.62 + 0.38 * pulsation);
       final pinceau = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.1
         ..strokeCap = StrokeCap.round
         ..color = _or.withValues(alpha: opacite);
+      final rayon = rayons[i] + (i == rayons.length - 1 ? 1.6 * pulsation : 0);
       canvas.drawArc(
-        Rect.fromCircle(center: centre, radius: rayons[i]),
+        Rect.fromCircle(center: centre, radius: rayon),
         math.pi,
         math.pi,
         false,
         pinceau,
+      );
+    }
+
+    // Onde supplémentaire, très discrète, pour suggérer le direct.
+    if (halo) {
+      final onde = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4
+        ..strokeCap = StrokeCap.round
+        ..color = _emeraude.withValues(alpha: 0.10 + 0.20 * pulsation);
+      canvas.drawArc(
+        Rect.fromCircle(center: centre, radius: 29 + 3 * pulsation),
+        math.pi,
+        math.pi,
+        false,
+        onde,
       );
     }
 
@@ -241,11 +284,7 @@ class _PeintreLogo extends CustomPainter {
     canvas.drawCircle(centre, 5.2, point);
 
     final eclat = Paint()..color = Colors.white.withValues(alpha: 0.55);
-    canvas.drawCircle(
-      Offset(centre.dx - 1.4, centre.dy - 1.6),
-      1.45,
-      eclat,
-    );
+    canvas.drawCircle(Offset(centre.dx - 1.4, centre.dy - 1.6), 1.45, eclat);
 
     canvas.restore();
   }
