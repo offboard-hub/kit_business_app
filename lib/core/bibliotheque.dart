@@ -58,6 +58,7 @@ class LivreEbook {
     this.nouveau = false,
     this.ratioCouverture = 2 / 3,
     this.prixFcfa,
+    this.prixMad,
   });
 
   final String id;
@@ -82,6 +83,9 @@ class LivreEbook {
 
   /// Prix de référence en FCFA, utilisé pour la remise du mode live.
   final int? prixFcfa;
+
+  /// Prix de référence en dirhams (livres Maroc), converti pour les autres pays.
+  final int? prixMad;
 }
 
 /// Catalogue Ebook Maroc.
@@ -102,6 +106,7 @@ const List<LivreEbook> livresMaroc = <LivreEbook>[
     pdfUrl: null,
     nouveau: true,
     ratioCouverture: 3 / 4,
+    prixMad: 39,
   ),
 ];
 

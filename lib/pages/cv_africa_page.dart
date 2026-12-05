@@ -238,7 +238,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                       ),
                       const Spacer(),
                       Text(
-                        '2 000 FCFA',
+                        _formatPrix(2000),
                         style: TextStyle(
                           color: K.orSoft,
                           fontSize: 14,

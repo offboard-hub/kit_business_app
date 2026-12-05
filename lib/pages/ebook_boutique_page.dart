@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/bibliotheque.dart';
+import '../core/countries.dart';
 import '../core/links.dart';
 import '../core/models.dart';
 import '../core/pricing.dart';
@@ -59,13 +60,20 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
   }
 
   String _prixAfficheLivre(LivreEbook livre) {
+    final pays = CountryStore.pays.value;
+    if (livre.prixMad != null) {
+      final tauxMad = tauxXof['MAD'] ?? 0.0166;
+      final xof = livre.prixMad! / tauxMad;
+      final majoration = pays.sasPay ? 1.0 : 1.2;
+      final montant = Prix.arrondir(xof * pays.taux * majoration, pays.devise);
+      return Prix.formater(montant, pays.devise);
+    }
     final base = _live.actifMaintenant && livre.prixFcfa != null
         ? (livre.prixFcfa! * (100 - _live.remisePct) / 100).round()
         : livre.prixFcfa;
     if (base == null) return livre.prixAffiche;
-    final pays = CountryStore.pays.value;
-    final majore = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(base * pays.taux * majore, pays.devise);
+    final majoration = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(base * pays.taux * majoration, pays.devise);
     return Prix.formater(montant, pays.devise);
   }
 

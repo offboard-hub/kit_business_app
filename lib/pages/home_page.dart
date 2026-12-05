@@ -40,15 +40,21 @@ class _HomePageState extends State<HomePage> {
     _chargerAvis();
     BoutiqueLiveStore.charger();
     BoutiqueLiveStore.etat.addListener(_surModeLive);
+    CountryStore.pays.addListener(_surPays);
   }
 
   void _surModeLive() {
     if (mounted) setState(() {});
   }
 
+  void _surPays() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     BoutiqueLiveStore.etat.removeListener(_surModeLive);
+    CountryStore.pays.removeListener(_surPays);
     super.dispose();
   }
 
@@ -1090,8 +1096,18 @@ class _SectionLibrairies extends StatelessWidget {
   final VoidCallback onAfrique;
   final VoidCallback onCv;
 
+  String _prixPays(int xof, PaysMonde pays) {
+    if (pays.devise == 'XOF' || pays.devise == 'XAF') {
+      return Prix.formater(xof, pays.devise);
+    }
+    final majoration = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(xof * pays.taux * majoration, pays.devise);
+    return Prix.formater(montant, pays.devise);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final pays = CountryStore.pays.value;
     final cartes = <Widget>[
       _CarteLibrarie(
         drapeau: '🇲🇦',
@@ -1099,7 +1115,7 @@ class _SectionLibrairies extends StatelessWidget {
         titre: 'Apprendre l’anglais avec Darija',
         description:
             'La méthode A0 → A2 avec darija et arabe standard. 30 pages, PDF.',
-        prix: '39 DH',
+        prix: _prixPays(2350, pays),
         couleur: K.or,
         onTap: onMaroc,
       ),
@@ -1108,7 +1124,7 @@ class _SectionLibrairies extends StatelessWidget {
         surtitre: 'EBOOK AFRICA',
         titre: 'Objectif Entretien — 48 h',
         description: 'Le guide intensif pour convaincre, gérer son stress et décrocher le poste.',
-        prix: '1 000 FCFA',
+        prix: _prixPays(1000, pays),
         couleur: K.emeraude,
         onTap: onAfrique,
       ),
@@ -1117,7 +1133,7 @@ class _SectionLibrairies extends StatelessWidget {
         surtitre: 'CV AFRICA',
         titre: 'Ton CV professionnel',
         description: 'Formulaire guidé, rédaction IA et PDF envoyé par email via Resend.',
-        prix: 'Pack Africa 4 549 FCFA',
+        prix: 'Pack Africa ${_prixPays(4549, pays)}',
         couleur: const Color(0xFF93C5FD),
         onTap: onCv,
       ),
