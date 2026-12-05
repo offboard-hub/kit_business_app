@@ -21,8 +21,9 @@ import '../services/api.dart';
 class CountryStore {
   const CountryStore._();
 
-  static final ValueNotifier<PaysMonde> pays =
-      ValueNotifier<PaysMonde>(paysParDefaut);
+  static final ValueNotifier<PaysMonde> pays = ValueNotifier<PaysMonde>(
+    paysParDefaut,
+  );
 
   static bool _initialise = false;
 
@@ -107,8 +108,17 @@ class AssistantState extends ChangeNotifier {
   ];
 
   String? cta;
+  String? agentActif;
   bool chargement = false;
   bool _pleinEcran = false;
+
+  String get nomAgent => switch (agentActif) {
+    'librairie' => 'Nadia · Conseillère librairie',
+    'carriere' => 'Amina · Coach carrière',
+    'business' => 'Youssef · Conseiller business',
+    'community' => 'Lina · Community manager',
+    _ => 'Awa · Assistante e-booklive',
+  };
 
   bool get pleinEcran => _pleinEcran;
 
@@ -122,9 +132,10 @@ class AssistantState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> envoyer(String texte) async {
+  Future<void> envoyer(String texte, {String? agent}) async {
     final message = texte.trim();
     if (message.isEmpty || chargement) return;
+    if (agent != null) agentActif = agent;
 
     messages.add(
       MessageAssistant(texte: message, assistant: false, date: DateTime.now()),
@@ -136,6 +147,7 @@ class AssistantState extends ChangeNotifier {
       final reponse = await ApiService.assistant(
         message: message,
         conversationId: conversationId,
+        agent: agentActif,
       );
       messages.add(
         MessageAssistant(

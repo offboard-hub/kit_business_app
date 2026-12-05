@@ -31,6 +31,7 @@ serve(async (req) => {
       conversation_id?: string;
       channel?: string;
       prenom?: string;
+      agent?: string;
     };
 
     const message = String(corps.message ?? "").trim().slice(0, 1200);
@@ -38,6 +39,9 @@ serve(async (req) => {
       String(corps.conversation_id ?? "").trim() || `web:${crypto.randomUUID()}`;
     const canal = corps.channel === "youtube" ? "youtube" : "web";
     const prenom = String(corps.prenom ?? "");
+    const agent = ["librairie", "carriere", "business", "community"].includes(String(corps.agent ?? ""))
+      ? String(corps.agent) as "librairie" | "carriere" | "business" | "community"
+      : "awa";
 
     const admin = adminClient();
 
@@ -57,7 +61,7 @@ serve(async (req) => {
         content: ligne.content,
       }));
 
-    const reponse = await repondreAssistant(message || "Bonjour", historique);
+    const reponse = await repondreAssistant(message || "Bonjour", historique, agent);
 
     // Journalisation (texte uniquement, purge automatique à 30 jours).
     await admin.from("site_assistant_messages").insert([
@@ -71,6 +75,7 @@ serve(async (req) => {
       cta_url: reponse.ctaUrl,
       suggestions: reponse.suggestions,
       conversation_id: conversationId,
+      agent,
       prenom,
     });
   } catch (erreurInterne) {

@@ -49,26 +49,35 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
   String? _message;
   Map<String, dynamic>? _contenu;
 
-  String get _prix => switch (_offre) {
-    'cv_lettre' => '3 000 FCFA',
-    'pack' => '5 000 FCFA',
-    _ => '2 000 FCFA',
-  };
+  String _formatPrix(int xof) {
+    final pays = CountryStore.pays.value;
+    if (pays.devise == 'XOF' || pays.devise == 'XAF') {
+      return Prix.formater(xof, pays.devise);
+    }
+    final majore = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(xof * pays.taux * majore, pays.devise);
+    return Prix.formater(montant, pays.devise);
+  }
+
+  String get _prix => _formatPrix(_prixXof);
 
   String get _offreCourte => switch (_offre) {
     'cv_lettre' => 'CV + lettre',
-    'pack' => 'CV + lettre + entretien',
+    'pack' => 'Pack Africa (CV + lettre + entretien)',
     _ => 'CV seul',
   };
 
   int get _prixXof => switch (_offre) {
     'cv_lettre' => 3000,
-    'pack' => 5000,
+    'pack' => 4549,
     _ => 2000,
   };
 
   String get _prixLocal {
     final pays = CountryStore.pays.value;
+    if (pays.devise == 'XOF' || pays.devise == 'XAF') {
+      return Prix.formater(_prixXof, pays.devise);
+    }
     final majore = pays.sasPay ? 1.0 : 1.2;
     final montant = Prix.arrondir(_prixXof * pays.taux * majore, pays.devise);
     final local = Prix.formater(montant, pays.devise);
@@ -76,7 +85,18 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    CountryStore.pays.addListener(_paysChange);
+  }
+
+  void _paysChange() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    CountryStore.pays.removeListener(_paysChange);
     for (final c in <TextEditingController>[
       _prenom,
       _nom,
@@ -500,21 +520,21 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
               _offreCarte(
                 'cv',
                 'CV seul',
-                '2 000 FCFA',
+                _formatPrix(2000),
                 'CV PDF professionnel livré par email.',
               ),
               const SizedBox(height: 8),
               _offreCarte(
                 'cv_lettre',
                 'CV + lettre',
-                '3 000 FCFA',
+                _formatPrix(3000),
                 'CV PDF + lettre de motivation personnalisée.',
               ),
               const SizedBox(height: 8),
               _offreCarte(
                 'pack',
-                'Pack complet',
-                '5 000 FCFA',
+                'Pack Africa',
+                _formatPrix(4549),
                 'CV + lettre + 5 questions d’entretien avec conseils.',
               ),
             ],

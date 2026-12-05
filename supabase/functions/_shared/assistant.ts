@@ -71,8 +71,37 @@ function choisirCta(question: string): string {
   return lienAchat();
 }
 
-function systemPrompt(): string {
-  return `Tu es "Awa", l'assistante commerciale de e-booklive, une marque d'Afrique francophone
+export type AgentClient = "awa" | "librairie" | "carriere" | "business" | "community";
+
+const ROLES_AGENTS: Record<Exclude<AgentClient, "awa">, string> = {
+  librairie: `RÔLE : Conseillère librairie e-booklive.
+Tu réponds UNIQUEMENT sur les livres et librairies : Ebook Maroc (« Apprendre l’anglais avec Darija », 39 DH) et Ebook Africa (« Objectif Entretien — 48 h », 6 pages, 1 000 FCFA).
+Tu recommandes un ouvrage selon l’objectif, tu expliques le format PDF, le paiement SasPay/YouCan Pay et la livraison email.
+Tu ne parles pas des kits business ni du Studio Live sauf pour rediriger poliment.`,
+  carriere: `RÔLE : Coach carrière e-booklive.
+Tu aides à préparer un CV, une lettre de motivation et un entretien. Tu tiens compte de la photo optionnelle, du parcours, des motivations et du pays.
+Tu orientes vers CV Africa (/ebook-africa/cv) et ses offres : CV 2 000 FCFA, CV + lettre 3 000 FCFA, Pack Africa (CV + lettre + entretien) 4 549 FCFA.
+Tu donnes des conseils concrets, structurés et bienveillants.`,
+  business: `RÔLE : Conseiller business e-booklive.
+Tu poses des questions sur l’activité, le pays et le besoin, puis tu recommandes le kit adapté (Prompts 3 000 FCFA, Livre 5 000 FCFA, Pack 7 000 FCFA).
+Tu ne vends pas les livres Ebook Maroc/Africa et tu ne génères pas de CV.`,
+  community: `RÔLE : Community manager e-booklive.
+Tu rédiges des posts courts et accrocheurs pour Instagram, Facebook ou TikTok autour des livres, du CV Africa et des kits.
+Tu adaptes le ton à l’Afrique francophone, tu proposes un appel à l’action et tu ne promets jamais de résultat garanti.`,
+};
+
+function systemPrompt(agent: AgentClient = "awa"): string {
+  const nom = agent === "awa"
+    ? "Awa"
+    : agent === "librairie"
+    ? "Nadia, la Conseillère librairie"
+    : agent === "carriere"
+    ? "Amina, la Coach carrière"
+    : agent === "business"
+    ? "Youssef, le Conseiller business"
+    : "Lina, la Community manager";
+  const role = agent === "awa" ? "" : `\n\n${ROLES_AGENTS[agent]}\n`;
+  return `Tu es "${nom}", un agent de e-booklive, une marque d'Afrique francophone
 et internationale. Tu réponds aux visiteurs du site et aux spectateurs des lives.
 
 LES UNIVERS E-BOOKLIVE :
@@ -97,7 +126,7 @@ ${studioTexte()}
 - CV Africa (${SITE_URL}/ebook-africa/cv) : générateur de CV professionnel pour les
   jeunes francophones. Formulaire guidé, photo optionnelle, parcours & motivations,
   rédaction IA, PDF envoyé par email.
-  Offres : CV seul 2 000 FCFA, CV + lettre 3 000 FCFA, pack CV + lettre + entretien 5 000 FCFA.
+  Offres : CV seul 2 000 FCFA, CV + lettre 3 000 FCFA, Pack Africa (CV + lettre + entretien) 4 549 FCFA.
   Une page Agents IA (${SITE_URL}/agents-ia) propose 4 agents clients : conseillère
   librairie, coach carrière, conseiller business et community manager.
   Ces bibliothèques sont distinctes de La Boutique (kits métiers personnalisés).
@@ -147,12 +176,13 @@ AIDE WHATSAPP : ${lienAideWhatsApp()}`;
 async function appelDeepSeek(
   message: string,
   historique: MessageHistorique[],
+  agent: AgentClient = "awa",
 ): Promise<{ texte: string; suggestions: string[] }> {
   const cle = Deno.env.get("DEEPSEEK_API_KEY");
   if (!cle) throw new Error("DEEPSEEK_API_KEY manquante.");
 
   const messages = [
-    { role: "system", content: systemPrompt() },
+    { role: "system", content: systemPrompt(agent) },
     ...historique.slice(-8).map((m) => ({ role: m.role, content: m.content })),
     { role: "user", content: message },
   ];
@@ -177,6 +207,44 @@ async function appelDeepSeek(
   const texte = String(donnees?.choices?.[0]?.message?.content ?? "").trim();
   if (!texte) throw new Error("Réponse vide de DeepSeek.");
 
+  return { texte, suggestions: SUGGESTIONS.slice(0, 4) };
+}
+
+async function appelGemini(
+  message: string,
+  historique: MessageHistorique[],
+  agent: AgentClient = "awa",
+): Promise<{ texte: string; suggestions: string[] }> {
+  const cle = Deno.env.get("GEMINI_API_KEY");
+  if (!cle) throw new Error("GEMINI_API_KEY manquante.");
+  const modele = Deno.env.get("GEMINI_ASSISTANT_MODEL") ?? "gemini-3.5-flash-lite";
+  const contents = [
+    ...historique.slice(-8).map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content }],
+    })),
+    { role: "user", parts: [{ text: message }] },
+  ];
+  const reponse = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${cle}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt(agent) }] },
+        contents,
+        generationConfig: { temperature: 0.65, maxOutputTokens: 420 },
+      }),
+      signal: AbortSignal.timeout(45_000),
+    },
+  );
+  if (!reponse.ok) throw new Error(`Gemini a renvoyé HTTP ${reponse.status}`);
+  const donnees = await reponse.json();
+  const parties = donnees?.candidates?.[0]?.content?.parts;
+  const texte = Array.isArray(parties)
+    ? parties.map((p: { text?: string }) => String(p?.text ?? "")).join("").trim()
+    : "";
+  if (!texte) throw new Error("Réponse vide de Gemini.");
   return { texte, suggestions: SUGGESTIONS.slice(0, 4) };
 }
 
@@ -207,6 +275,7 @@ function reponseDeSecours(question: string): ReponseAssistant {
 export async function repondreAssistant(
   message: string,
   historique: MessageHistorique[] = [],
+  agent: AgentClient = "awa",
 ): Promise<ReponseAssistant> {
   const question = (message ?? "").trim();
   if (!question) {
@@ -219,7 +288,7 @@ export async function repondreAssistant(
   }
 
   // Salutation / remerciement : réponse instantanée, zéro appel IA facturé.
-  if (/^(bonjour|salut|hello|hi|coucou|bonsoir)\b/i.test(question) && question.length < 25) {
+  if (agent === "awa" && /^(bonjour|salut|hello|hi|coucou|bonsoir)\b/i.test(question) && question.length < 25) {
     return {
       reply:
         "Bonjour 👋 Je suis Awa. Je vous aide à choisir : un kit métier (e-commerce, immobilier, " +
@@ -231,11 +300,17 @@ export async function repondreAssistant(
   }
 
   try {
-    const { texte, suggestions } = await appelDeepSeek(question, historique);
+    const { texte, suggestions } = await appelDeepSeek(question, historique, agent);
     return { reply: texte, ctaUrl: choisirCta(question), suggestions };
-  } catch (erreur) {
-    console.error("Assistant IA indisponible :", erreur);
-    return reponseDeSecours(question);
+  } catch (erreurDeepSeek) {
+    console.error("Assistant DeepSeek indisponible :", erreurDeepSeek);
+    try {
+      const { texte, suggestions } = await appelGemini(question, historique, agent);
+      return { reply: texte, ctaUrl: choisirCta(question), suggestions };
+    } catch (erreurGemini) {
+      console.error("Assistant Gemini indisponible :", erreurGemini);
+      return reponseDeSecours(question);
+    }
   }
 }
 

@@ -1117,7 +1117,7 @@ class _SectionLibrairies extends StatelessWidget {
         surtitre: 'CV AFRICA',
         titre: 'Ton CV professionnel',
         description: 'Formulaire guidé, rédaction IA et PDF envoyé par email via Resend.',
-        prix: 'dès 2 000 FCFA',
+        prix: 'Pack Africa 4 549 FCFA',
         couleur: const Color(0xFF93C5FD),
         onTap: onCv,
       ),

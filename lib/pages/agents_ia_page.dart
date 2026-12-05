@@ -17,6 +17,7 @@ class AgentsIaPage extends StatelessWidget {
 
   static const List<_Agent> _agents = <_Agent>[
     _Agent(
+      id: 'librairie',
       emoji: '📚',
       nom: 'Conseillère librairie',
       role: 'Choisir le bon livre',
@@ -25,14 +26,16 @@ class AgentsIaPage extends StatelessWidget {
       couleur: K.or,
     ),
     _Agent(
+      id: 'carriere',
       emoji: '🧭',
       nom: 'Coach carrière',
       role: 'CV, lettre et entretien',
       description: 'Aide à structurer le parcours, préparer les questions d’entretien et choisir l’offre CV Africa (CV, CV + lettre, pack complet).',
-      prompt: 'Tu es le Coach carrière d’e-booklive. Aide le client à préparer son CV, sa lettre de motivation et son entretien. Oriente-le vers CV Africa et les offres à 2 000, 3 000 ou 5 000 FCFA.',
+      prompt: 'Tu es le Coach carrière d’e-booklive. Aide le client à préparer son CV, sa lettre de motivation et son entretien. Oriente-le vers CV Africa et les offres à 2 000, 3 000 ou 4 549 FCFA.',
       couleur: K.emeraude,
     ),
     _Agent(
+      id: 'business',
       emoji: '💼',
       nom: 'Conseiller business',
       role: 'Choisir un kit',
@@ -41,6 +44,7 @@ class AgentsIaPage extends StatelessWidget {
       couleur: Color(0xFF93C5FD),
     ),
     _Agent(
+      id: 'community',
       emoji: '📣',
       nom: 'Community manager',
       role: 'Posts et contenus',
@@ -51,7 +55,7 @@ class AgentsIaPage extends StatelessWidget {
   ];
 
   Future<void> _lancer(BuildContext context, _Agent agent) async {
-    unawaited(AssistantState.instance.envoyer(agent.prompt));
+    unawaited(AssistantState.instance.envoyer(agent.prompt, agent: agent.id));
     if (!context.mounted) return;
     Navigator.pushNamed(context, '/assistant');
   }
@@ -270,6 +274,7 @@ class _CarteAgent extends StatelessWidget {
 
 class _Agent {
   const _Agent({
+    required this.id,
     required this.emoji,
     required this.nom,
     required this.role,
@@ -278,6 +283,7 @@ class _Agent {
     required this.couleur,
   });
 
+  final String id;
   final String emoji;
   final String nom;
   final String role;

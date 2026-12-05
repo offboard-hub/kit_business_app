@@ -15,7 +15,7 @@ import { deviseYoucan } from "../_shared/countries.ts";
 import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
 import { adminClient, estAdminUtilisateur, utilisateurCourant } from "../_shared/supabase.ts";
 
-const PRIX: Record<string, number> = { cv: 2000, cv_lettre: 3000, pack: 5000 };
+const PRIX: Record<string, number> = { cv: 2000, cv_lettre: 3000, pack: 4549 };
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -109,7 +109,9 @@ serve(async (req) => {
       });
     }
 
-    const montant = arrondirPrix(convertirDepuisXof(prixXof, pays.devise), pays.devise);
+    const montant = ["XOF", "XAF"].includes(pays.devise)
+      ? prixXof
+      : arrondirPrix(convertirDepuisXof(prixXof, pays.devise), pays.devise);
     const session = await creerSessionCheckout({
       montant,
       devise: pays.devise,

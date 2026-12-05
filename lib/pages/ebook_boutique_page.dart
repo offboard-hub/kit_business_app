@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/bibliotheque.dart';
-import '../core/config.dart';
 import '../core/links.dart';
 import '../core/models.dart';
 import '../core/pricing.dart';
@@ -38,6 +37,11 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
   void initState() {
     super.initState();
     _chargerLive();
+    CountryStore.pays.addListener(_paysChange);
+  }
+
+  void _paysChange() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _chargerLive() async {
@@ -55,15 +59,19 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
   }
 
   String _prixAfficheLivre(LivreEbook livre) {
-    if (_live.actifMaintenant && livre.prixFcfa != null) {
-      final prix = (livre.prixFcfa! * (100 - _live.remisePct) / 100).round();
-      return AppConfig.fcfa(prix);
-    }
-    return livre.prixAffiche;
+    final base = _live.actifMaintenant && livre.prixFcfa != null
+        ? (livre.prixFcfa! * (100 - _live.remisePct) / 100).round()
+        : livre.prixFcfa;
+    if (base == null) return livre.prixAffiche;
+    final pays = CountryStore.pays.value;
+    final majore = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(base * pays.taux * majore, pays.devise);
+    return Prix.formater(montant, pays.devise);
   }
 
   @override
   void dispose() {
+    CountryStore.pays.removeListener(_paysChange);
     _recherche.dispose();
     super.dispose();
   }

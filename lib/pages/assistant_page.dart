@@ -94,10 +94,7 @@ class _AssistantPageState extends State<AssistantPage> {
                         ),
                         if (large) ...<Widget>[
                           Container(width: 1, color: K.border),
-                          const SizedBox(
-                            width: 300,
-                            child: _Raccourcis(),
-                          ),
+                          const SizedBox(width: 300, child: _Raccourcis()),
                         ],
                       ],
                     );
@@ -145,7 +142,11 @@ class _AssistantPageState extends State<AssistantPage> {
             itemBuilder: (context, index) {
               final suggestion = _etat.suggestions[index];
               return ActionChip(
-                avatar: const Icon(Icons.auto_awesome_rounded, size: 13, color: K.or),
+                avatar: const Icon(
+                  Icons.auto_awesome_rounded,
+                  size: 13,
+                  color: K.or,
+                ),
                 label: Text(
                   suggestion,
                   style: const TextStyle(fontSize: 11.5, color: K.text),
@@ -197,7 +198,10 @@ class _AssistantPageState extends State<AssistantPage> {
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
                     filled: false,
-                    contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 11,
+                    ),
                   ),
                   onSubmitted: (_) => _envoyer(),
                 ),
@@ -217,7 +221,11 @@ class _AssistantPageState extends State<AssistantPage> {
                         gradient: K.marque,
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.arrow_upward_rounded, color: K.bg, size: 22),
+                      child: Icon(
+                        Icons.arrow_upward_rounded,
+                        color: K.bg,
+                        size: 22,
+                      ),
                     ),
                   ),
                 ),
@@ -243,20 +251,20 @@ class _EnTete extends StatelessWidget {
         children: <Widget>[
           const LogoEbooklive(size: 38),
           const SizedBox(width: 11),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Assistant e-booklive',
-                  style: TextStyle(
+                  AssistantState.instance.nomAgent,
+                  style: const TextStyle(
                     color: K.text,
                     fontSize: 15,
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.3,
                   ),
                 ),
-                Text(
+                const Text(
                   'Prix par pays · La Boutique · Studio Live · Guide',
                   style: TextStyle(color: K.faint, fontSize: 10.5),
                 ),
@@ -271,8 +279,13 @@ class _EnTete extends StatelessWidget {
               foregroundColor: K.text,
               side: const BorderSide(color: K.borderLight),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-              textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(11),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -287,9 +300,24 @@ class _Raccourcis extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const raccourcis = <(IconData, String, String, String)>[
-      (Icons.storefront_rounded, 'La Boutique', '7 métiers, 3 offres', '/boutique'),
-      (Icons.sensors_rounded, 'Studio Live', '10 \$ / 30 jours', '/studio-live'),
-      (Icons.menu_book_rounded, 'Guide & Tutoriel', '3 étapes illustrées', '/guide'),
+      (
+        Icons.storefront_rounded,
+        'La Boutique',
+        '7 métiers, 3 offres',
+        '/boutique',
+      ),
+      (
+        Icons.sensors_rounded,
+        'Studio Live',
+        '10 \$ / 30 jours',
+        '/studio-live',
+      ),
+      (
+        Icons.menu_book_rounded,
+        'Guide & Tutoriel',
+        '3 étapes illustrées',
+        '/guide',
+      ),
     ];
 
     return SingleChildScrollView(
@@ -340,12 +368,19 @@ class _Raccourcis extends StatelessWidget {
                               ),
                               Text(
                                 raccourci.$3,
-                                style: const TextStyle(color: K.faint, fontSize: 9.5),
+                                style: const TextStyle(
+                                  color: K.faint,
+                                  fontSize: 9.5,
+                                ),
                               ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: K.faint, size: 17),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: K.faint,
+                          size: 17,
+                        ),
                       ],
                     ),
                   ),
@@ -365,7 +400,11 @@ class _Raccourcis extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Icon(Icons.lock_outline_rounded, size: 13, color: K.emeraude),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 13,
+                      color: K.emeraude,
+                    ),
                     SizedBox(width: 6),
                     Text(
                       'Confidentialité',
@@ -458,14 +497,25 @@ class _BulleGrande extends StatelessWidget {
             Container(
               width: 30,
               height: 30,
-              decoration: const BoxDecoration(gradient: K.marque, shape: BoxShape.circle),
-              child: const Icon(Icons.auto_awesome_rounded, color: K.bg, size: 15),
+              decoration: const BoxDecoration(
+                gradient: K.marque,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.auto_awesome_rounded,
+                color: K.bg,
+                size: 15,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
                 message.texte,
-                style: const TextStyle(color: K.text, fontSize: 13.5, height: 1.6),
+                style: const TextStyle(
+                  color: K.text,
+                  fontSize: 13.5,
+                  height: 1.6,
+                ),
               ),
             ),
           ],
@@ -501,7 +551,10 @@ class _ChargementGrand extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               'Awa rédige sa réponse…',
-              style: TextStyle(color: K.muted.withValues(alpha: 0.9), fontSize: 12),
+              style: TextStyle(
+                color: K.muted.withValues(alpha: 0.9),
+                fontSize: 12,
+              ),
             ),
           ],
         ),

@@ -44,7 +44,9 @@ class ApiService {
   static String _messageErreur(Object erreur) {
     if (erreur is FunctionException) {
       final details = erreur.details;
-      if (details is Map && details['error'] != null) return '${details['error']}';
+      if (details is Map && details['error'] != null) {
+        return '${details['error']}';
+      }
       if (details is String && details.trim().isNotEmpty) return details;
       return 'Erreur serveur (${erreur.status}).';
     }
@@ -358,7 +360,8 @@ class ApiService {
     }
   }
 
-  static Future<GuideLive?> monGuide(String subscriptionId) async {    if (subscriptionId.isEmpty) return null;
+  static Future<GuideLive?> monGuide(String subscriptionId) async {
+    if (subscriptionId.isEmpty) return null;
     try {
       final ligne = await _client
           .from('studio_guides')
@@ -411,7 +414,10 @@ class ApiService {
     }
   }
 
-  static Future<bool> changerStatutSession(String sessionId, String statut) async {
+  static Future<bool> changerStatutSession(
+    String sessionId,
+    String statut,
+  ) async {
     if (sessionId.isEmpty) return false;
     try {
       await _client
@@ -424,7 +430,9 @@ class ApiService {
     }
   }
 
-  static Future<List<SessionLive>> mesSessionsLive(String? subscriptionId) async {
+  static Future<List<SessionLive>> mesSessionsLive(
+    String? subscriptionId,
+  ) async {
     if (subscriptionId == null || subscriptionId.isEmpty) {
       final utilisateur = _client.auth.currentUser;
       if (utilisateur == null) return const <SessionLive>[];
@@ -436,7 +444,9 @@ class ApiService {
             .order('created_at', ascending: false)
             .limit(10);
         return lignes
-            .map((ligne) => SessionLive.fromJson(Map<String, dynamic>.from(ligne)))
+            .map(
+              (ligne) => SessionLive.fromJson(Map<String, dynamic>.from(ligne)),
+            )
             .toList();
       } catch (_) {
         return const <SessionLive>[];
@@ -450,7 +460,9 @@ class ApiService {
           .order('created_at', ascending: false)
           .limit(10);
       return lignes
-          .map((ligne) => SessionLive.fromJson(Map<String, dynamic>.from(ligne)))
+          .map(
+            (ligne) => SessionLive.fromJson(Map<String, dynamic>.from(ligne)),
+          )
           .toList();
     } catch (_) {
       return const <SessionLive>[];
@@ -519,7 +531,9 @@ class ApiService {
           .order('created_at', ascending: true)
           .limit(80);
       return lignes
-          .map((ligne) => MessageLive.fromJson(Map<String, dynamic>.from(ligne)))
+          .map(
+            (ligne) => MessageLive.fromJson(Map<String, dynamic>.from(ligne)),
+          )
           .toList();
     } catch (_) {
       return const <MessageLive>[];
@@ -529,7 +543,11 @@ class ApiService {
   // --------------------------------------------------------------------------
   //  EMAIL D'ACCUEIL (Resend) — simple information, sans confirmation
   // --------------------------------------------------------------------------
-  static Future<void> envoyerEmailAccueil(String email, {String? prenom, String source = 'site'}) async {
+  static Future<void> envoyerEmailAccueil(
+    String email, {
+    String? prenom,
+    String source = 'site',
+  }) async {
     try {
       await _client.functions.invoke(
         'welcome-email',
@@ -546,11 +564,17 @@ class ApiService {
   static Future<ReponseAssistant> assistant({
     required String message,
     required String conversationId,
+    String? agent,
   }) async {
     try {
       final reponse = await _client.functions.invoke(
         'site-assistant',
-        body: {'message': message, 'conversation_id': conversationId, 'channel': 'web'},
+        body: {
+          'message': message,
+          'conversation_id': conversationId,
+          'channel': 'web',
+          ...?(agent == null ? null : <String, dynamic>{'agent': agent}),
+        },
       );
       final donnees = _map(reponse.data);
       final suggestions = <String>[];
@@ -560,7 +584,8 @@ class ApiService {
         }
       }
       return ReponseAssistant(
-        reply: '${donnees['reply'] ?? 'Je n\'ai pas compris. Pouvez-vous reformuler ?'}',
+        reply:
+            '${donnees['reply'] ?? 'Je n\'ai pas compris. Pouvez-vous reformuler ?'}',
         ctaUrl: '${donnees['cta_url'] ?? AppConfig.lienCommande}',
         suggestions: suggestions,
       );
@@ -633,7 +658,9 @@ class ApiService {
   static Future<Map<String, int>> compterEssaisAdmin() async {
     try {
       final reponse = await _client.rpc('admin_compter_essais_gratuits');
-      final brut = reponse is List && reponse.isNotEmpty ? reponse.first : reponse;
+      final brut = reponse is List && reponse.isNotEmpty
+          ? reponse.first
+          : reponse;
       final donnees = _map(brut);
       int lire(String cle) => (donnees[cle] as num?)?.toInt() ?? 0;
       return <String, int>{
@@ -674,7 +701,9 @@ class ApiService {
   static Future<EtatBoutiqueLive> etatBoutiqueLive() async {
     try {
       final reponse = await _client.rpc('boutique_live_etat');
-      final brut = reponse is List && reponse.isNotEmpty ? reponse.first : reponse;
+      final brut = reponse is List && reponse.isNotEmpty
+          ? reponse.first
+          : reponse;
       return EtatBoutiqueLive.fromJson(_map(brut));
     } catch (_) {
       return const EtatBoutiqueLive();
@@ -698,7 +727,9 @@ class ApiService {
       );
       final donnees = _map(reponse.data);
       if (donnees['success'] != true) {
-        throw ApiException('${donnees['message'] ?? donnees['error'] ?? 'Réglage impossible.'}');
+        throw ApiException(
+          '${donnees['message'] ?? donnees['error'] ?? 'Réglage impossible.'}',
+        );
       }
       return EtatBoutiqueLive.fromJson(_map(donnees['etat']));
     } catch (erreur) {
@@ -743,7 +774,10 @@ class ApiService {
           .order('created_at', ascending: false)
           .limit(30);
       return lignes
-          .map((ligne) => CommandeResume.fromJson(Map<String, dynamic>.from(ligne)))
+          .map(
+            (ligne) =>
+                CommandeResume.fromJson(Map<String, dynamic>.from(ligne)),
+          )
           .toList();
     } catch (_) {
       return [];
@@ -843,14 +877,18 @@ class ApiService {
     }
   }
 
-  static Future<List<Map<String, dynamic>>> listerVideos() async {    try {
+  static Future<List<Map<String, dynamic>>> listerVideos() async {
+    try {
       final reponse = await _client.functions.invoke(
         'video-agency-pipeline',
         body: {'action': 'list'},
       );
       final projets = _map(reponse.data)['projects'];
       if (projets is List) {
-        return projets.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+        return projets
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
       }
       return [];
     } catch (erreur) {
@@ -889,7 +927,9 @@ class ApiService {
     required String filename,
   }) async {
     final session = _client.auth.currentSession;
-    if (session == null) throw ApiException('Votre session a expiré. Reconnectez-vous.');
+    if (session == null) {
+      throw ApiException('Votre session a expiré. Reconnectez-vous.');
+    }
 
     final reponse = await http.post(
       Uri.parse(AppConfig.fonction('video-agency-pipeline')),
@@ -910,7 +950,9 @@ class ApiService {
     } catch (_) {}
 
     if (reponse.statusCode >= 400) {
-      throw ApiException('${donnees['error'] ?? 'Envoi vidéo impossible (${reponse.statusCode}).'}');
+      throw ApiException(
+        '${donnees['error'] ?? 'Envoi vidéo impossible (${reponse.statusCode}).'}',
+      );
     }
     return donnees;
   }

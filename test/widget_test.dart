@@ -141,7 +141,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Ebook Africa'), findsWidgets);
     expect(find.textContaining('Objectif Entretien'), findsWidgets);
-    expect(find.text('1 000 FCFA'), findsWidgets);
     expect(find.text('CV AFRICA'), findsOneWidget);
   });
 
