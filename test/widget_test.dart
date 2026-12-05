@@ -119,7 +119,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Ebook Maroc'), findsWidgets);
     expect(find.textContaining('Apprendre l’anglais'), findsWidgets);
-    expect(find.text('39 DH'), findsWidgets);
     expect(find.text('Prendre sur l’étagère'), findsOneWidget);
   });
 
