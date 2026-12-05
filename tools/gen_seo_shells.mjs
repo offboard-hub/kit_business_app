@@ -5,6 +5,22 @@ const root = process.cwd();
 const index = fs.readFileSync(path.join(root, "web", "index.html"), "utf8");
 
 const pages = {
+  "ebook-maroc": {
+    title: "Ebook Maroc — librairie numérique PDF | e-booklive",
+    description: "La librairie numérique des entrepreneurs marocains : livres PDF en français, darija et arabe pour entreprendre, vendre et bâtir un projet au Maroc.",
+  },
+  "ebook-africa": {
+    title: "Ebook Africa — librairie numérique PDF | e-booklive",
+    description: "La librairie numérique de l’Afrique francophone : livres PDF pour entreprendre, vendre et grandir. CV Africa pour préparer votre carrière.",
+  },
+  "ebook-africa/cv": {
+    title: "CV Africa — ton CV professionnel en 2 minutes | e-booklive",
+    description: "Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.",
+  },
+  "cv-africa": {
+    title: "CV Africa — ton CV professionnel en 2 minutes | e-booklive",
+    description: "Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.",
+  },
   "boutique": {
     title: "La Boutique — kits business sur mesure | e-booklive",
     description: "Choisissez votre secteur et votre offre : livre 22 pages, prompts IA + scripts et Pack complet adaptés à votre métier et à votre pays.",
@@ -82,6 +98,7 @@ for (const [route, page] of Object.entries(pages)) {
     /<meta name="twitter:description" content="[^"]*">/,
     `<meta name="twitter:description" content="${esc(page.description)}">`,
   );
+  fs.mkdirSync(path.dirname(path.join(root, "web", `${route}.html`)), { recursive: true });
   fs.writeFileSync(path.join(root, "web", `${route}.html`), html, "utf8");
   console.log(`web/${route}.html`);
 }

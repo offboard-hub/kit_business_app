@@ -28,6 +28,26 @@
   status = 200
 
 [[redirects]]
+  from = "/ebook-maroc"
+  to = "/ebook-maroc.html"
+  status = 200
+
+[[redirects]]
+  from = "/ebook-africa"
+  to = "/ebook-africa.html"
+  status = 200
+
+[[redirects]]
+  from = "/ebook-africa/cv"
+  to = "/ebook-africa/cv.html"
+  status = 200
+
+[[redirects]]
+  from = "/cv-africa"
+  to = "/cv-africa.html"
+  status = 200
+
+[[redirects]]
   from = "/faq"
   to = "/faq.html"
   status = 200
@@ -80,6 +100,21 @@
   for = "/live/*"
   [headers.values]
     Referrer-Policy = "no-referrer"
+
+[[headers]]
+  for = "/ebook-maroc/merci"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/ebook-africa/merci"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/ebook-africa/cv/merci"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
   for = "/index.html"
