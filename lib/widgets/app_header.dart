@@ -78,11 +78,7 @@ class _AppHeaderState extends State<AppHeader> {
   void _aller(String route) {
     final actuel = ModalRoute.of(context)?.settings.name;
     if (actuel == route) return;
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      route,
-      (r) => r.isFirst,
-    );
+    Navigator.pushNamedAndRemoveUntil(context, route, (r) => r.isFirst);
   }
 
   void _accueil() {
@@ -94,9 +90,8 @@ class _AppHeaderState extends State<AppHeader> {
       await Supabase.instance.client.auth.signOut();
     } catch (_) {}
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Vous êtes déconnecté.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Vous êtes déconnecté.')));
     setState(() {
       _connecte = false;
       _admin = false;
@@ -112,7 +107,7 @@ class _AppHeaderState extends State<AppHeader> {
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
           child: LayoutBuilder(
             builder: (context, contraintes) {
-              final large = contraintes.maxWidth >= 1020;
+              final large = contraintes.maxWidth >= 1120;
               final moyen = contraintes.maxWidth >= 700;
 
               return Row(
@@ -143,7 +138,8 @@ class _AppHeaderState extends State<AppHeader> {
                       ],
                     ),
                   const SizedBox(width: 10),
-                  if (widget.afficherAide && contraintes.maxWidth >= 420) ...<Widget>[
+                  if (widget.afficherAide &&
+                      contraintes.maxWidth >= 420) ...<Widget>[
                     const AideWhatsApp(compact: true),
                     const SizedBox(width: 4),
                   ],
@@ -164,7 +160,11 @@ class _AppHeaderState extends State<AppHeader> {
                     IconButton(
                       tooltip: 'Menu',
                       onPressed: () => _ouvrirMenu(context),
-                      icon: const Icon(Icons.menu_rounded, color: K.text, size: 23),
+                      icon: const Icon(
+                        Icons.menu_rounded,
+                        color: K.text,
+                        size: 23,
+                      ),
                     ),
                   ],
                 ],
@@ -219,9 +219,38 @@ class _AppHeaderState extends State<AppHeader> {
                     _aller('/guide');
                   },
                 ),
+                _LigneMenu(
+                  icone: Icons.auto_stories_rounded,
+                  label: 'Ebook Maroc',
+                  sousTitre: 'Librairie numérique · 39 DH',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _aller('/ebook-maroc');
+                  },
+                ),
+                _LigneMenu(
+                  icone: Icons.public_rounded,
+                  label: 'Ebook Africa',
+                  sousTitre: 'Librairie numérique · FCFA',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _aller('/ebook-africa');
+                  },
+                ),
+                _LigneMenu(
+                  icone: Icons.description_rounded,
+                  label: 'CV Africa',
+                  sousTitre: 'Ton CV professionnel avec l’IA',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _aller('/ebook-africa/cv');
+                  },
+                ),
                 const Divider(height: 22, color: K.border),
                 _LigneMenu(
-                  icone: _connecte ? Icons.dashboard_rounded : Icons.person_rounded,
+                  icone: _connecte
+                      ? Icons.dashboard_rounded
+                      : Icons.person_rounded,
                   label: _connecte ? 'Mon espace' : 'Se connecter',
                   sousTitre: 'Compte, commandes, abonnement',
                   onTap: () {
@@ -318,8 +347,8 @@ class _LienNavState extends State<_LienNav> {
             color: actif
                 ? K.or.withValues(alpha: 0.08)
                 : _survol
-                    ? Colors.white.withValues(alpha: 0.035)
-                    : Colors.transparent,
+                ? Colors.white.withValues(alpha: 0.035)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: actif ? K.or.withValues(alpha: 0.25) : Colors.transparent,
@@ -404,7 +433,11 @@ class _MenuCompte extends StatelessWidget {
             value: 'admin',
             child: Row(
               children: <Widget>[
-                Icon(Icons.admin_panel_settings_rounded, size: 18, color: K.emeraude),
+                Icon(
+                  Icons.admin_panel_settings_rounded,
+                  size: 18,
+                  color: K.emeraude,
+                ),
                 SizedBox(width: 10),
                 Text(
                   'Administration',
@@ -432,7 +465,10 @@ class _MenuCompte extends StatelessWidget {
         ],
       ],
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 13, vertical: 9),
+        padding: EdgeInsets.symmetric(
+          horizontal: compact ? 10 : 13,
+          vertical: 9,
+        ),
         decoration: BoxDecoration(
           color: K.surface.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(11),
@@ -494,7 +530,11 @@ class _LigneMenu extends StatelessWidget {
       ),
       title: Text(
         label,
-        style: const TextStyle(color: K.text, fontSize: 14, fontWeight: FontWeight.w700),
+        style: const TextStyle(
+          color: K.text,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+        ),
       ),
       subtitle: sousTitre == null
           ? null
@@ -502,7 +542,11 @@ class _LigneMenu extends StatelessWidget {
               sousTitre!,
               style: const TextStyle(color: K.faint, fontSize: 11),
             ),
-      trailing: const Icon(Icons.chevron_right_rounded, color: K.faint, size: 19),
+      trailing: const Icon(
+        Icons.chevron_right_rounded,
+        color: K.faint,
+        size: 19,
+      ),
     );
   }
 }

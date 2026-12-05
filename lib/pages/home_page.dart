@@ -81,7 +81,10 @@ class _HomePageState extends State<HomePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
-                          _Hero(onBoutique: () => _aller('/boutique'), onStudio: () => ouvrirStudioBientot(context)),
+                          _Hero(
+                            onBoutique: () => _aller('/boutique'),
+                            onStudio: () => ouvrirStudioBientot(context),
+                          ),
                           ValueListenableBuilder<EtatBoutiqueLive>(
                             valueListenable: BoutiqueLiveStore.etat,
                             builder: (context, live, _) => Padding(
@@ -93,6 +96,12 @@ class _HomePageState extends State<HomePage> {
                           _DeuxUnivers(
                             onBoutique: () => _aller('/boutique'),
                             onStudio: () => ouvrirStudioBientot(context),
+                          ),
+                          const SizedBox(height: 54),
+                          _SectionLibrairies(
+                            onMaroc: () => _aller('/ebook-maroc'),
+                            onAfrique: () => _aller('/ebook-africa'),
+                            onCv: () => _aller('/ebook-africa/cv'),
                           ),
                           const SizedBox(height: 54),
                           _BandeauConfiance(),
@@ -145,7 +154,10 @@ class _Hero extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, contraintes) {
         final large = contraintes.maxWidth > 900;
-        final texte = _BlocTexteHero(onBoutique: onBoutique, onStudio: onStudio);
+        final texte = _BlocTexteHero(
+          onBoutique: onBoutique,
+          onStudio: onStudio,
+        );
         const visuel = _VisuelHero();
 
         return Padding(
@@ -160,11 +172,7 @@ class _Hero extends StatelessWidget {
                   ],
                 )
               : Column(
-                  children: <Widget>[
-                    texte,
-                    const SizedBox(height: 34),
-                    visuel,
-                  ],
+                  children: <Widget>[texte, const SizedBox(height: 34), visuel],
                 ),
         );
       },
@@ -193,17 +201,23 @@ class _BlocTexteHero extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: <Widget>[
-                const Puce(texte: 'e-booklive', icone: Icons.travel_explore_rounded),
+                const Puce(
+                  texte: 'e-booklive',
+                  icone: Icons.travel_explore_rounded,
+                ),
                 Puce(
                   texte: pays.viaSasPay
                       ? 'Prix en ${pays.devise}'
                       : (pays.deviseYoucan == pays.devise
-                          ? 'Prix en ${pays.deviseYoucan}'
-                          : 'Prix en ${pays.deviseYoucan} (≈ ${pays.devise})'),
+                            ? 'Prix en ${pays.deviseYoucan}'
+                            : 'Prix en ${pays.deviseYoucan} (≈ ${pays.devise})'),
                   icone: Icons.payments_rounded,
                   couleur: K.emeraude,
                 ),
-                const Puce(texte: 'Sans abonnement caché', icone: Icons.verified_rounded),
+                const Puce(
+                  texte: 'Sans abonnement caché',
+                  icone: Icons.verified_rounded,
+                ),
               ],
             ),
             const SizedBox(height: 22),
@@ -250,7 +264,11 @@ class _BlocTexteHero extends StatelessWidget {
                 Flexible(
                   child: Text(
                     'Kits dès ${kit.principal}  ·  Studio Live ${studio.principal} / 30 jours',
-                    style: const TextStyle(color: K.faint, fontSize: 12, height: 1.5),
+                    style: const TextStyle(
+                      color: K.faint,
+                      fontSize: 12,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ],
@@ -401,8 +419,10 @@ class _VisuelHeroState extends State<_VisuelHero> {
                           right: 13,
                           child: _OngletsVitrine(
                             cameraProduits: _cameraProduits,
-                            onCamera: () => setState(() => _cameraProduits = true),
-                            onEcran: () => setState(() => _cameraProduits = false),
+                            onCamera: () =>
+                                setState(() => _cameraProduits = true),
+                            onEcran: () =>
+                                setState(() => _cameraProduits = false),
                           ),
                         ),
                         Positioned(
@@ -412,8 +432,12 @@ class _VisuelHeroState extends State<_VisuelHero> {
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 350),
                             child: _cameraProduits
-                                ? _ProduitVitrine(key: const ValueKey<String>('camera'))
-                                : _EcranVitrine(key: const ValueKey<String>('ecran')),
+                                ? _ProduitVitrine(
+                                    key: const ValueKey<String>('camera'),
+                                  )
+                                : _EcranVitrine(
+                                    key: const ValueKey<String>('ecran'),
+                                  ),
                           ),
                         ),
                         Positioned(
@@ -422,16 +446,17 @@ class _VisuelHeroState extends State<_VisuelHero> {
                           bottom: 12,
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (child, animation) => FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.08),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            ),
+                            transitionBuilder: (child, animation) =>
+                                FadeTransition(
+                                  opacity: animation,
+                                  child: SlideTransition(
+                                    position: Tween<Offset>(
+                                      begin: const Offset(0, 0.08),
+                                      end: Offset.zero,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
+                                ),
                             child: _phase == 0
                                 ? const _BulleChat(
                                     key: ValueKey<String>('question'),
@@ -440,19 +465,20 @@ class _VisuelHeroState extends State<_VisuelHero> {
                                     assistant: false,
                                   )
                                 : _phase == 1
-                                    ? const _BulleChat(
-                                        key: ValueKey<String>('reponse'),
-                                        texte:
-                                            'Oui, il en reste 4 en taille M. Je vous envoie le lien de paiement sécurisé.',
-                                        auteur: 'Awa IA · réponse instantanée',
-                                        assistant: true,
-                                      )
-                                    : _phase == 2
-                                        ? const _MiniPaiement(key: ValueKey<String>('paiement'))
-                                        : const _MiniPaiement(
-                                            key: ValueKey<String>('paiement-final'),
-                                            confirme: true,
-                                          ),
+                                ? const _BulleChat(
+                                    key: ValueKey<String>('reponse'),
+                                    texte: 'Oui, il en reste 4 en taille M. Je vous envoie le lien de paiement sécurisé.',
+                                    auteur: 'Awa IA · réponse instantanée',
+                                    assistant: true,
+                                  )
+                                : _phase == 2
+                                ? const _MiniPaiement(
+                                    key: ValueKey<String>('paiement'),
+                                  )
+                                : const _MiniPaiement(
+                                    key: ValueKey<String>('paiement-final'),
+                                    confirme: true,
+                                  ),
                           ),
                         ),
                       ],
@@ -469,13 +495,21 @@ class _VisuelHeroState extends State<_VisuelHero> {
                             color: K.emeraude.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.auto_awesome_rounded, color: K.emeraude, size: 15),
+                          child: const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: K.emeraude,
+                            size: 15,
+                          ),
                         ),
                         const SizedBox(width: 9),
                         const Expanded(
                           child: Text(
                             'Le chat IA répond, propose le paiement et confirme la commande.',
-                            style: TextStyle(color: K.muted, fontSize: 10.5, height: 1.4),
+                            style: TextStyle(
+                              color: K.muted,
+                              fontSize: 10.5,
+                              height: 1.4,
+                            ),
                           ),
                         ),
                       ],
@@ -494,8 +528,12 @@ class _VisuelHeroState extends State<_VisuelHero> {
                 duration: const Duration(milliseconds: 300),
                 child: _PastilleFlottante(
                   icone: Icons.check_circle_rounded,
-                  titre: _phase == 3 ? 'Commande confirmée' : 'Paiement sécurisé',
-                  sousTitre: _phase == 3 ? 'Robe wax · 9 000 FCFA' : 'Lien envoyé au client',
+                  titre: _phase == 3
+                      ? 'Commande confirmée'
+                      : 'Paiement sécurisé',
+                  sousTitre: _phase == 3
+                      ? 'Robe wax · 9 000 FCFA'
+                      : 'Lien envoyé au client',
                   couleur: K.emeraude,
                 ),
               ),
@@ -567,10 +605,14 @@ class _OngletVitrine extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
           decoration: BoxDecoration(
-            color: actif ? K.surface.withValues(alpha: 0.82) : K.bg.withValues(alpha: 0.3),
+            color: actif
+                ? K.surface.withValues(alpha: 0.82)
+                : K.bg.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(9),
             border: Border.all(
-              color: actif ? K.or.withValues(alpha: 0.45) : Colors.white.withValues(alpha: 0.09),
+              color: actif
+                  ? K.or.withValues(alpha: 0.45)
+                  : Colors.white.withValues(alpha: 0.09),
             ),
           ),
           child: Row(
@@ -608,7 +650,11 @@ class _ProduitVitrine extends StatelessWidget {
       children: <Widget>[
         const Text(
           'Robe wax édition limitée',
-          style: TextStyle(color: K.text, fontSize: 15, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            color: K.text,
+            fontSize: 15,
+            fontWeight: FontWeight.w900,
+          ),
         ),
         const SizedBox(height: 3),
         ValueListenableBuilder<PaysMonde>(
@@ -655,7 +701,11 @@ class _EcranVitrine extends StatelessWidget {
             SizedBox(width: 6),
             Text(
               'Partage d\'écran · fiche produit',
-              style: TextStyle(color: K.text, fontSize: 12.5, fontWeight: FontWeight.w800),
+              style: TextStyle(
+                color: K.text,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ],
         ),
@@ -671,11 +721,32 @@ class _EcranVitrine extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Container(width: 150, height: 7, decoration: BoxDecoration(color: K.or.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(4))),
+              Container(
+                width: 150,
+                height: 7,
+                decoration: BoxDecoration(
+                  color: K.or.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
               const SizedBox(height: 8),
-              Container(width: 220, height: 6, decoration: BoxDecoration(color: K.muted.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(4))),
+              Container(
+                width: 220,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: K.muted.withValues(alpha: 0.45),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
               const SizedBox(height: 6),
-              Container(width: 180, height: 6, decoration: BoxDecoration(color: K.emeraude.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(4))),
+              Container(
+                width: 180,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: K.emeraude.withValues(alpha: 0.5),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
               const Spacer(),
               const Text(
                 'Tableau de ventes · stock · marge',
@@ -709,10 +780,14 @@ class _BulleChat extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 300),
         padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
         decoration: BoxDecoration(
-          color: assistant ? K.emeraude.withValues(alpha: 0.12) : K.or.withValues(alpha: 0.12),
+          color: assistant
+              ? K.emeraude.withValues(alpha: 0.12)
+              : K.or.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: assistant ? K.emeraude.withValues(alpha: 0.3) : K.or.withValues(alpha: 0.28),
+            color: assistant
+                ? K.emeraude.withValues(alpha: 0.3)
+                : K.or.withValues(alpha: 0.28),
           ),
         ),
         child: Column(
@@ -728,7 +803,14 @@ class _BulleChat extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 3),
-            Text(texte, style: const TextStyle(color: K.text, fontSize: 10.5, height: 1.4)),
+            Text(
+              texte,
+              style: const TextStyle(
+                color: K.text,
+                fontSize: 10.5,
+                height: 1.4,
+              ),
+            ),
           ],
         ),
       ),
@@ -755,20 +837,32 @@ class _MiniPaiement extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(confirme ? Icons.check_circle_rounded : Icons.lock_rounded, color: K.emeraude, size: 17),
+            Icon(
+              confirme ? Icons.check_circle_rounded : Icons.lock_rounded,
+              color: K.emeraude,
+              size: 17,
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
-                    confirme ? 'Commande confirmée' : 'Lien de paiement sécurisé',
+                    confirme
+                        ? 'Commande confirmée'
+                        : 'Lien de paiement sécurisé',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: K.text, fontSize: 10.5, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      color: K.text,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   Text(
-                    confirme ? 'Robe wax · paiement reçu' : 'SasPay / YouCan Pay · en 1 clic',
+                    confirme
+                        ? 'Robe wax · paiement reçu'
+                        : 'SasPay / YouCan Pay · en 1 clic',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: K.faint, fontSize: 8.5),
@@ -801,14 +895,21 @@ class _BarreFenetre extends StatelessWidget {
               child: Container(
                 width: 7,
                 height: 7,
-                decoration: BoxDecoration(color: couleur.withValues(alpha: 0.7), shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: couleur.withValues(alpha: 0.7),
+                  shape: BoxShape.circle,
+                ),
               ),
             ),
           const SizedBox(width: 8),
           const Expanded(
             child: Text(
               'ebooklive / studio-live',
-              style: TextStyle(color: K.faint, fontSize: 10.5, letterSpacing: 0.2),
+              style: TextStyle(
+                color: K.faint,
+                fontSize: 10.5,
+                letterSpacing: 0.2,
+              ),
             ),
           ),
           Container(
@@ -856,7 +957,11 @@ class _PastilleFlottante extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: couleur.withValues(alpha: 0.35)),
         boxShadow: <BoxShadow>[
-          BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 24, offset: const Offset(0, 12)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
+          ),
         ],
       ),
       child: Row(
@@ -869,9 +974,16 @@ class _PastilleFlottante extends StatelessWidget {
             children: <Widget>[
               Text(
                 titre,
-                style: const TextStyle(color: K.text, fontSize: 11.5, fontWeight: FontWeight.w800),
+                style: const TextStyle(
+                  color: K.text,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              Text(sousTitre, style: const TextStyle(color: K.faint, fontSize: 9.5)),
+              Text(
+                sousTitre,
+                style: const TextStyle(color: K.faint, fontSize: 9.5),
+              ),
             ],
           ),
         ],
@@ -956,13 +1068,201 @@ class _DeuxUnivers extends StatelessWidget {
           );
         }
         return Column(
-          children: <Widget>[
-            boutique,
-            const SizedBox(height: 16),
-            studio,
-          ],
+          children: <Widget>[boutique, const SizedBox(height: 16), studio],
         );
       },
+    );
+  }
+}
+
+//  NOS LIBRAIRIES NUMÉRIQUES
+// ============================================================================
+class _SectionLibrairies extends StatelessWidget {
+  const _SectionLibrairies({
+    required this.onMaroc,
+    required this.onAfrique,
+    required this.onCv,
+  });
+
+  final VoidCallback onMaroc;
+  final VoidCallback onAfrique;
+  final VoidCallback onCv;
+
+  @override
+  Widget build(BuildContext context) {
+    final cartes = <Widget>[
+      _CarteLibrarie(
+        drapeau: '🇲🇦',
+        surtitre: 'EBOOK MAROC',
+        titre: 'Apprendre l’anglais avec Darija',
+        description:
+            'La méthode A0 → A2 avec darija et arabe standard. 30 pages, PDF.',
+        prix: '39 DH',
+        couleur: K.or,
+        onTap: onMaroc,
+      ),
+      _CarteLibrarie(
+        drapeau: '🌍',
+        surtitre: 'EBOOK AFRICA',
+        titre: 'Objectif Entretien — 48 h',
+        description: 'Le guide intensif pour convaincre, gérer son stress et décrocher le poste.',
+        prix: '1 000 FCFA',
+        couleur: K.emeraude,
+        onTap: onAfrique,
+      ),
+      _CarteLibrarie(
+        drapeau: '📄',
+        surtitre: 'CV AFRICA',
+        titre: 'Ton CV professionnel',
+        description: 'Formulaire guidé, rédaction IA et PDF envoyé par email via Resend.',
+        prix: 'dès 2 000 FCFA',
+        couleur: const Color(0xFF93C5FD),
+        onTap: onCv,
+      ),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const Text(
+          'NOS LIBRAIRIES NUMÉRIQUES',
+          style: TextStyle(
+            color: K.or,
+            fontSize: 10,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.8,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Des livres et un CV pour passer à l’action.',
+          style: TextStyle(
+            color: K.text,
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.8,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Ebook Maroc, Ebook Africa et CV Africa sont trois bibliothèques distinctes, accessibles en un clic.',
+          style: TextStyle(color: K.muted, fontSize: 12, height: 1.5),
+        ),
+        const SizedBox(height: 18),
+        LayoutBuilder(
+          builder: (context, contraintes) {
+            final colonnes = contraintes.maxWidth > 900
+                ? 3
+                : (contraintes.maxWidth > 580 ? 2 : 1);
+            final largeur =
+                (contraintes.maxWidth - (colonnes - 1) * 12) / colonnes;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: cartes
+                  .map((carte) => SizedBox(width: largeur, child: carte))
+                  .toList(),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _CarteLibrarie extends StatelessWidget {
+  const _CarteLibrarie({
+    required this.drapeau,
+    required this.surtitre,
+    required this.titre,
+    required this.description,
+    required this.prix,
+    required this.couleur,
+    required this.onTap,
+  });
+
+  final String drapeau;
+  final String surtitre;
+  final String titre;
+  final String description;
+  final String prix;
+  final Color couleur;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: K.surface.withValues(alpha: 0.48),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: couleur.withValues(alpha: 0.28)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Text(drapeau, style: const TextStyle(fontSize: 20)),
+                  const SizedBox(width: 8),
+                  Text(
+                    surtitre,
+                    style: TextStyle(
+                      color: couleur,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                titre,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: K.text,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                description,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: K.muted,
+                  fontSize: 10.5,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Text(
+                    prix,
+                    style: TextStyle(
+                      color: couleur,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const Spacer(),
+                  Icon(Icons.arrow_forward_rounded, color: couleur, size: 16),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1064,9 +1364,15 @@ class _CarteUniversState extends State<_CarteUnivers> {
                             decoration: BoxDecoration(
                               color: widget.couleur.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(13),
-                              border: Border.all(color: widget.couleur.withValues(alpha: 0.3)),
+                              border: Border.all(
+                                color: widget.couleur.withValues(alpha: 0.3),
+                              ),
                             ),
-                            child: Icon(widget.icone, color: widget.couleur, size: 23),
+                            child: Icon(
+                              widget.icone,
+                              color: widget.couleur,
+                              size: 23,
+                            ),
                           ),
                           const Spacer(),
                           Text(
@@ -1105,7 +1411,11 @@ class _CarteUniversState extends State<_CarteUnivers> {
                       const SizedBox(height: 12),
                       Text(
                         widget.description,
-                        style: const TextStyle(color: K.muted, fontSize: 13, height: 1.6),
+                        style: const TextStyle(
+                          color: K.muted,
+                          fontSize: 13,
+                          height: 1.6,
+                        ),
                       ),
                       const SizedBox(height: 18),
                       for (final point in widget.points)
@@ -1116,13 +1426,21 @@ class _CarteUniversState extends State<_CarteUnivers> {
                             children: <Widget>[
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
-                                child: Icon(Icons.check_circle_rounded, size: 15, color: widget.couleur),
+                                child: Icon(
+                                  Icons.check_circle_rounded,
+                                  size: 15,
+                                  color: widget.couleur,
+                                ),
                               ),
                               const SizedBox(width: 9),
                               Expanded(
                                 child: Text(
                                   point,
-                                  style: const TextStyle(color: K.text, fontSize: 12.5, height: 1.45),
+                                  style: const TextStyle(
+                                    color: K.text,
+                                    fontSize: 12.5,
+                                    height: 1.45,
+                                  ),
                                 ),
                               ),
                             ],
@@ -1147,14 +1465,21 @@ class _CarteUniversState extends State<_CarteUnivers> {
                       const SizedBox(height: 10),
                       Row(
                         children: <Widget>[
-                          Icon(Icons.lock_outline_rounded, size: 12, color: K.faint),
+                          Icon(
+                            Icons.lock_outline_rounded,
+                            size: 12,
+                            color: K.faint,
+                          ),
                           const SizedBox(width: 5),
                           Expanded(
                             child: Text(
                               widget.route,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: K.faint, fontSize: 10),
+                              style: const TextStyle(
+                                color: K.faint,
+                                fontSize: 10,
+                              ),
                             ),
                           ),
                         ],
@@ -1217,9 +1542,7 @@ class _PrixStudio extends StatelessWidget {
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
         final devis = Prix.devisStudio(pays);
-        final principal = devis.devise == 'USD'
-            ? '10,00 \$'
-            : devis.principal;
+        final principal = devis.devise == 'USD' ? '10,00 \$' : devis.principal;
         return Wrap(
           crossAxisAlignment: WrapCrossAlignment.end,
           spacing: 7,
@@ -1266,15 +1589,33 @@ class _BandeauConfiance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const elements = <(IconData, String, String)>[
-      (Icons.public_rounded, 'Tous les pays', '23 pays SasPay en devise locale, YouCan Pay ailleurs'),
-      (Icons.lock_rounded, 'Paiement sécurisé', 'Mobile money, carte, TVA gérée'),
-      (Icons.bolt_rounded, 'Livraison immédiate', 'Liens à l\'écran et par email'),
-      (Icons.auto_awesome_rounded, 'IA DeepSeek & Gemini', 'Un contenu écrit pour votre métier'),
+      (
+        Icons.public_rounded,
+        'Tous les pays',
+        '23 pays SasPay en devise locale, YouCan Pay ailleurs',
+      ),
+      (
+        Icons.lock_rounded,
+        'Paiement sécurisé',
+        'Mobile money, carte, TVA gérée',
+      ),
+      (
+        Icons.bolt_rounded,
+        'Livraison immédiate',
+        'Liens à l\'écran et par email',
+      ),
+      (
+        Icons.auto_awesome_rounded,
+        'IA DeepSeek & Gemini',
+        'Un contenu écrit pour votre métier',
+      ),
     ];
 
     return LayoutBuilder(
       builder: (context, contraintes) {
-        final colonnes = contraintes.maxWidth > 900 ? 4 : (contraintes.maxWidth > 520 ? 2 : 1);
+        final colonnes = contraintes.maxWidth > 900
+            ? 4
+            : (contraintes.maxWidth > 520 ? 2 : 1);
         final largeur = (contraintes.maxWidth - (colonnes - 1) * 12) / colonnes;
         return Wrap(
           spacing: 12,
@@ -1316,7 +1657,11 @@ class _BandeauConfiance extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             element.$3,
-                            style: const TextStyle(color: K.faint, fontSize: 10.5, height: 1.35),
+                            style: const TextStyle(
+                              color: K.faint,
+                              fontSize: 10.5,
+                              height: 1.35,
+                            ),
                           ),
                         ],
                       ),
@@ -1340,9 +1685,21 @@ class _Parcours extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const etapes = <(String, String, IconData)>[
-      ('Choisissez votre univers', 'La Boutique pour un kit métier, ou Studio Live pour vendre en direct.', Icons.grid_view_rounded),
-      ('Sélectionnez votre offre', 'Votre secteur, votre kit, votre pays. Les prix se convertissent instantanément.', Icons.tune_rounded),
-      ('Recevez ou animez', 'Kit livré par email, ou régie live ouverte avec votre Livre Guide.', Icons.rocket_launch_rounded),
+      (
+        'Choisissez votre univers',
+        'La Boutique pour un kit métier, ou Studio Live pour vendre en direct.',
+        Icons.grid_view_rounded,
+      ),
+      (
+        'Sélectionnez votre offre',
+        'Votre secteur, votre kit, votre pays. Les prix se convertissent instantanément.',
+        Icons.tune_rounded,
+      ),
+      (
+        'Recevez ou animez',
+        'Kit livré par email, ou régie live ouverte avec votre Livre Guide.',
+        Icons.rocket_launch_rounded,
+      ),
     ];
 
     return Container(
@@ -1366,7 +1723,10 @@ class _Parcours extends StatelessWidget {
               final blocs = <Widget>[
                 for (var index = 0; index < etapes.length; index++)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     child: Column(
                       children: <Widget>[
                         Container(
@@ -1402,7 +1762,11 @@ class _Parcours extends StatelessWidget {
                         Text(
                           etapes[index].$2,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: K.muted, fontSize: 11.5, height: 1.5),
+                          style: const TextStyle(
+                            color: K.muted,
+                            fontSize: 11.5,
+                            height: 1.5,
+                          ),
                         ),
                       ],
                     ),
@@ -1437,7 +1801,8 @@ class _SectionPays extends StatelessWidget {
         const TitreSection(
           surtitre: 'Partout dans le monde',
           titre: 'Votre pays, votre devise',
-          sousTitre: 'Sélectionnez votre pays : tous les prix se convertissent automatiquement. '
+          sousTitre:
+              'Sélectionnez votre pays : tous les prix se convertissent automatiquement. '
               'SasPay encaisse en devise locale dans 23 pays, YouCan Pay couvre le reste du monde.',
           centre: true,
         ),
@@ -1473,12 +1838,17 @@ class _SectionPays extends StatelessWidget {
                             ),
                             Text(
                               '${pays.devise} · ${pays.indicatif}',
-                              style: const TextStyle(color: K.faint, fontSize: 11.5),
+                              style: const TextStyle(
+                                color: K.faint,
+                                fontSize: 11.5,
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      BadgeFournisseur(nom: pays.viaSasPay ? 'SasPay' : 'YouCan'),
+                      BadgeFournisseur(
+                        nom: pays.viaSasPay ? 'SasPay' : 'YouCan',
+                      ),
                       const SizedBox(width: 12),
                       const PaysSelector(compact: true),
                     ],
@@ -1496,7 +1866,9 @@ class _SectionPays extends StatelessWidget {
                         ),
                         _ApercuPrix(
                           label: 'Studio Live — 30 jours',
-                          valeur: studio.principal == '10,00 \$' ? '10,00 \$' : studio.principal,
+                          valeur: studio.principal == '10,00 \$'
+                              ? '10,00 \$'
+                              : studio.principal,
                           detail: studio.indicatif ?? 'Livre Guide offert',
                           couleur: K.emeraude,
                         ),
@@ -1622,7 +1994,10 @@ class _SectionAvis extends StatelessWidget {
                 const SizedBox(height: 10),
                 TextButton(
                   onPressed: () => _ouvrirFormulaire(context),
-                  child: const Text('Laisser un avis', style: TextStyle(color: K.or)),
+                  child: const Text(
+                    'Laisser un avis',
+                    style: TextStyle(color: K.or),
+                  ),
                 ),
               ],
             ),
@@ -1690,7 +2065,11 @@ class _CarteAvis extends StatelessWidget {
                   ),
                   child: Text(
                     avis.initiale,
-                    style: const TextStyle(color: K.or, fontWeight: FontWeight.w900, fontSize: 14),
+                    style: const TextStyle(
+                      color: K.or,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 9),
@@ -1699,7 +2078,11 @@ class _CarteAvis extends StatelessWidget {
                     avis.nom,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: K.text, fontSize: 12.5, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      color: K.text,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 _Etoiles(note: avis.note),
@@ -1710,7 +2093,11 @@ class _CarteAvis extends StatelessWidget {
               avis.commentaire,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: K.muted, fontSize: 12, height: 1.55),
+              style: const TextStyle(
+                color: K.muted,
+                fontSize: 12,
+                height: 1.55,
+              ),
             ),
             if (avis.localisation.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
@@ -1792,12 +2179,15 @@ class _DialogueAvisState extends State<_DialogueAvis> {
     } catch (erreur) {
       if (!mounted) return;
       setState(() => _envoi = false);
-      _toast(erreur is ApiException ? erreur.message : 'Publication impossible.');
+      _toast(
+        erreur is ApiException ? erreur.message : 'Publication impossible.',
+      );
     }
   }
 
   void _toast(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -1816,7 +2206,11 @@ class _DialogueAvisState extends State<_DialogueAvis> {
               children: <Widget>[
                 const Text(
                   'Laisser un avis',
-                  style: TextStyle(color: K.text, fontSize: 18, fontWeight: FontWeight.w900),
+                  style: TextStyle(
+                    color: K.text,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
@@ -1830,15 +2224,23 @@ class _DialogueAvisState extends State<_DialogueAvis> {
                       IconButton(
                         onPressed: () => setState(() => _note = etoile),
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
+                        constraints: const BoxConstraints(
+                          minWidth: 38,
+                          minHeight: 38,
+                        ),
                         icon: Icon(
-                          etoile <= _note ? Icons.star_rounded : Icons.star_outline_rounded,
+                          etoile <= _note
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
                           color: K.or,
                           size: 26,
                         ),
                       ),
                     const SizedBox(width: 8),
-                    Text('$_note/5', style: const TextStyle(color: K.muted, fontSize: 12)),
+                    Text(
+                      '$_note/5',
+                      style: const TextStyle(color: K.muted, fontSize: 12),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -1846,13 +2248,19 @@ class _DialogueAvisState extends State<_DialogueAvis> {
                   controller: _nom,
                   maxLength: 60,
                   style: const TextStyle(color: K.text),
-                  decoration: champ(label: 'Votre nom', icone: Icons.person_rounded),
+                  decoration: champ(
+                    label: 'Votre nom',
+                    icone: Icons.person_rounded,
+                  ),
                 ),
                 TextField(
                   controller: _ville,
                   maxLength: 60,
                   style: const TextStyle(color: K.text),
-                  decoration: champ(label: 'Ville (optionnel)', icone: Icons.location_city_rounded),
+                  decoration: champ(
+                    label: 'Ville (optionnel)',
+                    icone: Icons.location_city_rounded,
+                  ),
                 ),
                 TextField(
                   controller: _commentaire,
@@ -1916,7 +2324,11 @@ class _CommunauteCTA extends StatelessWidget {
           const Text(
             'Vous avez déjà lancé votre activité ?',
             textAlign: TextAlign.center,
-            style: TextStyle(color: K.text, fontSize: 20, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              color: K.text,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           const SizedBox(height: 6),
           const Text(
@@ -2026,11 +2438,26 @@ class _PiedDePage extends StatelessWidget {
           spacing: 8,
           runSpacing: 6,
           children: <Widget>[
-            _LienPied(label: 'La Boutique', onTap: () => Navigator.pushNamed(context, '/boutique')),
-            _LienPied(label: 'Studio Live', onTap: () => ouvrirStudioBientot(context)),
-            _LienPied(label: 'Guide & Tutoriel', onTap: () => Navigator.pushNamed(context, '/guide')),
-            _LienPied(label: 'Communauté', onTap: () => Navigator.pushNamed(context, '/communaute')),
-            _LienPied(label: 'CGV', onTap: () => Navigator.pushNamed(context, '/cgv')),
+            _LienPied(
+              label: 'La Boutique',
+              onTap: () => Navigator.pushNamed(context, '/boutique'),
+            ),
+            _LienPied(
+              label: 'Studio Live',
+              onTap: () => ouvrirStudioBientot(context),
+            ),
+            _LienPied(
+              label: 'Guide & Tutoriel',
+              onTap: () => Navigator.pushNamed(context, '/guide'),
+            ),
+            _LienPied(
+              label: 'Communauté',
+              onTap: () => Navigator.pushNamed(context, '/communaute'),
+            ),
+            _LienPied(
+              label: 'CGV',
+              onTap: () => Navigator.pushNamed(context, '/cgv'),
+            ),
             _LienPied(
               label: 'Confidentialité',
               onTap: () => Navigator.pushNamed(context, '/confidentialite'),
@@ -2039,13 +2466,23 @@ class _PiedDePage extends StatelessWidget {
               label: 'Remboursement',
               onTap: () => Navigator.pushNamed(context, '/remboursement'),
             ),
-            _LienPied(label: 'Contact', onTap: () => Navigator.pushNamed(context, '/contact')),
-            _LienPied(label: 'Mentions légales', onTap: () => Navigator.pushNamed(context, '/mentions-legales')),
-            _LienPied(label: 'FAQ', onTap: () => Navigator.pushNamed(context, '/faq')),
+            _LienPied(
+              label: 'Contact',
+              onTap: () => Navigator.pushNamed(context, '/contact'),
+            ),
+            _LienPied(
+              label: 'Mentions légales',
+              onTap: () => Navigator.pushNamed(context, '/mentions-legales'),
+            ),
+            _LienPied(
+              label: 'FAQ',
+              onTap: () => Navigator.pushNamed(context, '/faq'),
+            ),
             _LienPied(
               label: 'Aide WhatsApp',
               couleur: K.green,
-              onTap: () => ouvrirLienAvecRetour(context, AppConfig.lienWhatsAppAide),
+              onTap: () =>
+                  ouvrirLienAvecRetour(context, AppConfig.lienWhatsAppAide),
             ),
           ],
         ),
