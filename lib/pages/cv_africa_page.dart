@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -28,9 +32,11 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
   final TextEditingController _poste = TextEditingController();
   final TextEditingController _formation = TextEditingController();
   final TextEditingController _experiences = TextEditingController();
+  final TextEditingController _parcours = TextEditingController();
   final TextEditingController _competences = TextEditingController();
   final TextEditingController _langues = TextEditingController();
   final TextEditingController _qualites = TextEditingController();
+  Uint8List? _photo;
 
   String _modele = 'moderne';
   String _offre = 'cv';
@@ -65,6 +71,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
       _poste,
       _formation,
       _experiences,
+      _parcours,
       _competences,
       _langues,
       _qualites,
@@ -72,6 +79,27 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  String? get _photoBase64 => _photo == null ? null : base64Encode(_photo!);
+
+  Future<void> _choisirPhoto() async {
+    try {
+      final fichier = await FilePicker.pickFile(type: FileType.image);
+      if (fichier == null) return;
+      final octets = await fichier.readAsBytes();
+      if (octets.isEmpty) return;
+      if (octets.length > 2_000_000) {
+        setState(() => _erreur = 'La photo doit faire moins de 2 Mo.');
+        return;
+      }
+      setState(() {
+        _photo = octets;
+        _erreur = null;
+      });
+    } catch (e) {
+      setState(() => _erreur = 'Impossible de charger la photo : $e');
+    }
   }
 
   @override
@@ -254,6 +282,94 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
               const SizedBox(height: 10),
               Row(
                 children: <Widget>[
+                  Container(
+                    width: 64,
+                    height: 64,
+                    decoration: BoxDecoration(
+                      color: K.surfaceAlt,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: K.border),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: _photo == null
+                        ? const Icon(
+                            Icons.person_rounded,
+                            color: K.muted,
+                            size: 32,
+                          )
+                        : Image.memory(_photo!, fit: BoxFit.cover),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const Text(
+                          'Photo du CV (optionnelle)',
+                          style: TextStyle(
+                            color: K.text,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        const Text(
+                          'JPG ou PNG, 2 Mo maximum. Elle apparaîtra en haut du PDF.',
+                          style: TextStyle(
+                            color: K.muted,
+                            fontSize: 9.5,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Wrap(
+                          spacing: 6,
+                          children: <Widget>[
+                            TextButton.icon(
+                              onPressed: _choisirPhoto,
+                              icon: const Icon(
+                                Icons.add_a_photo_outlined,
+                                size: 15,
+                              ),
+                              label: Text(
+                                _photo == null
+                                    ? 'Ajouter une photo'
+                                    : 'Changer',
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: K.orSoft,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                            ),
+                            if (_photo != null)
+                              TextButton.icon(
+                                onPressed: () => setState(() => _photo = null),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 15,
+                                ),
+                                label: const Text('Retirer'),
+                                style: TextButton.styleFrom(
+                                  foregroundColor: K.danger,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  visualDensity: VisualDensity.compact,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
                   Expanded(child: _champ(_prenom, 'Prénom', 'Fatima')),
                   const SizedBox(width: 10),
                   Expanded(child: _champ(_nom, 'Nom', 'El Mansour')),
@@ -318,6 +434,13 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                 'Expériences / projets',
                 'Une expérience par ligne. Ex.: Stage commercial chez X — prospection, 20 clients/semaine',
                 maxLines: 4,
+              ),
+              const SizedBox(height: 10),
+              _champ(
+                _parcours,
+                'Parcours & motivations',
+                'Explique en quelques phrases ton parcours, ce que tu as appris, ce que tu veux accomplir et pourquoi ce poste.',
+                maxLines: 5,
               ),
               const SizedBox(height: 10),
               _champ(
@@ -470,6 +593,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                   poste: _poste.text.trim(),
                   langues: _langues.text.trim(),
                   modele: _modele,
+                  photo: _photo,
                   contenu: contenu,
                 ),
         ),
@@ -845,6 +969,8 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
           'poste': _poste.text.trim(),
           'formation': _formation.text.trim(),
           'experiences': _experiences.text.trim(),
+          'parcours': _parcours.text.trim(),
+          'photo_base64': _photoBase64,
           'competences': _competences.text.trim(),
           'langues': _langues.text.trim(),
           'qualites': _qualites.text.trim(),
@@ -902,6 +1028,8 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
           'poste': _poste.text.trim(),
           'formation': _formation.text.trim(),
           'experiences': _experiences.text.trim(),
+          'parcours': _parcours.text.trim(),
+          'photo_base64': _photoBase64,
           'competences': _competences.text.trim(),
           'langues': _langues.text.trim(),
           'qualites': _qualites.text.trim(),
@@ -1050,6 +1178,7 @@ class _CvPreview extends StatelessWidget {
     required this.poste,
     required this.langues,
     required this.modele,
+    required this.photo,
     required this.contenu,
   });
 
@@ -1061,6 +1190,7 @@ class _CvPreview extends StatelessWidget {
   final String poste;
   final String langues;
   final String modele;
+  final Uint8List? photo;
   final Map<String, dynamic> contenu;
 
   Color get _accent => switch (modele) {
@@ -1095,31 +1225,55 @@ class _CvPreview extends StatelessWidget {
               color: _accent,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Column(
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  '$prenom $nom'.toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        '$prenom $nom'.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        poste,
+                        style: const TextStyle(
+                          color: Colors.white70,
+                          fontSize: 10.5,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        [
+                          email,
+                          telephone,
+                          ville,
+                        ].where((e) => e.isNotEmpty).join('  ·  '),
+                        style: const TextStyle(
+                          color: Colors.white60,
+                          fontSize: 8,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  poste,
-                  style: const TextStyle(color: Colors.white70, fontSize: 10.5),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  [
-                    email,
-                    telephone,
-                    ville,
-                  ].where((e) => e.isNotEmpty).join('  ·  '),
-                  style: const TextStyle(color: Colors.white60, fontSize: 8),
-                ),
+                if (photo != null) ...<Widget>[
+                  const SizedBox(width: 10),
+                  ClipOval(
+                    child: Image.memory(
+                      photo!,
+                      width: 52,
+                      height: 52,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

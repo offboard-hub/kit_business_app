@@ -46,6 +46,8 @@ serve(async (req) => {
         poste: payload.poste,
         formation: payload.formation,
         experiences: payload.experiences,
+        parcours: payload.parcours,
+        photo_base64: payload.photo_base64,
         competences: payload.competences,
         langues: payload.langues,
         qualites: payload.qualites,

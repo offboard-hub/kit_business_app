@@ -16,6 +16,8 @@ interface CorpsCv {
   poste?: string;
   formation?: string;
   experiences?: string;
+  parcours?: string;
+  photo_base64?: string;
   competences?: string;
   langues?: string;
   qualites?: string;
@@ -76,6 +78,7 @@ Poste visé : ${corps.poste}
 Ville : ${corps.ville}
 Formation : ${corps.formation}
 Expériences / projets : ${corps.experiences}
+Parcours & motivations : ${corps.parcours}
 Compétences : ${corps.competences}
 Langues : ${corps.langues}
 Qualités : ${corps.qualites}
@@ -245,6 +248,32 @@ async function construirePdf(corps: CorpsCv, contenu: ContenuCv): Promise<Uint8A
   page.drawText(contact.slice(0, 100), {
     x: marge, y: y - 68, size: 8.5, font, color: rgb(0.90, 0.94, 0.93),
   });
+
+  // Photo optionnelle, cadrée en haut à droite.
+  const photoBrute = String(corps.photo_base64 ?? "").replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
+  if (photoBrute.length > 100 && photoBrute.length < 4_000_000) {
+    try {
+      const binaire = atob(photoBrute);
+      const octets = Uint8Array.from(binaire, (c) => c.charCodeAt(0));
+      const image = octets[0] === 0x89 && octets[1] === 0x50
+        ? await pdf.embedPng(octets)
+        : await pdf.embedJpg(octets);
+      const taillePhoto = 72;
+      const xPhoto = largeur - marge - taillePhoto;
+      const yPhoto = y - 82;
+      page.drawRectangle({
+        x: xPhoto - 3, y: yPhoto - 3,
+        width: taillePhoto + 6, height: taillePhoto + 6,
+        color: rgb(1, 1, 1), opacity: 0.92,
+      });
+      page.drawImage(image, {
+        x: xPhoto, y: yPhoto,
+        width: taillePhoto, height: taillePhoto,
+      });
+    } catch (e) {
+      console.error("photo CV ignorée :", e);
+    }
+  }
   y -= 130;
 
   const section = (titre: string) => {
@@ -269,6 +298,12 @@ async function construirePdf(corps: CorpsCv, contenu: ContenuCv): Promise<Uint8A
   section("Profil");
   paragraphe(contenu.profil);
   y -= 2;
+
+  if (String(corps.parcours ?? "").trim()) {
+    section("Parcours & motivations");
+    paragraphe(nettoyer(corps.parcours, 1200), 9.0);
+    y -= 2;
+  }
 
   section("Expériences & projets");
   for (const experience of contenu.experiences) {

@@ -53,6 +53,8 @@ serve(async (req) => {
       poste,
       formation: String(corps.formation ?? "").slice(0, 800),
       experiences: String(corps.experiences ?? "").slice(0, 1600),
+      parcours: String(corps.parcours ?? "").slice(0, 1200),
+      photo_base64: String(corps.photo_base64 ?? "").slice(0, 4_000_000),
       competences: String(corps.competences ?? "").slice(0, 800),
       langues: String(corps.langues ?? "").slice(0, 300),
       qualites: String(corps.qualites ?? "").slice(0, 400),
