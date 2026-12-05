@@ -21,6 +21,10 @@ const pages = {
     title: "CV Africa — ton CV professionnel en 2 minutes | e-booklive",
     description: "Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.",
   },
+  "agents-ia": {
+    title: "Agents IA — conseil, carrière et business | e-booklive",
+    description: "Quatre agents IA pour les clients e-booklive : conseillère librairie, coach carrière, conseiller business et community manager.",
+  },
   "boutique": {
     title: "La Boutique — kits business sur mesure | e-booklive",
     description: "Choisissez votre secteur et votre offre : livre 22 pages, prompts IA + scripts et Pack complet adaptés à votre métier et à votre pays.",

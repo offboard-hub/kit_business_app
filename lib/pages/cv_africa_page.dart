@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/app_state.dart';
 import '../core/links.dart';
+import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
@@ -59,6 +60,20 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
     'pack' => 'CV + lettre + entretien',
     _ => 'CV seul',
   };
+
+  int get _prixXof => switch (_offre) {
+    'cv_lettre' => 3000,
+    'pack' => 5000,
+    _ => 2000,
+  };
+
+  String get _prixLocal {
+    final pays = CountryStore.pays.value;
+    final majore = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(_prixXof * pays.taux * majore, pays.devise);
+    final local = Prix.formater(montant, pays.devise);
+    return pays.sasPay ? local : '$local · débit ${pays.deviseYoucan}';
+  }
 
   @override
   void dispose() {
@@ -636,7 +651,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
               ),
               const SizedBox(height: 5),
               const Text(
-                'PDF professionnel envoyé par email via Resend après paiement SasPay. Vérifie ton adresse et ton pays.',
+                'PDF professionnel envoyé par email via Resend après paiement sécurisé (SasPay ou YouCan Pay). Vérifie ton adresse et ton pays.',
                 style: TextStyle(color: K.muted, fontSize: 10.5, height: 1.5),
               ),
               const SizedBox(height: 10),
@@ -654,14 +669,23 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                     ),
                   ),
                   const Puce(
-                    texte: 'SasPay · mobile money',
-                    icone: Icons.phone_android_rounded,
+                    texte: 'SasPay · YouCan Pay',
+                    icone: Icons.lock_outline_rounded,
                   ),
                 ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                'Prix local : $_prixLocal',
+                style: const TextStyle(
+                  color: K.orSoft,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const SizedBox(height: 10),
               OrButton(
-                label: _emailEnvoye ? 'CV envoyé ✓' : 'Payer avec SasPay',
+                label: _emailEnvoye ? 'CV envoyé ✓' : 'Payer en ligne',
                 icone: _emailEnvoye
                     ? Icons.check_rounded
                     : Icons.mark_email_read_rounded,
@@ -936,12 +960,6 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
 
   Future<void> _payerSasPay() async {
     final pays = CountryStore.pays.value;
-    if (!pays.sasPay) {
-      setState(
-        () => _erreur = 'SasPay est disponible en Afrique francophone. Sélectionne un pays SasPay.',
-      );
-      return;
-    }
     if (_prenom.text.trim().length < 2 ||
         _nom.text.trim().length < 2 ||
         !_email.text.contains('@') ||
@@ -987,7 +1005,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
       await ouvrirPaiement(url);
     } catch (e) {
       if (!mounted) return;
-      setState(() => _erreur = 'Paiement SasPay impossible : $e');
+      setState(() => _erreur = 'Paiement impossible : $e');
     } finally {
       if (mounted) setState(() => _envoiEnCours = false);
     }

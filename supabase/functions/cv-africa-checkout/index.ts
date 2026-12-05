@@ -10,6 +10,8 @@ import { SITE_URL, paysParCode, telephoneE164 } from "../_shared/config.ts";
 import { arrondirPrix } from "../_shared/pricing.ts";
 import { convertirDepuisXof } from "../_shared/countries.ts";
 import { creerSessionCheckout } from "../_shared/saspay.ts";
+import { clePubliqueYoucan, tokeniserYoucan } from "../_shared/youcan.ts";
+import { deviseYoucan } from "../_shared/countries.ts";
 import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
 import { adminClient, estAdminUtilisateur, utilisateurCourant } from "../_shared/supabase.ts";
 
@@ -30,7 +32,6 @@ serve(async (req) => {
     if (prenom.length < 2 || nom.length < 2) return erreur("Renseignez votre prénom et nom.");
     if (poste.length < 3) return erreur("Renseignez le poste visé.");
     if (!pays) return erreur("Choisissez votre pays.");
-    if (pays.route !== "saspay") return erreur("SasPay est disponible en Afrique francophone (pays SasPay).");
     const chiffres = String(corps.telephone ?? "").replace(/\D/g, "");
     if (chiffres.length < 6) return erreur("Renseignez un téléphone valide.");
 
@@ -72,6 +73,7 @@ serve(async (req) => {
 
     const base = SITE_URL.replace(/\/$/, "");
     const retour = `${base}/ebook-africa/cv/merci?order=${encodeURIComponent(orderId)}`;
+
     if (adminGratuit) {
       return json({
         success: true,
@@ -81,6 +83,29 @@ serve(async (req) => {
         montant: 0,
         devise: "XOF",
         offre,
+      });
+    }
+
+    if (pays.route !== "saspay") {
+      const devise = deviseYoucan(pays.code);
+      const montant = arrondirPrix(convertirDepuisXof(prixXof, devise) * 1.2, devise);
+      const tokenPaiement = await tokeniserYoucan({
+        montant,
+        devise,
+        orderId,
+        successUrl: retour,
+        errorUrl: `${base}/ebook-africa/cv?paiement=erreur`,
+      });
+      return json({
+        success: true,
+        admin_gratuit: false,
+        order_id: orderId,
+        checkout_url: `${base}/youcanpay.html?token=${encodeURIComponent(tokenPaiement.tokenId)}` +
+          `&key=${encodeURIComponent(clePubliqueYoucan())}&order=${encodeURIComponent(orderId)}`,
+        montant,
+        devise,
+        offre,
+        fournisseur: "youcan",
       });
     }
 

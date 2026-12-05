@@ -11,6 +11,8 @@ import { SITE_URL, paysParCode, telephoneE164 } from "../_shared/config.ts";
 import { arrondirPrix } from "../_shared/pricing.ts";
 import { convertirDepuisXof } from "../_shared/countries.ts";
 import { creerSessionCheckout } from "../_shared/saspay.ts";
+import { clePubliqueYoucan, tokeniserYoucan } from "../_shared/youcan.ts";
+import { deviseYoucan } from "../_shared/countries.ts";
 import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
 import { adminClient, estAdminUtilisateur, utilisateurCourant } from "../_shared/supabase.ts";
 
@@ -29,8 +31,7 @@ serve(async (req) => {
     const pays = paysParCode(String(corps.pays_code ?? ""));
     if (!pays) return erreur("Choisissez votre pays.");
     const chiffres = String(corps.telephone ?? "").replace(/\D/g, "");
-    if (chiffres.length < 6) return erreur("Renseignez un téléphone valide.");
-    if (pays.route !== "saspay") return erreur("Ce livre se paie via SasPay (Afrique francophone).");
+    if (pays.code !== "MA" && chiffres.length < 6) return erreur("Renseignez un téléphone valide.");
 
     const live = await lireEtatBoutiqueLive();
     const prixXof = live.actif ? Math.round(PRIX_XOF * (100 - live.remisePct) / 100) : PRIX_XOF;
@@ -60,6 +61,7 @@ serve(async (req) => {
 
     const base = SITE_URL.replace(/\/$/, "");
     const retour = `${base}/ebook-africa/merci?order=${encodeURIComponent(orderId)}`;
+
     if (adminGratuit) {
       return json({
         success: true,
@@ -68,6 +70,31 @@ serve(async (req) => {
         checkout_url: retour,
         montant: 0,
         devise: "XOF",
+      });
+    }
+
+    // Maroc et reste du monde : YouCan Pay (MAD au Maroc, USD ailleurs).
+    // Les pays SasPay gardent leur devise locale ; hors SasPay, petite marge
+    // de 20 % pour couvrir la conversion et les frais internationaux.
+    if (pays.route !== "saspay") {
+      const devise = deviseYoucan(pays.code);
+      const montant = arrondirPrix(convertirDepuisXof(prixXof, devise) * 1.2, devise);
+      const tokenPaiement = await tokeniserYoucan({
+        montant,
+        devise,
+        orderId,
+        successUrl: retour,
+        errorUrl: `${base}/ebook-africa?paiement=erreur`,
+      });
+      return json({
+        success: true,
+        admin_gratuit: false,
+        order_id: orderId,
+        checkout_url: `${base}/youcanpay.html?token=${encodeURIComponent(tokenPaiement.tokenId)}` +
+          `&key=${encodeURIComponent(clePubliqueYoucan())}&order=${encodeURIComponent(orderId)}`,
+        montant,
+        devise,
+        fournisseur: "youcan",
       });
     }
 

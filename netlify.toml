@@ -48,6 +48,11 @@
   status = 200
 
 [[redirects]]
+  from = "/agents-ia"
+  to = "/agents-ia.html"
+  status = 200
+
+[[redirects]]
   from = "/faq"
   to = "/faq.html"
   status = 200

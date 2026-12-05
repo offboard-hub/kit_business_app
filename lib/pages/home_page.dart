@@ -103,6 +103,8 @@ class _HomePageState extends State<HomePage> {
                             onAfrique: () => _aller('/ebook-africa'),
                             onCv: () => _aller('/ebook-africa/cv'),
                           ),
+                          const SizedBox(height: 18),
+                          _AgentsCta(onTap: () => _aller('/agents-ia')),
                           const SizedBox(height: 54),
                           _BandeauConfiance(),
                           const SizedBox(height: 66),
@@ -1258,6 +1260,80 @@ class _CarteLibrarie extends StatelessWidget {
                   const Spacer(),
                   Icon(Icons.arrow_forward_rounded, color: couleur, size: 16),
                 ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AgentsCta extends StatelessWidget {
+  const _AgentsCta({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          decoration: BoxDecoration(
+            color: K.surfaceAlt.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: K.or.withValues(alpha: 0.25)),
+          ),
+          child: Row(
+            children: <Widget>[
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: K.or.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(
+                  Icons.smart_toy_rounded,
+                  color: K.orSoft,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'AGENTS IA POUR LES CLIENTS',
+                      style: TextStyle(
+                        color: K.or,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      'Conseillère, coach carrière, business et community manager.',
+                      style: TextStyle(
+                        color: K.text,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Icon(
+                Icons.arrow_forward_rounded,
+                color: K.orSoft,
+                size: 18,
               ),
             ],
           ),

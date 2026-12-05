@@ -246,6 +246,15 @@ class _AppHeaderState extends State<AppHeader> {
                     _aller('/ebook-africa/cv');
                   },
                 ),
+                _LigneMenu(
+                  icone: Icons.smart_toy_rounded,
+                  label: 'Agents IA',
+                  sousTitre: 'Conseil, carrière, business',
+                  onTap: () {
+                    Navigator.pop(context);
+                    _aller('/agents-ia');
+                  },
+                ),
                 const Divider(height: 22, color: K.border),
                 _LigneMenu(
                   icone: _connecte

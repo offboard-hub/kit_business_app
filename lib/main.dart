@@ -16,6 +16,7 @@ import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
 import 'pages/ebook_boutique_page.dart';
 import 'pages/cv_africa_page.dart';
+import 'pages/agents_ia_page.dart';
 import 'pages/delivery_status_page.dart';
 import 'pages/auth_page.dart';
 import 'pages/book_order_page.dart';
@@ -448,6 +449,10 @@ class _EbookliveAppState extends State<EbookliveApp>
         case '/ebook-africa/cv':
         case '/cv-africa':
           page = const CvAfricaPage();
+          break;
+
+        case '/agents-ia':
+          page = const AgentsIaPage();
           break;
 
         case '/studio-live':

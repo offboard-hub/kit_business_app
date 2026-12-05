@@ -6,6 +6,7 @@ import '../core/bibliotheque.dart';
 import '../core/config.dart';
 import '../core/links.dart';
 import '../core/models.dart';
+import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/boutique_live_store.dart';
@@ -931,9 +932,8 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
       await ouvrirPaiement(url);
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Paiement SasPay impossible : $e')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Paiement impossible : $e')));
     }
   }
 
@@ -1021,6 +1021,16 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
   final TextEditingController _telephone = TextEditingController();
   String? _erreur;
 
+  String _prixLocal() {
+    final pays = CountryStore.pays.value;
+    final base = widget.livre.prixFcfa ?? 1000;
+    final majoration = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(base * pays.taux * majoration, pays.devise);
+    final local = Prix.formater(montant, pays.devise);
+    if (pays.sasPay) return 'Prix local : $local';
+    return 'Prix local : $local · débit en ${pays.deviseYoucan}';
+  }
+
   @override
   void dispose() {
     _prenom.dispose();
@@ -1032,10 +1042,6 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
 
   void _valider() {
     final pays = CountryStore.pays.value;
-    if (!pays.sasPay) {
-      setState(() => _erreur = 'Choisis un pays SasPay (Afrique francophone).');
-      return;
-    }
     if (_prenom.text.trim().length < 2 ||
         !_email.text.contains('@') ||
         _telephone.text.replaceAll(RegExp(r'\D'), '').length < 6) {
@@ -1069,8 +1075,8 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               const Puce(
-                texte: 'PAIEMENT SASPAY',
-                icone: Icons.phone_android_rounded,
+                texte: 'PAIEMENT SÉCURISÉ',
+                icone: Icons.lock_outline_rounded,
               ),
               const SizedBox(height: 10),
               Text(
@@ -1083,8 +1089,17 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${widget.prixAffiche} · PDF envoyé par Resend après paiement.',
+                '${widget.prixAffiche} · SasPay en Afrique, YouCan Pay au Maroc et pour le reste du monde.',
                 style: const TextStyle(color: K.muted, fontSize: 11),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _prixLocal(),
+                style: const TextStyle(
+                  color: K.orSoft,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 12),
               const Align(
@@ -1128,7 +1143,7 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
               SizedBox(
                 width: double.infinity,
                 child: OrButton(
-                  label: 'Payer avec SasPay',
+                  label: 'Payer en ligne',
                   icone: Icons.phone_android_rounded,
                   onPressed: _valider,
                 ),
@@ -1205,7 +1220,7 @@ class _YoucanFormDialogState extends State<_YoucanFormDialog> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${widget.prixAffiche} · PDF envoyé via Resend après paiement.',
+              '${widget.prixAffiche} · SasPay en Afrique, YouCan Pay au Maroc et pour le reste du monde.',
               style: const TextStyle(color: K.muted, fontSize: 11),
             ),
             const SizedBox(height: 14),
