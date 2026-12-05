@@ -90,12 +90,17 @@ ${studioTexte()}
 - Ebook Maroc (${SITE_URL}/ebook-maroc) : livres PDF pour le Maroc. Premier ouvrage :
   « Apprendre l’anglais avec Darija » de Fatima Zahra El-Mansour, 30 pages,
   méthode A0 → A2 avec darija et arabe standard, 39 DH.
-- Ebook Africa (${SITE_URL}/ebook-africa) : librairie PDF pour l’Afrique francophone,
-  premier livre en préparation.
+- Ebook Africa (${SITE_URL}/ebook-africa) : librairie PDF pour l’Afrique francophone.
+  Premier ouvrage : « Objectif Entretien — Le Guide Intensif des 48 Heures », 6 pages,
+  pour préparer un entretien, gérer son stress et décrocher le poste, 1 000 FCFA.
+  Paiement SasPay dans les pays d’Afrique, YouCan Pay au Maroc et pour le reste du monde.
 - CV Africa (${SITE_URL}/ebook-africa/cv) : générateur de CV professionnel pour les
-  jeunes francophones. Formulaire guidé, rédaction IA, PDF envoyé par email.
+  jeunes francophones. Formulaire guidé, photo optionnelle, parcours & motivations,
+  rédaction IA, PDF envoyé par email.
   Offres : CV seul 2 000 FCFA, CV + lettre 3 000 FCFA, pack CV + lettre + entretien 5 000 FCFA.
-  Ces deux librairies sont distinctes de La Boutique (kits métiers personnalisés).
+  Une page Agents IA (${SITE_URL}/agents-ia) propose 4 agents clients : conseillère
+  librairie, coach carrière, conseiller business et community manager.
+  Ces bibliothèques sont distinctes de La Boutique (kits métiers personnalisés).
 
 LES 7 SECTEURS + « AUTRE MÉTIER » (le client choisit en 1 clic, ou écrit son activité) :
 ${secteursTexte()}

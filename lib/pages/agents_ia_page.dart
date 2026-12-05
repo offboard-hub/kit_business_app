@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
@@ -49,7 +51,7 @@ class AgentsIaPage extends StatelessWidget {
   ];
 
   Future<void> _lancer(BuildContext context, _Agent agent) async {
-    await AssistantState.instance.envoyer(agent.prompt);
+    unawaited(AssistantState.instance.envoyer(agent.prompt));
     if (!context.mounted) return;
     Navigator.pushNamed(context, '/assistant');
   }
