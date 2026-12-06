@@ -9,6 +9,7 @@ import '../core/theme.dart';
 import '../services/api.dart';
 import 'country_picker.dart';
 import 'logo_ebooklive.dart';
+import 'pays_paiement_banner.dart';
 import 'studio_bientot.dart';
 import 'whatsapp.dart';
 
@@ -105,71 +106,77 @@ class _AppHeaderState extends State<AppHeader> {
         constraints: const BoxConstraints(maxWidth: 1180),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
-          child: LayoutBuilder(
-            builder: (context, contraintes) {
-              final large = contraintes.maxWidth >= 1120;
-              final moyen = contraintes.maxWidth >= 700;
+          child: Column(
+            children: <Widget>[
+              LayoutBuilder(
+                builder: (context, contraintes) {
+                  final large = contraintes.maxWidth >= 1120;
+                  final moyen = contraintes.maxWidth >= 700;
 
-              return Row(
-                children: <Widget>[
-                  Flexible(child: _LogoBouton(onTap: _accueil)),
-                  const Spacer(),
-                  if (large)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        _LienNav(
-                          label: 'La Boutique',
-                          route: '/boutique',
-                          onTap: () => _aller('/boutique'),
+                  return Row(
+                    children: <Widget>[
+                      Flexible(child: _LogoBouton(onTap: _accueil)),
+                      const Spacer(),
+                      if (large)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            _LienNav(
+                              label: 'La Boutique',
+                              route: '/boutique',
+                              onTap: () => _aller('/boutique'),
+                            ),
+                            const SizedBox(width: 2),
+                            _LienNav(
+                              label: 'Studio Live',
+                              route: '/studio-live',
+                              onTap: () => ouvrirStudioBientot(context),
+                            ),
+                            const SizedBox(width: 2),
+                            _LienNav(
+                              label: 'Guide & Tutoriel',
+                              route: '/guide',
+                              onTap: () => _aller('/guide'),
+                            ),
+                          ],
                         ),
+                      const SizedBox(width: 10),
+                      if (widget.afficherAide &&
+                          contraintes.maxWidth >= 420) ...<Widget>[
+                        const AideWhatsApp(compact: true),
+                        const SizedBox(width: 4),
+                      ],
+                      if (moyen) ...<Widget>[
+                        const PaysSelector(compact: true),
+                        const SizedBox(width: 8),
+                      ],
+                      _MenuCompte(
+                        connecte: _connecte,
+                        admin: _admin,
+                        onCompte: () => _aller('/mon-espace'),
+                        onAdmin: () => _aller('/admin-videos'),
+                        onDeconnexion: _deconnexion,
+                        compact: !moyen,
+                      ),
+                      if (!large) ...<Widget>[
                         const SizedBox(width: 2),
-                        _LienNav(
-                          label: 'Studio Live',
-                          route: '/studio-live',
-                          onTap: () => ouvrirStudioBientot(context),
-                        ),
-                        const SizedBox(width: 2),
-                        _LienNav(
-                          label: 'Guide & Tutoriel',
-                          route: '/guide',
-                          onTap: () => _aller('/guide'),
+                        IconButton(
+                          tooltip: 'Menu',
+                          onPressed: () => _ouvrirMenu(context),
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: K.text,
+                            size: 23,
+                          ),
                         ),
                       ],
-                    ),
-                  const SizedBox(width: 10),
-                  if (widget.afficherAide &&
-                      contraintes.maxWidth >= 420) ...<Widget>[
-                    const AideWhatsApp(compact: true),
-                    const SizedBox(width: 4),
-                  ],
-                  if (moyen) ...<Widget>[
-                    const PaysSelector(compact: true),
-                    const SizedBox(width: 8),
-                  ],
-                  _MenuCompte(
-                    connecte: _connecte,
-                    admin: _admin,
-                    onCompte: () => _aller('/mon-espace'),
-                    onAdmin: () => _aller('/admin-videos'),
-                    onDeconnexion: _deconnexion,
-                    compact: !moyen,
-                  ),
-                  if (!large) ...<Widget>[
-                    const SizedBox(width: 2),
-                    IconButton(
-                      tooltip: 'Menu',
-                      onPressed: () => _ouvrirMenu(context),
-                      icon: const Icon(
-                        Icons.menu_rounded,
-                        color: K.text,
-                        size: 23,
-                      ),
-                    ),
-                  ],
-                ],
-              );
-            },
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 7),
+              const PaysPaiementBanner(),
+            ],
           ),
         ),
       ),

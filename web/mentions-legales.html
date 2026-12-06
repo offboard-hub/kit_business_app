@@ -242,7 +242,9 @@
 
     /* Masquer le badge Netlify, s'il est injecté. */
     #netlify-badge,
-    iframe[title="Netlify Drawer"] { display: none !important; }
+    #nl-badge-frame,
+    iframe[title="Powered by Netlify"],
+    iframe[title="Netlify Drawer"] { display: none !important; visibility: hidden !important; }
 
     /* ------------------------------------------------------------------
        ÉCRAN DE CHARGEMENT
