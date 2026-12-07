@@ -10,7 +10,6 @@ import '../services/api.dart';
 import 'country_picker.dart';
 import 'logo_ebooklive.dart';
 import 'pays_paiement_banner.dart';
-import 'studio_bientot.dart';
 import 'whatsapp.dart';
 
 /// ============================================================================
@@ -130,7 +129,8 @@ class _AppHeaderState extends State<AppHeader> {
                             _LienNav(
                               label: 'Studio Live',
                               route: '/studio-live',
-                              onTap: () => ouvrirStudioBientot(context),
+                              onTap: () =>
+                                  Navigator.pushNamed(context, '/studio-live'),
                             ),
                             const SizedBox(width: 2),
                             _LienNav(
@@ -214,7 +214,7 @@ class _AppHeaderState extends State<AppHeader> {
                   sousTitre: 'Bientôt disponible',
                   onTap: () {
                     Navigator.pop(context);
-                    ouvrirStudioBientot(context);
+                    Navigator.pushNamed(context, '/studio-live');
                   },
                 ),
                 _LigneMenu(

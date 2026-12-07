@@ -16,7 +16,6 @@ import '../widgets/country_picker.dart';
 import '../widgets/logo_ebooklive.dart';
 import '../widgets/mode_live_banner.dart';
 import '../widgets/site_assistant_chat.dart';
-import '../widgets/studio_bientot.dart';
 
 /// ============================================================================
 ///  ACCUEIL — deux univers, zéro surcharge.
@@ -89,7 +88,8 @@ class _HomePageState extends State<HomePage> {
                         children: <Widget>[
                           _Hero(
                             onBoutique: () => _aller('/boutique'),
-                            onStudio: () => ouvrirStudioBientot(context),
+                            onStudio: () =>
+                                Navigator.pushNamed(context, '/studio-live'),
                           ),
                           ValueListenableBuilder<EtatBoutiqueLive>(
                             valueListenable: BoutiqueLiveStore.etat,
@@ -101,7 +101,8 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 34),
                           _DeuxUnivers(
                             onBoutique: () => _aller('/boutique'),
-                            onStudio: () => ouvrirStudioBientot(context),
+                            onStudio: () =>
+                                Navigator.pushNamed(context, '/studio-live'),
                           ),
                           const SizedBox(height: 54),
                           _SectionLibrairies(
@@ -128,7 +129,8 @@ class _HomePageState extends State<HomePage> {
                           const SizedBox(height: 66),
                           _AppelFinal(
                             onBoutique: () => _aller('/boutique'),
-                            onStudio: () => ouvrirStudioBientot(context),
+                            onStudio: () =>
+                                Navigator.pushNamed(context, '/studio-live'),
                           ),
                           const SizedBox(height: 40),
                           const _PiedDePage(),
@@ -2536,7 +2538,7 @@ class _PiedDePage extends StatelessWidget {
             ),
             _LienPied(
               label: 'Studio Live',
-              onTap: () => ouvrirStudioBientot(context),
+              onTap: () => Navigator.pushNamed(context, '/studio-live'),
             ),
             _LienPied(
               label: 'Guide & Tutoriel',
