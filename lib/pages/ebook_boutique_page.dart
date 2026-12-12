@@ -13,7 +13,6 @@ import '../services/boutique_live_store.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/mode_live_banner.dart';
-import '../widgets/site_assistant_chat.dart';
 
 /// ============================================================================
 ///  VITRINE D'UNE BIBLIOTHÈQUE NUMÉRIQUE
@@ -142,7 +141,6 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
           ),
         ),
       ),
-      floatingActionButton: const SiteAssistantChat(),
     );
   }
 

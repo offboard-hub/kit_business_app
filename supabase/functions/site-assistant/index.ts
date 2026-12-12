@@ -39,7 +39,7 @@ serve(async (req) => {
       String(corps.conversation_id ?? "").trim() || `web:${crypto.randomUUID()}`;
     const canal = corps.channel === "youtube" ? "youtube" : "web";
     const prenom = String(corps.prenom ?? "");
-    const agent = ["librairie", "carriere", "business", "community"].includes(String(corps.agent ?? ""))
+    const agent = ["librairie", "carriere", "business", "community", "carnet"].includes(String(corps.agent ?? ""))
       ? String(corps.agent) as "librairie" | "carriere" | "business" | "community"
       : "awa";
 

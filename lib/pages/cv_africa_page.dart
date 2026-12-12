@@ -11,7 +11,6 @@ import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
-import '../widgets/site_assistant_chat.dart';
 
 /// ============================================================================
 ///  CV AFRICA — générateur de CV pour les jeunes francophones.
@@ -191,7 +190,6 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
           ),
         ),
       ),
-      floatingActionButton: const SiteAssistantChat(),
     );
   }
 

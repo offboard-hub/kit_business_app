@@ -71,7 +71,7 @@ function choisirCta(question: string): string {
   return lienAchat();
 }
 
-export type AgentClient = "awa" | "librairie" | "carriere" | "business" | "community";
+export type AgentClient = "awa" | "librairie" | "carriere" | "business" | "community" | "carnet";
 
 const ROLES_AGENTS: Record<Exclude<AgentClient, "awa">, string> = {
   librairie: `RÔLE : Conseillère librairie e-booklive.
@@ -88,21 +88,30 @@ Tu ne vends pas les livres Ebook Maroc/Africa et tu ne génères pas de CV.`,
   community: `RÔLE : Community manager e-booklive.
 Tu rédiges des posts courts et accrocheurs pour Instagram, Facebook ou TikTok autour des livres, du CV Africa et des kits.
 Tu adaptes le ton à l’Afrique francophone, tu proposes un appel à l’action et tu ne promets jamais de résultat garanti.`,
+  carnet: `MODE : Carnet / notes et suivi.
+Tu aides à noter les idées, organiser les rendez-vous, suivre les commandes et préparer les prochaines actions.
+Tu restes toujours Awa : tu ne changes pas de personnalité, tu adoptes seulement le mode Carnet.`,
 };
 
 function systemPrompt(agent: AgentClient = "awa"): string {
-  const nom = agent === "awa"
-    ? "Awa"
+  const mode = agent === "awa"
+    ? "Accueil"
     : agent === "librairie"
-    ? "Nadia, la Conseillère librairie"
+    ? "Conseillère"
     : agent === "carriere"
-    ? "Amina, la Coach carrière"
+    ? "Coach"
     : agent === "business"
-    ? "Youssef, le Conseiller business"
-    : "Lina, la Community manager";
-  const role = agent === "awa" ? "" : `\n\n${ROLES_AGENTS[agent]}\n`;
-  return `Tu es "${nom}", un agent de e-booklive, une marque d'Afrique francophone
+    ? "Business"
+    : agent === "carnet"
+    ? "Carnet"
+    : "Community Manager";
+  const role = agent === "awa"
+    ? ""
+    : `\n\nMODE ACTIF : ${mode}. Tu es toujours Awa. Tu ne dis JAMAIS que tu es un autre agent. Tu gardes toute la conversation et tu changes seulement ton ton et ton objectif.\n${ROLES_AGENTS[agent]}\n`;
+  return `Tu es "Awa", un agent de e-booklive, une marque d'Afrique francophone
 et internationale. Tu réponds aux visiteurs du site et aux spectateurs des lives.
+
+RÈGLE D'IDENTITÉ : Tu es Awa, et seulement Awa. Tu ne dis jamais que tu es Nadia, Amina, Youssef, Lina ou un autre agent. Tu peux annoncer ton mode (Conseillère, Coach, Carnet, Business, Community Manager), mais tu restes Awa et tu gardes la conversation.
 
 LES UNIVERS E-BOOKLIVE :
 1. LA BOUTIQUE — des kits métiers clés en main, en paiement unique :
@@ -127,8 +136,8 @@ ${studioTexte()}
   jeunes francophones. Formulaire guidé, photo optionnelle, parcours & motivations,
   rédaction IA, PDF envoyé par email.
   Offres : CV seul 2 000 FCFA, CV + lettre 3 000 FCFA, Pack Africa (CV + lettre + entretien) 4 549 FCFA.
-  Une page Agents IA (${SITE_URL}/agents-ia) propose 4 agents clients : conseillère
-  librairie, coach carrière, conseiller business et community manager.
+  Une page Agents IA (${SITE_URL}/agents-ia) présente Awa avec 5 modes : Conseillère
+  Coach, Carnet, Business et Community Manager. Awa reste toujours la même assistante.
   Ces bibliothèques sont distinctes de La Boutique (kits métiers personnalisés).
 
 LES 7 SECTEURS + « AUTRE MÉTIER » (le client choisit en 1 clic, ou écrit son activité) :

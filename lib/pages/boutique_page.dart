@@ -16,7 +16,6 @@ import '../widgets/app_header.dart';
 import '../widgets/apercu_book_dialog.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/mode_live_banner.dart';
-import '../widgets/site_assistant_chat.dart';
 import '../widgets/whatsapp.dart';
 import 'book_order_page.dart';
 import 'paiement_en_attente_page.dart';
@@ -312,7 +311,6 @@ class _BoutiquePageState extends State<BoutiquePage> {
           ),
         ),
       ),
-      floatingActionButton: const SiteAssistantChat(),
     );
   }
 

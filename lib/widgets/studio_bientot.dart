@@ -29,7 +29,7 @@ Future<void> ouvrirStudioBientot(BuildContext context) async {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Live Studio arrive bientôt',
+                'Studio Live momentanément fermé',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: K.text,
@@ -40,8 +40,8 @@ Future<void> ouvrirStudioBientot(BuildContext context) async {
               ),
               const SizedBox(height: 8),
               const Text(
-                'La régie live sera disponible très prochainement. '
-                'En attendant, retrouvez tous les kits business dans La Boutique.',
+                'La régie live est fermée pour le moment. '
+                'Retrouvez vos livres, vos CV et vos kits business dans La Boutique.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: K.muted, fontSize: 12.5, height: 1.6),
               ),
@@ -96,10 +96,14 @@ class StudioBientotPage extends StatelessWidget {
                         padding: const EdgeInsets.all(30),
                         child: Column(
                           children: <Widget>[
-                            const Icon(Icons.sensors_rounded, color: K.or, size: 44),
+                            const Icon(
+                              Icons.sensors_rounded,
+                              color: K.or,
+                              size: 44,
+                            ),
                             const SizedBox(height: 16),
                             const Text(
-                              'Live Studio arrive bientôt',
+                              'Studio Live momentanément fermé',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: K.text,
@@ -110,10 +114,14 @@ class StudioBientotPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 10),
                             const Text(
-                              'La salle live et la régie seront ouvertes très prochainement. '
-                              'En attendant, choisissez votre kit business dans La Boutique.',
+                              'La salle live et la régie sont fermées pour le moment. '
+                              'Choisissez votre livre, votre CV ou votre kit business dans La Boutique.',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: K.muted, fontSize: 13, height: 1.65),
+                              style: TextStyle(
+                                color: K.muted,
+                                fontSize: 13,
+                                height: 1.65,
+                              ),
                             ),
                             const SizedBox(height: 22),
                             SizedBox(
@@ -121,8 +129,10 @@ class StudioBientotPage extends StatelessWidget {
                               child: OrButton(
                                 label: 'Aller à la Boutique',
                                 icone: Icons.storefront_rounded,
-                                onPressed: () =>
-                                    Navigator.pushReplacementNamed(context, '/boutique'),
+                                onPressed: () => Navigator.pushReplacementNamed(
+                                  context,
+                                  '/boutique',
+                                ),
                               ),
                             ),
                             const SizedBox(height: 10),

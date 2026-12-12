@@ -113,10 +113,11 @@ class AssistantState extends ChangeNotifier {
   bool _pleinEcran = false;
 
   String get nomAgent => switch (agentActif) {
-    'librairie' => 'Nadia · Conseillère librairie',
-    'carriere' => 'Amina · Coach carrière',
-    'business' => 'Youssef · Conseiller business',
-    'community' => 'Lina · Community manager',
+    'librairie' => 'Awa · Conseillère',
+    'carriere' => 'Awa · Coach',
+    'business' => 'Awa · Business',
+    'community' => 'Awa · Community Manager',
+    'carnet' => 'Awa · Carnet',
     _ => 'Awa · Assistante e-booklive',
   };
 

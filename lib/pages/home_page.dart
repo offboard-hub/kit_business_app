@@ -15,7 +15,6 @@ import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/logo_ebooklive.dart';
 import '../widgets/mode_live_banner.dart';
-import '../widgets/site_assistant_chat.dart';
 
 /// ============================================================================
 ///  ACCUEIL — deux univers, zéro surcharge.
@@ -91,6 +90,8 @@ class _HomePageState extends State<HomePage> {
                             onStudio: () =>
                                 Navigator.pushNamed(context, '/studio-live'),
                           ),
+                          const SizedBox(height: 22),
+                          const _VitrineVendeuse(),
                           ValueListenableBuilder<EtatBoutiqueLive>(
                             valueListenable: BoutiqueLiveStore.etat,
                             builder: (context, live, _) => Padding(
@@ -145,7 +146,6 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
       ),
-      floatingActionButton: const SiteAssistantChat(),
     );
   }
 }
@@ -333,6 +333,176 @@ class _TitreDegrade extends StatelessWidget {
               ),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+class _VitrineVendeuse extends StatelessWidget {
+  const _VitrineVendeuse();
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final large = contraintes.maxWidth > 820;
+        final photo = ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            fit: StackFit.expand,
+            children: <Widget>[
+              Image.asset(
+                'assets/splash/vendeuse-boutique.png',
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stack) => Container(
+                  color: K.surfaceAlt,
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: K.muted,
+                    size: 48,
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 14,
+                top: 14,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: K.bg.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: K.emeraude.withValues(alpha: 0.5),
+                    ),
+                  ),
+                  child: const Text(
+                    '● EN DIRECT · Aïcha',
+                    style: TextStyle(
+                      color: K.emeraudeSoft,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 14,
+                right: 14,
+                bottom: 14,
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: K.bg.withValues(alpha: 0.72),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Aïcha prépare son live : produits, offres et réponses en direct.',
+                    style: TextStyle(
+                      color: K.text,
+                      fontSize: 10.5,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+        final produits = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            for (final image in const <String>[
+              'assets/boutique/livre-strategique.png',
+              'assets/boutique/pack-complet.png',
+              'assets/boutique/prompts-ia.png',
+            ])
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.asset(
+                    image,
+                    width: 74,
+                    height: 104,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+          ],
+        );
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: K.surface.withValues(alpha: 0.5),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: K.or.withValues(alpha: 0.18)),
+          ),
+          child: large
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: <Widget>[
+                    SizedBox(width: 280, height: 190, child: photo),
+                    const SizedBox(width: 18),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const Text(
+                            'LA VENDEUSE E-BOOKLIVE',
+                            style: TextStyle(
+                              color: K.or,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Une vraie personne, un vrai direct, des produits à voir.',
+                            style: TextStyle(
+                              color: K.text,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              height: 1.15,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          const Text(
+                            'Découvre ses livres, ses kits et ses conseils avant d’entrer dans la boutique.',
+                            style: TextStyle(
+                              color: K.muted,
+                              fontSize: 11,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          produits,
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    SizedBox(height: 220, child: photo),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'La vendeuse e-booklive',
+                      style: TextStyle(
+                        color: K.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    produits,
+                  ],
+                ),
         );
       },
     );

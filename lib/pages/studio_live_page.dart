@@ -15,7 +15,6 @@ import '../widgets/app_header.dart';
 import '../widgets/auth_essai_dialog.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/logo_ebooklive.dart';
-import '../widgets/site_assistant_chat.dart';
 import '../widgets/whatsapp.dart';
 import 'paiement_en_attente_page.dart';
 
@@ -101,7 +100,9 @@ class _StudioLivePageState extends State<StudioLivePage> {
       if (!mounted) return;
       setState(() => _essaiEnCours = false);
       _toast(
-        erreur is ApiException ? erreur.message : 'Impossible de démarrer l\'essai gratuit.',
+        erreur is ApiException
+            ? erreur.message
+            : 'Impossible de démarrer l\'essai gratuit.',
         couleur: K.danger,
       );
     }
@@ -110,7 +111,10 @@ class _StudioLivePageState extends State<StudioLivePage> {
   void _toast(String message, {Color couleur = K.or}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: couleur == K.or ? null : couleur),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: couleur == K.or ? null : couleur,
+      ),
     );
   }
 
@@ -145,14 +149,17 @@ class _StudioLivePageState extends State<StudioLivePage> {
                             _BandeauEssai(essai: _acces!.essai!),
                           ] else if (_acces?.essaiExpire == true) ...<Widget>[
                             const SizedBox(height: 12),
-                            _BandeauEssaiTermine(onSouscrire: _ouvrirSouscription),
+                            _BandeauEssaiTermine(
+                              onSouscrire: _ouvrirSouscription,
+                            ),
                           ],
                           _Hero(
                             acces: _acces,
                             essaiEnCours: _essaiEnCours,
                             onEssai: _demarrerEssai,
                             onSouscrire: _ouvrirSouscription,
-                            onRegie: () => Navigator.pushNamed(context, '/studio/regie'),
+                            onRegie: () =>
+                                Navigator.pushNamed(context, '/studio/regie'),
                           ),
                           const SizedBox(height: 56),
                           _Avantages(),
@@ -179,7 +186,6 @@ class _StudioLivePageState extends State<StudioLivePage> {
           ),
         ),
       ),
-      floatingActionButton: const SiteAssistantChat(),
     );
   }
 
@@ -239,11 +245,7 @@ class _Hero extends StatelessWidget {
                   ],
                 )
               : Column(
-                  children: <Widget>[
-                    texte,
-                    const SizedBox(height: 32),
-                    visuel,
-                  ],
+                  children: <Widget>[texte, const SizedBox(height: 32), visuel],
                 ),
         );
       },
@@ -289,7 +291,10 @@ class _TexteHero extends StatelessWidget {
                   icone: Icons.sensors_rounded,
                   couleur: K.emeraude,
                 ),
-                const Puce(texte: '10 USD / 30 jours', icone: Icons.sell_rounded),
+                const Puce(
+                  texte: '10 USD / 30 jours',
+                  icone: Icons.sell_rounded,
+                ),
                 if (essaiActif)
                   Puce(
                     texte: 'Essai · ${acces!.essai!.compteARebours}',
@@ -303,7 +308,9 @@ class _TexteHero extends StatelessWidget {
                     couleur: K.or,
                   ),
                 Puce(
-                  texte: pays.viaSasPay ? 'Paiement ${pays.devise}' : 'Paiement ${pays.deviseYoucan}',
+                  texte: pays.viaSasPay
+                      ? 'Paiement ${pays.devise}'
+                      : 'Paiement ${pays.deviseYoucan}',
                   icone: Icons.public_rounded,
                   couleur: K.emeraude,
                 ),
@@ -351,7 +358,9 @@ class _TexteHero extends StatelessWidget {
                           runSpacing: 2,
                           children: <Widget>[
                             Text(
-                              devis.devise == 'USD' ? '10,00 \$' : devis.principal,
+                              devis.devise == 'USD'
+                                  ? '10,00 \$'
+                                  : devis.principal,
                               style: const TextStyle(
                                 color: K.emeraudeSoft,
                                 fontSize: 32,
@@ -373,7 +382,10 @@ class _TexteHero extends StatelessWidget {
                           devis.devise == 'USD'
                               ? '${pays.drapeau} ${pays.nom} · prix fixe en USD'
                               : '${devis.indicatif ?? ''}  ·  équivalent de 10 \$',
-                          style: const TextStyle(color: K.muted, fontSize: 10.5),
+                          style: const TextStyle(
+                            color: K.muted,
+                            fontSize: 10.5,
+                          ),
                         ),
                       ],
                     ),
@@ -401,7 +413,8 @@ class _TexteHero extends StatelessWidget {
                   SizedBox(
                     width: 250,
                     child: OrButton(
-                      label: 'Continuer mon essai · ${acces!.essai!.compteARebours}',
+                      label:
+                          'Continuer mon essai · ${acces!.essai!.compteARebours}',
                       icone: Icons.sensors_rounded,
                       onPressed: onRegie,
                     ),
@@ -431,7 +444,9 @@ class _TexteHero extends StatelessWidget {
                     child: OrButton(
                       label: essaiActif
                           ? 'S\'abonner maintenant : 10 USD / 30 jours'
-                          : (essaiExpire ? 'Voir le Studio Live' : 'S\'abonner maintenant : 10 USD / 30 jours'),
+                          : (essaiExpire
+                                ? 'Voir le Studio Live'
+                                : 'S\'abonner maintenant : 10 USD / 30 jours'),
                       icone: Icons.workspace_premium_rounded,
                       plein: false,
                       onPressed: onSouscrire,
@@ -466,7 +481,11 @@ class _TexteHero extends StatelessWidget {
             const SizedBox(height: 8),
             Row(
               children: <Widget>[
-                const Icon(Icons.lock_outline_rounded, size: 13, color: K.faint),
+                const Icon(
+                  Icons.lock_outline_rounded,
+                  size: 13,
+                  color: K.faint,
+                ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -504,7 +523,11 @@ class _BandeauEssai extends StatelessWidget {
           Expanded(
             child: Text(
               'Essai gratuit actif · ${essai.compteARebours} restants · 20 messages IA/jour · Livre Guide après paiement',
-              style: const TextStyle(color: K.text, fontSize: 11.5, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                color: K.text,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           TextButton(
@@ -538,7 +561,11 @@ class _BandeauEssaiTermine extends StatelessWidget {
           const Expanded(
             child: Text(
               'Votre essai est terminé. Aucun prélèvement automatique n\'a eu lieu.',
-              style: TextStyle(color: K.text, fontSize: 11.5, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                color: K.text,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           TextButton(
@@ -572,7 +599,11 @@ class _BandeauActif extends StatelessWidget {
           Expanded(
             child: Text(
               'Votre Studio Live est actif · ${abonnement.joursRestants} jours restants',
-              style: const TextStyle(color: K.text, fontSize: 12, fontWeight: FontWeight.w700),
+              style: const TextStyle(
+                color: K.text,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
           TextButton(
@@ -599,7 +630,9 @@ class _VisuelRegie extends StatelessWidget {
           children: <Widget>[
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: K.border))),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: K.border)),
+              ),
               child: Row(
                 children: <Widget>[
                   for (final couleur in <Color>[K.danger, K.or, K.emeraude])
@@ -608,7 +641,10 @@ class _VisuelRegie extends StatelessWidget {
                       child: Container(
                         width: 7,
                         height: 7,
-                        decoration: BoxDecoration(color: couleur.withValues(alpha: 0.7), shape: BoxShape.circle),
+                        decoration: BoxDecoration(
+                          color: couleur.withValues(alpha: 0.7),
+                          shape: BoxShape.circle,
+                        ),
                       ),
                     ),
                   const SizedBox(width: 8),
@@ -619,11 +655,16 @@ class _VisuelRegie extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: K.danger.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: K.danger.withValues(alpha: 0.35)),
+                      border: Border.all(
+                        color: K.danger.withValues(alpha: 0.35),
+                      ),
                     ),
                     child: const Text(
                       '● EN DIRECT',
@@ -651,7 +692,10 @@ class _VisuelRegie extends StatelessWidget {
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: <Color>[Color(0xFF0A1F1A), Color(0xFF101827)],
+                              colors: <Color>[
+                                Color(0xFF0A1F1A),
+                                Color(0xFF101827),
+                              ],
                             ),
                           ),
                         ),
@@ -663,10 +707,17 @@ class _VisuelRegie extends StatelessWidget {
                               shape: BoxShape.circle,
                               gradient: K.direct,
                               boxShadow: <BoxShadow>[
-                                BoxShadow(color: K.emeraude.withValues(alpha: 0.28), blurRadius: 24),
+                                BoxShadow(
+                                  color: K.emeraude.withValues(alpha: 0.28),
+                                  blurRadius: 24,
+                                ),
                               ],
                             ),
-                            child: const Icon(Icons.videocam_rounded, color: K.bg, size: 25),
+                            child: const Icon(
+                              Icons.videocam_rounded,
+                              color: K.bg,
+                              size: 25,
+                            ),
                           ),
                         ),
                         Positioned(
@@ -680,7 +731,10 @@ class _VisuelRegie extends StatelessWidget {
                               const SizedBox(width: 7),
                               _BoutonOutil(icone: Icons.videocam_rounded),
                               const SizedBox(width: 7),
-                              _BoutonOutil(icone: Icons.screen_share_rounded, actif: true),
+                              _BoutonOutil(
+                                icone: Icons.screen_share_rounded,
+                                actif: true,
+                              ),
                             ],
                           ),
                         ),
@@ -697,7 +751,11 @@ class _VisuelRegie extends StatelessWidget {
                         children: <Widget>[
                           const Row(
                             children: <Widget>[
-                              Icon(Icons.auto_awesome_rounded, size: 13, color: K.emeraude),
+                              Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 13,
+                                color: K.emeraude,
+                              ),
                               SizedBox(width: 5),
                               Text(
                                 'Chat IA',
@@ -725,7 +783,11 @@ class _VisuelRegie extends StatelessWidget {
                           const Spacer(),
                           const Text(
                             'Réponse copiée en 1 clic pour TikTok.',
-                            style: TextStyle(color: K.faint, fontSize: 8.5, height: 1.4),
+                            style: TextStyle(
+                              color: K.faint,
+                              fontSize: 8.5,
+                              height: 1.4,
+                            ),
                           ),
                         ],
                       ),
@@ -753,10 +815,14 @@ class _BoutonOutil extends StatelessWidget {
       width: 28,
       height: 28,
       decoration: BoxDecoration(
-        color: actif ? K.emeraude.withValues(alpha: 0.2) : K.bg.withValues(alpha: 0.62),
+        color: actif
+            ? K.emeraude.withValues(alpha: 0.2)
+            : K.bg.withValues(alpha: 0.62),
         shape: BoxShape.circle,
         border: Border.all(
-          color: actif ? K.emeraude.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.12),
+          color: actif
+              ? K.emeraude.withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: 0.12),
         ),
       ),
       child: Icon(icone, size: 14, color: actif ? K.emeraude : K.text),
@@ -778,10 +844,14 @@ class _MiniMessage extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 5),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
-          color: assistant ? K.emeraude.withValues(alpha: 0.09) : K.or.withValues(alpha: 0.1),
+          color: assistant
+              ? K.emeraude.withValues(alpha: 0.09)
+              : K.or.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(9),
           border: Border.all(
-            color: assistant ? K.emeraude.withValues(alpha: 0.2) : K.or.withValues(alpha: 0.18),
+            color: assistant
+                ? K.emeraude.withValues(alpha: 0.2)
+                : K.or.withValues(alpha: 0.18),
           ),
         ),
         child: Text(
@@ -842,7 +912,8 @@ class _Avantages extends StatelessWidget {
             final colonnes = contraintes.maxWidth > 920
                 ? 4
                 : (contraintes.maxWidth > 560 ? 2 : 1);
-            final largeur = (contraintes.maxWidth - (colonnes - 1) * 12) / colonnes;
+            final largeur =
+                (contraintes.maxWidth - (colonnes - 1) * 12) / colonnes;
             return Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -866,9 +937,15 @@ class _Avantages extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: avantage.$4.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(11),
-                              border: Border.all(color: avantage.$4.withValues(alpha: 0.25)),
+                              border: Border.all(
+                                color: avantage.$4.withValues(alpha: 0.25),
+                              ),
                             ),
-                            child: Icon(avantage.$1, color: avantage.$4, size: 19),
+                            child: Icon(
+                              avantage.$1,
+                              color: avantage.$4,
+                              size: 19,
+                            ),
                           ),
                           const SizedBox(height: 13),
                           Text(
@@ -882,7 +959,11 @@ class _Avantages extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             avantage.$3,
-                            style: const TextStyle(color: K.muted, fontSize: 11, height: 1.5),
+                            style: const TextStyle(
+                              color: K.muted,
+                              fontSize: 11,
+                              height: 1.5,
+                            ),
                           ),
                         ],
                       ),
@@ -948,7 +1029,11 @@ class _Contenu extends StatelessWidget {
                 style: TextStyle(color: K.muted, fontSize: 12.5, height: 1.6),
               ),
               const SizedBox(height: 18),
-              const Puce(texte: '10 USD / 30 jours', icone: Icons.sell_rounded, couleur: K.emeraude),
+              const Puce(
+                texte: '10 USD / 30 jours',
+                icone: Icons.sell_rounded,
+                couleur: K.emeraude,
+              ),
             ],
           );
           final droite = Column(
@@ -961,13 +1046,21 @@ class _Contenu extends StatelessWidget {
                     children: <Widget>[
                       const Padding(
                         padding: EdgeInsets.only(top: 2),
-                        child: Icon(Icons.check_circle_rounded, color: K.emeraude, size: 15),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          color: K.emeraude,
+                          size: 15,
+                        ),
                       ),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(
                           element,
-                          style: const TextStyle(color: K.text, fontSize: 12, height: 1.45),
+                          style: const TextStyle(
+                            color: K.text,
+                            fontSize: 12,
+                            height: 1.45,
+                          ),
                         ),
                       ),
                     ],
@@ -1004,9 +1097,18 @@ class _CommentCaMarche extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const etapes = <(String, String)>[
-      ('Abonnez-vous', '10 USD / 30 jours : SasPay en devise locale, YouCan Pay en MAD (Maroc) ou USD ailleurs.'),
-      ('Préparez votre live', 'Choisissez vos plateformes, votre format, votre mode visuel et votre fiche produit.'),
-      ('Animez et vendez', 'Ouvrez la salle Jitsi, laissez le chat IA répondre, suivez votre Livre Guide.'),
+      (
+        'Abonnez-vous',
+        '10 USD / 30 jours : SasPay en devise locale, YouCan Pay en MAD (Maroc) ou USD ailleurs.',
+      ),
+      (
+        'Préparez votre live',
+        'Choisissez vos plateformes, votre format, votre mode visuel et votre fiche produit.',
+      ),
+      (
+        'Animez et vendez',
+        'Ouvrez la salle Jitsi, laissez le chat IA répondre, suivez votre Livre Guide.',
+      ),
     ];
 
     return Column(
@@ -1057,7 +1159,11 @@ class _CommentCaMarche extends StatelessWidget {
                       Text(
                         etapes[i].$2,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: K.muted, fontSize: 11, height: 1.5),
+                        style: const TextStyle(
+                          color: K.muted,
+                          fontSize: 11,
+                          height: 1.5,
+                        ),
                       ),
                       if (large) const SizedBox(height: 8),
                     ],
@@ -1179,19 +1285,31 @@ class _PiedDePage extends StatelessWidget {
           children: <Widget>[
             TextButton(
               onPressed: () => Navigator.pushNamed(context, '/guide'),
-              child: const Text('Guide & Tutoriel', style: TextStyle(color: K.muted, fontSize: 11.5)),
+              child: const Text(
+                'Guide & Tutoriel',
+                style: TextStyle(color: K.muted, fontSize: 11.5),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.pushNamed(context, '/boutique'),
-              child: const Text('La Boutique', style: TextStyle(color: K.muted, fontSize: 11.5)),
+              child: const Text(
+                'La Boutique',
+                style: TextStyle(color: K.muted, fontSize: 11.5),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.pushNamed(context, '/cgv'),
-              child: const Text('CGV', style: TextStyle(color: K.muted, fontSize: 11.5)),
+              child: const Text(
+                'CGV',
+                style: TextStyle(color: K.muted, fontSize: 11.5),
+              ),
             ),
             TextButton(
               onPressed: () => Navigator.pushNamed(context, '/faq'),
-              child: const Text('FAQ', style: TextStyle(color: K.muted, fontSize: 11.5)),
+              child: const Text(
+                'FAQ',
+                style: TextStyle(color: K.muted, fontSize: 11.5),
+              ),
             ),
           ],
         ),
@@ -1248,7 +1366,8 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
       _erreur('Indiquez un numéro WhatsApp valide.');
       return;
     }
-    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(_email.text.trim())) {
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
+        .hasMatch(_email.text.trim())) {
       _erreur('Indiquez un email valide pour recevoir votre guide.');
       return;
     }
@@ -1294,12 +1413,17 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
     } catch (erreur) {
       if (!mounted) return;
       setState(() => _chargement = false);
-      _erreur(erreur is ApiException ? erreur.message : 'Paiement indisponible pour le moment.');
+      _erreur(
+        erreur is ApiException
+            ? erreur.message
+            : 'Paiement indisponible pour le moment.',
+      );
     }
   }
 
   void _erreur(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -1342,7 +1466,10 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                               ),
                               Text(
                                 'Régie, co-animateur, chat IA, Livre Guide offert',
-                                style: TextStyle(color: K.faint, fontSize: 10.5),
+                                style: TextStyle(
+                                  color: K.faint,
+                                  fontSize: 10.5,
+                                ),
                               ),
                             ],
                           ),
@@ -1363,7 +1490,9 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                           decoration: BoxDecoration(
                             color: K.emeraude.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: K.emeraude.withValues(alpha: 0.22)),
+                            border: Border.all(
+                              color: K.emeraude.withValues(alpha: 0.22),
+                            ),
                           ),
                           child: Row(
                             children: <Widget>[
@@ -1372,7 +1501,9 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: <Widget>[
                                     Text(
-                                      devis.devise == 'USD' ? '10,00 \$' : devis.principal,
+                                      devis.devise == 'USD'
+                                          ? '10,00 \$'
+                                          : devis.principal,
                                       style: const TextStyle(
                                         color: K.emeraudeSoft,
                                         fontSize: 22,
@@ -1381,7 +1512,10 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                                     ),
                                     Text(
                                       '${pays.nom} · ${Prix.libelleRoute(pays)}',
-                                      style: const TextStyle(color: K.faint, fontSize: 9.5),
+                                      style: const TextStyle(
+                                        color: K.faint,
+                                        fontSize: 9.5,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1407,19 +1541,27 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                       initialValue: _metierCode,
                       dropdownColor: K.surface,
                       style: const TextStyle(color: K.text, fontSize: 13),
-                      decoration: champ(label: 'Votre métier', icone: Icons.grid_view_rounded),
+                      decoration: champ(
+                        label: 'Votre métier',
+                        icone: Icons.grid_view_rounded,
+                      ),
                       items: <DropdownMenuItem<String>>[
                         for (final secteur in secteurs)
                           DropdownMenuItem<String>(
                             value: secteur.code,
                             child: Text(
                               '${secteur.emoji}  ${secteur.label}',
-                              style: const TextStyle(color: K.text, fontSize: 13),
+                              style: const TextStyle(
+                                color: K.text,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                       ],
                       onChanged: (valeur) {
-                        if (valeur != null) setState(() => _metierCode = valeur);
+                        if (valeur != null) {
+                          setState(() => _metierCode = valeur);
+                        }
                       },
                     ),
                     const SizedBox(height: 12),
@@ -1456,7 +1598,11 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                     const Text(
                       'En continuant, vous acceptez les CGV. Le guide est généré et envoyé '
                       'par email dès confirmation du paiement.',
-                      style: TextStyle(color: K.faint, fontSize: 9.5, height: 1.45),
+                      style: TextStyle(
+                        color: K.faint,
+                        fontSize: 9.5,
+                        height: 1.45,
+                      ),
                     ),
                   ],
                 ),
@@ -1542,7 +1688,9 @@ class _StudioActivationPageState extends State<_StudioActivationPage> {
                       const LogoEbooklive(size: 56),
                       const SizedBox(height: 18),
                       Text(
-                        actif ? 'Votre Studio Live est actif' : 'Activation en cours',
+                        actif
+                            ? 'Votre Studio Live est actif'
+                            : 'Activation en cours',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: K.text,
@@ -1557,7 +1705,11 @@ class _StudioActivationPageState extends State<_StudioActivationPage> {
                             ? 'Votre abonnement de 30 jours est ouvert. Votre Livre Guide est en cours de rédaction et arrive par email.'
                             : 'Nous vérifions votre paiement. Cette page se met à jour automatiquement.',
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: K.muted, fontSize: 12.5, height: 1.6),
+                        style: const TextStyle(
+                          color: K.muted,
+                          fontSize: 12.5,
+                          height: 1.6,
+                        ),
                       ),
                       const SizedBox(height: 20),
                       if (_abonnement != null)
@@ -1590,8 +1742,11 @@ class _StudioActivationPageState extends State<_StudioActivationPage> {
                         OrButton(
                           label: 'Ouvrir ma régie',
                           icone: Icons.sensors_rounded,
-                          onPressed: () =>
-                              Navigator.pushNamedAndRemoveUntil(context, '/studio/regie', (r) => false),
+                          onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                            context,
+                            '/studio/regie',
+                            (r) => false,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         OrButton(

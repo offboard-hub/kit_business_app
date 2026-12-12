@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
-import '../widgets/site_assistant_chat.dart';
 
 /// ============================================================================
 ///  GUIDE & TUTORIEL — 3 étapes illustrées, interactives et concrètes.
@@ -21,8 +20,7 @@ class _GuidePageState extends State<GuidePage> {
     _EtapeGuide(
       surtitre: 'ÉTAPE 01',
       titre: 'Commander dans La Boutique',
-      resume:
-          'Deux écrans suffisent : votre métier, puis votre kit et votre pays. Les prix se convertissent automatiquement.',
+      resume: 'Deux écrans suffisent : votre métier, puis votre kit et votre pays. Les prix se convertissent automatiquement.',
       icone: Icons.storefront_rounded,
       couleur: Color(0xFFE7B84B),
       points: <String>[
@@ -32,16 +30,14 @@ class _GuidePageState extends State<GuidePage> {
         'Renseignez le nom de votre projet, votre WhatsApp et votre email.',
         'Payez en mobile money ou par carte : le kit est généré et envoyé immédiatement par email.',
       ],
-      astuce:
-          'Aucun compte n\'est nécessaire pour commander. Gardez l\'email de livraison : c\'est lui qui contient vos liens.',
+      astuce: 'Aucun compte n\'est nécessaire pour commander. Gardez l\'email de livraison : c\'est lui qui contient vos liens.',
       action: 'Ouvrir La Boutique',
       route: '/boutique',
     ),
     _EtapeGuide(
       surtitre: 'ÉTAPE 02',
       titre: 'Configurer ma régie Studio Live',
-      resume:
-          'Solo ou duo, caméra produits ou partage d\'écran : la régie s\'adapte à votre façon de vendre.',
+      resume: 'Solo ou duo, caméra produits ou partage d\'écran : la régie s\'adapte à votre façon de vendre.',
       icone: Icons.sensors_rounded,
       couleur: Color(0xFF34D399),
       points: <String>[
@@ -51,16 +47,14 @@ class _GuidePageState extends State<GuidePage> {
         'Mode visuel : caméra produits (mode, accessoires) ou partage d\'écran (formation, logiciel).',
         'Remplissez la Fiche Produit IA, puis lancez la salle Jitsi depuis l\'onglet « Salle en direct ».',
       ],
-      astuce:
-          'Le lien co-animateur ressemble à /live/votre-salle?invite=… : envoyez-le à votre partenaire, il monte depuis n\'importe où.',
+      astuce: 'Le lien co-animateur ressemble à /live/votre-salle?invite=… : envoyez-le à votre partenaire, il monte depuis n\'importe où.',
       action: 'Découvrir le Studio Live',
       route: '/studio-live',
     ),
     _EtapeGuide(
       surtitre: 'ÉTAPE 03',
       titre: 'Utiliser le Chat IA & le Livre Guide',
-      resume:
-          'Pendant le live, l\'IA répond aux spectateurs. Après le paiement, votre Livre Guide est rédigé pour votre métier.',
+      resume: 'Pendant le live, l\'IA répond aux spectateurs. Après le paiement, votre Livre Guide est rédigé pour votre métier.',
       icone: Icons.auto_awesome_rounded,
       couleur: Color(0xFF6EE7B7),
       points: <String>[
@@ -70,8 +64,7 @@ class _GuidePageState extends State<GuidePage> {
         'Votre Livre Guide Live est généré dès l\'activation : script d\'accroche, structure, caméra, vente.',
         'Il reste accessible dans l\'onglet « Mon Livre Guide » et vous est envoyé par email.',
       ],
-      astuce:
-          'L\'assistante Awa, en bas à droite, connaît les prix par pays et peut vous guider à tout moment.',
+      astuce: 'L\'assistante Awa, en bas à droite, connaît les prix par pays et peut vous guider à tout moment.',
       action: 'Parler à l\'assistante IA',
       route: '/assistant',
     ),
@@ -95,7 +88,10 @@ class _GuidePageState extends State<GuidePage> {
                       child: Column(
                         children: <Widget>[
                           const SizedBox(height: 22),
-                          const Puce(texte: 'Guide & Tutoriel', icone: Icons.menu_book_rounded),
+                          const Puce(
+                            texte: 'Guide & Tutoriel',
+                            icone: Icons.menu_book_rounded,
+                          ),
                           const SizedBox(height: 16),
                           const Text(
                             'Tout comprendre\nen trois étapes.',
@@ -113,7 +109,11 @@ class _GuidePageState extends State<GuidePage> {
                             'Commander un kit, configurer sa régie live, utiliser le chat IA et le '
                             'Livre Guide. Aucun jargon, uniquement ce qu\'il faut faire.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: K.muted, fontSize: 14.5, height: 1.65),
+                            style: TextStyle(
+                              color: K.muted,
+                              fontSize: 14.5,
+                              height: 1.65,
+                            ),
                           ),
                           const SizedBox(height: 28),
                           _navigationEtapes(),
@@ -121,7 +121,10 @@ class _GuidePageState extends State<GuidePage> {
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 260),
                             switchInCurve: Curves.easeOutCubic,
-                            child: _contenuEtape(_etapes[_etape], key: ValueKey<int>(_etape)),
+                            child: _contenuEtape(
+                              _etapes[_etape],
+                              key: ValueKey<int>(_etape),
+                            ),
                           ),
                           const SizedBox(height: 54),
                           _faq(),
@@ -138,7 +141,6 @@ class _GuidePageState extends State<GuidePage> {
           ),
         ),
       ),
-      floatingActionButton: const SiteAssistantChat(),
     );
   }
 
@@ -205,7 +207,9 @@ class _GuidePageState extends State<GuidePage> {
                     decoration: BoxDecoration(
                       color: etape.couleur.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(11),
-                      border: Border.all(color: etape.couleur.withValues(alpha: 0.3)),
+                      border: Border.all(
+                        color: etape.couleur.withValues(alpha: 0.3),
+                      ),
                     ),
                     child: Icon(etape.icone, color: etape.couleur, size: 20),
                   ),
@@ -235,7 +239,11 @@ class _GuidePageState extends State<GuidePage> {
               const SizedBox(height: 8),
               Text(
                 etape.resume,
-                style: const TextStyle(color: K.muted, fontSize: 12.5, height: 1.6),
+                style: const TextStyle(
+                  color: K.muted,
+                  fontSize: 12.5,
+                  height: 1.6,
+                ),
               ),
               const SizedBox(height: 16),
               for (final point in etape.points)
@@ -246,13 +254,21 @@ class _GuidePageState extends State<GuidePage> {
                     children: <Widget>[
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
-                        child: Icon(Icons.check_circle_rounded, color: etape.couleur, size: 15),
+                        child: Icon(
+                          Icons.check_circle_rounded,
+                          color: etape.couleur,
+                          size: 15,
+                        ),
                       ),
                       const SizedBox(width: 9),
                       Expanded(
                         child: Text(
                           point,
-                          style: const TextStyle(color: K.text, fontSize: 12, height: 1.5),
+                          style: const TextStyle(
+                            color: K.text,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
                         ),
                       ),
                     ],
@@ -264,17 +280,27 @@ class _GuidePageState extends State<GuidePage> {
                 decoration: BoxDecoration(
                   color: etape.couleur.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(11),
-                  border: Border.all(color: etape.couleur.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: etape.couleur.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Icon(Icons.lightbulb_rounded, color: etape.couleur, size: 15),
+                    Icon(
+                      Icons.lightbulb_rounded,
+                      color: etape.couleur,
+                      size: 15,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         etape.astuce,
-                        style: const TextStyle(color: K.muted, fontSize: 10.5, height: 1.5),
+                        style: const TextStyle(
+                          color: K.muted,
+                          fontSize: 10.5,
+                          height: 1.5,
+                        ),
                       ),
                     ),
                   ],
@@ -303,11 +329,7 @@ class _GuidePageState extends State<GuidePage> {
                   ],
                 )
               : Column(
-                  children: <Widget>[
-                    visuel,
-                    const SizedBox(height: 22),
-                    texte,
-                  ],
+                  children: <Widget>[visuel, const SizedBox(height: 22), texte],
                 );
         },
       ),
@@ -363,11 +385,15 @@ class _GuidePageState extends State<GuidePage> {
               ),
               clipBehavior: Clip.antiAlias,
               child: Theme(
-                data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
                   iconColor: K.or,
                   collapsedIconColor: K.faint,
-                  tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 2,
+                  ),
                   childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
                   title: Text(
                     question.$1,
@@ -382,7 +408,11 @@ class _GuidePageState extends State<GuidePage> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         question.$2,
-                        style: const TextStyle(color: K.muted, fontSize: 11.5, height: 1.6),
+                        style: const TextStyle(
+                          color: K.muted,
+                          fontSize: 11.5,
+                          height: 1.6,
+                        ),
                       ),
                     ),
                   ],
@@ -560,8 +590,8 @@ class _Illustration extends StatelessWidget {
       child: index == 0
           ? _illustrationBoutique()
           : index == 1
-              ? _illustrationRegie()
-              : _illustrationChat(),
+          ? _illustrationRegie()
+          : _illustrationChat(),
     );
   }
 
@@ -605,7 +635,10 @@ class _Illustration extends StatelessWidget {
             children: <Widget>[
               Icon(Icons.public_rounded, size: 13, color: K.muted),
               SizedBox(width: 6),
-              Text('🇲🇦 Maroc · MAD', style: TextStyle(color: K.text, fontSize: 10)),
+              Text(
+                '🇲🇦 Maroc · MAD',
+                style: TextStyle(color: K.text, fontSize: 10),
+              ),
               Spacer(),
               Text('114,80 DH', style: TextStyle(color: K.faint, fontSize: 9)),
             ],
@@ -675,9 +708,15 @@ class _Illustration extends StatelessWidget {
         _barreFenetre('ebooklive / chat ia'),
         const SizedBox(height: 10),
         _bulle('Quel est le prix de la robe ?', false),
-        _bulle('La robe wax est à 9 000 FCFA, livraison offerte aujourd\'hui.', true),
+        _bulle(
+          'La robe wax est à 9 000 FCFA, livraison offerte aujourd\'hui.',
+          true,
+        ),
         _bulle('Je prends, comment commander ?', false),
-        _bulle('Commandez sur WhatsApp : le lien est en bio. Je vous envoie le récap.', true),
+        _bulle(
+          'Commandez sur WhatsApp : le lien est en bio. Je vous envoie le récap.',
+          true,
+        ),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
@@ -691,7 +730,10 @@ class _Illustration extends StatelessWidget {
             children: <Widget>[
               Icon(Icons.copy_rounded, size: 11, color: K.emeraude),
               SizedBox(width: 5),
-              Text('Copier en 1 clic', style: TextStyle(color: K.emeraude, fontSize: 8.5)),
+              Text(
+                'Copier en 1 clic',
+                style: TextStyle(color: K.emeraude, fontSize: 8.5),
+              ),
             ],
           ),
         ),
@@ -708,7 +750,10 @@ class _Illustration extends StatelessWidget {
             child: Container(
               width: 6,
               height: 6,
-              decoration: BoxDecoration(color: couleur.withValues(alpha: 0.7), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: couleur.withValues(alpha: 0.7),
+                shape: BoxShape.circle,
+              ),
             ),
           ),
         const SizedBox(width: 6),
@@ -728,11 +773,18 @@ class _Illustration extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Text(label, style: const TextStyle(color: K.muted, fontSize: 9.5)),
+            child: Text(
+              label,
+              style: const TextStyle(color: K.muted, fontSize: 9.5),
+            ),
           ),
           Text(
             prix,
-            style: TextStyle(color: couleur, fontSize: 11, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              color: couleur,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ],
       ),
@@ -743,7 +795,9 @@ class _Illustration extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
-        color: actif ? K.emeraude.withValues(alpha: 0.12) : K.bg.withValues(alpha: 0.4),
+        color: actif
+            ? K.emeraude.withValues(alpha: 0.12)
+            : K.bg.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(7),
         border: Border.all(
           color: actif ? K.emeraude.withValues(alpha: 0.35) : K.border,
@@ -756,7 +810,10 @@ class _Illustration extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: TextStyle(color: actif ? K.emeraude : K.faint, fontSize: 8.5),
+            style: TextStyle(
+              color: actif ? K.emeraude : K.faint,
+              fontSize: 8.5,
+            ),
           ),
         ],
       ),
@@ -770,10 +827,14 @@ class _Illustration extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 5),
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
         decoration: BoxDecoration(
-          color: assistant ? K.emeraude.withValues(alpha: 0.08) : K.or.withValues(alpha: 0.1),
+          color: assistant
+              ? K.emeraude.withValues(alpha: 0.08)
+              : K.or.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: assistant ? K.emeraude.withValues(alpha: 0.2) : K.or.withValues(alpha: 0.2),
+            color: assistant
+                ? K.emeraude.withValues(alpha: 0.2)
+                : K.or.withValues(alpha: 0.2),
           ),
         ),
         child: Text(

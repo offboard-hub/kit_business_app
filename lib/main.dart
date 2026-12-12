@@ -15,8 +15,6 @@ import 'pages/admin_guard_page.dart';
 import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
 import 'pages/ebook_boutique_page.dart';
-import 'pages/studio_live_page.dart';
-import 'pages/studio_regie_page.dart';
 import 'pages/cv_africa_page.dart';
 import 'pages/agents_ia_page.dart';
 import 'pages/delivery_status_page.dart';
@@ -30,6 +28,7 @@ import 'pages/legal_pages.dart';
 import 'pages/live_room_page.dart';
 import 'pages/splash_page.dart';
 import 'pages/tiktok_callback_page.dart';
+import 'widgets/studio_bientot.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -457,11 +456,8 @@ class _EbookliveAppState extends State<EbookliveApp>
           break;
 
         case '/studio-live':
-          page = const StudioLivePage();
-          break;
-
         case '/studio/regie':
-          page = const StudioRegiePage();
+          page = const StudioBientotPage();
           break;
 
         case '/guide':
