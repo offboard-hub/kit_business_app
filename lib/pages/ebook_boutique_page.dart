@@ -68,6 +68,9 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
 
   String _prixAfficheLivre(LivreEbook livre) {
     final pays = CountryStore.pays.value;
+    if (pays.code == 'MA' && livre.prixMad != null) {
+      return Prix.formater(livre.prixMad!, 'MAD');
+    }
     if (livre.prixMad != null) {
       final tauxMad = tauxXof['MAD'] ?? 0.0166;
       final xof = livre.prixMad! / tauxMad;

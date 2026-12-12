@@ -11,6 +11,8 @@ import 'core/config.dart';
 import 'core/theme.dart';
 import 'core/derniere_commande.dart';
 import 'core/url_strategy.dart';
+import 'core/navigateur_stub.dart'
+    if (dart.library.js_interop) 'core/navigateur_web.dart';
 import 'pages/admin_guard_page.dart';
 import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
@@ -330,8 +332,8 @@ class _EbookliveAppState extends State<EbookliveApp>
   }
 
   String _routeInitiale() {
-    final uri = Uri.base;
-    var chemin = uri.path;
+    final uri = uriNavigateur();
+    var chemin = cheminNavigateur();
     final fragment = uri.fragment;
     if (fragment.isNotEmpty && fragment.startsWith('/')) {
       chemin = fragment;
@@ -345,7 +347,7 @@ class _EbookliveAppState extends State<EbookliveApp>
   Route<dynamic> _genererRoute(RouteSettings settings) {
     final nom = settings.name ?? '/';
     final arguments = settings.arguments;
-    final uri = Uri.base;
+    final uri = uriNavigateur();
     Widget page;
     RouteSettings routeSettings = settings;
 
@@ -569,7 +571,7 @@ class _ObservateurUrl extends NavigatorObserver {
 
     // Conserver les jetons présents dans l'URL initiale : un rafraîchissement
     // de /live/x?invite=… ou /studio-live?abonnement=… doit fonctionner.
-    final actuel = Uri.base.queryParameters;
+    final actuel = uriNavigateur().queryParameters;
     final parametres = <String, String>{};
     if (nom.startsWith('/live/') && actuel['invite'] != null) {
       parametres['invite'] = actuel['invite']!;
