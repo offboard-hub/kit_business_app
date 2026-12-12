@@ -13,6 +13,7 @@ import '../services/boutique_live_store.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/mode_live_banner.dart';
+import '../widgets/vitrine_photo.dart';
 
 /// ============================================================================
 ///  VITRINE D'UNE BIBLIOTHÈQUE NUMÉRIQUE
@@ -117,6 +118,17 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
             child: Column(
               children: <Widget>[
                 const AppHeader(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: VitrinePhoto(
+                    image: 'assets/splash/vendeuse-boutique.png',
+                    badge: 'LIBRAIRIES NUMÉRIQUES',
+                    titre:
+                        'Des livres avec des visages, pas seulement du texte.',
+                    sousTitre: 'Ebook Maroc, Ebook Africa et CV Africa : des ressources pensées pour apprendre, préparer un entretien et avancer.',
+                    hauteur: 190,
+                  ),
+                ),
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1120),

@@ -11,6 +11,7 @@ import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
+import '../widgets/vitrine_photo.dart';
 
 /// ============================================================================
 ///  CV AFRICA — générateur de CV pour les jeunes francophones.
@@ -146,6 +147,17 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
             child: Column(
               children: <Widget>[
                 const AppHeader(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: VitrinePhoto(
+                    image: 'assets/splash/vendeuse-live.png',
+                    badge: 'CV AFRICA',
+                    titre: 'Ton CV avec photo, parcours et motivations.',
+                    sousTitre: 'Prépare un CV professionnel, une lettre et un entretien avec l’accompagnement d’Awa.',
+                    hauteur: 180,
+                    alignment: Alignment.topCenter,
+                  ),
+                ),
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1120),

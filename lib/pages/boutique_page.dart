@@ -16,6 +16,7 @@ import '../widgets/app_header.dart';
 import '../widgets/apercu_book_dialog.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/mode_live_banner.dart';
+import '../widgets/vitrine_photo.dart';
 import '../widgets/whatsapp.dart';
 import 'book_order_page.dart';
 import 'paiement_en_attente_page.dart';
@@ -278,6 +279,16 @@ class _BoutiquePageState extends State<BoutiquePage> {
             child: Column(
               children: <Widget>[
                 const AppHeader(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: VitrinePhoto(
+                    image: 'assets/splash/vendeuse-boutique.png',
+                    badge: 'LA BOUTIQUE',
+                    titre: 'Des kits business avec une vraie accompagnatrice.',
+                    sousTitre: 'Aïcha prépare ton live et tes produits : choisis ton secteur, ton offre et passe à l’action.',
+                    hauteur: 180,
+                  ),
+                ),
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1120),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/app_state.dart';
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
+import '../widgets/vitrine_photo.dart';
 
 /// ============================================================================
 ///  AGENTS IA — une seule Awa, cinq modes.
@@ -77,6 +78,16 @@ class AgentsIaPage extends StatelessWidget {
             child: Column(
               children: <Widget>[
                 const AppHeader(),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
+                  child: VitrinePhoto(
+                    image: 'assets/splash/vendeuse-boutique.png',
+                    badge: 'UNE SEULE AWA',
+                    titre: 'Awa, cinq modes, une seule conversation.',
+                    sousTitre: 'Elle garde tout ce que tu dis. Choisis un mode : elle change de ton et d’objectif, jamais d’identité.',
+                    hauteur: 170,
+                  ),
+                ),
                 Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1080),
