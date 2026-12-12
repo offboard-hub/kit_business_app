@@ -444,6 +444,25 @@
       transition: opacity .55s ease, transform .55s cubic-bezier(.22, 1, .36, 1);
     }
     .splash-showcase.visible { opacity: 1; transform: translateY(0); }
+    .splash-seller-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      border-radius: 22px;
+    }
+    .splash-seller-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 24px;
+      border: 1.5px solid rgba(246, 217, 138, .85);
+      box-shadow: 0 0 22px rgba(231, 184, 75, .45), inset 0 0 18px rgba(52, 211, 153, .18);
+      animation: ringPulse 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(.98); opacity: .55; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
     .splash-seller {
       width: 142px;
       height: 168px;
@@ -667,7 +686,9 @@
       <p class="tagline">La Boutique &nbsp;·&nbsp; Studio Live</p>
 
       <div class="splash-showcase" id="splash-showcase" aria-hidden="true">
-        <img class="splash-seller" src="images/vendeuse-live.png" alt="" loading="eager">
+        <div class="splash-seller-wrap">
+          <img class="splash-seller" src="images/vendeuse-live.png" alt="" loading="eager">
+        </div>
         <div class="splash-products">
           <img class="splash-product" src="images/livre-strategique.png" alt="" loading="eager">
           <img class="splash-product" src="images/pack-complet.png" alt="" loading="eager">
@@ -695,7 +716,7 @@
         </div>
       </div>
 
-      <p id="splash-status">Initialisation de la plateforme…</p>
+      <p id="splash-status">Chargement de votre expérience…</p>
 
       <div class="trust">
         <span>
@@ -822,9 +843,9 @@
       var dureeMinimale = 4500;
 
       var messages = [
-        'Initialisation de la plateforme…',
-        'Connexion sécurisée à vos services…',
-        'Chargement de votre devise et de vos préférences…',
+        'Chargement de votre expérience…',
+        'La vendeuse prépare son live…',
+        'Les produits arrivent dans la vitrine…',
         'Ouverture de La Boutique et du Studio Live…',
         'Derniers réglages, encore un instant…'
       ];

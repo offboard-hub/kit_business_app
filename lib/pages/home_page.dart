@@ -90,7 +90,13 @@ class _HomePageState extends State<HomePage> {
                             onStudio: () =>
                                 Navigator.pushNamed(context, '/studio-live'),
                           ),
-                          const SizedBox(height: 22),
+                          const SizedBox(height: 26),
+                          _SectionLibrairies(
+                            onMaroc: () => _aller('/ebook-maroc'),
+                            onAfrique: () => _aller('/ebook-africa'),
+                            onCv: () => _aller('/ebook-africa/cv'),
+                          ),
+                          const SizedBox(height: 30),
                           const _VitrineVendeuse(),
                           ValueListenableBuilder<EtatBoutiqueLive>(
                             valueListenable: BoutiqueLiveStore.etat,
@@ -106,12 +112,6 @@ class _HomePageState extends State<HomePage> {
                                 Navigator.pushNamed(context, '/studio-live'),
                           ),
                           const SizedBox(height: 54),
-                          _SectionLibrairies(
-                            onMaroc: () => _aller('/ebook-maroc'),
-                            onAfrique: () => _aller('/ebook-africa'),
-                            onCv: () => _aller('/ebook-africa/cv'),
-                          ),
-                          const SizedBox(height: 18),
                           _AgentsCta(onTap: () => _aller('/agents-ia')),
                           const SizedBox(height: 54),
                           _BandeauConfiance(),
@@ -212,7 +212,7 @@ class _BlocTexteHero extends StatelessWidget {
               runSpacing: 8,
               children: <Widget>[
                 const Puce(
-                  texte: 'e-booklive',
+                  texte: 'Nos Librairies Numériques',
                   icone: Icons.travel_explore_rounded,
                 ),
                 Puce(
@@ -232,14 +232,14 @@ class _BlocTexteHero extends StatelessWidget {
             ),
             const SizedBox(height: 22),
             const _TitreDegrade(
-              avant: 'Deux univers.\nUn seul standard : ',
-              accent: 'le vôtre.',
+              avant: 'Des livres et un CV\npour passer à ',
+              accent: 'l’action.',
             ),
             const SizedBox(height: 18),
             const Text(
-              'Des kits business écrits pour votre métier, et un studio live complet '
-              'pour vendre en direct. Prix affichés dans votre devise, paiement local '
-              'ou international, livraison immédiate.',
+              'Des contenus concrets, pensés pour le Maroc et l’Afrique, prêts à télécharger '
+              'et à utiliser dès aujourd’hui. Prix affichés dans votre devise, paiement '
+              'local et livraison immédiate.',
               style: TextStyle(color: K.muted, fontSize: 16, height: 1.65),
             ),
             const SizedBox(height: 26),
@@ -1295,6 +1295,7 @@ class _SectionLibrairies extends StatelessWidget {
             'La méthode A0 → A2 avec darija et arabe standard. 30 pages, PDF.',
         prix: _prixMaroc(pays),
         couleur: K.or,
+        image: 'assets/bibliotheque/maroc/apprendre-anglais-daridja.png',
         onTap: onMaroc,
       ),
       _CarteLibrarie(
@@ -1304,6 +1305,7 @@ class _SectionLibrairies extends StatelessWidget {
         description: 'Le guide intensif pour convaincre, gérer son stress et décrocher le poste.',
         prix: _prixPays(1000, pays),
         couleur: K.emeraude,
+        image: 'assets/bibliotheque/afrique/objectif-entretien-48h.png',
         onTap: onAfrique,
       ),
       _CarteLibrarie(
@@ -1375,6 +1377,7 @@ class _CarteLibrarie extends StatelessWidget {
     required this.prix,
     required this.couleur,
     required this.onTap,
+    this.image,
   });
 
   final String drapeau;
@@ -1384,6 +1387,7 @@ class _CarteLibrarie extends StatelessWidget {
   final String prix;
   final Color couleur;
   final VoidCallback onTap;
+  final String? image;
 
   @override
   Widget build(BuildContext context) {
@@ -1416,6 +1420,45 @@ class _CarteLibrarie extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: SizedBox(
+                  height: 132,
+                  width: double.infinity,
+                  child: image == null
+                      ? Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: <Color>[
+                                K.surfaceAlt,
+                                couleur.withValues(alpha: 0.18),
+                              ],
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.description_rounded,
+                            color: couleur,
+                            size: 44,
+                          ),
+                        )
+                      : Image.asset(
+                          image!,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          errorBuilder: (context, error, stack) => Container(
+                            color: K.surfaceAlt,
+                            child: Icon(
+                              Icons.menu_book_rounded,
+                              color: couleur,
+                              size: 40,
+                            ),
+                          ),
+                        ),
+                ),
               ),
               const SizedBox(height: 12),
               Text(
