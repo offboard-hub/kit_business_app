@@ -891,6 +891,8 @@
       }, 180);
 
       window.addEventListener('flutter-first-frame', finish);
+      // Filet de sécurité : ne jamais rester bloqué sur l'écran de chargement.
+      setTimeout(finish, 5200);
 
       // Si Flutter n'a pas démarré après 22 s, on propose de recharger.
       setTimeout(function () {
