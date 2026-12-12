@@ -24,10 +24,14 @@ interface Payload {
 }
 
 function base64urlDecode(texte: string): Uint8Array {
-  const normalise = texte.replace(/-/g, "+").replace(/_/g, "/");
-  const padding = normalise.length % 4 ? "=".repeat(4 - (normalise.length % 4)) : "";
-  const binaire = atob(normalise + padding);
-  return Uint8Array.from(binaire, (c) => c.charCodeAt(0));
+  try {
+    const normalise = texte.replace(/-/g, "+").replace(/_/g, "/");
+    const padding = normalise.length % 4 ? "=".repeat(4 - (normalise.length % 4)) : "";
+    const binaire = atob(normalise + padding);
+    return Uint8Array.from(binaire, (c) => c.charCodeAt(0));
+  } catch {
+    throw new Error("Lien de livraison invalide.");
+  }
 }
 
 function base64url(bytes: Uint8Array): string {
@@ -167,6 +171,8 @@ serve(async (req) => {
     });
   } catch (e) {
     console.error("ebook-maroc-verify :", e);
-    return erreur(e instanceof Error ? e.message : "Livraison impossible.", 500);
+    const message = e instanceof Error ? e.message : "Livraison impossible.";
+    const statut = /invalide|incomplet|expiré/i.test(message) ? 400 : 500;
+    return erreur(message, statut);
   }
 });

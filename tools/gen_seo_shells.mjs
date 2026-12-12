@@ -22,16 +22,24 @@ const pages = {
     description: "Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.",
   },
   "agents-ia": {
-    title: "Agents IA — conseil, carrière et business | e-booklive",
-    description: "Quatre agents IA pour les clients e-booklive : conseillère librairie, coach carrière, conseiller business et community manager.",
+    title: "Agents IA — une seule Awa, cinq modes | e-booklive",
+    description: "Awa, l’assistante e-booklive, propose cinq modes : Conseillère, Coach, Carnet, Business et Community Manager. Une seule conversation, plusieurs façons d’être aidé.",
   },
   "boutique": {
     title: "La Boutique — kits business sur mesure | e-booklive",
     description: "Choisissez votre secteur et votre offre : livre 22 pages, prompts IA + scripts et Pack complet adaptés à votre métier et à votre pays.",
   },
   "studio-live": {
-    title: "Studio Live — régie live et chat IA | e-booklive",
-    description: "Régie live professionnelle, co-animateur, chat IA commercial et Livre Guide. Essai gratuit 3 jours, puis 10 USD / 30 jours.",
+    title: "Studio Live — momentanément fermé | e-booklive",
+    description: "Le Studio Live est momentanément fermé. Retrouvez les livres, CV et kits business dans La Boutique e-booklive.",
+  },
+  "assistant": {
+    title: "Awa — assistante e-booklive | e-booklive",
+    description: "Discutez avec Awa, l’assistante e-booklive : livres, CV Africa, kits business et conseils pour avancer.",
+  },
+  "communaute": {
+    title: "Communauté e-booklive — entrepreneurs et créateurs | e-booklive",
+    description: "Découvrez les parcours, conseils et retours d’expérience de la communauté e-booklive en Afrique francophone.",
   },
   "guide": {
     title: "Guide & Tutoriel — commander, animer, vendre | e-booklive",

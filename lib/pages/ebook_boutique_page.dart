@@ -58,6 +58,13 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
     }
   }
 
+  String get _prixCvAffiche {
+    final pays = CountryStore.pays.value;
+    final majoration = pays.sasPay ? 1.0 : 1.2;
+    final montant = Prix.arrondir(2000 * pays.taux * majoration, pays.devise);
+    return Prix.formater(montant, pays.devise);
+  }
+
   String _prixAfficheLivre(LivreEbook livre) {
     final pays = CountryStore.pays.value;
     if (livre.prixMad != null) {
@@ -390,17 +397,17 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
           final contenu = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              const Row(
+              Row(
                 children: <Widget>[
-                  Puce(
+                  const Puce(
                     texte: 'CV AFRICA',
                     icone: Icons.auto_awesome_rounded,
                     couleur: K.emeraude,
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
-                    '2 000 FCFA',
-                    style: TextStyle(
+                    _prixCvAffiche,
+                    style: const TextStyle(
                       color: K.orSoft,
                       fontSize: 12,
                       fontWeight: FontWeight.w900,

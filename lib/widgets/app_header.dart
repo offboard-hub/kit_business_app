@@ -193,113 +193,115 @@ class _AppHeaderState extends State<AppHeader> {
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: <Widget>[
-                const LogoLockup(sousTitre: 'La Boutique · Studio Live'),
-                const SizedBox(height: 20),
-                _LigneMenu(
-                  icone: Icons.storefront_rounded,
-                  label: 'La Boutique',
-                  sousTitre: 'Kits business sur mesure',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/boutique');
-                  },
-                ),
-                _LigneMenu(
-                  icone: Icons.sensors_rounded,
-                  label: 'Studio Live',
-                  sousTitre: 'Bientôt disponible',
-                  onTap: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, '/studio-live');
-                  },
-                ),
-                _LigneMenu(
-                  icone: Icons.menu_book_rounded,
-                  label: 'Guide & Tutoriel',
-                  sousTitre: 'Commander, animer, vendre',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/guide');
-                  },
-                ),
-                _LigneMenu(
-                  icone: Icons.auto_stories_rounded,
-                  label: 'Ebook Maroc',
-                  sousTitre: 'Librairie numérique · 39 DH',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/ebook-maroc');
-                  },
-                ),
-                _LigneMenu(
-                  icone: Icons.public_rounded,
-                  label: 'Ebook Africa',
-                  sousTitre: 'Librairie numérique · FCFA',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/ebook-africa');
-                  },
-                ),
-                _LigneMenu(
-                  icone: Icons.description_rounded,
-                  label: 'CV Africa',
-                  sousTitre: 'Ton CV professionnel avec l’IA',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/ebook-africa/cv');
-                  },
-                ),
-                _LigneMenu(
-                  icone: Icons.smart_toy_rounded,
-                  label: 'Agents IA',
-                  sousTitre: 'Conseil, carrière, business',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/agents-ia');
-                  },
-                ),
-                const Divider(height: 22, color: K.border),
-                _LigneMenu(
-                  icone: _connecte
-                      ? Icons.dashboard_rounded
-                      : Icons.person_rounded,
-                  label: _connecte ? 'Mon espace' : 'Se connecter',
-                  sousTitre: 'Compte, commandes, abonnement',
-                  onTap: () {
-                    Navigator.pop(context);
-                    _aller('/mon-espace');
-                  },
-                ),
-                if (_admin)
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  const LogoLockup(sousTitre: 'La Boutique · Studio Live'),
+                  const SizedBox(height: 20),
                   _LigneMenu(
-                    icone: Icons.admin_panel_settings_rounded,
-                    label: 'Administration',
-                    sousTitre: 'Agence vidéo IA',
+                    icone: Icons.storefront_rounded,
+                    label: 'La Boutique',
+                    sousTitre: 'Kits business sur mesure',
                     onTap: () {
                       Navigator.pop(context);
-                      _aller('/admin-videos');
+                      _aller('/boutique');
                     },
                   ),
-                if (_connecte)
                   _LigneMenu(
-                    icone: Icons.logout_rounded,
-                    label: 'Se déconnecter',
+                    icone: Icons.sensors_rounded,
+                    label: 'Studio Live',
+                    sousTitre: 'Bientôt disponible',
                     onTap: () {
                       Navigator.pop(context);
-                      _deconnexion();
+                      Navigator.pushNamed(context, '/studio-live');
                     },
                   ),
-                const SizedBox(height: 8),
-                const PaysSelector(),
-                if (widget.afficherAide) ...<Widget>[
-                  const SizedBox(height: 10),
-                  const AideWhatsApp(pleinLargeur: true),
+                  _LigneMenu(
+                    icone: Icons.menu_book_rounded,
+                    label: 'Guide & Tutoriel',
+                    sousTitre: 'Commander, animer, vendre',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _aller('/guide');
+                    },
+                  ),
+                  _LigneMenu(
+                    icone: Icons.auto_stories_rounded,
+                    label: 'Ebook Maroc',
+                    sousTitre: 'Librairie numérique · 39 DH',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _aller('/ebook-maroc');
+                    },
+                  ),
+                  _LigneMenu(
+                    icone: Icons.public_rounded,
+                    label: 'Ebook Africa',
+                    sousTitre: 'Librairie numérique · FCFA',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _aller('/ebook-africa');
+                    },
+                  ),
+                  _LigneMenu(
+                    icone: Icons.description_rounded,
+                    label: 'CV Africa',
+                    sousTitre: 'Ton CV professionnel avec l’IA',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _aller('/ebook-africa/cv');
+                    },
+                  ),
+                  _LigneMenu(
+                    icone: Icons.smart_toy_rounded,
+                    label: 'Agents IA',
+                    sousTitre: 'Conseil, carrière, business',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _aller('/agents-ia');
+                    },
+                  ),
+                  const Divider(height: 22, color: K.border),
+                  _LigneMenu(
+                    icone: _connecte
+                        ? Icons.dashboard_rounded
+                        : Icons.person_rounded,
+                    label: _connecte ? 'Mon espace' : 'Se connecter',
+                    sousTitre: 'Compte, commandes, abonnement',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _aller('/mon-espace');
+                    },
+                  ),
+                  if (_admin)
+                    _LigneMenu(
+                      icone: Icons.admin_panel_settings_rounded,
+                      label: 'Administration',
+                      sousTitre: 'Agence vidéo IA',
+                      onTap: () {
+                        Navigator.pop(context);
+                        _aller('/admin-videos');
+                      },
+                    ),
+                  if (_connecte)
+                    _LigneMenu(
+                      icone: Icons.logout_rounded,
+                      label: 'Se déconnecter',
+                      onTap: () {
+                        Navigator.pop(context);
+                        _deconnexion();
+                      },
+                    ),
+                  const SizedBox(height: 8),
+                  const PaysSelector(),
+                  if (widget.afficherAide) ...<Widget>[
+                    const SizedBox(height: 10),
+                    const AideWhatsApp(pleinLargeur: true),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );

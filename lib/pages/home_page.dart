@@ -258,7 +258,7 @@ class _BlocTexteHero extends StatelessWidget {
                 SizedBox(
                   width: 230,
                   child: OrButton(
-                    label: 'Découvrir le Studio Live',
+                    label: 'Studio Live — info',
                     icone: Icons.sensors_rounded,
                     plein: false,
                     onPressed: onStudio,
@@ -1226,7 +1226,7 @@ class _DeuxUnivers extends StatelessWidget {
           couleur: K.emeraude,
           route: '10 \$ / 30 jours',
           onTap: onStudio,
-          cta: 'Ouvrir le Studio Live',
+          cta: 'Voir l’info Studio Live',
           prix: _PrixStudio(),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -1268,6 +1268,12 @@ class _SectionLibrairies extends StatelessWidget {
   final VoidCallback onAfrique;
   final VoidCallback onCv;
 
+  String _prixMaroc(PaysMonde pays) {
+    if (pays.code == 'MA') return '39 DH';
+    final tauxMad = tauxXof['MAD'] ?? 0.0166;
+    return _prixPays((39 / tauxMad).round(), pays);
+  }
+
   String _prixPays(int xof, PaysMonde pays) {
     if (pays.devise == 'XOF' || pays.devise == 'XAF') {
       return Prix.formater(xof, pays.devise);
@@ -1287,7 +1293,7 @@ class _SectionLibrairies extends StatelessWidget {
         titre: 'Apprendre l’anglais avec Darija',
         description:
             'La méthode A0 → A2 avec darija et arabe standard. 30 pages, PDF.',
-        prix: _prixPays(2350, pays),
+        prix: _prixMaroc(pays),
         couleur: K.or,
         onTap: onMaroc,
       ),
@@ -1507,7 +1513,7 @@ class _AgentsCta extends StatelessWidget {
                     ),
                     SizedBox(height: 3),
                     Text(
-                      'Conseillère, coach carrière, business et community manager.',
+                      'Conseillère, coach carrière, carnet, business et community manager.',
                       style: TextStyle(
                         color: K.text,
                         fontSize: 12,
@@ -2674,7 +2680,7 @@ class _AppelFinal extends StatelessWidget {
               SizedBox(
                 width: 230,
                 child: OrButton(
-                  label: 'Découvrir le Studio Live',
+                  label: 'Studio Live — info',
                   icone: Icons.sensors_rounded,
                   plein: false,
                   onPressed: onStudio,

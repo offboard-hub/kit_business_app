@@ -53,6 +53,16 @@
   status = 200
 
 [[redirects]]
+  from = "/assistant"
+  to = "/assistant.html"
+  status = 200
+
+[[redirects]]
+  from = "/communaute"
+  to = "/communaute.html"
+  status = 200
+
+[[redirects]]
   from = "/faq"
   to = "/faq.html"
   status = 200
@@ -118,6 +128,26 @@
 
 [[headers]]
   for = "/ebook-africa/cv/merci"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/studio-live"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/studio/regie"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/mon-espace"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/admin-videos"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 

@@ -123,7 +123,7 @@ class _EbookliveAppState extends State<EbookliveApp>
       await Supabase.initialize(
         url: AppConfig.supabaseUrl,
         publishableKey: AppConfig.supabaseKey,
-      );
+      ).timeout(const Duration(seconds: 12));
 
       if (!mounted) return;
       setState(() {
@@ -131,7 +131,7 @@ class _EbookliveAppState extends State<EbookliveApp>
         _message = 'Chargement de vos préférences et de votre devise…';
       });
 
-      await CountryStore.initialiser();
+      await CountryStore.initialiser().timeout(const Duration(seconds: 8));
 
       if (!mounted) return;
       setState(() {

@@ -48,7 +48,7 @@ class _GuidePageState extends State<GuidePage> {
         'Remplissez la Fiche Produit IA, puis lancez la salle Jitsi depuis l\'onglet « Salle en direct ».',
       ],
       astuce: 'Le lien co-animateur ressemble à /live/votre-salle?invite=… : envoyez-le à votre partenaire, il monte depuis n\'importe où.',
-      action: 'Découvrir le Studio Live',
+      action: 'Studio Live — info',
       route: '/studio-live',
     ),
     _EtapeGuide(
@@ -471,7 +471,7 @@ class _GuidePageState extends State<GuidePage> {
               SizedBox(
                 width: 220,
                 child: OrButton(
-                  label: 'Studio Live — 10 \$',
+                  label: 'Studio Live — info',
                   icone: Icons.sensors_rounded,
                   plein: false,
                   onPressed: () => Navigator.pushNamed(context, '/studio-live'),

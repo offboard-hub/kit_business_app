@@ -55,7 +55,7 @@ void main() {
     expect(find.text('Caméra Produits'), findsOneWidget);
     expect(find.text('Partage d\'Écran'), findsOneWidget);
     expect(find.text('Explorer La Boutique'), findsWidgets);
-    expect(find.text('Découvrir le Studio Live'), findsWidgets);
+    expect(find.text('Studio Live — info'), findsWidgets);
   });
 
   testWidgets('l\'accueil tient sur un écran mobile', (tester) async {

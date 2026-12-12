@@ -435,6 +435,8 @@
       align-items: flex-end;
       justify-content: center;
       gap: 12px;
+      width: min(404px, 100%);
+      max-width: 100%;
       min-height: 148px;
       margin-top: 16px;
       opacity: 0;
@@ -491,8 +493,14 @@
     #splash-curtain.open span:first-child { transform: translateX(-102%); }
     #splash-curtain.open span:last-child { transform: translateX(102%); }
 
-    @media (max-height: 760px) {
+    @media (max-height: 560px) {
       .splash-showcase { display: none; }
+    }
+    @media (max-width: 480px) {
+      .splash-showcase { gap: 8px; margin-top: 12px; }
+      .splash-seller { width: 116px; height: 140px; border-radius: 14px; }
+      .splash-product { width: 62px; height: 88px; border-radius: 9px; }
+      .splash-products { gap: 5px; }
     }
 
     .progress-wrap {
@@ -891,8 +899,9 @@
       }, 180);
 
       window.addEventListener('flutter-first-frame', finish);
-      // Filet de sécurité : ne jamais rester bloqué sur l'écran de chargement.
-      setTimeout(finish, 5200);
+      // Filet de sécurité long : on laisse Flutter peindre avant de retirer
+      // le voile, sinon un démarrage lent laisse un écran noir.
+      setTimeout(finish, 18000);
 
       // Si Flutter n'a pas démarré après 22 s, on propose de recharger.
       setTimeout(function () {
