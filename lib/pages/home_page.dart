@@ -701,7 +701,7 @@ class _VisuelHeroState extends State<_VisuelHero> {
           ),
           if (_phase >= 2)
             Positioned(
-              left: -14,
+              right: -14,
               bottom: 58,
               child: AnimatedOpacity(
                 opacity: _phase == 3 ? 1 : 0.82,
