@@ -341,7 +341,7 @@ class _TexteHero extends StatelessWidget {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: <Color>[Color(0xFF0B241D), Color(0xFF111827)],
+                  colors: <Color>[Color(0xFFFFFCF5), Color(0xFFEAF3EE)],
                 ),
                 borderRadius: BorderRadius.circular(17),
                 border: Border.all(color: K.emeraude.withValues(alpha: 0.3)),
@@ -693,8 +693,8 @@ class _VisuelRegie extends StatelessWidget {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: <Color>[
-                                Color(0xFF0A1F1A),
-                                Color(0xFF101827),
+                                Color(0xFFFFFCF5),
+                                Color(0xFFF1E7D2),
                               ],
                             ),
                           ),
@@ -1204,7 +1204,7 @@ class _AppelFinal extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF0B241D), Color(0xFF221C0D)],
+          colors: <Color>[Color(0xFFFFFCF5), Color(0xFFEAF3EE)],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: K.emeraude.withValues(alpha: 0.32)),

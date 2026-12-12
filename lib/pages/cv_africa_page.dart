@@ -213,9 +213,9 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: <Color>[
-            Color(0xFF10352F),
-            Color(0xFF0B1724),
-            Color(0xFF090D16),
+            Color(0xFFFFFCF5),
+            Color(0xFFF3EBDD),
+            Color(0xFFEAF3EE),
           ],
         ),
         borderRadius: BorderRadius.circular(24),

@@ -431,7 +431,7 @@ class _GuidePageState extends State<GuidePage> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF221C0D), Color(0xFF0B241D)],
+          colors: <Color>[Color(0xFFFFFCF5), Color(0xFFEAF3EE)],
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: K.or.withValues(alpha: 0.3)),
@@ -582,7 +582,7 @@ class _Illustration extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF131C2E), Color(0xFF0C1320)],
+          colors: <Color>[Color(0xFFFFFCF5), Color(0xFFF1E7D2)],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: etape.couleur.withValues(alpha: 0.2)),
@@ -657,7 +657,7 @@ class _Illustration extends StatelessWidget {
           height: 92,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: <Color>[Color(0xFF0A1F1A), Color(0xFF101827)],
+              colors: <Color>[Color(0xFFFFFCF5), Color(0xFFEAF3EE)],
             ),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: K.emeraude.withValues(alpha: 0.2)),

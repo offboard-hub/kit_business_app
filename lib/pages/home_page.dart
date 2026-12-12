@@ -563,14 +563,14 @@ class _VisuelHeroState extends State<_VisuelHero> {
                               end: Alignment.bottomRight,
                               colors: _cameraProduits
                                   ? const <Color>[
-                                      Color(0xFF10251F),
-                                      Color(0xFF0C1820),
-                                      Color(0xFF111827),
+                                      Color(0xFFFFFCF5),
+                                      Color(0xFFF3EBDD),
+                                      Color(0xFFF7F1E6),
                                     ]
                                   : const <Color>[
-                                      Color(0xFF1A2030),
-                                      Color(0xFF141A2A),
-                                      Color(0xFF111827),
+                                      Color(0xFFFFFCF5),
+                                      Color(0xFFEAF3EE),
+                                      Color(0xFFF7F1E6),
                                     ],
                             ),
                           ),
@@ -1207,7 +1207,7 @@ class _DeuxUnivers extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFF221C0D), Color(0xFF111827)],
+            colors: <Color>[Color(0xFFFFFCF5), Color(0xFFF5EDDD)],
           ),
         );
         final studio = _CarteUnivers(
@@ -1231,7 +1231,7 @@ class _DeuxUnivers extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: <Color>[Color(0xFF0B241D), Color(0xFF111827)],
+            colors: <Color>[Color(0xFFFFFCF5), Color(0xFFEAF3EE)],
           ),
         );
 
@@ -2636,7 +2636,7 @@ class _AppelFinal extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: <Color>[Color(0xFF221C0D), Color(0xFF0B241D)],
+          colors: <Color>[Color(0xFFFFFCF5), Color(0xFFEAF3EE)],
         ),
         borderRadius: BorderRadius.circular(26),
         border: Border.all(color: K.or.withValues(alpha: 0.32)),

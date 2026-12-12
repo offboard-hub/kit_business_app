@@ -14,28 +14,29 @@ class K {
   const K._();
 
   // Fonds
-  static const Color bg = Color(0xFF090D16);
-  static const Color surface = Color(0xFF111827);
-  static const Color surfaceAlt = Color(0xFF151D2E);
-  static const Color surfaceHigh = Color(0xFF1A2436);
-  static const Color surfaceDeep = Color(0xFF070A12);
+  static const Color bg = Color(0xFFFAF7EE);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color surfaceAlt = Color(0xFFF4EDDF);
+  static const Color surfaceHigh = Color(0xFFF0E6D4);
+  static const Color surfaceDeep = Color(0xFFEFE4CF);
 
   // Bordures
-  static const Color border = Color(0xFF1E293B);
-  static const Color borderLight = Color(0xFF2A3A52);
+  static const Color border = Color(0xFFE6DAC5);
+  static const Color borderLight = Color(0xFFD9C9AE);
 
   // Textes
-  static const Color text = Color(0xFFE8EDF5);
-  static const Color muted = Color(0xFF93A3B8);
-  static const Color faint = Color(0xFF7C8CA3);
+  static const Color text = Color(0xFF142033);
+  static const Color muted = Color(0xFF5D6B76);
+  static const Color faint = Color(0xFF7B8791);
+  static const Color ink = Color(0xFF0E1B2A);
 
   // Marque — or & émeraude
-  static const Color or = Color(0xFFE7B84B);
-  static const Color orSoft = Color(0xFFF6D98A);
-  static const Color orDeep = Color(0xFFC99A2E);
-  static const Color emeraude = Color(0xFF34D399);
-  static const Color emeraudeSoft = Color(0xFF6EE7B7);
-  static const Color emeraudeDeep = Color(0xFF059669);
+  static const Color or = Color(0xFFD4A63A);
+  static const Color orSoft = Color(0xFFF4D88A);
+  static const Color orDeep = Color(0xFFA9781F);
+  static const Color emeraude = Color(0xFF2E8B6E);
+  static const Color emeraudeSoft = Color(0xFF56B896);
+  static const Color emeraudeDeep = Color(0xFF0F5C44);
 
   // Accents (alias historiques conservés)
   static const Color accent = or;
@@ -44,7 +45,7 @@ class K {
   static const Color teal = emeraude;
   static const Color success = emeraude;
   static const Color warning = or;
-  static const Color danger = Color(0xFFF87171);
+  static const Color danger = Color(0xFFC0392B);
   static const Color green = Color(0xFF25D366);
 
   // Alias historiques (les anciennes pages continuent de compiler).
@@ -82,7 +83,7 @@ class K {
   static const LinearGradient verre = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: <Color>[Color(0xE6111827), Color(0xB3111827)],
+    colors: <Color>[Color(0xFFFFFFFF), Color(0xFFF7F1E5)],
   );
 
   static const LinearGradient direct = LinearGradient(
@@ -92,7 +93,7 @@ class K {
   );
 
   static const List<BoxShadow> ombreDouce = <BoxShadow>[
-    BoxShadow(color: Color(0x66000000), blurRadius: 32, offset: Offset(0, 16)),
+    BoxShadow(color: Color(0x1A2A2118), blurRadius: 28, offset: Offset(0, 12)),
   ];
 }
 
@@ -112,7 +113,8 @@ class PatternBackground extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
-          if (grille) const Positioned.fill(child: CustomPaint(painter: _Grille())),
+          if (grille)
+            const Positioned.fill(child: CustomPaint(painter: _Grille())),
           Positioned(
             top: -300,
             left: -220,
@@ -136,7 +138,11 @@ class PatternBackground extends StatelessWidget {
 }
 
 class _Halo extends StatelessWidget {
-  const _Halo({required this.couleur, required this.taille, required this.opacite});
+  const _Halo({
+    required this.couleur,
+    required this.taille,
+    required this.opacite,
+  });
 
   final Color couleur;
   final double taille;
@@ -151,7 +157,10 @@ class _Halo extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           gradient: RadialGradient(
-            colors: <Color>[couleur.withValues(alpha: opacite), couleur.withValues(alpha: 0)],
+            colors: <Color>[
+              couleur.withValues(alpha: opacite),
+              couleur.withValues(alpha: 0),
+            ],
           ),
         ),
       ),
@@ -168,7 +177,7 @@ class _Grille extends CustomPainter {
       ..strokeWidth = 1
       ..shader = RadialGradient(
         radius: 1.1,
-        colors: <Color>[Colors.white.withValues(alpha: 0.035), Colors.transparent],
+        colors: <Color>[K.ink.withValues(alpha: 0.045), Colors.transparent],
       ).createShader(Offset.zero & size);
 
     const pas = 64.0;
@@ -286,8 +295,8 @@ class GlassCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: <Color>[
-                            Colors.white.withValues(alpha: 0.18),
-                            Colors.white.withValues(alpha: 0.02),
+                            K.ink.withValues(alpha: 0.10),
+                            K.ink.withValues(alpha: 0.02),
                             Colors.transparent,
                           ],
                         ),
@@ -388,7 +397,7 @@ class _OrButtonState extends State<OrButton> {
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
-              color: widget.plein ? K.bg : K.text,
+              color: widget.plein ? K.ink : K.text,
               strokeWidth: 2.4,
             ),
           )
@@ -400,7 +409,7 @@ class _OrButtonState extends State<OrButton> {
                 Icon(
                   widget.icone,
                   size: 18,
-                  color: widget.plein ? K.bg : K.text,
+                  color: widget.plein ? K.ink : K.text,
                 ),
                 const SizedBox(width: 9),
               ],
@@ -412,7 +421,7 @@ class _OrButtonState extends State<OrButton> {
                     fontWeight: FontWeight.w800,
                     fontSize: 14.5,
                     letterSpacing: -0.2,
-                    color: widget.plein ? K.bg : K.text,
+                    color: widget.plein ? K.ink : K.text,
                   ),
                 ),
               ),
@@ -435,8 +444,8 @@ class _OrButtonState extends State<OrButton> {
           color: widget.plein
               ? null
               : (_survol && actif
-                  ? Colors.white.withValues(alpha: 0.035)
-                  : Colors.transparent),
+                    ? K.ink.withValues(alpha: 0.045)
+                    : Colors.transparent),
           borderRadius: rayon,
           border: widget.plein
               ? null
@@ -503,7 +512,9 @@ class GhostButton extends StatelessWidget {
           foregroundColor: K.text,
           side: const BorderSide(color: K.borderLight),
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(13),
+          ),
         ),
       ),
     );
@@ -599,8 +610,9 @@ class TitreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment:
-          centre ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: centre
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
       children: <Widget>[
         Text(
           surtitre.toUpperCase(),
@@ -631,7 +643,11 @@ class TitreSection extends StatelessWidget {
             child: Text(
               sousTitre!,
               textAlign: centre ? TextAlign.center : TextAlign.start,
-              style: const TextStyle(color: K.muted, fontSize: 15, height: 1.65),
+              style: const TextStyle(
+                color: K.muted,
+                fontSize: 15,
+                height: 1.65,
+              ),
             ),
           ),
         ],

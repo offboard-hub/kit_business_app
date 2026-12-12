@@ -205,13 +205,13 @@ class _EbookliveAppState extends State<EbookliveApp>
   ThemeData _theme() {
     const colorScheme = ColorScheme.dark(
       primary: K.or,
-      onPrimary: K.bg,
+      onPrimary: K.ink,
       secondary: K.emeraude,
-      onSecondary: K.bg,
+      onSecondary: K.ink,
       surface: K.surface,
       onSurface: K.text,
       error: K.danger,
-      onError: K.bg,
+      onError: K.ink,
     );
 
     return ThemeData(

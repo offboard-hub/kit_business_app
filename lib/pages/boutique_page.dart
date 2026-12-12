@@ -648,7 +648,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: <Color>[Color(0xFF0B1626), Color(0xFF101F35)],
+              colors: <Color>[Color(0xFFFFFCF5), Color(0xFFF1E7D2)],
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: K.or.withValues(alpha: 0.22)),
@@ -1565,8 +1565,7 @@ class _CarteKit extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF090D16)
-                                    .withValues(alpha: 0.88),
+                                color: K.bg.withValues(alpha: 0.88),
                                 borderRadius: BorderRadius.circular(5),
                                 border: Border.all(
                                   color: K.or.withValues(alpha: 0.55),
@@ -1630,7 +1629,7 @@ class _CarteKit extends StatelessWidget {
                                   ? Icons.check_rounded
                                   : Icons.add_rounded,
                               color: selectionne
-                                  ? const Color(0xFF111827)
+                                  ? const Color(0xFFF4EDDF)
                                   : Colors.white,
                               size: 15,
                             ),
