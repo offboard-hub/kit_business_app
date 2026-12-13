@@ -969,5 +969,23 @@
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Nettoie les paramètres de campagne avant le démarrage de Flutter :
+    // le routeur doit toujours voir le chemin réel (/boutique, /ebook-maroc…).
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var tracking = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'fbclid', 'gclid'];
+        var changed = false;
+        tracking.forEach(function (cle) {
+          if (params.has(cle)) { params.delete(cle); changed = true; }
+        });
+        if (changed) {
+          var query = params.toString();
+          history.replaceState(null, '', window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+        }
+      } catch (_) {}
+    })();
+  </script>
 </body>
 </html>
