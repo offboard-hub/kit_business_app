@@ -12,7 +12,7 @@ import 'core/theme.dart';
 import 'core/derniere_commande.dart';
 import 'core/url_strategy.dart';
 import 'core/navigateur_stub.dart'
-    if (dart.library.html) 'core/navigateur_web.dart';
+    if (dart.library.js_interop) 'core/navigateur_web.dart';
 import 'pages/admin_guard_page.dart';
 import 'pages/assistant_page.dart';
 import 'pages/boutique_page.dart';
