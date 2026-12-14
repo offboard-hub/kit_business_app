@@ -20,6 +20,35 @@ import { repondreAssistant, type MessageHistorique } from "../_shared/assistant.
 
 const API_VERSION = Deno.env.get("WHATSAPP_API_VERSION") ?? "v20.0";
 
+/// Les jetons copiés depuis Meta contiennent parfois des caractères invisibles
+/// (U+2069, espaces insécables…). On ne garde que l'ASCII imprimable.
+function envPropre(noms: string[]): string {
+  for (const nom of noms) {
+    const brut = Deno.env.get(nom) ?? "";
+    const propre = brut.replace(/[^\x21-\x7E]/g, "").trim();
+    if (propre) return propre;
+  }
+  return "";
+}
+
+function idWhatsApp(): string {
+  return envPropre([
+    "ID_WHATSAPP",
+    "WHATSAPP_PHONE_NUMBER_ID",
+    "WHATSAPP_PHONE_ID",
+    "WHATSAPP_PHONE_NUMBER",
+  ]).replace(/\D/g, "");
+}
+
+function jetonWhatsApp(): string {
+  return envPropre([
+    "API_TOKEN_WHATSAPP",
+    "WHATSAPP_ACCESS_TOKEN",
+    "WHATSAPP_TOKEN",
+    "WHATSAPP_API_TOKEN",
+  ]);
+}
+
 interface MessageWhatsApp {
   from?: string;
   id?: string;
@@ -57,12 +86,8 @@ async function signatureValide(req: Request, brut: string): Promise<boolean> {
 }
 
 async function envoyerWhatsApp(destinataire: string, texte: string): Promise<boolean> {
-  const token = Deno.env.get("WHATSAPP_ACCESS_TOKEN") ?? Deno.env.get("WHATSAPP_TOKEN") ?? "";
-  const phoneId =
-    Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") ??
-    Deno.env.get("WHATSAPP_PHONE_ID") ??
-    Deno.env.get("WHATSAPP_PHONE_NUMBER") ??
-    "";
+  const token = jetonWhatsApp();
+  const phoneId = idWhatsApp();
   if (!token || !phoneId) {
     console.log("whatsapp-webhook : token/phone id absents — réponse non envoyée.");
     return false;
@@ -147,10 +172,7 @@ serve(async (req) => {
         success: true,
         service: "whatsapp-webhook",
         verification: "GET ?hub.mode=subscribe&hub.verify_token=…&hub.challenge=…",
-        envoi_configure: !!(
-          (Deno.env.get("WHATSAPP_ACCESS_TOKEN") ?? Deno.env.get("WHATSAPP_TOKEN")) &&
-          (Deno.env.get("WHATSAPP_PHONE_NUMBER_ID") ?? Deno.env.get("WHATSAPP_PHONE_ID"))
-        ),
+        envoi_configure: !!(jetonWhatsApp() && idWhatsApp()),
       });
     }
     return new Response("Forbidden", { status: 403 });
