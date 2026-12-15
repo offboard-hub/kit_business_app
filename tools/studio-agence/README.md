@@ -71,7 +71,8 @@ Anciennes tables Studio Live : **archivées** en `legacy_studio_*`, `legacy_live
   cd /opt/studio-agence && set -a && . ./.env && set +a
   /opt/studio-agence/crewai-venv/bin/python /opt/studio-agence/crew_agents.py
   ```
-- Les playbooks servent à enrichir `agence_knowledge` (RAG) et les system prompts n8n.
+- 5 playbooks générés (23/12/15 23:57) et importés dans `agence_knowledge` (source `crewai`, tenant `studio-agence`) : ils alimentent le RAG de l'agent de démo et des futurs agents.
+- Les playbooks servent aussi de base aux system prompts n8n.
 
 ## 5. APIs restantes à connecter (BYOK client)
 

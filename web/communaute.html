@@ -144,7 +144,7 @@
       var pages = {
         '/': {
           title: 'e-booklive — La Boutique & Studio Agence',
-          description: 'Des kits business sur mesure pour votre métier et un studio agence complet pour vendre en direct. Prix dans votre devise, SasPay ou YouCan Pay.'
+          description: 'Des kits business sur mesure pour votre métier et un Studio Agence pour automatiser vos ventes. Prix dans votre devise, SasPay ou YouCan Pay.'
         },
         '/boutique': {
           title: 'La Boutique — kits business sur mesure | e-booklive',
@@ -163,12 +163,12 @@
           description: 'Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.'
         },
         '/studio-agence': {
-          title: 'Studio Agence — direct, Vitrine Miroir et chat IA | e-booklive',
-          description: 'Régie live professionnelle, co-animateur, chat IA commercial et Livre Guide. Essai gratuit 3 jours, puis 10 USD / 30 jours.'
+          title: 'Studio Agence — agents IA & automatisation | e-booklive',
+          description: '5 agents IA clés en main : chatbot site, Instagram DM, WhatsApp, prospection B2B et cerveau d’entreprise. Déploiement en 48h, essai 7 jours.'
         },
         '/guide': {
           title: 'Guide & Tutoriel — commander, animer, vendre | e-booklive',
-          description: 'Le guide pas à pas pour choisir votre kit, ouvrir votre Studio Agence et vendre en direct.'
+          description: 'Le guide pas à pas pour choisir votre kit et découvrir Studio Agence, l’agence d’agents IA d’e-booklive.'
         },
         '/cgv': {
           title: 'Conditions générales de vente | e-booklive',
@@ -796,7 +796,7 @@
       </div>
 
       <p class="seo-intro">
-        Kits business sur mesure pour votre métier et régie live complète :
+        Kits business sur mesure pour votre métier et Studio Agence pour automatiser vos ventes :
         prompts IA, livre stratégique et paiement sécurisé.
       </p>
       <nav class="seo-nav" aria-label="Découvrir e-booklive">
@@ -862,7 +862,7 @@
         <div class="sl-copy">
           <span class="sl-eyebrow" id="sl-eyebrow">La plateforme des entrepreneurs francophones</span>
           <h1 id="sl-title">Des livres et un CV<br>pour passer <em>à l'action.</em></h1>
-          <p class="sl-desc" id="sl-desc">Des contenus concrets pour le Maroc et l'Afrique, prêts à télécharger et à utiliser aujourd'hui. Paiement local, livraison immédiate, et un Studio Agence pour vendre en direct.</p>
+          <p class="sl-desc" id="sl-desc">Des contenus concrets pour le Maroc et l'Afrique, prêts à télécharger et à utiliser aujourd'hui. Paiement local, livraison immédiate, et un Studio Agence pour automatiser vos ventes.</p>
           <div class="sl-actions">
             <a class="sl-btn primary" id="sl-primary" href="/boutique">Explorer La Boutique</a>
             <a class="sl-btn ghost" id="sl-secondary" href="/studio-agence">Découvrir le Studio Agence</a>
@@ -939,34 +939,6 @@
   </noscript>
 
   <script>
-    /* ==================================================================
-       PONT JITSI — utilisé par la régie Studio Agence (Flutter Web).
-       ================================================================== */
-    window.ebookliveJitsi = {
-      api: null,
-      create: function (domain, containerId, json) {
-        if (!window.JitsiMeetExternalAPI) return false;
-        try {
-          if (this.api) { try { this.api.dispose(); } catch (e) {} }
-          var options = JSON.parse(json);
-          options.parentNode = document.getElementById(containerId);
-          if (!options.parentNode) return false;
-          this.api = new window.JitsiMeetExternalAPI(domain, options);
-          return true;
-        } catch (error) {
-          console.error('Jitsi :', error);
-          return false;
-        }
-      },
-      command: function (commande) {
-        try { if (this.api) this.api.executeCommand(commande); } catch (e) {}
-      },
-      dispose: function () {
-        try { if (this.api) this.api.dispose(); } catch (e) {}
-        this.api = null;
-      }
-    };
-
     /* ==================================================================
        PONT PADDLE — fallback quand Paddle ne renvoie pas d'URL hébergée.
        ================================================================== */
@@ -1198,7 +1170,7 @@
         '/': {
           eyebrow: 'La plateforme des entrepreneurs francophones',
           title: 'Des livres et un CV<br>pour passer <em>à l\'action.</em>',
-          desc: 'Des contenus concrets pour le Maroc et l\'Afrique, prêts à télécharger et à utiliser aujourd\'hui. Paiement local, livraison immédiate, et un Studio Agence pour vendre en direct.',
+          desc: 'Des contenus concrets pour le Maroc et l\'Afrique, prêts à télécharger et à utiliser aujourd\'hui. Paiement local, livraison immédiate, et un Studio Agence pour automatiser vos ventes.',
           primary: ['Explorer La Boutique', '/boutique'],
           secondary: ['Découvrir le Studio Agence', '/studio-agence']
         },
@@ -1252,11 +1224,11 @@
           secondary: ['Voir La Boutique', '/boutique']
         },
         '/studio-agence': {
-          eyebrow: 'Studio Agence · Essai 3 jours',
-          title: 'Votre studio de vente<br>en direct, <em>clé en main.</em>',
-          desc: 'Régie live, co-animateur à distance, Vitrine Miroir, chat IA et lien WhatsApp : essayez 3 jours, puis 10 USD pour 30 jours.',
-          primary: ['Voir l\'offre', '#sl-offers'],
-          secondary: ['Voir le guide', '/guide']
+          eyebrow: 'Studio Agence · AI Automation Agency',
+          title: 'Des agents IA qui<br>travaillent pour vous, <em>24h/24.</em>',
+          desc: 'Chatbot site, Instagram DM, WhatsApp commercial, prospection B2B et cerveau d’entreprise RAG. Déploiement en 48h, essai 7 jours.',
+          primary: ['Configurer mon agent', '/studio-agence#configurer'],
+          secondary: ['Tester la démo', '/studio-agence#demo']
         },
         '/communaute': {
           eyebrow: 'Communauté e-booklive',
