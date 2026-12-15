@@ -74,6 +74,7 @@ export interface StudioSessionLive {
   format: string;
   mode_visuel: string;
   fiche_produit: Record<string, unknown> | null;
+  vitrine?: unknown[] | null;
   statut: string;
   started_at: string | null;
   ended_at: string | null;

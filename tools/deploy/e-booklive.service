@@ -1,0 +1,18 @@
+[Unit]
+Description=e-booklive Node static server (Flutter web, port 3000)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/e-booklive
+ExecStart=/usr/bin/node /opt/e-booklive/server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+
+[Install]
+WantedBy=multi-user.target

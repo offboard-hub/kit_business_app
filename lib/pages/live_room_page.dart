@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../core/config.dart';
+import '../core/links.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/jitsi_view.dart';
+import '../services/owncast_view.dart';
 import '../widgets/logo_ebooklive.dart';
 import '../widgets/whatsapp.dart';
 import 'studio_regie_page.dart' show ChatLivePanel;
@@ -32,8 +34,10 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
   SessionLive? _session;
   bool _chargement = true;
   bool _rejoint = false;
+  bool _enAppel = false;
 
-  bool get _estInvite => widget.inviteToken != null && widget.inviteToken!.isNotEmpty;
+  bool get _estInvite =>
+      widget.inviteToken != null && widget.inviteToken!.isNotEmpty;
 
   @override
   void initState() {
@@ -72,9 +76,8 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
         '${AppConfig.siteUrl.replaceAll(RegExp(r'/+$'), '')}/live/${widget.roomId}';
     await Clipboard.setData(ClipboardData(text: lien));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Lien spectateur copié.')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Lien spectateur copié.')));
   }
 
   void _quitter() {
@@ -196,45 +199,60 @@ class _LiveRoomPageState extends State<LiveRoomPage> {
       );
     }
 
-    return LayoutBuilder(
-      builder: (context, contraintes) {
-        final large = contraintes.maxWidth > 980;
-        final video = _VideoInvite(
-          session: session,
-          jitsi: _jitsi,
-          nom: _nom.text.trim().isEmpty ? 'Invité e-booklive' : _nom.text.trim(),
-          onQuitter: _quitter,
-        );
-        final chat = ChatLivePanel(
-          roomId: session.roomId,
-          statut: session.statut,
-          nomAnimateur: _nom.text.trim().isEmpty ? 'Spectateur' : _nom.text.trim(),
-        );
+    final nom = _nom.text.trim().isEmpty ? 'Spectateur' : _nom.text.trim();
 
-        if (large) {
+    // Co-animateur (invité) OU visiteur ayant demandé l'appel vidéo : Jitsi.
+    if (_estInvite || _enAppel) {
+      return LayoutBuilder(
+        builder: (context, contraintes) {
+          final large = contraintes.maxWidth > 980;
+          final video = _VideoInvite(
+            session: session,
+            jitsi: _jitsi,
+            nom: _estInvite && nom == 'Spectateur' ? 'Invité e-booklive' : nom,
+            onQuitter: _quitter,
+          );
+          final chat = ChatLivePanel(
+            roomId: session.roomId,
+            statut: session.statut,
+            nomAnimateur: nom,
+            inviteToken: widget.inviteToken,
+          );
+
+          if (large) {
+            return Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: video),
+                  const SizedBox(width: 12),
+                  SizedBox(width: 360, child: chat),
+                ],
+              ),
+            );
+          }
           return Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            padding: const EdgeInsets.all(10),
+            child: Column(
               children: <Widget>[
-                Expanded(child: video),
-                const SizedBox(width: 12),
-                SizedBox(width: 360, child: chat),
+                SizedBox(height: 250, child: video),
+                const SizedBox(height: 10),
+                Expanded(child: chat),
               ],
             ),
           );
-        }
-        return Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            children: <Widget>[
-              SizedBox(height: 250, child: video),
-              const SizedBox(height: 10),
-              Expanded(child: chat),
-            ],
-          ),
-        );
-      },
+        },
+      );
+    }
+
+    // Spectateur : diffusion publique Owncast + Vitrine Miroir + chat + actions.
+    return _VueSpectateur(
+      session: session,
+      nom: nom,
+      onAppel: () => setState(() => _enAppel = true),
+      onQuitter: _quitter,
+      inviteToken: widget.inviteToken,
     );
   }
 }
@@ -255,7 +273,9 @@ class _Lobby extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fiche = session.ficheProduit;
-    final titre = session.titre.isNotEmpty ? session.titre : (fiche['titre'] as String? ?? '');
+    final titre = session.titre.isNotEmpty
+        ? session.titre
+        : (fiche['titre'] as String? ?? '');
 
     return Center(
       child: SingleChildScrollView(
@@ -282,7 +302,9 @@ class _Lobby extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  estInvite ? 'Vous êtes invité à co-animer' : 'Rejoindre le live',
+                  estInvite
+                      ? 'Vous êtes invité à co-animer'
+                      : 'Rejoindre le live',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: K.text,
@@ -295,11 +317,15 @@ class _Lobby extends StatelessWidget {
                 Text(
                   estInvite
                       ? 'Vous allez monter dans la salle de l\'animateur, où que vous soyez. '
-                          'Autorisez la caméra et le micro pour apparaître à l\'écran.'
+                            'Autorisez la caméra et le micro pour apparaître à l\'écran.'
                       : 'Le live est en cours. Entrez votre nom pour participer au chat et '
-                          'suivre la diffusion.',
+                            'suivre la diffusion.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: K.muted, fontSize: 12, height: 1.6),
+                  style: const TextStyle(
+                    color: K.muted,
+                    fontSize: 12,
+                    height: 1.6,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 if (titre.isNotEmpty)
@@ -343,7 +369,9 @@ class _Lobby extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 OrButton(
-                  label: estInvite ? 'Monter dans la salle' : 'Rejoindre le live',
+                  label: estInvite
+                      ? 'Monter dans la salle'
+                      : 'Rejoindre le live',
                   icone: Icons.video_call_rounded,
                   onPressed: onRejoindre,
                 ),
@@ -416,7 +444,10 @@ class _VideoInvite extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: onQuitter,
-                  child: const Text('Quitter', style: TextStyle(color: K.muted, fontSize: 10.5)),
+                  child: const Text(
+                    'Quitter',
+                    style: TextStyle(color: K.muted, fontSize: 10.5),
+                  ),
                 ),
               ],
             ),
@@ -437,9 +468,17 @@ class _VideoInvite extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
             child: Row(
               children: <Widget>[
-                _BoutonInvite(icone: Icons.mic_rounded, label: 'Micro', onTap: jitsi.basculerMicro),
+                _BoutonInvite(
+                  icone: Icons.mic_rounded,
+                  label: 'Micro',
+                  onTap: jitsi.basculerMicro,
+                ),
                 const SizedBox(width: 7),
-                _BoutonInvite(icone: Icons.videocam_rounded, label: 'Caméra', onTap: jitsi.basculerCamera),
+                _BoutonInvite(
+                  icone: Icons.videocam_rounded,
+                  label: 'Caméra',
+                  onTap: jitsi.basculerCamera,
+                ),
                 const SizedBox(width: 7),
                 _BoutonInvite(
                   icone: Icons.screen_share_rounded,
@@ -497,12 +536,320 @@ class _BoutonInvite extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: TextStyle(color: teinte, fontSize: 10.5, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: teinte,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Cherche le lien WhatsApp du vendeur dans sa fiche ou sa Vitrine Miroir.
+/// Retourne uniquement un lien wa.me / WhatsApp valide (jamais un lien arbitraire).
+String? _lienWhatsAppVendeur(SessionLive session) {
+  final candidats = <String>[];
+  final fiche = session.ficheProduit;
+  if (fiche['lien'] is String) candidats.add((fiche['lien'] as String).trim());
+  for (final carte in session.vitrine) {
+    if (carte.lien.trim().isNotEmpty) candidats.add(carte.lien.trim());
+  }
+  for (final lien in candidats) {
+    final uri = Uri.tryParse(lien);
+    if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http'))
+      continue;
+    final hote = uri.host.toLowerCase();
+    if (hote == 'wa.me' ||
+        hote == 'api.whatsapp.com' ||
+        hote == 'web.whatsapp.com' ||
+        hote == 'whatsapp.com') {
+      return lien;
+    }
+  }
+  return null;
+}
+
+// ============================================================================
+//  VUE SPECTATEUR — diffusion Owncast + Vitrine Miroir + chat + actions
+// ============================================================================
+class _VueSpectateur extends StatelessWidget {
+  const _VueSpectateur({
+    required this.session,
+    required this.nom,
+    required this.onAppel,
+    required this.onQuitter,
+    required this.inviteToken,
+  });
+
+  final SessionLive session;
+  final String nom;
+  final VoidCallback onAppel;
+  final VoidCallback onQuitter;
+  final String? inviteToken;
+
+  @override
+  Widget build(BuildContext context) {
+    final fiche = session.ficheProduit;
+    final titre = session.titre.isNotEmpty
+        ? session.titre
+        : (fiche['titre'] as String? ?? 'Live e-booklive');
+    final waVendeur = _lienWhatsAppVendeur(session);
+    final chat = ChatLivePanel(
+      roomId: session.roomId,
+      statut: session.statut,
+      nomAnimateur: nom,
+      inviteToken: inviteToken,
+    );
+
+    final gauche = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Container(
+          decoration: BoxDecoration(
+            color: K.surface.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: K.border),
+          ),
+          child: Column(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 10, 10, 9),
+                child: Row(
+                  children: <Widget>[
+                    const Icon(Icons.circle, size: 7, color: K.danger),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'EN DIRECT',
+                      style: TextStyle(
+                        color: K.danger,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.7,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        titre,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: K.text,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: onQuitter,
+                      child: const Text(
+                        'Quitter',
+                        style: TextStyle(color: K.muted, fontSize: 10.5),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1, color: K.border),
+              SizedBox(height: 300, child: lecteurOwncast()),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (session.vitrine.any((carte) => carte.estValide))
+          _VitrineMiroir(cartes: session.vitrine),
+        const SizedBox(height: 12),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: OrButton(
+                label: 'Rejoindre l\'appel vidéo',
+                icone: Icons.video_call_rounded,
+                onPressed: onAppel,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: waVendeur != null
+                  ? OrButton(
+                      label: 'WhatsApp du vendeur',
+                      icone: Icons.chat_rounded,
+                      onPressed: () => ouvrirLien(waVendeur),
+                    )
+                  : const AideWhatsApp(pleinLargeur: true),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final large = contraintes.maxWidth > 980;
+        if (large) {
+          return Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Expanded(child: SingleChildScrollView(child: gauche)),
+                const SizedBox(width: 12),
+                SizedBox(width: 360, child: chat),
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.all(10),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                gauche,
+                const SizedBox(height: 10),
+                SizedBox(height: 380, child: chat),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _VitrineMiroir extends StatelessWidget {
+  const _VitrineMiroir({required this.cartes});
+
+  final List<VitrineCarte> cartes;
+
+  @override
+  Widget build(BuildContext context) {
+    final valides = cartes.where((carte) => carte.estValide).toList();
+    if (valides.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        const Padding(
+          padding: EdgeInsets.only(left: 2, bottom: 8),
+          child: Text(
+            'Nos offres',
+            style: TextStyle(
+              color: K.text,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        SizedBox(
+          height: 132,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: valides.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, index) =>
+                _CarteVitrine(carte: valides[index]),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CarteVitrine extends StatelessWidget {
+  const _CarteVitrine({required this.carte});
+
+  final VitrineCarte carte;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => ouvrirLien(carte.lien),
+        child: Container(
+          width: 186,
+          padding: const EdgeInsets.all(11),
+          decoration: BoxDecoration(
+            color: K.surface.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: K.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: (carte.image != null && carte.image!.isNotEmpty)
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.network(
+                          carte.image!,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              const _PlaceholderVitrine(),
+                        ),
+                      )
+                    : const _PlaceholderVitrine(),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                carte.titre,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: K.text,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (carte.prix != null && carte.prix!.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  carte.prix!,
+                  style: const TextStyle(
+                    color: K.or,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 4),
+              const Row(
+                children: <Widget>[
+                  Icon(Icons.open_in_new_rounded, size: 11, color: K.emeraude),
+                  SizedBox(width: 4),
+                  Text(
+                    'Voir l\'offre',
+                    style: TextStyle(color: K.emeraude, fontSize: 10),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PlaceholderVitrine extends StatelessWidget {
+  const _PlaceholderVitrine();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: K.bg.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: const Icon(Icons.shopping_bag_rounded, color: K.faint, size: 22),
     );
   }
 }

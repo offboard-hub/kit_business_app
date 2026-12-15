@@ -42,6 +42,7 @@ function sessionPublique(session: StudioSessionLive, ownerDisplay: string) {
     mode_visuel: session.mode_visuel,
     format: session.format,
     fiche_produit: session.fiche_produit ?? {},
+    vitrine: session.vitrine ?? [],
     statut: session.statut,
     plateformes: session.plateformes ?? [],
     owner_display: ownerDisplay,
@@ -117,7 +118,7 @@ serve(async (req) => {
     }
 
     // 2. Salle ouverte au public : session minimale, sans jeton.
-    if (session.statut === "PRET" || session.statut === "EN_DIRECT") {      return json({
+    if ((session.statut === "PRET" || session.statut === "EN_DIRECT") && session.subscription_id) {      return json({
         success: true,
         room_id: session.room_id,
         invite: false,

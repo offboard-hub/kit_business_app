@@ -184,3 +184,8 @@ enabled = true
 verify_jwt = false
 entrypoint = "./functions/ebook-africa-verify/index.ts"
 
+[functions.studio-relance]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/studio-relance/index.ts"
+

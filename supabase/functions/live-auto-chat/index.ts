@@ -13,7 +13,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
-import { appelDeepSeek } from "../_shared/ia.ts";
+import { appelDeepSeek, appelGemini } from "../_shared/ia.ts";
 import { chargerSessionParRoom, compterReponsesIaEssai, sessionAccesActif, verifierAccesSession } from "../_shared/studio.ts";
 
 const LIMITE_ESSAI_JOUR = 20;
@@ -86,14 +86,22 @@ function texteFiche(fiche: Record<string, unknown> | null): string {
 }
 
 function reponseDeSecours(fiche: Record<string, unknown> | null): string {
-  const nom = fiche && typeof fiche["nom"] === "string" ? fiche["nom"] : "";
+  const nom = fiche && typeof fiche["titre"] === "string"
+    ? fiche["titre"]
+    : fiche && typeof fiche["nom"] === "string"
+    ? fiche["nom"]
+    : "";
+  const produits = fiche && typeof fiche["produits"] === "string" ? fiche["produits"] : "";
   const prix = fiche && (fiche["prix"] ?? fiche["prix_local"] ?? fiche["montant"]);
+  const lien = fiche && typeof fiche["lien"] === "string" ? fiche["lien"].trim() : "";
+  const suffixe = lien ? ` Voici le lien : ${lien}` : "";
   if (nom && prix) {
-    return `Bonne question 👋 ${nom} est disponible aujourd'hui à ${prix}. ` +
+    return `Bonne question 👋 ${nom} est disponible aujourd'hui à ${prix}.${suffixe} ` +
       `Écrivez-moi votre besoin en une phrase : je vous dis si c'est adapté, sans engagement.`;
   }
-  if (nom) {
-    return `Bonne question 👋 ${nom} est disponible aujourd'hui. ` +
+  if (nom || produits) {
+    const libelle = nom || produits;
+    return `Bonne question 👋 ${libelle} est disponible aujourd'hui.${suffixe} ` +
       `Dites-moi votre besoin en une phrase : je vous réponds personnellement.`;
   }
   return "Bonne question 👋 Je note votre demande. " +
@@ -119,7 +127,7 @@ serve(async (req) => {
     const inviteToken = nettoyer(corps.invite_token, 200);
     const acces = await verifierAccesSession(req, session, inviteToken);
     const accesActif = await sessionAccesActif(session);
-    const salleOuverte = (session.statut === "PRET" || session.statut === "EN_DIRECT") && accesActif;
+    const salleOuverte = (session.statut === "PRET" || session.statut === "EN_DIRECT") && accesActif && !!session.subscription_id;
 
     if (!accesActif) {
       return erreur(
@@ -207,35 +215,79 @@ serve(async (req) => {
       }));
 
     const fiche = session.fiche_produit ?? null;
+    const vitrine = Array.isArray(session.vitrine) ? session.vitrine : [];
+    const lienFiche = fiche && typeof fiche["lien"] === "string" ? fiche["lien"] : "";
+    const liensVitrine = vitrine
+      .filter((c: any) => c && typeof c.lien === "string" && c.lien.trim())
+      .map((c: any) => ({
+        titre: String(c.titre ?? ""),
+        prix: String(c.prix ?? ""),
+        lien: String(c.lien),
+      }));
     const systeme = `Tu es "Awa", l'assistante commerciale de e-booklive, en direct dans une salle de live.
 Salle : "${session.titre ?? "Live e-booklive"}" — plateforme : ${platform} — format : ${session.format} — mode : ${session.mode_visuel}.
 Fiche produit fournie par l'animateur : ${texteFiche(fiche)}
+${lienFiche ? `Lien de commande / WhatsApp du vendeur : ${lienFiche}` : "Aucun lien de commande fourni dans la fiche."}
+${liensVitrine.length ? `Vitrine Miroir (offres et liens exacts) : ${JSON.stringify(liensVitrine).slice(0, 1200)}` : "Aucune carte dans la Vitrine Miroir."}
 
 Règles :
 - Réponds en français simple, chaleureux et direct, en 3 à 5 lignes maximum.
 - Réponds précisément à la question, avec un conseil actionnable.
-- Utilise les informations de la fiche produit quand elles existent ; n'invente jamais un prix, une remise ou une garantie.
+- Utilise les informations de la fiche produit et de la Vitrine quand elles existent ; n'invente jamais un prix, une remise ou une garantie.
+- Si on te demande le lien, le prix, la disponibilité ou « comment acheter », recopie EXACTEMENT le lien fourni ci-dessus (lien de la fiche ou carte Vitrine correspondante). N'invente jamais d'URL et ne réponds pas « lien en bio ».
+- Si l'information demandée n'est PAS dans la fiche ni dans la Vitrine, dis-le clairement et invite à écrire au vendeur sur WhatsApp ; ne fabrique aucune réponse.
 - Si la question sort du cadre commercial, redirige poliment vers l'animateur.
 - Ne demande jamais de données bancaires, de mot de passe ou de numéro complet.
-- Termine par une invitation douce (lien en bio, bouton d'achat ou question).`;
+- Termine par une invitation douce (lien, bouton d'achat ou question).`;
 
     const conversation = historique.length
       ? historique.map((m) => `${m.role === "assistant" ? "Awa" : "Spectateur"} : ${m.content}`).join("\n")
       : "Aucun historique.";
 
+    const ficheEstVide = !fiche || JSON.stringify(fiche) === "{}";
     let reply = "";
+    let secoursUtilise = false;
     try {
       reply = (await appelDeepSeek(
         `Conversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
         { systeme, maxTokens: 260, temperature: 0.75 },
       )).trim();
     } catch (erreurIa) {
-      console.error("live-auto-chat : DeepSeek indisponible.", erreurIa);
-      reply = reponseDeSecours(fiche);
+      // Bascule automatique sur Gemini (secours) avant le repli statique.
+      console.error("live-auto-chat : DeepSeek indisponible, bascule Gemini.", erreurIa);
+      try {
+        reply = (await appelGemini(
+          `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
+          { maxTokens: 260, temperature: 0.75 },
+        )).trim();
+      } catch (erreurGemini) {
+        console.error("live-auto-chat : Gemini indisponible, repli statique.", erreurGemini);
+        reply = reponseDeSecours(fiche);
+        secoursUtilise = true;
+      }
     }
 
-    if (!reply) reply = reponseDeSecours(fiche);
+    if (!reply) {
+      reply = reponseDeSecours(fiche);
+      secoursUtilise = true;
+    }
     reply = reply.slice(0, 1200);
+
+    // Journal des questions sans réponse : fiche vide OU repli statique (aucune
+    // information exploitable dans la fiche du vendeur/coach).
+    if (ficheEstVide || secoursUtilise) {
+      const { error: erreurQuestion } = await admin.from("questions_sans_reponse").insert({
+        subscription_id: session.subscription_id ?? null,
+        user_id: session.user_id ?? null,
+        session_id: session.id,
+        room_id: roomId,
+        question: message,
+        source: "chat",
+        platform,
+        statut: "NOUVELLE",
+      });
+      if (erreurQuestion) console.error("questions_sans_reponse :", erreurQuestion.message);
+    }
 
     const { data: messageAssistant, error: erreurAssistant } = await admin
       .from("studio_live_messages")

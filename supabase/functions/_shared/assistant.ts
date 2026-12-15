@@ -53,7 +53,7 @@ export const SUGGESTIONS = [
 /** CTA le plus pertinent selon la question (boutique, studio ou guide). */
 function choisirCta(question: string): string {
   const q = (question ?? "").toLowerCase();
-  if (/studio|live|direct|régie|regie|abonnement|co-animateur|coanimateur/.test(q)) {
+  if (/\b(studio|live|direct|régie|regie|abonnement|co-animateur|coanimateur)\b/.test(q)) {
     return lienStudio();
   }
   if (/ebook africa|afrique francophone|livres? afrique/.test(q)) {

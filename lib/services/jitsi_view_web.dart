@@ -6,6 +6,7 @@ import 'dart:ui_web' as ui_web;
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
+import '../core/config.dart';
 import '../core/theme.dart';
 
 /// Contrôleur de la salle Jitsi : chaque bouton Flutter pilote
@@ -80,7 +81,8 @@ class _JitsiWebState extends State<_JitsiWeb> {
   @override
   void initState() {
     super.initState();
-    _viewType = 'jitsi-${widget.roomId}-${DateTime.now().microsecondsSinceEpoch}';
+    _viewType =
+        'jitsi-${widget.roomId}-${DateTime.now().microsecondsSinceEpoch}';
     _conteneur = web.document.createElement('div') as web.HTMLDivElement;
     _conteneur.id = 'jitsi-conteneur-${widget.roomId}';
     _conteneur.style
@@ -106,7 +108,9 @@ class _JitsiWebState extends State<_JitsiWeb> {
     final options = <String, Object>{
       'roomName': _nomSalle,
       'userInfo': <String, Object>{
-        'displayName': widget.nomAffiche.isEmpty ? 'Invité e-booklive' : widget.nomAffiche,
+        'displayName': widget.nomAffiche.isEmpty
+            ? 'Invité e-booklive'
+            : widget.nomAffiche,
       },
       'configOverwrite': <String, Object>{
         'prejoinPageEnabled': false,
@@ -140,7 +144,7 @@ class _JitsiWebState extends State<_JitsiWeb> {
       try {
         final resultat = (pont as JSObject).callMethod(
           'create'.toJS,
-          'meet.jit.si'.toJS,
+          AppConfig.jitsiDomain.toJS,
           _conteneur.id.toJS,
           jsonEncode(options).toJS,
         );
@@ -155,8 +159,10 @@ class _JitsiWebState extends State<_JitsiWeb> {
   }
 
   void _iframeDeSecours() {
-    final iframe = web.document.createElement('iframe') as web.HTMLIFrameElement;
-    iframe.src = 'https://meet.jit.si/${Uri.encodeComponent(_nomSalle)}';
+    final iframe =
+        web.document.createElement('iframe') as web.HTMLIFrameElement;
+    iframe.src =
+        'https://${AppConfig.jitsiDomain}/${Uri.encodeComponent(_nomSalle)}';
     iframe.allow = 'camera; microphone; display-capture; fullscreen; autoplay';
     iframe.style
       ..width = '100%'
@@ -170,8 +176,9 @@ class _JitsiWebState extends State<_JitsiWeb> {
     final existant = globalContext['JitsiMeetExternalAPI'];
     if (existant != null && !existant.isUndefinedOrNull) return;
 
-    final script = web.document.createElement('script') as web.HTMLScriptElement;
-    script.src = 'https://meet.jit.si/external_api.js';
+    final script =
+        web.document.createElement('script') as web.HTMLScriptElement;
+    script.src = 'https://${AppConfig.jitsiDomain}/external_api.js';
     script.async = true;
     web.document.head!.append(script);
 
@@ -208,7 +215,10 @@ class _JitsiWebState extends State<_JitsiWeb> {
                 child: SizedBox(
                   width: 26,
                   height: 26,
-                  child: CircularProgressIndicator(color: K.or, strokeWidth: 2.4),
+                  child: CircularProgressIndicator(
+                    color: K.or,
+                    strokeWidth: 2.4,
+                  ),
                 ),
               ),
           ],

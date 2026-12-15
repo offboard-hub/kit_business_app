@@ -522,7 +522,32 @@ class ApiService {
     }
   }
 
-  static Future<List<MessageLive>> messagesLive(String roomId) async {
+  static Future<List<MessageLive>> messagesLive(
+    String roomId, {
+    String? inviteToken,
+  }) async {
+    try {
+      final reponse = await _client.functions.invoke(
+        'live-auto-chat',
+        body: <String, dynamic>{
+          'action': 'messages',
+          'room_id': roomId,
+          'invite_token': ?inviteToken,
+        },
+      );
+      final donnees = _map(reponse.data);
+      final brut = donnees['messages'];
+      if (brut is List) {
+        return brut
+            .whereType<Map>()
+            .map(
+              (ligne) => MessageLive.fromJson(Map<String, dynamic>.from(ligne)),
+            )
+            .toList();
+      }
+    } catch (_) {
+      // Repli lecture directe (salle publique ou propriétaire).
+    }
     try {
       final lignes = await _client
           .from('studio_live_messages')
@@ -537,6 +562,37 @@ class ApiService {
           .toList();
     } catch (_) {
       return const <MessageLive>[];
+    }
+  }
+
+  // --------------------------------------------------------------------------
+  //  QUESTIONS SANS RÉPONSE (chat IA / Vitrine Miroir)
+  // --------------------------------------------------------------------------
+  /// Les questions sans réponse de l'hôte (RLS : uniquement les siennes).
+  static Future<List<Map<String, dynamic>>> questionsSansReponse() async {
+    final utilisateur = _client.auth.currentUser;
+    if (utilisateur == null) return const <Map<String, dynamic>>[];
+    try {
+      final lignes = await _client
+          .from('questions_sans_reponse')
+          .select()
+          .order('created_at', ascending: false)
+          .limit(30);
+      return lignes.map((ligne) => Map<String, dynamic>.from(ligne)).toList();
+    } catch (_) {
+      return const <Map<String, dynamic>>[];
+    }
+  }
+
+  /// Marque une question TRAITEE ou IGNOREE (complétée dans la fiche).
+  static Future<void> marquerQuestion(String id, String statut) async {
+    try {
+      await _client
+          .from('questions_sans_reponse')
+          .update(<String, dynamic>{'statut': statut})
+          .eq('id', id);
+    } catch (erreur) {
+      throw ApiException(_messageErreur(erreur));
     }
   }
 

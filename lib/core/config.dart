@@ -23,7 +23,7 @@ class AppConfig {
   /// ⚠️ Remplacez la valeur par défaut par votre vrai numéro.
   static const String whatsappAide = String.fromEnvironment(
     'WHATSAPP_AIDE_NUMBER',
-    defaultValue: '22670123456',
+    defaultValue: '212621242761',
   );
 
   static const String emailSupport = 'contact@e-booklive.offboard-hub.com';
@@ -43,6 +43,15 @@ class AppConfig {
 
   /// Abonnement Studio Live : 10 USD pour 30 jours (source de vérité).
   static const int studioPrixUsd = 10;
+
+  /// Diffusion publique du Studio (Owncast) — lecteur spectateur.
+  static const String owncastUrl = 'https://live.e-booklive.offboard-hub.com';
+
+  /// Relais IA léger (DeepSeek → Gemini + webhook WhatsApp + Supabase).
+  static const String relayUrl = 'https://relay.e-booklive.offboard-hub.com';
+
+  /// Domaine Jitsi auto-hébergé (visio du Studio Live).
+  static const String jitsiDomain = 'meet.e-booklive.offboard-hub.com';
 
   /// URL publique d'une Edge Function.
   static String fonction(String nom) => '$supabaseUrl/functions/v1/$nom';

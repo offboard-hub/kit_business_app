@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/links.dart';
+import '../core/config.dart';
 import '../core/theme.dart';
 
 /// Contrôleur de la salle Jitsi (sans effet hors web).
@@ -43,8 +44,13 @@ Widget construireJitsi({
             ),
             const SizedBox(height: 12),
             TextButton(
-              onPressed: () => ouvrirLien('https://meet.jit.si/ebooklive-$roomId'),
-              child: const Text('Ouvrir la salle', style: TextStyle(color: K.or)),
+              onPressed: () => ouvrirLien(
+                'https://${AppConfig.jitsiDomain}/ebooklive-$roomId',
+              ),
+              child: const Text(
+                'Ouvrir la salle',
+                style: TextStyle(color: K.or),
+              ),
             ),
           ],
         ),

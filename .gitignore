@@ -65,3 +65,7 @@ pub/*.zip
 /tools/pdf/
 /pub/
 
+# Dépendances SSH locales (paramiko) — ne jamais commiter
+/tools/.pylibs/
+.tmp/
+

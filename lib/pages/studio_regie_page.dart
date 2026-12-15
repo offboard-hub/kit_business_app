@@ -50,9 +50,12 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
   Set<String> _plateformes = <String>{'SALLE'};
   String _format = 'SOLO';
   String _mode = 'CAMERA';
+  List<VitrineCarte> _vitrine = const <VitrineCarte>[];
+  List<Map<String, dynamic>> _questions = const <Map<String, dynamic>>[];
   int _onglet = 0;
 
   String _nomAnimateur = 'Animateur';
+  bool _estAdmin = false;
 
   @override
   void initState() {
@@ -63,8 +66,11 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       if (!mounted || acces == null) return;
       setState(() {});
       final essai = acces.essai;
-      final essaiVientDExpirer = !acces.estPaye && essai != null && !essai.estActif;
-      final abonnementVientDExpirer = !acces.estPaye && acces.abonnement != null &&
+      final essaiVientDExpirer =
+          !acces.estPaye && essai != null && !essai.estActif;
+      final abonnementVientDExpirer =
+          !acces.estPaye &&
+          acces.abonnement != null &&
           !acces.abonnement!.estEnAttente;
       if (essaiVientDExpirer || abonnementVientDExpirer) {
         _minuteurAcces?.cancel();
@@ -91,8 +97,11 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
     return tampon.toString();
   }
 
-  String get _lienPublication =>
-      '${AppConfig.siteUrl.replaceAll(RegExp(r'/+$'), '')}/live/${_session?.roomId ?? ''}';
+  bool get _estEssai => _acces?.estEssai == true && _acces?.estPaye != true;
+
+  String get _lienPublication => _estEssai
+      ? ''
+      : '${AppConfig.siteUrl.replaceAll(RegExp(r'/+$'), '')}/live/${_session?.roomId ?? ''}';
 
   String get _lienInvitation {
     final session = _session;
@@ -118,7 +127,9 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       _nomAnimateur = utilisateur.email?.split('@').first ?? 'Animateur';
 
       final acces = await ApiService.accesStudio();
-      if (!acces.aAcces) {
+      final estAdmin = await ApiService.estAdmin();
+      _estAdmin = estAdmin;
+      if (!acces.aAcces && !estAdmin) {
         setState(() {
           _acces = acces;
           _abonnement = acces.abonnement;
@@ -154,12 +165,15 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
           ? await ApiService.monGuide(abonnement.id)
           : null;
 
+      final questions = await ApiService.questionsSansReponse();
+
       if (!mounted) return;
       setState(() {
         _acces = acces;
         _abonnement = abonnement;
         _session = session;
         _guide = guide;
+        _questions = questions;
         _plateformes = session.plateformes.isEmpty
             ? <String>{'SALLE'}
             : session.plateformes.toSet();
@@ -172,7 +186,9 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       if (!mounted) return;
       setState(() {
         _chargement = false;
-        _erreur = erreur is ApiException ? erreur.message : 'Chargement impossible.';
+        _erreur = erreur is ApiException
+            ? erreur.message
+            : 'Chargement impossible.';
       });
     }
   }
@@ -185,16 +201,18 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
     _produits.text = fiche['produits'] as String? ?? '';
     _lien.text = fiche['lien'] as String? ?? '';
     _arguments.text = fiche['arguments'] as String? ?? '';
+    _vitrine = session.vitrine;
   }
 
   Map<String, dynamic> _fiche() => <String, dynamic>{
-        'titre': _titre.text.trim(),
-        'produits': _produits.text.trim(),
-        'lien': _lien.text.trim(),
-        'arguments': _arguments.text.trim(),
-      };
+    'titre': _titre.text.trim(),
+    'produits': _produits.text.trim(),
+    'lien': _lien.text.trim(),
+    'arguments': _arguments.text.trim(),
+  };
 
-  Future<bool> _sauvegarder({bool lancer = false}) async {    final session = _session;
+  Future<bool> _sauvegarder({bool lancer = false}) async {
+    final session = _session;
     if (session == null) return false;
     if (_titre.text.trim().isEmpty) {
       _toast('Donnez un titre à votre live.', couleur: K.danger);
@@ -210,7 +228,10 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
         format: _format,
         modeVisuel: _mode,
         ficheProduit: _fiche(),
-        statut: lancer ? 'EN_DIRECT' : (session.statut == 'BROUILLON' ? 'PRET' : session.statut),
+        vitrine: _vitrine,
+        statut: lancer
+            ? 'EN_DIRECT'
+            : (session.statut == 'BROUILLON' ? 'PRET' : session.statut),
       );
       final enregistree = await ApiService.enregistrerSessionLive(miseAJour);
       if (!mounted) return false;
@@ -219,12 +240,19 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
         _sauvegarde = false;
         if (lancer) _onglet = 1;
       });
-      if (!lancer) _toast('Votre live est prêt. Vous pouvez lancer la salle.', couleur: K.emeraude);
+      if (!lancer)
+        _toast(
+          'Votre live est prêt. Vous pouvez lancer la salle.',
+          couleur: K.emeraude,
+        );
       return true;
     } catch (erreur) {
       if (!mounted) return false;
       setState(() => _sauvegarde = false);
-      _toast(erreur is ApiException ? erreur.message : 'Enregistrement impossible.', couleur: K.danger);
+      _toast(
+        erreur is ApiException ? erreur.message : 'Enregistrement impossible.',
+        couleur: K.danger,
+      );
       return false;
     }
   }
@@ -232,7 +260,10 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
   Future<void> _lancer() async {
     final ok = await _sauvegarder(lancer: true);
     if (!ok) return;
-    final statutOk = await ApiService.changerStatutSession(_session?.id ?? '', 'EN_DIRECT');
+    final statutOk = await ApiService.changerStatutSession(
+      _session?.id ?? '',
+      'EN_DIRECT',
+    );
     if (!statutOk) {
       _toast(
         'Le direct est lancé, mais le statut n\'a pas pu être enregistré. Actualisez la page.',
@@ -260,13 +291,16 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       await _charger();
     } catch (erreur) {
       _toast(
-        erreur is ApiException ? erreur.message : 'Impossible de démarrer l\'essai.',
+        erreur is ApiException
+            ? erreur.message
+            : 'Impossible de démarrer l\'essai.',
         couleur: K.danger,
       );
     }
   }
 
-  Future<void> _genererGuide() async {    final abonnement = _abonnement;
+  Future<void> _genererGuide() async {
+    final abonnement = _abonnement;
     if (abonnement == null || _acces?.guideAutorise != true) return;
     setState(() => _guideEnCours = true);
     try {
@@ -280,14 +314,20 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
     } catch (erreur) {
       if (!mounted) return;
       setState(() => _guideEnCours = false);
-      _toast(erreur is ApiException ? erreur.message : 'Génération impossible.', couleur: K.danger);
+      _toast(
+        erreur is ApiException ? erreur.message : 'Génération impossible.',
+        couleur: K.danger,
+      );
     }
   }
 
   void _toast(String message, {Color couleur = K.or}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: couleur == K.or ? null : couleur),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: couleur == K.or ? null : couleur,
+      ),
     );
   }
 
@@ -297,6 +337,25 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
     _toast('$libelle copié.');
   }
 
+  Future<void> _marquerQuestion(String id) async {
+    try {
+      await ApiService.marquerQuestion(id, 'TRAITEE');
+      if (!mounted) return;
+      setState(() {
+        _questions = _questions
+            .map(
+              (q) => q['id'] == id
+                  ? <String, dynamic>{...q, 'statut': 'TRAITEE'}
+                  : q,
+            )
+            .toList();
+      });
+      _toast('Question marquée comme traitée.', couleur: K.emeraude);
+    } catch (_) {
+      _toast('Impossible de marquer la question.', couleur: K.danger);
+    }
+  }
+
   Future<void> _telechargerGuide() async {
     final guide = _guide;
     if (guide == null) return;
@@ -304,7 +363,13 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       nomFichier: 'livre-guide-live-ebooklive.html',
       contenu: guide.contenuHtml,
     );
-    if (!ok) _copier(guide.contenuMarkdown.isNotEmpty ? guide.contenuMarkdown : guide.contenuHtml, 'Guide');
+    if (!ok)
+      _copier(
+        guide.contenuMarkdown.isNotEmpty
+            ? guide.contenuMarkdown
+            : guide.contenuHtml,
+        'Guide',
+      );
   }
 
   @override
@@ -316,7 +381,11 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
             children: <Widget>[
               _BarreHaute(
                 acces: _acces,
-                onAccueil: () => Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false),
+                onAccueil: () => Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  '/',
+                  (r) => false,
+                ),
                 onGuide: () {
                   setState(() => _onglet = 2);
                 },
@@ -355,13 +424,12 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       );
     }
     final acces = _acces;
-    if (acces == null || !acces.aAcces) {
+    if (acces == null || (!acces.aAcces && !_estAdmin)) {
       if (acces?.abonnementEnAttente == true) {
         return _Porte(
           icone: Icons.hourglass_top_rounded,
           titre: 'Activation de votre Studio Live en cours',
-          texte:
-              'Votre paiement est en cours de confirmation. Dès qu\'il est validé, votre régie et votre Livre Guide s\'ouvrent automatiquement.',
+          texte: 'Votre paiement est en cours de confirmation. Dès qu\'il est validé, votre régie et votre Livre Guide s\'ouvrent automatiquement.',
           bouton: 'Actualiser',
           onPressed: _charger,
           secondaire: 'Voir l\'offre',
@@ -413,68 +481,79 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
                   switchInCurve: Curves.easeOut,
                   child: switch (_onglet) {
                     0 => _OngletPreparer(
-                        key: const ValueKey<int>(0),
-                        titre: _titre,
-                        produits: _produits,
-                        lien: _lien,
-                        arguments: _arguments,
-                        plateformes: _plateformes,
-                        format: _format,
-                        mode: _mode,
-                        session: _session,
-                        lienInvitation: _lienInvitation,
-                        sauvegarde: _sauvegarde,
-                        onPlateforme: (valeur) => setState(() {
-                          if (_plateformes.contains(valeur)) {
-                            if (_plateformes.length > 1) _plateformes.remove(valeur);
-                          } else {
-                            _plateformes.add(valeur);
-                          }
-                        }),
-                        onFormat: (valeur) => setState(() => _format = valeur),
-                        onMode: (valeur) => setState(() => _mode = valeur),
-                        onSauvegarder: () => _sauvegarder(),
-                        onLancer: _lancer,
-                        onCopierInvitation: () => _copier(_lienInvitation, 'Lien d\'invitation'),
-                      ),
+                      key: const ValueKey<int>(0),
+                      titre: _titre,
+                      produits: _produits,
+                      lien: _lien,
+                      arguments: _arguments,
+                      plateformes: _plateformes,
+                      format: _format,
+                      mode: _mode,
+                      vitrine: _vitrine,
+                      onVitrineChanged: (cartes) =>
+                          setState(() => _vitrine = cartes),
+                      questions: _questions,
+                      onMarquerQuestion: _marquerQuestion,
+                      onCopierQuestion: _copier,
+                      session: _session,
+                      lienInvitation: _lienInvitation,
+                      sauvegarde: _sauvegarde,
+                      onPlateforme: (valeur) => setState(() {
+                        if (_plateformes.contains(valeur)) {
+                          if (_plateformes.length > 1)
+                            _plateformes.remove(valeur);
+                        } else {
+                          _plateformes.add(valeur);
+                        }
+                      }),
+                      onFormat: (valeur) => setState(() => _format = valeur),
+                      onMode: (valeur) => setState(() => _mode = valeur),
+                      onSauvegarder: () => _sauvegarder(),
+                      onLancer: _lancer,
+                      onCopierInvitation: () =>
+                          _copier(_lienInvitation, 'Lien d\'invitation'),
+                    ),
                     1 => _OngletDirect(
-                        key: const ValueKey<int>(1),
-                        session: _session,
-                        jitsi: _jitsi,
-                        nomAnimateur: _nomAnimateur,
-                        lienPublication: _lienPublication,
-                        lienInvitation: _lienInvitation,
-                        onCopier: _copier,
-                        onTerminer: _terminer,
-                        onPreparer: () => setState(() => _onglet = 0),
-                      ),
-                    _ => _acces?.guideAutorise == true && _abonnement != null
-                        ? _OngletGuide(
-                            key: const ValueKey<int>(2),
-                            guide: _guide,
-                            abonnement: _abonnement!,
-                            enCours: _guideEnCours,
-                            onGenerer: _genererGuide,
-                            onCopier: () => _copier(
-                              _guide?.contenuMarkdown.isNotEmpty == true
-                                  ? _guide!.contenuMarkdown
-                                  : _guide!.contenuHtml,
-                              'Livre Guide',
+                      key: const ValueKey<int>(1),
+                      session: _session,
+                      jitsi: _jitsi,
+                      nomAnimateur: _nomAnimateur,
+                      lienPublication: _lienPublication,
+                      lienInvitation: _lienInvitation,
+                      onCopier: _copier,
+                      onTerminer: _terminer,
+                      onPreparer: () => setState(() => _onglet = 0),
+                    ),
+                    _ =>
+                      _acces?.guideAutorise == true && _abonnement != null
+                          ? _OngletGuide(
+                              key: const ValueKey<int>(2),
+                              guide: _guide,
+                              abonnement: _abonnement!,
+                              enCours: _guideEnCours,
+                              onGenerer: _genererGuide,
+                              onCopier: () => _copier(
+                                _guide?.contenuMarkdown.isNotEmpty == true
+                                    ? _guide!.contenuMarkdown
+                                    : _guide!.contenuHtml,
+                                'Livre Guide',
+                              ),
+                              onTelecharger: _telechargerGuide,
+                              onRetour: () => setState(() => _onglet = 1),
+                              onRafraichir: () async {
+                                final guide = await ApiService.monGuide(
+                                  _abonnement!.id,
+                                );
+                                if (!mounted) return;
+                                setState(() => _guide = guide);
+                              },
+                            )
+                          : _GuideVerrouille(
+                              key: const ValueKey<int>(2),
+                              estEssai: _acces?.estEssai == true,
+                              onSouscrire: () =>
+                                  Navigator.pushNamed(context, '/studio-live'),
                             ),
-                            onTelecharger: _telechargerGuide,
-                            onRetour: () => setState(() => _onglet = 1),
-                            onRafraichir: () async {
-                              final guide = await ApiService.monGuide(_abonnement!.id);
-                              if (!mounted) return;
-                              setState(() => _guide = guide);
-                            },
-                          )
-                        : _GuideVerrouille(
-                            key: const ValueKey<int>(2),
-                            estEssai: _acces?.estEssai == true,
-                            onSouscrire: () =>
-                                Navigator.pushNamed(context, '/studio-live'),
-                          ),
                   },
                 ),
               ),
@@ -552,10 +631,10 @@ class _BarreHaute extends StatelessWidget {
                 acces!.estPaye
                     ? '${acces!.abonnement!.joursRestants} j restants'
                     : acces!.estEssai
-                        ? '${acces!.essai!.compteARebours} d\'essai'
-                        : acces!.essaiExpire
-                            ? 'Essai terminé'
-                            : acces!.libelleAcces,
+                    ? '${acces!.essai!.compteARebours} d\'essai'
+                    : acces!.essaiExpire
+                    ? 'Essai terminé'
+                    : acces!.libelleAcces,
                 style: TextStyle(
                   color: acces!.estPaye || acces!.estEssai
                       ? K.emeraude
@@ -660,7 +739,9 @@ class _OngletBouton extends StatelessWidget {
               color: actif ? K.bg.withValues(alpha: 0.55) : Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: actif ? teinte.withValues(alpha: 0.3) : Colors.transparent,
+                color: actif
+                    ? teinte.withValues(alpha: 0.3)
+                    : Colors.transparent,
               ),
             ),
             child: Row(
@@ -702,6 +783,11 @@ class _OngletPreparer extends StatelessWidget {
     required this.plateformes,
     required this.format,
     required this.mode,
+    required this.vitrine,
+    required this.onVitrineChanged,
+    required this.questions,
+    required this.onMarquerQuestion,
+    required this.onCopierQuestion,
     required this.session,
     required this.lienInvitation,
     required this.sauvegarde,
@@ -720,6 +806,11 @@ class _OngletPreparer extends StatelessWidget {
   final Set<String> plateformes;
   final String format;
   final String mode;
+  final List<VitrineCarte> vitrine;
+  final ValueChanged<List<VitrineCarte>> onVitrineChanged;
+  final List<Map<String, dynamic>> questions;
+  final Future<void> Function(String) onMarquerQuestion;
+  final Future<void> Function(String, String) onCopierQuestion;
   final SessionLive? session;
   final String lienInvitation;
   final bool sauvegarde;
@@ -855,13 +946,11 @@ class _OngletPreparer extends StatelessWidget {
             _Section(
               numero: '04',
               titre: 'Lien du co-animateur',
-              sousTitre:
-                  'Envoyez ce lien à votre partenaire. Il monte dans la salle depuis n\'importe où.',
+              sousTitre: 'Envoyez ce lien à votre partenaire. Il monte dans la salle depuis n\'importe où.',
               child: _LienCopiable(
                 valeur: lienInvitation,
                 onCopier: onCopierInvitation,
-                avertissement:
-                    'À garder privé : ce lien donne accès à votre salle de direct.',
+                avertissement: 'À garder privé : ce lien donne accès à votre salle de direct.',
               ),
             ),
           ],
@@ -869,8 +958,7 @@ class _OngletPreparer extends StatelessWidget {
           _Section(
             numero: format == 'DUO' ? '05' : '04',
             titre: 'Fiche Produit IA',
-            sousTitre:
-                'Le chat IA utilise ces informations pour répondre aux spectateurs en votre nom.',
+            sousTitre: 'Le chat IA utilise ces informations pour répondre aux spectateurs en votre nom.',
             child: Column(
               children: <Widget>[
                 TextField(
@@ -923,6 +1011,15 @@ class _OngletPreparer extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 14),
+          _VitrineMiroirSection(cartes: vitrine, onChanged: onVitrineChanged),
+          const SizedBox(height: 14),
+          if (questions.isNotEmpty)
+            _QuestionsSection(
+              questions: questions,
+              onMarquer: onMarquerQuestion,
+              onCopier: onCopierQuestion,
+            ),
           const SizedBox(height: 18),
           Row(
             children: <Widget>[
@@ -957,7 +1054,11 @@ class _OngletPreparer extends StatelessWidget {
                   session?.statut == 'EN_DIRECT'
                       ? 'Cette session est déjà en direct. Terminez-la avant de relancer.'
                       : 'Vous pourrez revenir ici à tout moment : la fiche produit reste enregistrée.',
-                  style: const TextStyle(color: K.faint, fontSize: 10, height: 1.4),
+                  style: const TextStyle(
+                    color: K.faint,
+                    fontSize: 10,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -967,12 +1068,13 @@ class _OngletPreparer extends StatelessWidget {
     );
   }
 
-  static const List<(String, String, IconData)> _plateformes = <(String, String, IconData)>[
-    ('SALLE', 'Salle e-booklive', Icons.computer_rounded),
-    ('TIKTOK', 'TikTok Live', Icons.music_note_rounded),
-    ('YOUTUBE', 'YouTube Live', Icons.play_circle_fill_rounded),
-    ('INSTAGRAM', 'Instagram Live', Icons.camera_alt_rounded),
-  ];
+  static const List<(String, String, IconData)> _plateformes =
+      <(String, String, IconData)>[
+        ('SALLE', 'Salle e-booklive', Icons.computer_rounded),
+        ('TIKTOK', 'TikTok Live', Icons.music_note_rounded),
+        ('YOUTUBE', 'YouTube Live', Icons.play_circle_fill_rounded),
+        ('INSTAGRAM', 'Instagram Live', Icons.camera_alt_rounded),
+      ];
 }
 
 // ============================================================================
@@ -1007,7 +1109,8 @@ class _OngletDirect extends StatelessWidget {
       return _Porte(
         icone: Icons.tune_rounded,
         titre: 'Préparez votre live d\'abord',
-        texte: 'Enregistrez votre fiche produit et vos options dans l\'onglet '
+        texte:
+            'Enregistrez votre fiche produit et vos options dans l\'onglet '
             '« Préparer mon Live » pour ouvrir la salle.',
         bouton: 'Préparer mon Live',
         onPressed: onPreparer,
@@ -1089,7 +1192,10 @@ class _ZoneVideo extends StatelessWidget {
             child: Row(
               children: <Widget>[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: (session.statut == 'EN_DIRECT' ? K.danger : K.or)
                         .withValues(alpha: 0.12),
@@ -1111,7 +1217,9 @@ class _ZoneVideo extends StatelessWidget {
                       Text(
                         session.statut == 'EN_DIRECT' ? 'EN DIRECT' : 'PRÊT',
                         style: TextStyle(
-                          color: session.statut == 'EN_DIRECT' ? K.danger : K.or,
+                          color: session.statut == 'EN_DIRECT'
+                              ? K.danger
+                              : K.or,
                           fontSize: 8.5,
                           fontWeight: FontWeight.w900,
                           letterSpacing: 0.7,
@@ -1133,20 +1241,34 @@ class _ZoneVideo extends StatelessWidget {
                     ),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Copier le lien spectateur',
-                  onPressed: () => onCopier(lienPublication, 'Lien spectateur'),
-                  icon: const Icon(Icons.link_rounded, color: K.muted, size: 18),
-                ),
+                if (lienPublication.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Copier le lien spectateur',
+                    onPressed: () =>
+                        onCopier(lienPublication, 'Lien spectateur'),
+                    icon: const Icon(
+                      Icons.link_rounded,
+                      color: K.muted,
+                      size: 18,
+                    ),
+                  ),
                 if (session.estDuo)
                   IconButton(
                     tooltip: 'Copier le lien co-animateur',
-                    onPressed: () => onCopier(lienInvitation, 'Lien co-animateur'),
-                    icon: const Icon(Icons.group_add_rounded, color: K.emeraude, size: 18),
+                    onPressed: () =>
+                        onCopier(lienInvitation, 'Lien co-animateur'),
+                    icon: const Icon(
+                      Icons.group_add_rounded,
+                      color: K.emeraude,
+                      size: 18,
+                    ),
                   ),
                 TextButton(
                   onPressed: onTerminer,
-                  child: const Text('Terminer', style: TextStyle(color: K.danger, fontSize: 11)),
+                  child: const Text(
+                    'Terminer',
+                    style: TextStyle(color: K.danger, fontSize: 11),
+                  ),
                 ),
               ],
             ),
@@ -1227,7 +1349,9 @@ class _BoutonLive extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            color: (actif ? K.emeraude : K.bg).withValues(alpha: actif ? 0.14 : 0.45),
+            color: (actif ? K.emeraude : K.bg).withValues(
+              alpha: actif ? 0.14 : 0.45,
+            ),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: actif ? K.emeraude.withValues(alpha: 0.4) : K.border,
@@ -1240,7 +1364,11 @@ class _BoutonLive extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 label,
-                style: TextStyle(color: teinte, fontSize: 10.5, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                  color: teinte,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
@@ -1259,11 +1387,13 @@ class ChatLivePanel extends StatefulWidget {
     required this.roomId,
     required this.statut,
     required this.nomAnimateur,
+    this.inviteToken,
   });
 
   final String roomId;
   final String statut;
   final String nomAnimateur;
+  final String? inviteToken;
 
   @override
   State<ChatLivePanel> createState() => _ChatLiveState();
@@ -1294,20 +1424,24 @@ class _ChatLiveState extends State<ChatLivePanel> {
           .eq('room_id', widget.roomId)
           .order('created_at', ascending: true)
           .listen(
-        (lignes) {
-          if (!mounted) return;
-          setState(() {
-            _messages = lignes
-                .map((ligne) => MessageLive.fromJson(Map<String, dynamic>.from(ligne)))
-                .toList();
-            _chargement = false;
-          });
-          _defiler();
-        },
-        onError: (_) {
-          _demarrerSecours();
-        },
-      );
+            (lignes) {
+              if (!mounted) return;
+              setState(() {
+                _messages = lignes
+                    .map(
+                      (ligne) => MessageLive.fromJson(
+                        Map<String, dynamic>.from(ligne),
+                      ),
+                    )
+                    .toList();
+                _chargement = false;
+              });
+              _defiler();
+            },
+            onError: (_) {
+              _demarrerSecours();
+            },
+          );
     } catch (_) {
       _demarrerSecours();
     }
@@ -1318,7 +1452,10 @@ class _ChatLiveState extends State<ChatLivePanel> {
   }
 
   Future<void> _charger() async {
-    final messages = await ApiService.messagesLive(widget.roomId);
+    final messages = await ApiService.messagesLive(
+      widget.roomId,
+      inviteToken: widget.inviteToken,
+    );
     if (!mounted) return;
     setState(() {
       _messages = messages;
@@ -1358,6 +1495,7 @@ class _ChatLiveState extends State<ChatLivePanel> {
         message: texte,
         author: widget.nomAnimateur,
         platform: _plateforme,
+        inviteToken: widget.inviteToken,
       );
       await _charger();
     } catch (erreur) {
@@ -1382,7 +1520,9 @@ class _ChatLiveState extends State<ChatLivePanel> {
     await Clipboard.setData(ClipboardData(text: message.content));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Réponse copiée : collez-la sur TikTok ou Instagram.')),
+      const SnackBar(
+        content: Text('Réponse copiée : collez-la sur TikTok ou Instagram.'),
+      ),
     );
   }
 
@@ -1407,7 +1547,11 @@ class _ChatLiveState extends State<ChatLivePanel> {
                     gradient: K.marque,
                     borderRadius: BorderRadius.circular(9),
                   ),
-                  child: const Icon(Icons.auto_awesome_rounded, color: K.bg, size: 16),
+                  child: const Icon(
+                    Icons.auto_awesome_rounded,
+                    color: K.bg,
+                    size: 16,
+                  ),
                 ),
                 const SizedBox(width: 9),
                 const Expanded(
@@ -1432,7 +1576,10 @@ class _ChatLiveState extends State<ChatLivePanel> {
                 Container(
                   width: 7,
                   height: 7,
-                  decoration: const BoxDecoration(color: K.emeraude, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                    color: K.emeraude,
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ],
             ),
@@ -1444,32 +1591,39 @@ class _ChatLiveState extends State<ChatLivePanel> {
                     child: SizedBox(
                       width: 20,
                       height: 20,
-                      child: CircularProgressIndicator(color: K.or, strokeWidth: 2),
+                      child: CircularProgressIndicator(
+                        color: K.or,
+                        strokeWidth: 2,
+                      ),
                     ),
                   )
                 : _messages.isEmpty
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(18),
-                          child: Text(
-                            'Posez une question ou saisissez une question TikTok/Instagram : l\'IA répond et vous pouvez copier la réponse en 1 clic.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: K.faint, fontSize: 10, height: 1.5),
-                          ),
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(18),
+                      child: Text(
+                        'Posez une question ou saisissez une question TikTok/Instagram : l\'IA répond et vous pouvez copier la réponse en 1 clic.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: K.faint,
+                          fontSize: 10,
+                          height: 1.5,
                         ),
-                      )
-                    : ListView.builder(
-                        controller: _defilement,
-                        padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
-                        itemCount: _messages.length,
-                        itemBuilder: (context, index) {
-                          final message = _messages[index];
-                          return _BulletinChat(
-                            message: message,
-                            onCopier: () => _copier(message),
-                          );
-                        },
                       ),
+                    ),
+                  )
+                : ListView.builder(
+                    controller: _defilement,
+                    padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
+                    itemCount: _messages.length,
+                    itemBuilder: (context, index) {
+                      final message = _messages[index];
+                      return _BulletinChat(
+                        message: message,
+                        onCopier: () => _copier(message),
+                      );
+                    },
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
@@ -1507,11 +1661,17 @@ class _ChatLiveState extends State<ChatLivePanel> {
                         onSubmitted: (_) => _envoyer(),
                         decoration: InputDecoration(
                           hintText: 'Question spectateur…',
-                          hintStyle: const TextStyle(color: K.faint, fontSize: 11.5),
+                          hintStyle: const TextStyle(
+                            color: K.faint,
+                            fontSize: 11.5,
+                          ),
                           filled: true,
                           fillColor: K.bg.withValues(alpha: 0.5),
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 10,
+                          ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(11),
                             borderSide: const BorderSide(color: K.border),
@@ -1522,7 +1682,10 @@ class _ChatLiveState extends State<ChatLivePanel> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(11),
-                            borderSide: const BorderSide(color: K.or, width: 1.2),
+                            borderSide: const BorderSide(
+                              color: K.or,
+                              width: 1.2,
+                            ),
                           ),
                         ),
                       ),
@@ -1538,8 +1701,15 @@ class _ChatLiveState extends State<ChatLivePanel> {
                           customBorder: const CircleBorder(),
                           onTap: _envoi ? null : _envoyer,
                           child: const DecoratedBox(
-                            decoration: BoxDecoration(gradient: K.orGradient, shape: BoxShape.circle),
-                            child: Icon(Icons.arrow_upward_rounded, color: K.bg, size: 18),
+                            decoration: BoxDecoration(
+                              gradient: K.orGradient,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.arrow_upward_rounded,
+                              color: K.bg,
+                              size: 18,
+                            ),
                           ),
                         ),
                       ),
@@ -1556,7 +1726,11 @@ class _ChatLiveState extends State<ChatLivePanel> {
 }
 
 class _PlateformeChip extends StatelessWidget {
-  const _PlateformeChip({required this.actif, required this.label, required this.onTap});
+  const _PlateformeChip({
+    required this.actif,
+    required this.label,
+    required this.onTap,
+  });
 
   final bool actif;
   final String label;
@@ -1608,7 +1782,9 @@ class _BulletinChat extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 7),
         padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
         decoration: BoxDecoration(
-          color: assistant ? K.emeraude.withValues(alpha: 0.07) : K.or.withValues(alpha: 0.08),
+          color: assistant
+              ? K.emeraude.withValues(alpha: 0.07)
+              : K.or.withValues(alpha: 0.08),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(11),
             topRight: const Radius.circular(11),
@@ -1616,7 +1792,9 @@ class _BulletinChat extends StatelessWidget {
             bottomRight: Radius.circular(assistant ? 11 : 3),
           ),
           border: Border.all(
-            color: assistant ? K.emeraude.withValues(alpha: 0.22) : K.or.withValues(alpha: 0.18),
+            color: assistant
+                ? K.emeraude.withValues(alpha: 0.22)
+                : K.or.withValues(alpha: 0.18),
           ),
         ),
         child: Column(
@@ -1626,20 +1804,28 @@ class _BulletinChat extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 if (assistant)
-                  const Icon(Icons.auto_awesome_rounded, size: 10, color: K.emeraude)
+                  const Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 10,
+                    color: K.emeraude,
+                  )
                 else
                   Icon(
                     message.platform == 'TIKTOK'
                         ? Icons.music_note_rounded
                         : message.platform == 'INSTAGRAM'
-                            ? Icons.camera_alt_rounded
-                            : Icons.person_rounded,
+                        ? Icons.camera_alt_rounded
+                        : Icons.person_rounded,
                     size: 10,
                     color: K.or,
                   ),
                 const SizedBox(width: 4),
                 Text(
-                  assistant ? 'Awa IA' : (message.author.isEmpty ? 'Spectateur' : message.author),
+                  assistant
+                      ? 'Awa IA'
+                      : (message.author.isEmpty
+                            ? 'Spectateur'
+                            : message.author),
                   style: TextStyle(
                     color: assistant ? K.emeraude : K.or,
                     fontSize: 7.5,
@@ -1658,7 +1844,11 @@ class _BulletinChat extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               message.content,
-              style: const TextStyle(color: K.text, fontSize: 10.5, height: 1.45),
+              style: const TextStyle(
+                color: K.text,
+                fontSize: 10.5,
+                height: 1.45,
+              ),
             ),
             if (assistant) ...<Widget>[
               const SizedBox(height: 4),
@@ -1717,7 +1907,11 @@ class _GuideVerrouille extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(color: K.or.withValues(alpha: 0.25)),
                   ),
-                  child: const Icon(Icons.lock_outline_rounded, color: K.or, size: 26),
+                  child: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: K.or,
+                    size: 26,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Text(
@@ -1736,12 +1930,16 @@ class _GuideVerrouille extends StatelessWidget {
                 Text(
                   estEssai
                       ? 'Votre essai gratuit inclut la régie, le co-animateur et le chat IA '
-                          '(20 messages par jour). Le Livre Guide personnalisé est généré '
-                          'dès votre passage à l\'abonnement payant.'
+                            '(20 messages par jour). Le Livre Guide personnalisé est généré '
+                            'dès votre passage à l\'abonnement payant.'
                       : 'Le Livre Guide personnalisé est inclus dans l\'abonnement Studio Live, '
-                          'généré pour votre métier et envoyé par email.',
+                            'généré pour votre métier et envoyé par email.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: K.muted, fontSize: 12, height: 1.65),
+                  style: const TextStyle(
+                    color: K.muted,
+                    fontSize: 12,
+                    height: 1.65,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 OrButton(
@@ -1828,12 +2026,20 @@ class _OngletGuide extends StatelessWidget {
                 IconButton(
                   tooltip: 'Copier',
                   onPressed: onCopier,
-                  icon: const Icon(Icons.copy_rounded, color: K.muted, size: 19),
+                  icon: const Icon(
+                    Icons.copy_rounded,
+                    color: K.muted,
+                    size: 19,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Télécharger',
                   onPressed: onTelecharger,
-                  icon: const Icon(Icons.download_rounded, color: K.or, size: 20),
+                  icon: const Icon(
+                    Icons.download_rounded,
+                    color: K.or,
+                    size: 20,
+                  ),
                 ),
               ],
             ],
@@ -1868,7 +2074,11 @@ class _OngletGuide extends StatelessWidget {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    const Icon(Icons.check_circle_rounded, color: K.emeraude, size: 15),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: K.emeraude,
+                      size: 15,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Guide prêt · ${_date(guide!.createdAt)}',
@@ -1886,7 +2096,11 @@ class _OngletGuide extends StatelessWidget {
                   padding: const EdgeInsets.all(22),
                   child: HtmlWidget(
                     guide!.contenuHtml,
-                    textStyle: const TextStyle(color: K.text, fontSize: 12.5, height: 1.65),
+                    textStyle: const TextStyle(
+                      color: K.text,
+                      fontSize: 12.5,
+                      height: 1.65,
+                    ),
                     onTapUrl: (_) async => true,
                   ),
                 ),
@@ -1894,7 +2108,11 @@ class _OngletGuide extends StatelessWidget {
                 Text(
                   'Ce guide est aussi envoyé par email à ${abonnement.email}. Conservez-le : '
                   'il reste accessible pendant toute la durée de votre abonnement.',
-                  style: const TextStyle(color: K.faint, fontSize: 9.5, height: 1.5),
+                  style: const TextStyle(
+                    color: K.faint,
+                    fontSize: 9.5,
+                    height: 1.5,
+                  ),
                 ),
               ],
             ),
@@ -2063,7 +2281,11 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.only(left: 22),
             child: Text(
               sousTitre,
-              style: const TextStyle(color: K.faint, fontSize: 9.5, height: 1.4),
+              style: const TextStyle(
+                color: K.faint,
+                fontSize: 9.5,
+                height: 1.4,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -2100,7 +2322,9 @@ class _ChipPlateforme extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
           decoration: BoxDecoration(
-            color: actif ? K.or.withValues(alpha: 0.12) : K.bg.withValues(alpha: 0.35),
+            color: actif
+                ? K.or.withValues(alpha: 0.12)
+                : K.bg.withValues(alpha: 0.35),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: actif ? K.or.withValues(alpha: 0.55) : K.border,
@@ -2157,7 +2381,9 @@ class _CarteChoix extends StatelessWidget {
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: actif ? K.or.withValues(alpha: 0.09) : K.bg.withValues(alpha: 0.3),
+            color: actif
+                ? K.or.withValues(alpha: 0.09)
+                : K.bg.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: actif ? K.or.withValues(alpha: 0.5) : K.border,
@@ -2171,7 +2397,9 @@ class _CarteChoix extends StatelessWidget {
                   Icon(icone, size: 17, color: actif ? K.or : K.muted),
                   const Spacer(),
                   Icon(
-                    actif ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                    actif
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked_rounded,
                     size: 14,
                     color: actif ? K.or : K.borderLight,
                   ),
@@ -2189,7 +2417,11 @@ class _CarteChoix extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 detail,
-                style: const TextStyle(color: K.faint, fontSize: 8.5, height: 1.35),
+                style: const TextStyle(
+                  color: K.faint,
+                  fontSize: 8.5,
+                  height: 1.35,
+                ),
               ),
             ],
           ),
@@ -2230,7 +2462,11 @@ class _LienCopiable extends StatelessWidget {
                 child: SelectableText(
                   valeur,
                   maxLines: 2,
-                  style: const TextStyle(color: K.text, fontSize: 10.5, height: 1.4),
+                  style: const TextStyle(
+                    color: K.text,
+                    fontSize: 10.5,
+                    height: 1.4,
+                  ),
                 ),
               ),
               IconButton(
@@ -2309,10 +2545,18 @@ class _Porte extends StatelessWidget {
                 Text(
                   texte,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: K.muted, fontSize: 12, height: 1.6),
+                  style: const TextStyle(
+                    color: K.muted,
+                    fontSize: 12,
+                    height: 1.6,
+                  ),
                 ),
                 const SizedBox(height: 20),
-                OrButton(label: bouton, icone: Icons.arrow_forward_rounded, onPressed: onPressed),
+                OrButton(
+                  label: bouton,
+                  icone: Icons.arrow_forward_rounded,
+                  onPressed: onPressed,
+                ),
                 if (secondaire != null && onSecondaire != null) ...<Widget>[
                   const SizedBox(height: 6),
                   TextButton(
@@ -2327,6 +2571,256 @@ class _Porte extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+//  VITRINE MIROIR — cartes produits/offres gérées depuis la régie
+// ============================================================================
+class _VitrineMiroirSection extends StatelessWidget {
+  const _VitrineMiroirSection({required this.cartes, required this.onChanged});
+
+  final List<VitrineCarte> cartes;
+  final ValueChanged<List<VitrineCarte>> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return _Section(
+      numero: '06',
+      titre: 'Vitrine Miroir',
+      sousTitre: 'Cartes produits/offres affichées à côté de votre direct, chacune avec son lien externe.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (var i = 0; i < cartes.length; i++)
+            _LigneCarteVitrine(
+              carte: cartes[i],
+              onSupprimer: () {
+                final copie = List<VitrineCarte>.from(cartes)..removeAt(i);
+                onChanged(copie);
+              },
+            ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final carte = await _dialogCarteVitrine(context);
+              if (carte != null) {
+                onChanged(List<VitrineCarte>.from(cartes)..add(carte));
+              }
+            },
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Ajouter une carte'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LigneCarteVitrine extends StatelessWidget {
+  const _LigneCarteVitrine({required this.carte, required this.onSupprimer});
+
+  final VitrineCarte carte;
+  final VoidCallback onSupprimer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: K.bg.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: K.border),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(Icons.shopping_bag_rounded, color: K.or, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  carte.titre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: K.text,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                if (carte.prix != null && carte.prix!.isNotEmpty)
+                  Text(
+                    carte.prix!,
+                    style: const TextStyle(color: K.or, fontSize: 11),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Retirer',
+            onPressed: onSupprimer,
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              color: K.danger,
+              size: 18,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<VitrineCarte?> _dialogCarteVitrine(BuildContext context) {
+  final titre = TextEditingController();
+  final prix = TextEditingController();
+  final image = TextEditingController();
+  final lien = TextEditingController();
+  return showDialog<VitrineCarte>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Ajouter une carte Vitrine'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            TextField(
+              controller: titre,
+              decoration: champ(
+                label: 'Titre',
+                hint: 'Ex : Robe wax',
+                icone: Icons.title_rounded,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: prix,
+              decoration: champ(
+                label: 'Prix',
+                hint: 'Ex : 9 000 FCFA',
+                icone: Icons.sell_rounded,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: image,
+              decoration: champ(
+                label: 'Image (URL)',
+                hint: 'https://…',
+                icone: Icons.image_rounded,
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: lien,
+              decoration: champ(
+                label: 'Lien externe',
+                hint: 'https://…',
+                icone: Icons.link_rounded,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Annuler'),
+        ),
+        TextButton(
+          onPressed: () {
+            if (titre.text.trim().isEmpty || lien.text.trim().isEmpty) return;
+            Navigator.pop(
+              context,
+              VitrineCarte(
+                titre: titre.text.trim(),
+                prix: prix.text.trim().isEmpty ? null : prix.text.trim(),
+                image: image.text.trim().isEmpty ? null : image.text.trim(),
+                lien: lien.text.trim(),
+              ),
+            );
+          },
+          child: const Text('Ajouter'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _QuestionsSection extends StatelessWidget {
+  const _QuestionsSection({
+    required this.questions,
+    required this.onMarquer,
+    required this.onCopier,
+  });
+
+  final List<Map<String, dynamic>> questions;
+  final Future<void> Function(String) onMarquer;
+  final Future<void> Function(String, String) onCopier;
+
+  @override
+  Widget build(BuildContext context) {
+    final nouvelles = questions.where((q) => q['statut'] != 'TRAITEE').toList();
+    if (nouvelles.isEmpty) return const SizedBox.shrink();
+    return _Section(
+      numero: '07',
+      titre: 'Questions sans réponse',
+      sousTitre: 'Complétez votre fiche produit pour que l\'IA réponde mieux la prochaine fois.',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final question in nouvelles)
+            Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: K.or.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: K.or.withValues(alpha: 0.25)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Icon(Icons.help_outline_rounded, color: K.or, size: 17),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      '${question['question'] ?? ''}',
+                      style: const TextStyle(
+                        color: K.text,
+                        fontSize: 12,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Copier',
+                    onPressed: () =>
+                        onCopier('${question['question'] ?? ''}', 'Question'),
+                    icon: const Icon(
+                      Icons.copy_rounded,
+                      color: K.muted,
+                      size: 16,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Marquer traitée',
+                    onPressed: () => onMarquer('${question['id'] ?? ''}'),
+                    icon: const Icon(
+                      Icons.check_rounded,
+                      color: K.emeraude,
+                      size: 18,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

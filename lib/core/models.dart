@@ -719,6 +719,59 @@ class GuideLive {
   }
 }
 
+/// Carte de la Vitrine Miroir : un produit/offre affiché à côté du direct,
+/// pointant vers un lien externe (boutique, réservation, paiement) avec un
+/// compteur de clics simple.
+class VitrineCarte {
+  const VitrineCarte({
+    required this.titre,
+    this.prix,
+    this.image,
+    required this.lien,
+    this.clics = 0,
+  });
+
+  final String titre;
+  final String? prix;
+  final String? image;
+  final String lien;
+  final int clics;
+
+  bool get estValide => titre.trim().isNotEmpty && lien.trim().isNotEmpty;
+
+  factory VitrineCarte.fromJson(Map<String, dynamic> json) {
+    String? texteOuNull(dynamic valeur) {
+      if (valeur == null) return null;
+      final texte = '$valeur'.trim();
+      return texte.isEmpty ? null : texte;
+    }
+
+    return VitrineCarte(
+      titre: '${json['titre'] ?? ''}'.trim(),
+      prix: texteOuNull(json['prix']),
+      image: texteOuNull(json['image']),
+      lien: '${json['lien'] ?? ''}'.trim(),
+      clics: (json['clics'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'titre': titre,
+        if (prix != null && prix!.isNotEmpty) 'prix': prix,
+        if (image != null && image!.isNotEmpty) 'image': image,
+        'lien': lien,
+        'clics': clics,
+      };
+
+  VitrineCarte copieAvec({int? clics}) => VitrineCarte(
+        titre: titre,
+        prix: prix,
+        image: image,
+        lien: lien,
+        clics: clics ?? this.clics,
+      );
+}
+
 /// Une session de régie live (onglet A).
 class SessionLive {
   const SessionLive({
@@ -731,6 +784,7 @@ class SessionLive {
     required this.format,
     required this.modeVisuel,
     required this.ficheProduit,
+    this.vitrine = const <VitrineCarte>[],
     required this.statut,
     this.userId,
     this.createdAt,
@@ -746,6 +800,7 @@ class SessionLive {
   final String format;
   final String modeVisuel;
   final Map<String, dynamic> ficheProduit;
+  final List<VitrineCarte> vitrine;
   final String statut;
   final DateTime? createdAt;
 
@@ -777,6 +832,12 @@ class SessionLive {
       ficheProduit: json['fiche_produit'] is Map
           ? Map<String, dynamic>.from(json['fiche_produit'] as Map)
           : <String, dynamic>{},
+      vitrine: json['vitrine'] is List
+          ? (json['vitrine'] as List)
+              .whereType<Map>()
+              .map((e) => VitrineCarte.fromJson(Map<String, dynamic>.from(e)))
+              .toList()
+          : const <VitrineCarte>[],
       statut: '${json['statut'] ?? 'BROUILLON'}',
       createdAt: json['created_at'] == null
           ? null
@@ -795,6 +856,7 @@ class SessionLive {
         'format': format,
         'mode_visuel': modeVisuel,
         'fiche_produit': ficheProduit,
+        'vitrine': vitrine.map((carte) => carte.toJson()).toList(),
         'statut': statut,
       };
 
@@ -804,6 +866,7 @@ class SessionLive {
     String? format,
     String? modeVisuel,
     Map<String, dynamic>? ficheProduit,
+    List<VitrineCarte>? vitrine,
     String? statut,
   }) {
     return SessionLive(
@@ -817,6 +880,7 @@ class SessionLive {
       format: format ?? this.format,
       modeVisuel: modeVisuel ?? this.modeVisuel,
       ficheProduit: ficheProduit ?? this.ficheProduit,
+      vitrine: vitrine ?? this.vitrine,
       statut: statut ?? this.statut,
       createdAt: createdAt,
     );

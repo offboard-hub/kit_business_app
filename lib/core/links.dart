@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 Future<bool> ouvrirLien(String url) async {
   final uri = Uri.tryParse(url);
   if (uri == null || !uri.hasScheme) return false;
+  // Les liens vendeur viennent de la fiche : on refuse javascript:, data:, etc.
+  if (uri.scheme != 'https' && uri.scheme != 'http') return false;
   try {
     return await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {
@@ -19,6 +21,7 @@ Future<bool> ouvrirLien(String url) async {
 Future<bool> ouvrirPaiement(String url) async {
   final uri = Uri.tryParse(url);
   if (uri == null || !uri.hasScheme) return false;
+  if (uri.scheme != 'https' && uri.scheme != 'http') return false;
   try {
     return await launchUrl(
       uri,
@@ -36,7 +39,9 @@ Future<void> ouvrirLienAvecRetour(BuildContext context, String url) async {
   if (!ouvert && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Impossible d\'ouvrir ce lien. Copiez-le dans votre navigateur.'),
+        content: Text(
+          'Impossible d\'ouvrir ce lien. Copiez-le dans votre navigateur.',
+        ),
         behavior: SnackBarBehavior.floating,
       ),
     );
