@@ -656,7 +656,10 @@ class _VueSpectateur extends StatelessWidget {
                 ),
               ),
               const Divider(height: 1, color: K.border),
-              SizedBox(height: 300, child: lecteurOwncast()),
+              SizedBox(
+                height: 300,
+                child: _DirectVideo(session: session, nom: nom),
+              ),
             ],
           ),
         ),
@@ -718,6 +721,101 @@ class _VueSpectateur extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Vidéo du spectateur : Owncast par défaut, avec bascule Jitsi pour les
+/// salles qui utilisent la régie Jitsi (plusieurs vendeurs en parallèle).
+class _DirectVideo extends StatefulWidget {
+  const _DirectVideo({required this.session, required this.nom});
+
+  final SessionLive session;
+  final String nom;
+
+  @override
+  State<_DirectVideo> createState() => _DirectVideoState();
+}
+
+class _DirectVideoState extends State<_DirectVideo> {
+  bool _jitsi = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 8, 4),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: _OngletVideo(
+                  label: 'Direct Owncast',
+                  actif: !_jitsi,
+                  onTap: () => setState(() => _jitsi = false),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: _OngletVideo(
+                  label: 'Salle Jitsi',
+                  actif: _jitsi,
+                  onTap: () => setState(() => _jitsi = true),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _jitsi
+              ? construireJitsi(
+                  roomId: widget.session.roomId,
+                  nomAffiche: widget.nom.isEmpty ? 'Spectateur' : widget.nom,
+                  controleur: const JitsiController(),
+                  moderateur: false,
+                )
+              : lecteurOwncast(),
+        ),
+      ],
+    );
+  }
+}
+
+class _OngletVideo extends StatelessWidget {
+  const _OngletVideo({
+    required this.label,
+    required this.actif,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool actif;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(9),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: actif ? K.emeraude.withValues(alpha: 0.14) : K.surfaceAlt,
+          borderRadius: BorderRadius.circular(9),
+          border: Border.all(
+            color: actif ? K.emeraude.withValues(alpha: 0.45) : K.border,
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: actif ? K.emeraudeDeep : K.muted,
+            fontSize: 10.5,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
     );
   }
 }
