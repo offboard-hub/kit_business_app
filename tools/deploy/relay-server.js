@@ -109,12 +109,12 @@ async function openrouterChat(messages) {
 
 async function answerAI(messages, userText) {
   let reply = null, provider = null, error = null;
-  if (DEEPSEEK_KEY) {
-    try { reply = await deepseekChat(messages); provider = 'deepseek'; }
+  if (OPENROUTER_KEY) {
+    try { reply = await openrouterChat(messages); provider = 'openrouter'; }
     catch (e) { error = e.message; }
   }
-  if (!reply && OPENROUTER_KEY) {
-    try { reply = await openrouterChat(messages); provider = 'openrouter'; }
+  if (!reply && DEEPSEEK_KEY) {
+    try { reply = await deepseekChat(messages); provider = 'deepseek'; }
     catch (e) { error = (error ? error + ' | ' : '') + e.message; }
   }
   if (!reply && GEMINI_KEY) {
@@ -154,10 +154,15 @@ async function supabaseSelectSession(roomId) {
   } catch (_) { return null; }
 }
 
-async function recordUnanswered(question, source, roomId) {
+async function recordUnanswered(question, source, roomId, session) {
   try {
     const r = await supabaseInsert(QA_TABLE, {
-      question, source, room_id: roomId || null, created_at: new Date().toISOString(),
+      question, source,
+      room_id: roomId || null,
+      user_id: session && session.user_id ? session.user_id : null,
+      subscription_id: session && session.subscription_id ? session.subscription_id : null,
+      session_id: session && session.id ? session.id : null,
+      created_at: new Date().toISOString(),
     });
     if (!r.ok) console.error('[relay] enregistrement question impossible (HTTP ' + r.status + ')');
   } catch (e) {
@@ -275,7 +280,7 @@ const server = http.createServer(async (req, res) => {
               [{ role: 'system', content: systeme },
                { role: 'user', content: text }], text);
             if (reply) await sendWhatsApp(from, reply);
-            else await recordUnanswered(text, 'whatsapp', roomId);
+            else await recordUnanswered(text, 'whatsapp', roomId, session);
           }
         }
       }

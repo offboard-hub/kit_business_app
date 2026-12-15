@@ -352,6 +352,10 @@ class ApiService {
     try {
       final utilisateur = _client.auth.currentUser;
       if (utilisateur == null) return const AccesStudio();
+      // Rattache automatiquement un abonnement acheté sans compte (même email).
+      try {
+        await _client.rpc('reclamer_abonnement_studio');
+      } catch (_) {}
       final abonnement = await monAbonnement();
       final essai = await monEssai();
       return AccesStudio(abonnement: abonnement, essai: essai);
@@ -452,11 +456,13 @@ class ApiService {
         return const <SessionLive>[];
       }
     }
+    final utilisateur = _client.auth.currentUser;
+    if (utilisateur == null) return const <SessionLive>[];
     try {
       final lignes = await _client
           .from('studio_live_sessions')
           .select()
-          .eq('subscription_id', subscriptionId)
+          .eq('user_id', utilisateur.id)
           .order('created_at', ascending: false)
           .limit(10);
       return lignes
@@ -562,6 +568,19 @@ class ApiService {
           .toList();
     } catch (_) {
       return const <MessageLive>[];
+    }
+  }
+
+  /// Incrémente le compteur de clics d'une carte Vitrine Miroir.
+  static Future<void> cliquerVitrine(String sessionId, int index) async {
+    if (sessionId.isEmpty || index < 0) return;
+    try {
+      await _client.rpc(
+        'incrementer_clic_vitrine',
+        params: <String, dynamic>{'p_session': sessionId, 'p_index': index},
+      );
+    } catch (_) {
+      // Le compteur ne doit jamais bloquer l'ouverture du lien.
     }
   }
 

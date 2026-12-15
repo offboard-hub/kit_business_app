@@ -1080,6 +1080,15 @@ export async function activerAbonnementStudio(
 
   const abonnement = verrou as StudioAbonnement;
 
+  // Renouvellement : les fiches/sessions de l'utilisateur restent accessibles
+  // avec le nouveau Pass (elles étaient liées à l'ancien abonnement).
+  if (abonnement.user_id) {
+    await admin
+      .from("studio_live_sessions")
+      .update({ subscription_id: subscriptionId })
+      .eq("user_id", abonnement.user_id);
+  }
+
   if (!attendreGuide) {
     enArrierePlan(genererGuidePourAbonnement(subscriptionId));
     return { abonnement, guide: null, dejaActif: false };

@@ -235,7 +235,7 @@ Règles :
 - Réponds précisément à la question, avec un conseil actionnable.
 - Utilise les informations de la fiche produit et de la Vitrine quand elles existent ; n'invente jamais un prix, une remise ou une garantie.
 - Si on te demande le lien, le prix, la disponibilité ou « comment acheter », recopie EXACTEMENT le lien fourni ci-dessus (lien de la fiche ou carte Vitrine correspondante). N'invente jamais d'URL et ne réponds pas « lien en bio ».
-- Si l'information demandée n'est PAS dans la fiche ni dans la Vitrine, dis-le clairement et invite à écrire au vendeur sur WhatsApp ; ne fabrique aucune réponse.
+- Si l'information demandée n'est PAS dans la fiche ni dans la Vitrine, dis-le clairement et invite à écrire au vendeur sur WhatsApp ; ne fabrique aucune réponse. Dans ce cas précis, commence ta réponse par le marqueur [INCONNU].
 - Si la question sort du cadre commercial, redirige poliment vers l'animateur.
 - Ne demande jamais de données bancaires, de mot de passe ou de numéro complet.
 - Termine par une invitation douce (lien, bouton d'achat ou question).`;
@@ -248,19 +248,19 @@ Règles :
     let reply = "";
     let secoursUtilise = false;
     try {
-      reply = (await appelDeepSeek(
-        `Conversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
-        { systeme, maxTokens: 260, temperature: 0.75 },
+      reply = (await appelOpenRouter(
+        `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
+        { maxTokens: 260, temperature: 0.75 },
       )).trim();
-    } catch (erreurIa) {
-      console.error("live-auto-chat : DeepSeek indisponible, bascule OpenRouter.", erreurIa);
+    } catch (erreurOpenRouter) {
+      console.error("live-auto-chat : OpenRouter indisponible, bascule DeepSeek.", erreurOpenRouter);
       try {
-        reply = (await appelOpenRouter(
-          `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
-          { maxTokens: 260, temperature: 0.75 },
+        reply = (await appelDeepSeek(
+          `Conversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
+          { systeme, maxTokens: 260, temperature: 0.75 },
         )).trim();
-      } catch (erreurOpenRouter) {
-        console.error("live-auto-chat : OpenRouter indisponible, bascule Gemini.", erreurOpenRouter);
+      } catch (erreurDeepSeek) {
+        console.error("live-auto-chat : DeepSeek indisponible, bascule Gemini.", erreurDeepSeek);
         try {
           reply = (await appelGemini(
             `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
@@ -278,11 +278,13 @@ Règles :
       reply = reponseDeSecours(fiche);
       secoursUtilise = true;
     }
+    let informationInconnue = reply.includes("[INCONNU]");
+    reply = reply.replaceAll("[INCONNU]", "").trim();
     reply = reply.slice(0, 1200);
 
-    // Journal des questions sans réponse : fiche vide OU repli statique (aucune
-    // information exploitable dans la fiche du vendeur/coach).
-    if (ficheEstVide || secoursUtilise) {
+    // Journal des questions sans réponse : fiche vide, repli statique ou
+    // marqueur [INCONNU] renvoyé par l'IA.
+    if (ficheEstVide || secoursUtilise || informationInconnue) {
       const { error: erreurQuestion } = await admin.from("questions_sans_reponse").insert({
         subscription_id: session.subscription_id ?? null,
         user_id: session.user_id ?? null,

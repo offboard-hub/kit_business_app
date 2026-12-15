@@ -346,15 +346,15 @@ export async function repondreAssistant(
   }
 
   try {
-    const { texte, suggestions } = await appelDeepSeek(question, historique, agent);
+    const { texte, suggestions } = await appelOpenRouterAssistant(question, historique, agent);
     return { reply: texte, ctaUrl: choisirCta(question), suggestions };
-  } catch (erreurDeepSeek) {
-    console.error("Assistant DeepSeek indisponible :", erreurDeepSeek);
+  } catch (erreurOpenRouter) {
+    console.error("Assistant OpenRouter indisponible :", erreurOpenRouter);
     try {
-      const { texte, suggestions } = await appelOpenRouterAssistant(question, historique, agent);
+      const { texte, suggestions } = await appelDeepSeek(question, historique, agent);
       return { reply: texte, ctaUrl: choisirCta(question), suggestions };
-    } catch (erreurOpenRouter) {
-      console.error("Assistant OpenRouter indisponible :", erreurOpenRouter);
+    } catch (erreurDeepSeek) {
+      console.error("Assistant DeepSeek indisponible :", erreurDeepSeek);
       try {
         const { texte, suggestions } = await appelGemini(question, historique, agent);
         return { reply: texte, ctaUrl: choisirCta(question), suggestions };

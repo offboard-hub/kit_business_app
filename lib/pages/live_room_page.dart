@@ -662,7 +662,7 @@ class _VueSpectateur extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (session.vitrine.any((carte) => carte.estValide))
-          _VitrineMiroir(cartes: session.vitrine),
+          _VitrineMiroir(cartes: session.vitrine, sessionId: session.id),
         const SizedBox(height: 12),
         Row(
           children: <Widget>[
@@ -723,9 +723,10 @@ class _VueSpectateur extends StatelessWidget {
 }
 
 class _VitrineMiroir extends StatelessWidget {
-  const _VitrineMiroir({required this.cartes});
+  const _VitrineMiroir({required this.cartes, required this.sessionId});
 
   final List<VitrineCarte> cartes;
+  final String sessionId;
 
   @override
   Widget build(BuildContext context) {
@@ -751,8 +752,11 @@ class _VitrineMiroir extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             itemCount: valides.length,
             separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (context, index) =>
-                _CarteVitrine(carte: valides[index]),
+            itemBuilder: (context, index) => _CarteVitrine(
+              carte: valides[index],
+              sessionId: sessionId,
+              index: index,
+            ),
           ),
         ),
       ],
@@ -761,9 +765,15 @@ class _VitrineMiroir extends StatelessWidget {
 }
 
 class _CarteVitrine extends StatelessWidget {
-  const _CarteVitrine({required this.carte});
+  const _CarteVitrine({
+    required this.carte,
+    required this.sessionId,
+    required this.index,
+  });
 
   final VitrineCarte carte;
+  final String sessionId;
+  final int index;
 
   @override
   Widget build(BuildContext context) {
@@ -771,7 +781,10 @@ class _CarteVitrine extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => ouvrirLien(carte.lien),
+        onTap: () async {
+          await ApiService.cliquerVitrine(sessionId, index);
+          if (context.mounted) await ouvrirLien(carte.lien);
+        },
         child: Container(
           width: 186,
           padding: const EdgeInsets.all(11),
