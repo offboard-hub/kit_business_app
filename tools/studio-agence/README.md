@@ -9,8 +9,8 @@ Site vitrine léger (HTML/CSS/JS, sans Flutter) + Supabase multi-tenant + n8n + 
 |---|---|
 | Site Studio Agence | https://e-booklive.offboard-hub.com/studio-agence |
 | Ancien Studio Live | `/studio-live`, `/studio/regie`, `/live/...` → redirigés vers `/studio-agence` |
-| n8n (workflows) | https://e-booklive.offboard-hub.com/n8n/ |
-| Webhook n8n de l'agent | `POST https://e-booklive.offboard-hub.com/n8n/webhook/agence-chat` |
+| n8n (workflows, interface + API) | https://live.e-booklive.offboard-hub.com/ |
+| Webhook n8n de l'agent | `POST https://live.e-booklive.offboard-hub.com/webhook/agence-chat` (ou même-origine : `POST https://e-booklive.offboard-hub.com/n8n/webhook/agence-chat`) |
 | WhatsApp d'aide | https://wa.me/212691601509 |
 
 Identifiants n8n : voir `/opt/n8n/OWNER.txt` sur le serveur (compte `admin@e-booklive.offboard-hub.com`).
@@ -50,9 +50,9 @@ Anciennes tables Studio Live : **archivées** en `legacy_studio_*`, `legacy_live
 ## 3. n8n
 
 - Installé via npm (`n8n 1.123.x`), service `n8n.service`, base SQLite dans `/opt/n8n/.n8n`.
-- Exposé derrière Caddy sous `/n8n` (même domaine, pas de DNS supplémentaire).
+- Exposé sur `https://live.e-booklive.offboard-hub.com/` (sous-domaine `live` réaffecté après suppression d'Owncast) : interface, API et webhooks. Un proxy même-origine `/n8n/webhook/*` reste disponible pour le site.
 - Workflow importé : **« Studio Agence — Agent IA multi-tenant (webhook) »** (ID `HpYtoPGDKM51fiie`).
-  - `Webhook Agence` (`POST /n8n/webhook/agence-chat`) → `Agent multi-tenant` (HTTP vers Edge `agence-chat`) → `Réponse au client`.
+  - `Webhook Agence` (`POST /webhook/agence-chat`, ou `/n8n/webhook/agence-chat` via le proxy) → `Agent multi-tenant` (HTTP vers Edge `agence-chat`) → `Réponse au client`.
   - Le webhook est public ; l'Edge `agence-chat` gère tenant, agent, contexte, IA, logs et rate/validation de base.
 - Pour ajouter un canal (Telegram, Instagram, e-mail) : ajouter un workflow qui réutilise le même pattern `tenant_id → agent → Supabase → IA → réponse → agence_messages`.
 
