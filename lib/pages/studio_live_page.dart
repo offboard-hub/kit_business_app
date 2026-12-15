@@ -1379,7 +1379,7 @@ class _Contenu extends StatelessWidget {
   Widget build(BuildContext context) {
     const elements = <String>[
       'Salle de live intégrée e-booklive (Jitsi Meet)',
-      'Multistream : TikTok Live, YouTube Live, Instagram Live',
+      'Partagez votre lien sur TikTok, YouTube et Instagram',
       'Co-animateur à distance via lien d\'invitation unique',
       'Caméra produits ou partage d\'écran de travail',
       'Fiche Produit IA : titre, produits, prix, arguments, lien WhatsApp',

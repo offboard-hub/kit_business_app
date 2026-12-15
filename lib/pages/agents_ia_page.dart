@@ -63,7 +63,13 @@ class AgentsIaPage extends StatelessWidget {
   ];
 
   Future<void> _lancer(BuildContext context, _ModeAwa mode) async {
-    unawaited(AssistantState.instance.envoyer(mode.message, agent: mode.id));
+    unawaited(
+      AssistantState.instance.envoyer(
+        'Bonjour',
+        agent: mode.id,
+        silencieux: true,
+      ),
+    );
     if (!context.mounted) return;
     Navigator.pushNamed(context, '/assistant');
   }

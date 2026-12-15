@@ -78,9 +78,9 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
       final montant = Prix.arrondir(xof * pays.taux * majoration, pays.devise);
       return Prix.formater(montant, pays.devise);
     }
-    final base = _live.actifMaintenant && livre.prixFcfa != null
-        ? (livre.prixFcfa! * (100 - _live.remisePct) / 100).round()
-        : livre.prixFcfa;
+    // La remise Mode Live est réservée au Pack Complet (La Boutique) :
+    // les livres Ebook Africa gardent leur prix unique partout.
+    final base = livre.prixFcfa;
     if (base == null) return livre.prixAffiche;
     final majoration = pays.sasPay ? 1.0 : 1.2;
     final montant = Prix.arrondir(base * pays.taux * majoration, pays.devise);
@@ -817,7 +817,10 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
                         icone: Icons.description_rounded,
                       ),
                       Puce(texte: livre.langue, icone: Icons.translate_rounded),
-                      Puce(texte: 'A0 → A2', icone: Icons.trending_up_rounded),
+                      Puce(
+                        texte: 'GUIDE PRATIQUE',
+                        icone: Icons.trending_up_rounded,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),

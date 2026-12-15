@@ -114,7 +114,13 @@ class _AppHeaderState extends State<AppHeader> {
 
                   return Row(
                     children: <Widget>[
-                      Flexible(child: _LogoBouton(onTap: _accueil)),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: _LogoBouton(onTap: _accueil),
+                        ),
+                      ),
                       const Spacer(),
                       if (large)
                         Row(
@@ -212,7 +218,7 @@ class _AppHeaderState extends State<AppHeader> {
                   _LigneMenu(
                     icone: Icons.sensors_rounded,
                     label: 'Studio Live',
-                    sousTitre: 'Bientôt disponible',
+                    sousTitre: 'Essai 3 jours · 10 USD / 30 jours',
                     onTap: () {
                       Navigator.pop(context);
                       Navigator.pushNamed(context, '/studio-live');

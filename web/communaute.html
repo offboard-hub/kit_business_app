@@ -163,7 +163,7 @@
           description: 'Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.'
         },
         '/studio-live': {
-          title: 'Studio Live — régie live et chat IA | e-booklive',
+          title: 'Studio Live — direct, Vitrine Miroir et chat IA | e-booklive',
           description: 'Régie live professionnelle, co-animateur, chat IA commercial et Livre Guide. Essai gratuit 3 jours, puis 10 USD / 30 jours.'
         },
         '/guide': {
@@ -1023,6 +1023,10 @@
 
       function cacherLanding() {
         if (!landing) return;
+        var v = document.getElementById('sl-video');
+        if (v) {
+          try { v.pause(); v.muted = true; v.removeAttribute('src'); v.load(); } catch (_) {}
+        }
         landing.classList.remove('visible');
         landing.classList.add('landing-out');
         landing.setAttribute('aria-hidden', 'true');
@@ -1190,42 +1194,42 @@
           eyebrow: 'La Boutique',
           title: 'Votre kit business,<br>prêt à <em>exécuter.</em>',
           desc: 'Choisissez votre métier, votre prix et votre devise. Livre stratégique, prompts IA et scripts WhatsApp : tout est prêt à l\'emploi.',
-          primary: ['Choisir mon kit', '/boutique'],
+          primary: ['Voir les offres', '#sl-offers'],
           secondary: ['Voir le guide', '/guide']
         },
         '/ebook-maroc': {
           eyebrow: 'Ebook Maroc · 39 DH',
           title: 'Apprendre l\'anglais<br>avec <em>Darija.</em>',
           desc: 'La méthode A0 → A2 avec darija et arabe standard, 30 pages, livrée immédiatement par email.',
-          primary: ['Découvrir Ebook Maroc', '/ebook-maroc'],
+          primary: ['Voir l\'offre', '#sl-offers'],
           secondary: ['Tous les kits', '/boutique']
         },
         '/ebook-africa': {
           eyebrow: 'Ebook Africa · 1 000 FCFA',
           title: 'Objectif Entretien,<br><em>48 heures.</em>',
           desc: 'Le guide intense pour convaincre, gérer son stress et décrocher le poste. Livraison immédiate par email.',
-          primary: ['Découvrir Ebook Africa', '/ebook-africa'],
+          primary: ['Voir l\'offre', '#sl-offers'],
           secondary: ['Créer mon CV', '/ebook-africa/cv']
         },
         '/ebook-africa/cv': {
           eyebrow: 'CV Africa · dès 2 000 FCFA',
           title: 'Un CV qui vous<br>ouvre des <em>portes.</em>',
           desc: 'Formulaire guidé, rédaction IA, lettre de motivation et PDF professionnel envoyé par email.',
-          primary: ['Créer mon CV', '/ebook-africa/cv'],
+          primary: ['Voir l\'offre', '#sl-offers'],
           secondary: ['Voir le guide', '/guide']
         },
         '/guide': {
           eyebrow: 'Guide & Tutoriel',
           title: 'Tout comprendre<br>en trois <em>étapes.</em>',
           desc: 'Commander un kit, configurer sa régie live, utiliser Awa IA et le Livre Guide. Avec des vidéos explicatives pour tout montrer.',
-          primary: ['Commencer le guide', '/guide'],
+          primary: ['Voir les offres', '#sl-offers'],
           secondary: ['Voir le Studio Live', '/studio-live']
         },
         '/agents-ia': {
           eyebrow: 'Agents IA',
           title: 'Awa, votre<br>assistante <em>IA.</em>',
           desc: 'Une assistante pour choisir un kit, préparer un CV ou répondre à vos clients. Cinq modes, une seule interlocutrice.',
-          primary: ['Parler à Awa', '/assistant'],
+          primary: ['Voir La Boutique', '/boutique'],
           secondary: ['Explorer La Boutique', '/boutique']
         },
         '/assistant': {
@@ -1239,14 +1243,14 @@
           eyebrow: 'Studio Live · Essai 3 jours',
           title: 'Votre studio de vente<br>en direct, <em>clé en main.</em>',
           desc: 'Régie live, co-animateur à distance, Vitrine Miroir, chat IA et lien WhatsApp : essayez 3 jours, puis 10 USD pour 30 jours.',
-          primary: ['Essayer 3 jours', '/studio-live'],
+          primary: ['Voir l\'offre', '#sl-offers'],
           secondary: ['Voir le guide', '/guide']
         },
         '/communaute': {
           eyebrow: 'Communauté e-booklive',
           title: 'Ils ont lancé,<br>ils <em>racontent.</em>',
           desc: 'Partagez votre parcours et découvrez les retours de ceux qui ont lancé leur activité avec nos kits.',
-          primary: ['Lire la communauté', '/communaute'],
+          primary: ['Voir les offres', '#sl-offers'],
           secondary: ['Explorer La Boutique', '/boutique']
         }
       };
@@ -1260,6 +1264,25 @@
       var s = document.getElementById('sl-secondary');
       if (p) { p.textContent = r.primary[0]; p.href = r.primary[1]; }
       if (s) { s.textContent = r.secondary[0]; s.href = r.secondary[1]; }
+      // Un CTA qui pointe vers la page courante ne doit pas relancer le splash :
+      // il fait défiler vers les offres de la landing.
+      var neutraliser = function (el) {
+        if (!el) return;
+        var href = el.getAttribute('href') || '';
+        if (!href || href.charAt(0) === '#') return;
+        var cheminCible = '';
+        try { cheminCible = new URL(href, window.location.href).pathname.replace(/\/+$/, '') || '/'; } catch (_) {}
+        if (cheminCible === path) {
+          el.setAttribute('href', '#sl-offers');
+          el.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var cible = document.getElementById('sl-offers');
+            if (cible) cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+      };
+      neutraliser(p);
+      neutraliser(s);
       var video = document.getElementById('sl-video');
       var play = document.getElementById('sl-play');
       if (video && play) {
@@ -1274,6 +1297,38 @@
         });
         video.addEventListener('ended', function () { play.classList.remove('hidden'); });
       }
+    })();
+  </script>
+
+  <script>
+    /* Garde les titres SEO après le boot Flutter et coupe la vidéo de la landing
+       dès que l'application prend le relais. */
+    (function () {
+      var titres = {
+        '/': 'e-booklive — livres PDF, CV Africa et kits business',
+        '/boutique': 'La Boutique — kits business | e-booklive',
+        '/ebook-maroc': 'Ebook Maroc — Apprendre l’anglais avec Darija | e-booklive',
+        '/ebook-africa': 'Ebook Africa — Objectif Entretien 48 h | e-booklive',
+        '/ebook-africa/cv': 'CV Africa — CV professionnel avec IA | e-booklive',
+        '/guide': 'Guide & Tutoriel — commander, animer, vendre | e-booklive',
+        '/agents-ia': 'Agents IA — Awa, votre assistante | e-booklive',
+        '/assistant': 'Awa IA — votre assistante e-booklive',
+        '/studio-live': 'Studio Live — direct, Vitrine Miroir et chat IA | e-booklive',
+        '/communaute': 'Communauté e-booklive',
+        '/mon-espace': 'Mon espace | e-booklive',
+        '/auth': 'Connexion | e-booklive'
+      };
+      function majTitre() {
+        var p = window.location.pathname.replace(/\/+$/, '') || '/';
+        if (titres[p] && document.title !== titres[p]) document.title = titres[p];
+      }
+      majTitre();
+      setInterval(majTitre, 500);
+      window.addEventListener('popstate', majTitre);
+      window.addEventListener('flutter-first-frame', function () {
+        var v = document.getElementById('sl-video');
+        if (v) { try { v.pause(); v.muted = true; } catch (_) {} }
+      });
     })();
   </script>
 </body>

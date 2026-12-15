@@ -420,9 +420,9 @@ class _VideoInvite extends StatelessWidget {
               children: <Widget>[
                 const Icon(Icons.circle, size: 7, color: K.danger),
                 const SizedBox(width: 6),
-                const Text(
-                  'EN DIRECT',
-                  style: TextStyle(
+                Text(
+                  session.statut == 'EN_DIRECT' ? 'EN DIRECT' : 'PRÊT',
+                  style: const TextStyle(
                     color: K.danger,
                     fontSize: 9,
                     fontWeight: FontWeight.w900,
@@ -738,7 +738,7 @@ class _DirectVideo extends StatefulWidget {
 }
 
 class _DirectVideoState extends State<_DirectVideo> {
-  bool _jitsi = false;
+  bool _jitsi = true;
 
   @override
   Widget build(BuildContext context) {

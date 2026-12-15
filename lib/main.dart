@@ -9,6 +9,7 @@ import 'core/app_state.dart';
 import 'core/bibliotheque.dart';
 import 'core/config.dart';
 import 'core/theme.dart';
+import 'core/titre_web.dart';
 import 'core/derniere_commande.dart';
 import 'core/url_strategy.dart';
 import 'core/navigateur_stub.dart'
@@ -568,6 +569,35 @@ class _EbookliveAppState extends State<EbookliveApp>
   }
 }
 
+/// Titre de l'onglet pour chaque route (évite que Flutter écrase le titre SEO).
+String _titrePourRoute(String nom) {
+  final titres = <String, String>{
+    '/': 'e-booklive — livres PDF, CV Africa et kits business',
+    '/boutique': 'La Boutique — kits business | e-booklive',
+    '/ebook-maroc':
+        'Ebook Maroc — Apprendre l’anglais avec Darija | e-booklive',
+    '/ebook-africa': 'Ebook Africa — Objectif Entretien 48 h | e-booklive',
+    '/ebook-africa/cv': 'CV Africa — CV professionnel avec IA | e-booklive',
+    '/cv-africa': 'CV Africa — CV professionnel avec IA | e-booklive',
+    '/guide': 'Guide & Tutoriel — commander, animer, vendre | e-booklive',
+    '/agents-ia': 'Agents IA — Awa, votre assistante | e-booklive',
+    '/assistant': 'Awa IA — votre assistante e-booklive',
+    '/studio-live':
+        'Studio Live — direct, Vitrine Miroir et chat IA | e-booklive',
+    '/studio/regie': 'Régie Studio Live | e-booklive',
+    '/communaute': 'Communauté e-booklive',
+    '/mon-espace': 'Mon espace | e-booklive',
+    '/auth': 'Connexion | e-booklive',
+    '/contact': 'Contact | e-booklive',
+    '/faq': 'FAQ | e-booklive',
+    '/cgv': 'Conditions générales de vente | e-booklive',
+    '/mentions-legales': 'Mentions légales | e-booklive',
+    '/confidentialite': 'Confidentialité | e-booklive',
+    '/remboursement': 'Remboursement | e-booklive',
+  };
+  return titres[nom] ?? 'e-booklive — La Boutique & Studio Live';
+}
+
 /// Synchronise l'URL du navigateur avec la route Flutter (path strategy).
 /// Les dialogues et menus ne modifient pas l'URL.
 class _ObservateurUrl extends NavigatorObserver {
@@ -600,6 +630,7 @@ class _ObservateurUrl extends NavigatorObserver {
       queryParameters: parametres.isEmpty ? null : parametres,
     );
     SystemNavigator.routeInformationUpdated(uri: uri, replace: true);
+    majTitreDocument(_titrePourRoute(nom));
   }
 
   @override

@@ -53,7 +53,7 @@ class ModeLiveBanner extends StatelessWidget {
                 Text(
                   'Pack Complet ${etat.libelleRemise} · fin dans ${etat.compteARebours}',
                   style: const TextStyle(
-                    color: K.text,
+                    color: Color(0xFFF7F1E5),
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),

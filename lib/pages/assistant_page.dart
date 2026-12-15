@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
 import '../core/theme.dart';
+import '../widgets/awa_texte.dart';
 import '../widgets/logo_ebooklive.dart';
 
 /// ============================================================================
@@ -509,13 +510,9 @@ class _BulleGrande extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
+              child: AwaTexte(
                 message.texte,
-                style: const TextStyle(
-                  color: K.text,
-                  fontSize: 13.5,
-                  height: 1.6,
-                ),
+                ctaUrl: AssistantState.instance.cta,
               ),
             ),
           ],

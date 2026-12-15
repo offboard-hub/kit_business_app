@@ -133,14 +133,24 @@ class AssistantState extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> envoyer(String texte, {String? agent}) async {
+  Future<void> envoyer(
+    String texte, {
+    String? agent,
+    bool silencieux = false,
+  }) async {
     final message = texte.trim();
-    if (message.isEmpty || chargement) return;
+    if ((message.isEmpty && !silencieux) || chargement) return;
     if (agent != null) agentActif = agent;
 
-    messages.add(
-      MessageAssistant(texte: message, assistant: false, date: DateTime.now()),
-    );
+    if (!silencieux) {
+      messages.add(
+        MessageAssistant(
+          texte: message,
+          assistant: false,
+          date: DateTime.now(),
+        ),
+      );
+    }
     chargement = true;
     notifyListeners();
 

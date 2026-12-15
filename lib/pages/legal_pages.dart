@@ -109,7 +109,7 @@ Email : ${AppConfig.emailSupport}
 Site web : ${AppConfig.siteUrl}
 
 Hébergement
-Le site est hébergé par Netlify (www.netlify.com). Les fonctions serveur, la base de données et l'authentification sont hébergées par Supabase. Les salles vidéo du Studio Live reposent sur Jitsi Meet (meet.jit.si).
+Le site est hébergé sur notre infrastructure dédiée (Contabo / Caddy) (www.netlify.com). Les fonctions serveur, la base de données et l'authentification sont hébergées par Supabase. Les salles vidéo du Studio Live reposent sur Jitsi Meet (meet.jit.si).
 
 Paiements
 Les paiements sont traités par SasPay (23 pays, devise locale) et YouCan Pay (reste du monde : MAD au Maroc, USD ailleurs). Aucune donnée de carte bancaire n'est stockée sur nos serveurs.
@@ -169,7 +169,7 @@ Nous collectons uniquement les données nécessaires au service :
 4. Destinataires et sous-traitants
 Les données sont traitées par :
 • Supabase (authentification, base de données, fonctions serveur) ;
-• Netlify (hébergement du site) ;
+• notre hébergement dédié (hébergement du site) ;
 • Resend (emails transactionnels) ;
 • YouCan Pay et SasPay (paiements) ;
 • Jitsi Meet (salles vidéo du Studio Live) ;

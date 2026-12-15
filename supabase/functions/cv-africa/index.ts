@@ -588,7 +588,7 @@ serve(async (req) => {
       erreur_email: erreurEmail,
       message: emailEnvoye
         ? "Votre CV a été envoyé par email."
-        : "CV généré. Activez RESEND_API_KEY pour l’envoi automatique.",
+        : "Votre CV est prêt. Téléchargez-le ou demandez l’envoi par email.",
     });
   } catch (e) {
     console.error("cv-africa :", e);

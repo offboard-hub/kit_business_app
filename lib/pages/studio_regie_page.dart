@@ -995,6 +995,7 @@ class _Onglets extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final direct = statut == 'EN_DIRECT';
+    final compact = MediaQuery.sizeOf(context).width < 700;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -1007,20 +1008,20 @@ class _Onglets extends StatelessWidget {
           _OngletBouton(
             actif: actif == 0,
             icone: Icons.tune_rounded,
-            label: 'Préparer mon Live',
+            label: compact ? 'Préparer' : 'Préparer mon Live',
             onTap: () => onChanged(0),
           ),
           _OngletBouton(
             actif: actif == 1,
             icone: direct ? Icons.circle : Icons.sensors_rounded,
-            label: 'Salle en direct',
+            label: compact ? 'Direct' : 'Salle en direct',
             couleur: direct ? K.danger : K.emeraude,
             onTap: () => onChanged(1),
           ),
           _OngletBouton(
             actif: actif == 2,
             icone: Icons.menu_book_rounded,
-            label: 'Mon Livre Guide',
+            label: compact ? 'Guide' : 'Mon Livre Guide',
             onTap: () => onChanged(2),
           ),
         ],

@@ -34,7 +34,8 @@ serve(async (req) => {
     if (pays.code !== "MA" && chiffres.length < 6) return erreur("Renseignez un téléphone valide.");
 
     const live = await lireEtatBoutiqueLive();
-    const prixXof = live.actif ? Math.round(PRIX_XOF * (100 - live.remisePct) / 100) : PRIX_XOF;
+    // Remise Mode Live réservée au Pack Complet : Ebook Africa garde 1 000 FCFA.
+  const prixXof = PRIX_XOF;
     const orderId = crypto.randomUUID();
     const utilisateur = await utilisateurCourant(req);
     const adminGratuit = !!utilisateur && await estAdminUtilisateur(utilisateur);
