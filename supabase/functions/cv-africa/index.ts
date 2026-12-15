@@ -64,7 +64,7 @@ function base64(bytes: Uint8Array): string {
 
 async function genererContenu(corps: CorpsCv): Promise<{ contenu: ContenuCv; moteur: "deepseek" | "gemini" | "local" }> {
   const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
-  const modele = Deno.env.get("GEMINI_CV_MODEL") ?? "gemini-3.5-flash-lite";
+  const modele = Deno.env.get("GEMINI_CV_MODEL") ?? "gemini-3.5-flash";
   const offre = corps.offre === "pack" ? "pack" : corps.offre === "cv_lettre" ? "cv_lettre" : "cv";
   const avecLettre = offre !== "cv";
   const avecEntretien = offre === "pack";
@@ -86,6 +86,12 @@ Qualités : ${corps.qualites}
 ${avecLettre ? "Rédige aussi une lettre de motivation courte et personnalisée." : "Laisse le champ lettre vide."}
 ${avecEntretien ? "Ajoute 5 questions probables d'entretien avec une réponse conseillée concise pour chaque question." : "Laisse le champ entretien vide."}
 
+EXIGENCES DE PERTINENCE :
+- Chaque expérience doit reprendre une information fournie (entreprise, stage, projet, bénévolat) et être reformulée avec un verbe d'action et, si fourni, un résultat chiffré.
+- Ne crée aucune expérience, entreprise, diplôme ou chiffre absent du formulaire. N'utilise pas de formules creuses ("motivé", "dynamique", "rigoureux") sans preuve dans les expériences.
+- Le profil doit relier la formation, les expériences et le poste visé ; la lettre doit être personnalisée pour ce poste et cette ville.
+- Les compétences doivent être utiles au poste visé, pas une liste générique.
+
 Réponds uniquement par un JSON valide :
 {
   "profil": "3 à 4 phrases de profil professionnel",
@@ -106,9 +112,9 @@ Réponds uniquement par un JSON valide :
           Authorization: `Bearer ${cleDeepSeek}`,
         },
         body: JSON.stringify({
-          model: Deno.env.get("DEEPSEEK_CV_MODEL") ?? "deepseek-chat",
-          temperature: 0.5,
-          max_tokens: 1600,
+          model: Deno.env.get("DEEPSEEK_CV_MODEL") ?? "deepseek-v4-pro",
+          temperature: 0.45,
+          max_tokens: 3000,
           response_format: { type: "json_object" },
           messages: [
             { role: "system", content: "Tu es un coach carrière. Tu réponds uniquement par un JSON valide, sans texte autour." },
@@ -157,7 +163,7 @@ Réponds uniquement par un JSON valide :
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
               temperature: 0.5,
-              maxOutputTokens: 1600,
+              maxOutputTokens: 3000,
               responseMimeType: "application/json",
             },
           }),

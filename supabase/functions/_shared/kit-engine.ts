@@ -88,10 +88,10 @@ Réponds UNIQUEMENT avec un JSON valide :
 }`;
 
   try {
-    return extraireJson<Record<string, unknown>>(await appelDeepSeek(prompt, { json: true }));
+    return extraireJson<Record<string, unknown>>(await appelDeepSeek(prompt, { json: true, modele: "deepseek-v4-pro" }));
   } catch (erreurDeepSeek) {
     console.error("Stratégie DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
-    const brut = await appelGemini(prompt, { json: true, temperature: 0.5 });
+    const brut = await appelGemini(prompt, { json: true, temperature: 0.5, modele: "gemini-3.5-flash" });
     return extraireJson<Record<string, unknown>>(brut);
   }
 }
@@ -113,13 +113,20 @@ Structure imposée :
 6. Les erreurs qui tuent l'entreprise (avec le coût dans la devise locale).
 7. Le plan d'action jour par jour sur 21 jours.
 
-Chaque chiffre doit sembler réaliste pour le pays indiqué. Aucune promesse magique.`;
+Chaque chiffre doit sembler réaliste pour le pays indiqué. Aucune promesse magique.
+
+EXIGENCES DE PERTINENCE :
+- Chaque exemple, chiffre, script, produit, canal et action doit être spécifique à "${input.nomProjet}", au métier "${input.metierLabel}" et au marché "${input.paysLabel}".
+- Interdit : les phrases creuses applicables à n'importe quelle entreprise ("soyez professionnel", "développez votre clientèle", "utilisez les réseaux sociaux") sans mode d'emploi précis.
+- Reprends les précisions du client et les leviers de la stratégie ; donne des quantités, prix, marges, délais et fréquences concrets.
+- Le lecteur doit pouvoir exécuter chaque action dans les 48 heures avec un téléphone et WhatsApp.
+- Minimum 2 200 mots utiles ; pas de remplissage.`;
 
   try {
-    return nettoyerHtml(await appelGemini(prompt, { temperature: 0.8 }));
+    return nettoyerHtml(await appelGemini(prompt, { temperature: 0.8, modele: "gemini-3.5-flash" }));
   } catch (erreur) {
     console.error("Repli DeepSeek pour le livre :", erreur);
-    return nettoyerHtml(await appelDeepSeek(prompt));
+    return nettoyerHtml(await appelDeepSeek(prompt, { modele: "deepseek-v4-pro" }));
   }
 }
 
@@ -136,13 +143,19 @@ Format HTML brut (pas de Markdown) :
 <p><strong>Problème résolu :</strong> ...</p>
 <p><strong>Prompt à copier :</strong></p>
 <pre>le prompt complet avec le contexte et le format de sortie attendu</pre>
-... jusqu'à 10.`;
+... jusqu'à 10.
+
+EXIGENCES DE PERTINENCE :
+- Chaque prompt doit citer explicitement "${input.nomProjet}", le métier "${input.metierLabel}" et le marché "${input.paysLabel}" ; il doit être inutilisable pour une autre activité.
+- Varie les usages : vente WhatsApp, contenu TikTok/Instagram, fidélisation, relance, marges, logistique, service client, partenariats locaux.
+- Chaque prompt doit inclure le contexte, la tâche, les contraintes locales (mobile money, livraison, pouvoir d'achat) et le format de sortie attendu.
+- Aucun prompt générique du type "agis comme un expert en marketing" sans mission précise.`;
 
   try {
-    return nettoyerHtml(await appelGemini(prompt, { temperature: 0.75 }));
+    return nettoyerHtml(await appelGemini(prompt, { temperature: 0.75, modele: "gemini-3.5-flash" }));
   } catch (erreur) {
     console.error("Repli DeepSeek pour les prompts :", erreur);
-    return nettoyerHtml(await appelDeepSeek(prompt));
+    return nettoyerHtml(await appelDeepSeek(prompt, { modele: "deepseek-v4-pro" }));
   }
 }
 
@@ -163,14 +176,14 @@ Contraintes :
 - Aucun texte hors du JSON.`;
 
   try {
-    const brut = await appelGemini(prompt, { json: true, temperature: 0.4 });
+    const brut = await appelGemini(prompt, { json: true, temperature: 0.4, modele: "gemini-3.5-flash" });
     const objet = extraireJson<{ values?: string[][] }>(brut);
     const values = objet?.values;
     if (Array.isArray(values) && values.length > 1) return values;
   } catch (erreurGemini) {
     console.error("Sheet Gemini indisponible, bascule DeepSeek :", erreurGemini);
     try {
-      const brut = await appelDeepSeek(prompt, { json: true });
+      const brut = await appelDeepSeek(prompt, { json: true, modele: "deepseek-v4-pro" });
       const objet = extraireJson<{ values?: string[][] }>(brut);
       const values = objet?.values;
       if (Array.isArray(values) && values.length > 1) return values;

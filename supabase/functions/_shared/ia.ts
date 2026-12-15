@@ -48,6 +48,8 @@ export interface OptionsIA {
   systeme?: string;
   /** Délai maximum de l'appel réseau (ms). Défaut : 150 s (DeepSeek), 180 s (Gemini). */
   timeoutMs?: number;
+  /** Modèle explicite (sinon variable d'environnement / défaut). */
+  modele?: string;
 }
 
 /** Appel DeepSeek (chat) — renvoie le texte brut du modèle. */
@@ -63,7 +65,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
     body: JSON.stringify({
-      model: Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-chat",
+      model: options.modele ?? Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-chat",
       temperature: options.temperature ?? 0.7,
       max_tokens: options.maxTokens ?? 4096,
       messages,
@@ -86,7 +88,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
 export async function appelGemini(prompt: string, options: OptionsIA = {}): Promise<string> {
   const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   if (!cle) throw new Error("GEMINI_API_KEY n'est pas configurée.");
-  const modele = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
+  const modele = options.modele ?? Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash";
 
   const reponse = await fetchIA(
     `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${cle}`,
