@@ -49,7 +49,9 @@ class _CommunautePageState extends State<CommunautePage> {
     try {
       final reponse = await Supabase.instance.client
           .from('entrepreneur_stories')
-          .select('prenom, pays_label, metier_label, anciennete, message, created_at')
+          .select(
+            'prenom, pays_label, metier_label, anciennete, message, created_at',
+          )
           .eq('statut', 'PUBLIE')
           .order('created_at', ascending: false)
           .limit(12);
@@ -81,7 +83,8 @@ class _CommunautePageState extends State<CommunautePage> {
       return;
     }
     if (_email.text.trim().isNotEmpty &&
-        !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(_email.text.trim())) {
+        !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
+            .hasMatch(_email.text.trim())) {
       _toast('Vérifiez votre email.');
       return;
     }
@@ -103,7 +106,10 @@ class _CommunautePageState extends State<CommunautePage> {
       _message.clear();
     } catch (erreur) {
       if (!mounted) return;
-      _toast(erreur is ApiException ? erreur.message : 'Envoi impossible.', couleur: K.danger);
+      _toast(
+        erreur is ApiException ? erreur.message : 'Envoi impossible.',
+        couleur: K.danger,
+      );
     } finally {
       if (mounted) setState(() => _envoi = false);
     }
@@ -111,7 +117,10 @@ class _CommunautePageState extends State<CommunautePage> {
 
   void _toast(String message, {Color couleur = K.or}) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: couleur == K.or ? null : couleur),
+      SnackBar(
+        content: Text(message),
+        backgroundColor: couleur == K.or ? null : couleur,
+      ),
     );
   }
 
@@ -146,14 +155,22 @@ class _CommunautePageState extends State<CommunautePage> {
                           const Text(
                             'Parlez de votre métier, de ce qui bloque et de ce que vous avez appris. '
                             'Les retours utiles sont relus puis publiés pour aider d’autres entrepreneurs.',
-                            style: TextStyle(color: K.mist, fontSize: 13.5, height: 1.6),
+                            style: TextStyle(
+                              color: K.mist,
+                              fontSize: 13.5,
+                              height: 1.6,
+                            ),
                           ),
                           const SizedBox(height: 22),
                           _formulaire(),
                           const SizedBox(height: 34),
                           const Text(
                             'Ils ont lancé, ils racontent',
-                            style: TextStyle(color: K.sand, fontSize: 21, fontWeight: FontWeight.w900),
+                            style: TextStyle(
+                              color: K.sand,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           if (_chargementRecits)
@@ -165,9 +182,34 @@ class _CommunautePageState extends State<CommunautePage> {
                             )
                           else if (_recits.isEmpty)
                             const GlassCard(
-                              child: Text(
-                                'Aucun retour publié pour le moment. Votre message peut être le premier.',
-                                style: TextStyle(color: K.mist, fontSize: 12.5, height: 1.5),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Icon(
+                                    Icons.forum_rounded,
+                                    color: K.emeraudeDeep,
+                                    size: 26,
+                                  ),
+                                  SizedBox(height: 10),
+                                  Text(
+                                    'Les premiers retours arrivent bientôt.',
+                                    style: TextStyle(
+                                      color: K.text,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Partagez votre parcours ou une astuce dans le formulaire ci-dessus : '
+                                    'les retours utiles sont relus puis publiés pour aider d’autres entrepreneurs.',
+                                    style: TextStyle(
+                                      color: K.muted,
+                                      fontSize: 12.5,
+                                      height: 1.55,
+                                    ),
+                                  ),
+                                ],
                               ),
                             )
                           else
@@ -196,7 +238,11 @@ class _CommunautePageState extends State<CommunautePage> {
         children: <Widget>[
           const Text(
             'Racontez votre expérience',
-            style: TextStyle(color: K.sand, fontSize: 16, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              color: K.sand,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           const SizedBox(height: 4),
           const Text(
@@ -210,7 +256,10 @@ class _CommunautePageState extends State<CommunautePage> {
                 child: TextField(
                   controller: _prenom,
                   style: const TextStyle(color: K.text),
-                  decoration: champ(label: 'Prénom', icone: Icons.person_outline_rounded),
+                  decoration: champ(
+                    label: 'Prénom',
+                    icone: Icons.person_outline_rounded,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -233,12 +282,20 @@ class _CommunautePageState extends State<CommunautePage> {
             initialValue: _metier,
             dropdownColor: K.surface,
             style: const TextStyle(color: K.text),
-            decoration: champ(label: 'Votre métier', icone: Icons.work_outline_rounded),
+            decoration: champ(
+              label: 'Votre métier',
+              icone: Icons.work_outline_rounded,
+            ),
             items: secteurs
-                .map((s) => DropdownMenuItem<String>(
-                      value: s.code,
-                      child: Text(s.label, style: const TextStyle(color: K.text, fontSize: 12.5)),
-                    ))
+                .map(
+                  (s) => DropdownMenuItem<String>(
+                    value: s.code,
+                    child: Text(
+                      s.label,
+                      style: const TextStyle(color: K.text, fontSize: 12.5),
+                    ),
+                  ),
+                )
                 .toList(growable: false),
             onChanged: (v) => setState(() => _metier = v ?? _metier),
           ),
@@ -257,16 +314,27 @@ class _CommunautePageState extends State<CommunautePage> {
             initialValue: _anciennete,
             dropdownColor: K.surface,
             style: const TextStyle(color: K.text),
-            decoration: champ(label: 'Vous avez lancé depuis', icone: Icons.timelapse_rounded),
-            items: const <String>[
-              'Moins de 6 mois',
-              '6 à 12 mois',
-              '1 à 3 ans',
-              'Plus de 3 ans',
-            ].map((v) => DropdownMenuItem<String>(
-                  value: v,
-                  child: Text(v, style: const TextStyle(color: K.text, fontSize: 12.5)),
-                )).toList(growable: false),
+            decoration: champ(
+              label: 'Vous avez lancé depuis',
+              icone: Icons.timelapse_rounded,
+            ),
+            items:
+                const <String>[
+                      'Moins de 6 mois',
+                      '6 à 12 mois',
+                      '1 à 3 ans',
+                      'Plus de 3 ans',
+                    ]
+                    .map(
+                      (v) => DropdownMenuItem<String>(
+                        value: v,
+                        child: Text(
+                          v,
+                          style: const TextStyle(color: K.text, fontSize: 12.5),
+                        ),
+                      ),
+                    )
+                    .toList(growable: false),
             onChanged: (v) => setState(() => _anciennete = v ?? _anciennete),
           ),
           const SizedBox(height: 10),
@@ -320,7 +388,10 @@ class _CommunautePageState extends State<CommunautePage> {
                 const SizedBox(width: 6),
                 Text(
                   '${recit['prenom'] ?? ''}',
-                  style: const TextStyle(color: K.sand, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    color: K.sand,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(

@@ -20,6 +20,7 @@ class _VideoWeb extends StatefulWidget {
 class _VideoWebState extends State<_VideoWeb> {
   late final String _viewType;
   late final web.HTMLVideoElement _video;
+  bool _demarre = false;
 
   @override
   void initState() {
@@ -52,9 +53,46 @@ class _VideoWebState extends State<_VideoWeb> {
       _video.src = widget.url;
       _video.poster = widget.poster;
       _video.load();
+      _demarre = false;
     }
   }
 
   @override
-  Widget build(BuildContext context) => HtmlElementView(viewType: _viewType);
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: <Widget>[
+        HtmlElementView(viewType: _viewType),
+        if (!_demarre)
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                _video.play();
+                setState(() => _demarre = true);
+              },
+              child: Container(
+                color: const Color(0x33000000),
+                child: const Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xE6FFFFFF),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Icon(
+                        Icons.play_arrow_rounded,
+                        color: Color(0xFF0F5C44),
+                        size: 38,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }

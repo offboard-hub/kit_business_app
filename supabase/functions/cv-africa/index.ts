@@ -457,6 +457,14 @@ serve(async (req) => {
 
   try {
     const corps = (await req.json().catch(() => ({}))) as CorpsCv;
+    // Un envoi email payant (CV / lettre / pack) n'est autorisé que depuis
+    // cv-africa-verify (appel interne avec la clé service_role).
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const entete = req.headers.get("Authorization") ?? "";
+    const appelInterne = !!serviceKey && entete === `Bearer ${serviceKey}`;
+    if (corps.envoyer === true && !appelInterne) {
+      return erreur("Paiement requis pour envoyer votre CV par email.", 403);
+    }
     const email = nettoyer(corps.email, 160).toLowerCase();
     const prenom = nettoyer(corps.prenom, 40);
     const nom = nettoyer(corps.nom, 70);

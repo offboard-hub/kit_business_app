@@ -1589,6 +1589,37 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                       ),
                     ),
                     const SizedBox(height: 16),
+                    ValueListenableBuilder<PaysMonde>(
+                      valueListenable: CountryStore.pays,
+                      builder: (context, pays, _) {
+                        final route = pays.viaSasPay
+                            ? 'Mobile Money sécurisé via SasPay (${pays.devise})'
+                            : 'Carte sécurisée via YouCan Pay (${Prix.deviseYoucan(pays)})';
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.lock_rounded,
+                                color: K.emeraude,
+                                size: 13,
+                              ),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  route,
+                                  style: const TextStyle(
+                                    color: K.emeraudeDeep,
+                                    fontSize: 10.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                     OrButton(
                       label: 'Payer 10 \$ — activer mon studio',
                       icone: Icons.lock_rounded,

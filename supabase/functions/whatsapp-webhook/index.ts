@@ -33,6 +33,7 @@ function envPropre(noms: string[]): string {
 
 function idWhatsApp(): string {
   return envPropre([
+    "ID_WHATSAPP_NUMBER",
     "ID_WHATSAPP",
     "WHATSAPP_PHONE_NUMBER_ID",
     "WHATSAPP_PHONE_ID",

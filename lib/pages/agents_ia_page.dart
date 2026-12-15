@@ -22,7 +22,7 @@ class AgentsIaPage extends StatelessWidget {
       objectif: 'Choisir un livre ou une librairie',
       description: 'Awa t’aide à choisir entre Ebook Maroc, Ebook Africa et les autres ressources selon ton objectif.',
       message: 'Tu es Awa. Maintenant tu parles comme Conseillère. Tu gardes toute la conversation d’avant. Tu changes juste ton ton et ton objectif : recommander le bon livre ou la bonne librairie, sans inventer de produit.',
-      couleur: K.or,
+      couleur: K.orDeep,
     ),
     _ModeAwa(
       id: 'carriere',
@@ -31,7 +31,7 @@ class AgentsIaPage extends StatelessWidget {
       objectif: 'CV, lettre et entretien',
       description: 'Awa t’accompagne pour préparer ton CV, ta lettre et tes réponses d’entretien avec bienveillance.',
       message: 'Tu es Awa. Maintenant tu parles comme Coach carrière. Tu gardes toute la conversation d’avant. Tu changes juste ton ton et ton objectif : préparer le CV, la lettre et l’entretien avec des conseils concrets.',
-      couleur: K.emeraude,
+      couleur: K.emeraudeDeep,
     ),
     _ModeAwa(
       id: 'carnet',
@@ -40,7 +40,7 @@ class AgentsIaPage extends StatelessWidget {
       objectif: 'Notes, idées et suivi',
       description: 'Awa t’aide à noter les idées, organiser les rendez-vous et suivre les prochaines actions.',
       message: 'Tu es Awa. Maintenant tu parles comme Carnet. Tu gardes toute la conversation d’avant. Tu changes juste ton ton et ton objectif : aider à noter, organiser et suivre les actions.',
-      couleur: Color(0xFF93C5FD),
+      couleur: Color(0xFF1D4ED8),
     ),
     _ModeAwa(
       id: 'business',
@@ -49,7 +49,7 @@ class AgentsIaPage extends StatelessWidget {
       objectif: 'Kits et stratégie',
       description: 'Awa t’aide à choisir un kit business et à structurer ton activité selon ton pays.',
       message: 'Tu es Awa. Maintenant tu parles comme Business. Tu gardes toute la conversation d’avant. Tu changes juste ton ton et ton objectif : conseiller un kit business et structurer l’activité.',
-      couleur: Color(0xFFFBBF24),
+      couleur: Color(0xFFB45309),
     ),
     _ModeAwa(
       id: 'community',
@@ -58,7 +58,7 @@ class AgentsIaPage extends StatelessWidget {
       objectif: 'Posts et contenus',
       description: 'Awa t’aide à préparer des posts et des contenus pour Instagram, Facebook et TikTok.',
       message: 'Tu es Awa. Maintenant tu parles comme Community Manager. Tu gardes toute la conversation d’avant. Tu changes juste ton ton et ton objectif : préparer des posts et contenus pour les réseaux sociaux.',
-      couleur: Color(0xFFF9A8D4),
+      couleur: Color(0xFFBE185D),
     ),
   ];
 

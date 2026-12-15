@@ -183,7 +183,7 @@ serve(async (req) => {
     // ------------------------------------------------------------------
     // MODE LIVE — ACHAT DE DÉMONSTRATION ADMINISTRATEUR (gratuit)
     // ------------------------------------------------------------------
-    if (live.actif && utilisateur && await estAdminUtilisateur(utilisateur)) {
+    if (utilisateur && await estAdminUtilisateur(utilisateur)) {
       const offre = OFFRES[produit];
       const now = new Date().toISOString();
       const { data: commandeDemo, error: erreurDemo } = await admin

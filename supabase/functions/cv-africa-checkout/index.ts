@@ -39,7 +39,7 @@ serve(async (req) => {
     const orderId = crypto.randomUUID();
     const utilisateur = await utilisateurCourant(req);
     const live = await lireEtatBoutiqueLive();
-    const adminGratuit = live.actif && !!utilisateur && await estAdminUtilisateur(utilisateur);
+    const adminGratuit = !!utilisateur && await estAdminUtilisateur(utilisateur);
     const payload = {
       orderId,
       produit: "cv-africa",

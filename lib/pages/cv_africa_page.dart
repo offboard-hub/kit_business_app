@@ -382,7 +382,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                                     : 'Changer',
                               ),
                               style: TextButton.styleFrom(
-                                foregroundColor: K.orSoft,
+                                foregroundColor: K.orDeep,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 4,
                                 ),

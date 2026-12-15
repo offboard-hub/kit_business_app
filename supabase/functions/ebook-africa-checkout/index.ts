@@ -37,7 +37,7 @@ serve(async (req) => {
     const prixXof = live.actif ? Math.round(PRIX_XOF * (100 - live.remisePct) / 100) : PRIX_XOF;
     const orderId = crypto.randomUUID();
     const utilisateur = await utilisateurCourant(req);
-    const adminGratuit = live.actif && !!utilisateur && await estAdminUtilisateur(utilisateur);
+    const adminGratuit = !!utilisateur && await estAdminUtilisateur(utilisateur);
     const payload = {
       orderId,
       produit: "objectif-entretien-48h",

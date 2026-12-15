@@ -23,7 +23,7 @@ class AppConfig {
   /// ⚠️ Remplacez la valeur par défaut par votre vrai numéro.
   static const String whatsappAide = String.fromEnvironment(
     'WHATSAPP_AIDE_NUMBER',
-    defaultValue: '212621242761',
+    defaultValue: '212691601509',
   );
 
   static const String emailSupport = 'contact@e-booklive.offboard-hub.com';
