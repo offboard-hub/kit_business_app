@@ -1700,7 +1700,7 @@ class _LienBoutique extends StatelessWidget {
     final nom = boutique?.nom ?? 'Boutique e-booklive';
     final drapeau = boutique?.drapeau ?? '🛍️';
     final texte = boutique == null
-        ? 'Kits business & Studio Live'
+        ? 'Kits business & Studio Agence'
         : 'Librairie numérique · PDF';
     final accent = boutique?.accent ?? K.or;
     return Material(

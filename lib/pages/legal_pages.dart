@@ -6,7 +6,7 @@ import '../widgets/logo_ebooklive.dart';
 
 /// ============================================================================
 ///  PAGES LÉGALES ET FAQ — e-booklive
-///  La Boutique (kits métiers) & Studio Live (abonnement 10 USD / 30 jours).
+///  La Boutique (kits métiers) & Studio Agence (abonnement 10 USD / 30 jours).
 ///  Paiement SasPay (23 pays, devise locale) ou YouCan Pay (reste du monde).
 /// ============================================================================
 class PageTexteLegal extends StatelessWidget {
@@ -58,19 +58,19 @@ class CGVPage extends StatelessWidget {
       titre: 'Conditions Générales de Vente',
       contenu: '''
 1. Objet
-Les présentes Conditions Générales de Vente (CGV) régissent les relations entre e-booklive (édité par Offboard-Hub) et toute personne achetant un kit métier ou un abonnement Studio Live sur ${AppConfig.siteUrl}.
+Les présentes Conditions Générales de Vente (CGV) régissent les relations entre e-booklive (édité par Offboard-Hub) et toute personne achetant un kit métier ou un abonnement Studio Agence sur ${AppConfig.siteUrl}.
 
 2. Produits et services
 e-booklive propose deux univers distincts :
 • La Boutique : des kits business numériques générés à la demande par intelligence artificielle — Livre stratégique 22 pages, Prompts IA + scripts WhatsApp et Pack complet (livre + prompts) — rédigés pour le métier déclaré par le client.
-• Studio Live : un abonnement de 30 jours donnant accès à une régie live (Jitsi Meet), au partage d'écran, à un co-animateur à distance, à un chat IA commercial et à un Livre Guide Live personnalisé.
+• Studio Agence : un abonnement de 30 jours donnant accès à une régie live (Jitsi Meet), au partage d'écran, à un co-animateur à distance, à un chat IA commercial et à un Livre Guide Live personnalisé.
 
 3. Prix et moyens de paiement
 Les kits sont affichés à partir de 3 000 FCFA (tarif de référence XOF). Le prix est automatiquement converti dans la devise du pays sélectionné :
 • dans les 23 pays couverts par SasPay, le débit est effectué dans la devise locale (XOF, XAF, CDF, GNF, NGN, GHS, SLE, KES, UGX, TZS, RWF, MWK, MZN, ZMW, INR) ;
 • dans les autres pays, YouCan Pay facture en MAD au Maroc et en USD ailleurs ; la conversion locale est affichée à titre indicatif.
 
-L'abonnement Studio Live est fixé à 10 USD pour 30 jours, converti dans la devise de facturation du pays sélectionné. Il n'est pas renouvelé automatiquement : le client choisit librement de se réabonner à l'expiration.
+L'abonnement Studio Agence est fixé à 10 USD pour 30 jours, converti dans la devise de facturation du pays sélectionné. Il n'est pas renouvelé automatiquement : le client choisit librement de se réabonner à l'expiration.
 
 Le paiement est exigible immédiatement. Selon le pays, il s'effectue via SasPay (mobile money ou carte) ou via YouCan Pay (carte bancaire et moyens internationaux). Aucune donnée bancaire ne transite par nos serveurs.
 
@@ -82,10 +82,10 @@ S'agissant de contenus numériques fournis immédiatement, le client renonce à 
 La politique de remboursement détaillée est disponible sur ${AppConfig.siteUrl}/remboursement. Pour toute demande : ${AppConfig.emailSupport}.
 
 5. Livraison
-La livraison est considérée effectuée dès l'envoi des liens par email (Resend) ; ils restent également accessibles sur la page de confirmation. Pour le Studio Live, l'accès à la régie est activé dès confirmation du paiement et le Livre Guide est envoyé par email.
+La livraison est considérée effectuée dès l'envoi des liens par email (Resend) ; ils restent également accessibles sur la page de confirmation. Pour le Studio Agence, l'accès à la régie est activé dès confirmation du paiement et le Livre Guide est envoyé par email.
 
 6. Usage personnel
-Les kits sont destinés à l'usage personnel ou professionnel du client pour son propre projet. La revente en l'état des documents générés est interdite. L'abonnement Studio Live est nominatif ; le partage du compte est interdit, le lien de co-animation reste autorisé pour un direct.
+Les kits sont destinés à l'usage personnel ou professionnel du client pour son propre projet. La revente en l'état des documents générés est interdite. L'abonnement Studio Agence est nominatif ; le partage du compte est interdit, le lien de co-animation reste autorisé pour un direct.
 
 7. Contact
 Assistance WhatsApp : ${AppConfig.lienWhatsAppAide}
@@ -109,7 +109,7 @@ Email : ${AppConfig.emailSupport}
 Site web : ${AppConfig.siteUrl}
 
 Hébergement
-Le site est hébergé sur notre infrastructure dédiée (Contabo / Caddy) (www.netlify.com). Les fonctions serveur, la base de données et l'authentification sont hébergées par Supabase. Les salles vidéo du Studio Live reposent sur Jitsi Meet (meet.jit.si).
+Le site est hébergé sur notre infrastructure dédiée (Contabo / Caddy) (www.netlify.com). Les fonctions serveur, la base de données et l'authentification sont hébergées par Supabase. Les salles vidéo du Studio Agence reposent sur Jitsi Meet (meet.jit.si).
 
 Paiements
 Les paiements sont traités par SasPay (23 pays, devise locale) et YouCan Pay (reste du monde : MAD au Maroc, USD ailleurs). Aucune donnée de carte bancaire n'est stockée sur nos serveurs.
@@ -123,7 +123,7 @@ Les contenus générés (textes, livres, prompts, tableaux) sont produits pour l
 Données personnelles
 Les données collectées (nom du projet ou de l'activité, pays, numéro WhatsApp, email, précisions, fiche produit) servent uniquement à :
 • générer et livrer le kit acheté ;
-• activer et sécuriser l'abonnement Studio Live ;
+• activer et sécuriser l'abonnement Studio Agence ;
 • fournir le chat IA pendant le direct ;
 • répondre aux demandes d'assistance.
 Aucune vidéo n'est stockée sur nos serveurs : seuls des textes (scripts, sous-titres, descriptions, fiches produit) sont conservés. Les messages du chat live sont purgés automatiquement après 30 jours.
@@ -156,12 +156,12 @@ ${AppConfig.emailSupport}
 Nous collectons uniquement les données nécessaires au service :
 • compte : nom, adresse email, mot de passe chiffré par Supabase Auth ;
 • commande : pays, devise, métier, nom du projet, numéro WhatsApp, précisions et fiche produit ;
-• Studio Live : nom d'activité, messages du chat, contenus du guide et statut de l'abonnement ;
+• Studio Agence : nom d'activité, messages du chat, contenus du guide et statut de l'abonnement ;
 • paiement : identifiant de transaction, montant, devise et statut. Aucune donnée de carte bancaire n'est stockée par e-booklive ;
 • technique : journaux de connexion et adresse IP pour la sécurité et la prévention de la fraude.
 
 3. Finalités et bases légales
-• exécution du contrat : créer le compte, générer et livrer le kit, activer le Studio Live ;
+• exécution du contrat : créer le compte, générer et livrer le kit, activer le Studio Agence ;
 • intérêt légitime : sécurité, prévention de la fraude, amélioration du service ;
 • obligation légale : conservation des justificatifs de paiement ;
 • consentement : communications facultatives.
@@ -172,7 +172,7 @@ Les données sont traitées par :
 • notre hébergement dédié (hébergement du site) ;
 • Resend (emails transactionnels) ;
 • YouCan Pay et SasPay (paiements) ;
-• Jitsi Meet (salles vidéo du Studio Live) ;
+• Jitsi Meet (salles vidéo du Studio Agence) ;
 • DeepSeek et Gemini (génération de contenus et réponses du chat IA).
 Ces prestataires n'utilisent vos données que pour fournir leurs services.
 
@@ -224,8 +224,8 @@ Un remboursement peut être accordé si :
 • la loi applicable impose un remboursement.
 Les demandes de changement d'avis après livraison ne sont pas remboursables, sauf geste commercial exceptionnel.
 
-3. Studio Live
-L'abonnement Studio Live donne accès à 30 jours de service et n'est pas renouvelé automatiquement. Une demande de remboursement peut être étudiée si l'accès n'a jamais été activé ou en cas de défaillance technique empêchant l'utilisation. Après activation et utilisation de la régie, les sommes correspondant au service consommé ne sont pas remboursables, sous réserve des droits légaux.
+3. Studio Agence
+L'abonnement Studio Agence donne accès à 30 jours de service et n'est pas renouvelé automatiquement. Une demande de remboursement peut être étudiée si l'accès n'a jamais été activé ou en cas de défaillance technique empêchant l'utilisation. Après activation et utilisation de la régie, les sommes correspondant au service consommé ne sont pas remboursables, sous réserve des droits légaux.
 
 4. Procédure
 Écrivez à ${AppConfig.emailSupport} ou sur WhatsApp (${AppConfig.lienWhatsAppAide}) avec :
@@ -255,7 +255,7 @@ class ContactPage extends StatelessWidget {
       contenu: '''
 e-booklive — Offboard-Hub
 
-Une question sur un kit, un paiement, le Studio Live ou vos données ?
+Une question sur un kit, un paiement, le Studio Agence ou vos données ?
 Notre équipe répond du lundi au vendredi, de 9 h à 18 h (GMT+1).
 
 Email : ${AppConfig.emailSupport}
@@ -303,7 +303,7 @@ class FAQPage extends StatelessWidget {
             reponse:
                 'e-booklive réunit deux univers. Dans La Boutique, vous choisissez votre métier (7 secteurs ou « Autre métier »), '
                 'votre kit et votre pays : l\'IA rédige un livre stratégique et des prompts, envoyés immédiatement après paiement. '
-                'Dans le Studio Live, vous activez une régie de vente en direct pour 10 USD / 30 jours, avec chat IA et Livre Guide offert.',
+                'Dans le Studio Agence, vous activez une régie de vente en direct pour 10 USD / 30 jours, avec chat IA et Livre Guide offert.',
           ),
           FAQItem(
             question: 'Quels sont les prix des kits ?',
@@ -312,7 +312,7 @@ class FAQPage extends StatelessWidget {
                 'Pack Complet : 7 000 FCFA (livre + prompts + scripts). Paiement unique, sans abonnement. Les prix sont convertis automatiquement dans la devise de votre pays.',
           ),
           FAQItem(
-            question: 'Combien coûte le Studio Live ?',
+            question: 'Combien coûte le Studio Agence ?',
             reponse:
                 '10 USD pour 30 jours. Via SasPay, le montant est débité dans la devise locale ; via YouCan Pay, en MAD au Maroc et en USD ailleurs (conversion indicative). '
                 'Sans engagement et sans reconduction automatique. Le Livre Guide Live personnalisé est inclus et offert.',

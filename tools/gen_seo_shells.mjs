@@ -29,9 +29,9 @@ const pages = {
     title: "La Boutique — kits business sur mesure | e-booklive",
     description: "Choisissez votre secteur et votre offre : livre 22 pages, prompts IA + scripts et Pack complet adaptés à votre métier et à votre pays.",
   },
-  "studio-live": {
-    title: "Studio Live — direct, Vitrine Miroir et chat IA | e-booklive",
-    description: "Ouvrez votre Studio Live : essai 3 jours, Pass 30 jours à 10 USD, direct vidéo, Vitrine Miroir, chat IA Awa et liens WhatsApp. Paiement SasPay ou YouCan.",
+  "studio-agence": {
+    title: "Studio Agence — direct, Vitrine Miroir et chat IA | e-booklive",
+    description: "Ouvrez votre Studio Agence : essai 3 jours, Pass 30 jours à 10 USD, direct vidéo, Vitrine Miroir, chat IA Awa et liens WhatsApp. Paiement SasPay ou YouCan.",
   },
   "assistant": {
     title: "Awa — assistante e-booklive | e-booklive",
@@ -43,11 +43,11 @@ const pages = {
   },
   "guide": {
     title: "Guide & Tutoriel — commander, animer, vendre | e-booklive",
-    description: "Le guide pas à pas pour choisir votre kit, ouvrir votre Studio Live et vendre en direct.",
+    description: "Le guide pas à pas pour choisir votre kit, ouvrir votre Studio Agence et vendre en direct.",
   },
   "faq": {
     title: "FAQ et aide | e-booklive",
-    description: "Réponses aux questions fréquentes sur les kits business et le Studio Live e-booklive.",
+    description: "Réponses aux questions fréquentes sur les kits business et le Studio Agence e-booklive.",
   },
   "contact": {
     title: "Contact et assistance | e-booklive",
@@ -55,7 +55,7 @@ const pages = {
   },
   "cgv": {
     title: "Conditions générales de vente | e-booklive",
-    description: "Conditions de vente des kits business et du Studio Live e-booklive : prix, paiement, livraison et rétractation.",
+    description: "Conditions de vente des kits business et du Studio Agence e-booklive : prix, paiement, livraison et rétractation.",
   },
   "confidentialite": {
     title: "Politique de confidentialité | e-booklive",
@@ -63,7 +63,7 @@ const pages = {
   },
   "remboursement": {
     title: "Politique de remboursement | e-booklive",
-    description: "Conditions et procédure de remboursement des kits et du Studio Live e-booklive.",
+    description: "Conditions et procédure de remboursement des kits et du Studio Agence e-booklive.",
   },
   "mentions-legales": {
     title: "Mentions légales | e-booklive",

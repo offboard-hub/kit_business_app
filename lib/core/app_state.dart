@@ -55,7 +55,7 @@ class CountryStore {
   /// Devis kit pour le pays courant.
   static DevisPrix devisKit(int prixXof) => Prix.devisKit(prixXof, pays.value);
 
-  /// Devis Studio Live pour le pays courant.
+  /// Devis Studio Agence pour le pays courant.
   static DevisPrix devisStudio() => Prix.devisStudio(pays.value);
 }
 
@@ -82,7 +82,7 @@ class AssistantState extends ChangeNotifier {
     MessageAssistant(
       texte:
           'Bonjour 👋 Je suis Awa, l\'assistante e-booklive. Je vous aide à choisir '
-          'entre La Boutique et le Studio Live, à comprendre les prix dans votre '
+          'entre La Boutique et le Studio Agence, à comprendre les prix dans votre '
           'devise et à préparer votre direct. Que puis-je faire pour vous ?',
       assistant: true,
       date: DateTime.now(),
@@ -102,7 +102,7 @@ class AssistantState extends ChangeNotifier {
 
   List<String> suggestions = const <String>[
     'Quel kit pour ma boutique en ligne ?',
-    'Combien coûte le Studio Live au Maroc ?',
+    'Combien coûte le Studio Agence au Maroc ?',
     'Comment fonctionne le paiement SasPay ?',
     'Comment préparer mon premier live ?',
   ];
@@ -174,7 +174,7 @@ class AssistantState extends ChangeNotifier {
         MessageAssistant(
           texte:
               'Je n\'arrive pas à répondre pour le moment. Vous pouvez ouvrir La '
-              'Boutique ou le Studio Live directement, ou nous écrire sur WhatsApp : '
+              'Boutique ou le Studio Agence directement, ou nous écrire sur WhatsApp : '
               'nous répondons vite.',
           assistant: true,
           date: DateTime.now(),

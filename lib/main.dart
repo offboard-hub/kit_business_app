@@ -28,10 +28,8 @@ import 'pages/mes_book_orders_page.dart';
 import 'pages/guide_page.dart';
 import 'pages/home_page.dart';
 import 'pages/legal_pages.dart';
-import 'pages/live_room_page.dart';
 import 'pages/splash_page.dart';
-import 'pages/studio_live_page.dart';
-import 'pages/studio_regie_page.dart';
+import 'pages/studio_agence_pont.dart';
 import 'pages/tiktok_callback_page.dart';
 
 Future<void> main() async {
@@ -462,12 +460,10 @@ class _EbookliveAppState extends State<EbookliveApp>
           page = const AgentsIaPage();
           break;
 
+        case '/studio-agence':
         case '/studio-live':
-          page = const StudioLivePage();
-          break;
-
         case '/studio/regie':
-          page = const StudioRegiePage();
+          page = const StudioAgencePont();
           break;
 
         case '/guide':
@@ -534,10 +530,8 @@ class _EbookliveAppState extends State<EbookliveApp>
         default:
           final live = RegExp(r'^/live/([^/]+)$').firstMatch(nom);
           if (live != null) {
-            page = LiveRoomPage(
-              roomId: live.group(1)!,
-              inviteToken: uri.queryParameters['invite'],
-            );
+            // Les salles de l'ancien Studio Live redirigent vers Studio Agence.
+            page = const StudioAgencePont();
           } else {
             page = const HomePage();
           }

@@ -37,7 +37,7 @@ class _GuidePageState extends State<GuidePage> {
     ),
     _EtapeGuide(
       surtitre: 'ÉTAPE 02',
-      titre: 'Configurer ma régie Studio Live',
+      titre: 'Configurer ma régie Studio Agence',
       resume: 'Solo ou duo, caméra produits ou partage d\'écran : la régie s\'adapte à votre façon de vendre.',
       icone: Icons.sensors_rounded,
       couleur: Color(0xFF34D399),
@@ -49,8 +49,8 @@ class _GuidePageState extends State<GuidePage> {
         'Remplissez la Fiche Produit IA, puis lancez la salle Jitsi depuis l\'onglet « Salle en direct ».',
       ],
       astuce: 'Le lien co-animateur ressemble à /live/votre-salle?invite=… : envoyez-le à votre partenaire, il monte depuis n\'importe où.',
-      action: 'Studio Live — info',
-      route: '/studio-live',
+      action: 'Studio Agence — info',
+      route: '/studio-agence',
     ),
     _EtapeGuide(
       surtitre: 'ÉTAPE 03',
@@ -344,7 +344,7 @@ class _GuidePageState extends State<GuidePage> {
       (
         'Ai-je besoin d\'un compte pour commander un kit ?',
         'Non. La commande se fait avec votre email et votre WhatsApp. Le compte sert à retrouver '
-            'vos achats et à accéder à la régie Studio Live.',
+            'vos achats et à accéder à la régie Studio Agence.',
       ),
       (
         'Comment les prix sont-ils convertis ?',
@@ -353,7 +353,7 @@ class _GuidePageState extends State<GuidePage> {
             'est affichée à titre indicatif.',
       ),
       (
-        'Le Studio Live est-il vraiment à 10 \$ ?',
+        'Le Studio Agence est-il vraiment à 10 \$ ?',
         'Oui : 10 USD pour 30 jours. Via SasPay, il est débité dans la devise locale ; via YouCan Pay, en MAD au Maroc et en USD ailleurs (conversion indicative). Aucun frais '
             'caché, aucun engagement.',
       ),
@@ -474,10 +474,10 @@ class _GuidePageState extends State<GuidePage> {
               SizedBox(
                 width: 220,
                 child: OrButton(
-                  label: 'Studio Live — info',
+                  label: 'Studio Agence — info',
                   icone: Icons.sensors_rounded,
                   plein: false,
-                  onPressed: () => Navigator.pushNamed(context, '/studio-live'),
+                  onPressed: () => Navigator.pushNamed(context, '/studio-agence'),
                 ),
               ),
             ],
@@ -654,7 +654,7 @@ class _Illustration extends StatelessWidget {
   Widget _illustrationRegie() {
     return Column(
       children: <Widget>[
-        _barreFenetre('ebooklive / studio-live'),
+        _barreFenetre('ebooklive / studio-agence'),
         const SizedBox(height: 10),
         Container(
           height: 92,

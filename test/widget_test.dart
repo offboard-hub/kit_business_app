@@ -36,7 +36,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.textContaining('Tout comprendre'), findsOneWidget);
     expect(find.text('Commander dans La Boutique'), findsWidgets);
-    expect(find.text('Studio Live'), findsWidgets);
+    expect(find.text('Studio Agence'), findsWidgets);
   });
 
   testWidgets('la page d\'accueil présente les deux univers', (tester) async {
@@ -50,12 +50,12 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('La Boutique'), findsWidgets);
-    expect(find.text('Studio Live'), findsWidgets);
+    expect(find.text('Studio Agence'), findsWidgets);
     expect(find.text('Guide & Tutoriel'), findsWidgets);
     expect(find.text('Caméra Produits'), findsOneWidget);
     expect(find.text('Partage d\'Écran'), findsOneWidget);
     expect(find.text('Explorer La Boutique'), findsWidgets);
-    expect(find.text('Studio Live — info'), findsWidgets);
+    expect(find.text('Studio Agence — info'), findsWidgets);
   });
 
   testWidgets('l\'accueil tient sur un écran mobile', (tester) async {
@@ -72,7 +72,7 @@ void main() {
     expect(find.text('Caméra Produits'), findsOneWidget);
   });
 
-  testWidgets('Studio Live propose l\'essai gratuit et l\'abonnement', (
+  testWidgets('Studio Agence propose l\'essai gratuit et l\'abonnement', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 2800);
@@ -89,7 +89,7 @@ void main() {
     expect(find.textContaining('20 messages IA/jour'), findsWidgets);
   });
 
-  testWidgets('Studio Live tient sur un écran mobile', (tester) async {
+  testWidgets('Studio Agence tient sur un écran mobile', (tester) async {
     tester.view.physicalSize = const Size(390, 3400);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.resetPhysicalSize);

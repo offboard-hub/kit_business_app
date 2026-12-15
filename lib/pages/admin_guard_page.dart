@@ -90,7 +90,7 @@ class _PageIntrouvable extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Retournez à l\'accueil pour retrouver La Boutique et le Studio Live.',
+                          'Retournez à l\'accueil pour retrouver La Boutique et le Studio Agence.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: K.muted, fontSize: 12.5, height: 1.5),
                         ),

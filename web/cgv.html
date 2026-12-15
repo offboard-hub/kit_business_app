@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <title>Conditions générales de vente | e-booklive</title>
-  <meta name="description" content="Conditions de vente des kits business et du Studio Live e-booklive : prix, paiement, livraison et rétractation.">
+  <meta name="description" content="Conditions de vente des kits business et du Studio Agence e-booklive : prix, paiement, livraison et rétractation.">
   <meta name="keywords" content="e-booklive, Ebook Maroc, Ebook Africa, CV Africa, livre PDF, apprendre l'anglais avec darija, objectif entretien, CV professionnel, kit business, prompts IA, Afrique francophone, Maroc">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://e-booklive.offboard-hub.com/cgv">
@@ -21,13 +21,13 @@
   <meta property="og:locale" content="fr_FR">
   <meta name="author" content="e-booklive">
   <meta property="og:title" content="Conditions générales de vente | e-booklive">
-  <meta property="og:description" content="Conditions de vente des kits business et du Studio Live e-booklive : prix, paiement, livraison et rétractation.">
+  <meta property="og:description" content="Conditions de vente des kits business et du Studio Agence e-booklive : prix, paiement, livraison et rétractation.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://e-booklive.offboard-hub.com/cgv">
   <meta property="og:image" content="https://e-booklive.offboard-hub.com/icons/Icon-512.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Conditions générales de vente | e-booklive">
-  <meta name="twitter:description" content="Conditions de vente des kits business et du Studio Live e-booklive : prix, paiement, livraison et rétractation.">
+  <meta name="twitter:description" content="Conditions de vente des kits business et du Studio Agence e-booklive : prix, paiement, livraison et rétractation.">
   <meta name="twitter:image" content="https://e-booklive.offboard-hub.com/icons/Icon-512.png">
 
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -44,7 +44,7 @@
     "name": "e-booklive",
     "url": "https://e-booklive.offboard-hub.com",
     "inLanguage": "fr-FR",
-    "description": "Kits business sur mesure et Studio Live pour les entrepreneurs d'Afrique francophone."
+    "description": "Kits business sur mesure et Studio Agence pour les entrepreneurs d'Afrique francophone."
   }
   </script>
 
@@ -136,15 +136,15 @@
 
   <script>
     /* Canonical / OG par route publique : Flutter sert le même index.html
-       pour /boutique, /studio-live et /guide. Sans ceci, Google verrait la
+       pour /boutique, /studio-agence et /guide. Sans ceci, Google verrait la
        même canonical racine pour toutes les pages du sitemap. */
     (function () {
       var base = 'https://e-booklive.offboard-hub.com';
       var path = window.location.pathname.replace(/\/+$/, '') || '/';
       var pages = {
         '/': {
-          title: 'e-booklive — La Boutique & Studio Live',
-          description: 'Des kits business sur mesure pour votre métier et un studio live complet pour vendre en direct. Prix dans votre devise, SasPay ou YouCan Pay.'
+          title: 'e-booklive — La Boutique & Studio Agence',
+          description: 'Des kits business sur mesure pour votre métier et un studio agence complet pour vendre en direct. Prix dans votre devise, SasPay ou YouCan Pay.'
         },
         '/boutique': {
           title: 'La Boutique — kits business sur mesure | e-booklive',
@@ -162,17 +162,17 @@
           title: 'CV Africa — ton CV professionnel en 2 minutes | e-booklive',
           description: 'Crée ton CV professionnel avec l’IA : formulaire guidé, modèles modernes et PDF envoyé par email. Pour les jeunes francophones d’Afrique.'
         },
-        '/studio-live': {
-          title: 'Studio Live — direct, Vitrine Miroir et chat IA | e-booklive',
+        '/studio-agence': {
+          title: 'Studio Agence — direct, Vitrine Miroir et chat IA | e-booklive',
           description: 'Régie live professionnelle, co-animateur, chat IA commercial et Livre Guide. Essai gratuit 3 jours, puis 10 USD / 30 jours.'
         },
         '/guide': {
           title: 'Guide & Tutoriel — commander, animer, vendre | e-booklive',
-          description: 'Le guide pas à pas pour choisir votre kit, ouvrir votre Studio Live et vendre en direct.'
+          description: 'Le guide pas à pas pour choisir votre kit, ouvrir votre Studio Agence et vendre en direct.'
         },
         '/cgv': {
           title: 'Conditions générales de vente | e-booklive',
-          description: 'Conditions de vente des kits business et du Studio Live e-booklive : prix, paiement, livraison et rétractation.'
+          description: 'Conditions de vente des kits business et du Studio Agence e-booklive : prix, paiement, livraison et rétractation.'
         },
         '/confidentialite': {
           title: 'Politique de confidentialité | e-booklive',
@@ -180,7 +180,7 @@
         },
         '/remboursement': {
           title: 'Politique de remboursement | e-booklive',
-          description: 'Conditions et procédure de remboursement des kits et du Studio Live e-booklive.'
+          description: 'Conditions et procédure de remboursement des kits et du Studio Agence e-booklive.'
         },
         '/contact': {
           title: 'Contact et assistance | e-booklive',
@@ -192,7 +192,7 @@
         },
         '/faq': {
           title: 'FAQ et aide | e-booklive',
-          description: 'Réponses aux questions fréquentes sur les kits business et le Studio Live e-booklive.'
+          description: 'Réponses aux questions fréquentes sur les kits business et le Studio Agence e-booklive.'
         }
       };
       var page = pages[path];
@@ -713,6 +713,19 @@
     @media (prefers-reduced-motion: reduce) {
       .sl-btn, .sl-offer, .sl-play span { transition: none !important; }
     }
+
+    /* Carte Studio Agence (remplace l'ancienne vidéo Studio Live) */
+    .sl-agence-card { display: flex; flex-direction: column; gap: 10px; padding: 26px 26px 24px; border-radius: 22px; background: radial-gradient(ellipse 80% 80% at 90% 0%, rgba(212,166,58,.22), transparent 60%), linear-gradient(140deg, #0b3b2e, #0d2f27 55%, #0b1826); color: #fff; text-decoration: none; border: 1px solid rgba(212,166,58,.38); box-shadow: 0 26px 60px rgba(16,27,44,.24); position: relative; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+    .sl-agence-card:hover { transform: translateY(-4px); box-shadow: 0 32px 70px rgba(16,27,44,.32); }
+    .sl-agence-card .sl-ai-tag { position: static; align-self: flex-start; background: #f6d98a; color: #1a1408; border: 0; }
+    .sl-agence-eyebrow { font-size: 9px; letter-spacing: 1.4px; font-weight: 900; color: #f6d98a; margin-top: 4px; }
+    .sl-agence-card strong { font-family: Georgia, serif; font-size: 30px; line-height: 1.12; letter-spacing: -1px; }
+    .sl-agence-sub { font-size: 12px; line-height: 1.6; color: #c2d0dd; max-width: 430px; }
+    .sl-agence-cta { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 13px; font-weight: 900; color: #f6d98a; }
+    .sl-agence-cta b { font-size: 16px; }
+    .sl-agence-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .sl-agence-chips i { font-style: normal; font-size: 9px; font-weight: 800; color: #cfe0d8; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 4px 8px; background: rgba(255,255,255,.05); }
+    @media (max-width: 860px) { .sl-agence-card strong { font-size: 25px; } }
   </style>
 </head>
 <body>
@@ -769,7 +782,7 @@
       <h1 class="wordmark" aria-label="e-booklive">
         <span class="e">e</span><span class="book">-book</span><span class="live">live</span><span class="dot">.</span>
       </h1>
-      <p class="tagline">La Boutique &nbsp;·&nbsp; Studio Live</p>
+      <p class="tagline">La Boutique &nbsp;·&nbsp; Studio Agence</p>
 
       <div class="splash-showcase" id="splash-showcase" aria-hidden="true">
         <div class="splash-seller-wrap">
@@ -788,7 +801,7 @@
       </p>
       <nav class="seo-nav" aria-label="Découvrir e-booklive">
         <a href="/boutique">La Boutique</a>
-        <a href="/studio-live">Studio Live</a>
+        <a href="/studio-agence">Studio Agence</a>
         <a href="/guide">Guide &amp; Tutoriel</a>
       </nav>
 
@@ -841,7 +854,7 @@
         <a href="/ebook-maroc">Ebook Maroc</a>
         <a href="/ebook-africa">Ebook Africa</a>
         <a href="/guide">Guide &amp; vidéos</a>
-        <a href="/studio-live" class="sl-nav-cta">Studio Live</a>
+        <a href="/studio-agence" class="sl-nav-cta">Studio Agence</a>
       </nav>
     </header>
     <main class="sl-main">
@@ -849,10 +862,10 @@
         <div class="sl-copy">
           <span class="sl-eyebrow" id="sl-eyebrow">La plateforme des entrepreneurs francophones</span>
           <h1 id="sl-title">Des livres et un CV<br>pour passer <em>à l'action.</em></h1>
-          <p class="sl-desc" id="sl-desc">Des contenus concrets pour le Maroc et l'Afrique, prêts à télécharger et à utiliser aujourd'hui. Paiement local, livraison immédiate, et un Studio Live pour vendre en direct.</p>
+          <p class="sl-desc" id="sl-desc">Des contenus concrets pour le Maroc et l'Afrique, prêts à télécharger et à utiliser aujourd'hui. Paiement local, livraison immédiate, et un Studio Agence pour vendre en direct.</p>
           <div class="sl-actions">
             <a class="sl-btn primary" id="sl-primary" href="/boutique">Explorer La Boutique</a>
-            <a class="sl-btn ghost" id="sl-secondary" href="/studio-live">Découvrir le Studio Live</a>
+            <a class="sl-btn ghost" id="sl-secondary" href="/studio-agence">Découvrir le Studio Agence</a>
           </div>
           <div class="sl-proof">
             <span><i>✓</i> Paiement sécurisé SasPay / YouCan</span>
@@ -861,16 +874,15 @@
           </div>
         </div>
         <div class="sl-media">
-          <div class="sl-media-frame">
-            <span class="sl-ai-tag">VIDÉO IA</span>
-            <video id="sl-video" poster="videos/poster-presentation.jpg" preload="none" playsinline></video>
-            <button class="sl-play" id="sl-play" type="button" aria-label="Lire la vidéo de présentation d'e-booklive">
-              <span>▶</span>
-              <b>Voir la présentation</b>
-              <i>e-booklive en 50 secondes</i>
-            </button>
-          </div>
-          <p class="sl-media-caption">La visite guidée : La Boutique, Awa IA, le Studio Live et les vidéos explicatives.</p>
+          <a class="sl-agence-card" href="/studio-agence">
+            <span class="sl-ai-tag">NOUVEAU</span>
+            <span class="sl-agence-eyebrow">STUDIO AGENCE · AI AUTOMATION</span>
+            <strong>5 agents IA qui travaillent<br>pour vous, 24h/24.</strong>
+            <span class="sl-agence-sub">Chatbot site · Instagram DM · WhatsApp · Prospection B2B · Cerveau d'entreprise RAG</span>
+            <span class="sl-agence-cta">Découvrir Studio Agence <b>→</b></span>
+            <span class="sl-agence-chips"><i>n8n</i><i>Supabase</i><i>DeepSeek</i><i>Gemini</i><i>Meta WhatsApp</i></span>
+          </a>
+          <p class="sl-media-caption">Studio Agence — l'agence d'agents IA et d'automatisation d'e-booklive. Essai 7 jours.</p>
         </div>
       </section>
       <section class="sl-offers" aria-label="Offres e-booklive">
@@ -895,8 +907,8 @@
       </section>
     </main>
     <footer class="sl-footer">
-      <span>© e-booklive · La Boutique · Studio Live · Guide &amp; vidéos</span>
-      <span><a href="/guide">Voir les vidéos explicatives</a> · <a href="/studio-live">Essayer le Studio Live</a></span>
+      <span>© e-booklive · La Boutique · Studio Agence · Guide &amp; vidéos</span>
+      <span><a href="/guide">Voir les vidéos explicatives</a> · <a href="/studio-agence">Essayer le Studio Agence</a></span>
     </footer>
   </div>
 
@@ -907,7 +919,7 @@
         E-booklive réunit trois bibliothèques numériques : <strong>Ebook Maroc</strong>
         (livres PDF pour le Maroc), <strong>Ebook Africa</strong> (livres PDF pour
         l’Afrique francophone) et <strong>CV Africa</strong> (CV professionnel avec IA).
-        La plateforme propose aussi des kits business personnalisés et un Studio Live.
+        La plateforme propose aussi des kits business personnalisés et un Studio Agence.
       </p>
       <h2>Qu’est-ce qu’e-booklive ?</h2>
       <p>
@@ -920,7 +932,7 @@
         <a href="/ebook-africa">Ebook Africa</a> ·
         <a href="/ebook-africa/cv">CV Africa</a> ·
         <a href="/boutique">La Boutique</a> ·
-        <a href="/studio-live">Studio Live</a> ·
+        <a href="/studio-agence">Studio Agence</a> ·
         <a href="/guide">Guide &amp; Tutoriel</a>
       </p>
     </div>
@@ -928,7 +940,7 @@
 
   <script>
     /* ==================================================================
-       PONT JITSI — utilisé par la régie Studio Live (Flutter Web).
+       PONT JITSI — utilisé par la régie Studio Agence (Flutter Web).
        ================================================================== */
     window.ebookliveJitsi = {
       api: null,
@@ -1003,7 +1015,7 @@
         'Chargement de votre expérience…',
         'La vendeuse prépare son live…',
         'Les produits arrivent dans la vitrine…',
-        'Ouverture de La Boutique et du Studio Live…',
+        'Ouverture de La Boutique et du Studio Agence…',
         'Derniers réglages, encore un instant…'
       ];
       var messageIndex = 0;
@@ -1186,9 +1198,9 @@
         '/': {
           eyebrow: 'La plateforme des entrepreneurs francophones',
           title: 'Des livres et un CV<br>pour passer <em>à l\'action.</em>',
-          desc: 'Des contenus concrets pour le Maroc et l\'Afrique, prêts à télécharger et à utiliser aujourd\'hui. Paiement local, livraison immédiate, et un Studio Live pour vendre en direct.',
+          desc: 'Des contenus concrets pour le Maroc et l\'Afrique, prêts à télécharger et à utiliser aujourd\'hui. Paiement local, livraison immédiate, et un Studio Agence pour vendre en direct.',
           primary: ['Explorer La Boutique', '/boutique'],
-          secondary: ['Découvrir le Studio Live', '/studio-live']
+          secondary: ['Découvrir le Studio Agence', '/studio-agence']
         },
         '/boutique': {
           eyebrow: 'La Boutique',
@@ -1223,7 +1235,7 @@
           title: 'Tout comprendre<br>en trois <em>étapes.</em>',
           desc: 'Commander un kit, configurer sa régie live, utiliser Awa IA et le Livre Guide. Avec des vidéos explicatives pour tout montrer.',
           primary: ['Voir les offres', '#sl-offers'],
-          secondary: ['Voir le Studio Live', '/studio-live']
+          secondary: ['Voir le Studio Agence', '/studio-agence']
         },
         '/agents-ia': {
           eyebrow: 'Agents IA',
@@ -1235,12 +1247,12 @@
         '/assistant': {
           eyebrow: 'Awa IA',
           title: 'Une question ?<br>Awa vous <em>répond.</em>',
-          desc: 'Posez votre question sur les kits, les livres, le CV ou le Studio Live. Awa vous guide et vous donne le bon lien.',
+          desc: 'Posez votre question sur les kits, les livres, le CV ou le Studio Agence. Awa vous guide et vous donne le bon lien.',
           primary: ['Parler à Awa', '/assistant'],
           secondary: ['Voir La Boutique', '/boutique']
         },
-        '/studio-live': {
-          eyebrow: 'Studio Live · Essai 3 jours',
+        '/studio-agence': {
+          eyebrow: 'Studio Agence · Essai 3 jours',
           title: 'Votre studio de vente<br>en direct, <em>clé en main.</em>',
           desc: 'Régie live, co-animateur à distance, Vitrine Miroir, chat IA et lien WhatsApp : essayez 3 jours, puis 10 USD pour 30 jours.',
           primary: ['Voir l\'offre', '#sl-offers'],
@@ -1313,7 +1325,7 @@
         '/guide': 'Guide & Tutoriel — commander, animer, vendre | e-booklive',
         '/agents-ia': 'Agents IA — Awa, votre assistante | e-booklive',
         '/assistant': 'Awa IA — votre assistante e-booklive',
-        '/studio-live': 'Studio Live — direct, Vitrine Miroir et chat IA | e-booklive',
+        '/studio-agence': 'Studio Agence — direct, Vitrine Miroir et chat IA | e-booklive',
         '/communaute': 'Communauté e-booklive',
         '/mon-espace': 'Mon espace | e-booklive',
         '/auth': 'Connexion | e-booklive'

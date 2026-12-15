@@ -18,7 +18,7 @@ import '../widgets/mode_live_banner.dart';
 
 /// ============================================================================
 ///  ACCUEIL — deux univers, zéro surcharge.
-///  L'utilisateur voit immédiatement « La Boutique » et « Studio Live »,
+///  L'utilisateur voit immédiatement « La Boutique » et « Studio Agence »,
 ///  avec les prix convertis dans la devise de son pays.
 /// ============================================================================
 class HomePage extends StatefulWidget {
@@ -88,7 +88,7 @@ class _HomePageState extends State<HomePage> {
                           _Hero(
                             onBoutique: () => _aller('/boutique'),
                             onStudio: () =>
-                                Navigator.pushNamed(context, '/studio-live'),
+                                Navigator.pushNamed(context, '/studio-agence'),
                           ),
                           const SizedBox(height: 26),
                           _SectionLibrairies(
@@ -109,7 +109,7 @@ class _HomePageState extends State<HomePage> {
                           _DeuxUnivers(
                             onBoutique: () => _aller('/boutique'),
                             onStudio: () =>
-                                Navigator.pushNamed(context, '/studio-live'),
+                                Navigator.pushNamed(context, '/studio-agence'),
                           ),
                           const SizedBox(height: 54),
                           _AgentsCta(onTap: () => _aller('/agents-ia')),
@@ -131,7 +131,7 @@ class _HomePageState extends State<HomePage> {
                           _AppelFinal(
                             onBoutique: () => _aller('/boutique'),
                             onStudio: () =>
-                                Navigator.pushNamed(context, '/studio-live'),
+                                Navigator.pushNamed(context, '/studio-agence'),
                           ),
                           const SizedBox(height: 40),
                           const _PiedDePage(),
@@ -258,7 +258,7 @@ class _BlocTexteHero extends StatelessWidget {
                 SizedBox(
                   width: 230,
                   child: OrButton(
-                    label: 'Studio Live — info',
+                    label: 'Studio Agence — info',
                     icone: Icons.sensors_rounded,
                     plein: false,
                     onPressed: onStudio,
@@ -273,7 +273,7 @@ class _BlocTexteHero extends StatelessWidget {
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
-                    'Kits dès ${kit.principal}  ·  Studio Live ${studio.principal} / 30 jours',
+                    'Kits dès ${kit.principal}  ·  Studio Agence ${studio.principal} / 30 jours',
                     style: const TextStyle(
                       color: K.faint,
                       fontSize: 12,
@@ -1084,7 +1084,7 @@ class _BarreFenetre extends StatelessWidget {
           const SizedBox(width: 8),
           const Expanded(
             child: Text(
-              'ebooklive / studio-live',
+              'ebooklive / studio-agence',
               style: TextStyle(
                 color: K.faint,
                 fontSize: 10.5,
@@ -1212,7 +1212,7 @@ class _DeuxUnivers extends StatelessWidget {
         );
         final studio = _CarteUnivers(
           numero: '02',
-          surtitre: 'Studio Live',
+          surtitre: 'Studio Agence',
           titre: 'Vendez en direct,\ncomme un studio pro',
           description:
               'Une régie live modulaire, un co-animateur à distance, un chat IA '
@@ -1226,7 +1226,7 @@ class _DeuxUnivers extends StatelessWidget {
           couleur: K.emeraude,
           route: '10 \$ / 30 jours',
           onTap: onStudio,
-          cta: 'Voir l’info Studio Live',
+          cta: 'Voir l’info Studio Agence',
           prix: _PrixStudio(),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -2000,7 +2000,7 @@ class _Parcours extends StatelessWidget {
     const etapes = <(String, String, IconData)>[
       (
         'Choisissez votre univers',
-        'La Boutique pour un kit métier, ou Studio Live pour vendre en direct.',
+        'La Boutique pour un kit métier, ou Studio Agence pour vendre en direct.',
         Icons.grid_view_rounded,
       ),
       (
@@ -2178,7 +2178,7 @@ class _SectionPays extends StatelessWidget {
                           couleur: K.or,
                         ),
                         _ApercuPrix(
-                          label: 'Studio Live — 30 jours',
+                          label: 'Studio Agence — 30 jours',
                           valeur: studio.principal == '10,00 \$'
                               ? '10,00 \$'
                               : studio.principal,
@@ -2701,7 +2701,7 @@ class _AppelFinal extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           const Text(
-            'Un kit métier pour structurer, un studio live pour vendre. '
+            'Un kit métier pour structurer, un studio agence pour vendre. '
             'Les deux sont prêts en quelques minutes.',
             textAlign: TextAlign.center,
             style: TextStyle(color: K.muted, fontSize: 13.5, height: 1.6),
@@ -2723,7 +2723,7 @@ class _AppelFinal extends StatelessWidget {
               SizedBox(
                 width: 230,
                 child: OrButton(
-                  label: 'Studio Live — info',
+                  label: 'Studio Agence — info',
                   icone: Icons.sensors_rounded,
                   plein: false,
                   onPressed: onStudio,
@@ -2756,8 +2756,8 @@ class _PiedDePage extends StatelessWidget {
               onTap: () => Navigator.pushNamed(context, '/boutique'),
             ),
             _LienPied(
-              label: 'Studio Live',
-              onTap: () => Navigator.pushNamed(context, '/studio-live'),
+              label: 'Studio Agence',
+              onTap: () => Navigator.pushNamed(context, '/studio-agence'),
             ),
             _LienPied(
               label: 'Guide & Tutoriel',
@@ -2801,7 +2801,7 @@ class _PiedDePage extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         const Text(
-          'e-booklive · La Boutique & Studio Live',
+          'e-booklive · La Boutique & Studio Agence',
           style: TextStyle(color: K.faint, fontSize: 11),
         ),
         const SizedBox(height: 4),

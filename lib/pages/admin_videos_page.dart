@@ -784,7 +784,7 @@ class _AdminVideosPageState extends State<AdminVideosPage> {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Essais gratuits Studio Live',
+                  'Essais gratuits Studio Agence',
                   style: TextStyle(color: K.sand, fontSize: 14, fontWeight: FontWeight.w800),
                 ),
               ),

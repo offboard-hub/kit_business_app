@@ -125,7 +125,7 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       _erreur = null;
     });
     try {
-      // Sur un chargement direct de /studio/regie, la session Supabase peut
+      // Sur un chargement direct de /studio-agence, la session Supabase peut
       // être restaurée quelques instants après le premier build.
       var utilisateur = Supabase.instance.client.auth.currentUser;
       for (var i = 0; utilisateur == null && i < 80; i++) {
@@ -426,7 +426,7 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
         icone: Icons.lock_person_rounded,
         titre: 'Connectez-vous à votre régie',
         texte:
-            'Votre Studio Live est lié à votre compte e-booklive. Utilisez l\'email '
+            'Votre Studio Agence est lié à votre compte e-booklive. Utilisez l\'email '
             'renseigné lors de l\'abonnement pour retrouver votre régie et votre guide.',
         bouton: 'Se connecter / créer un compte',
         onPressed: () => Navigator.pushNamed(context, '/mon-espace'),
@@ -446,12 +446,12 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       if (acces?.abonnementEnAttente == true) {
         return _Porte(
           icone: Icons.hourglass_top_rounded,
-          titre: 'Activation de votre Studio Live en cours',
+          titre: 'Activation de votre Studio Agence en cours',
           texte: 'Votre paiement est en cours de confirmation. Dès qu\'il est validé, votre régie et votre Livre Guide s\'ouvrent automatiquement.',
           bouton: 'Actualiser',
           onPressed: _charger,
           secondaire: 'Voir l\'offre',
-          onSecondaire: () => Navigator.pushNamed(context, '/studio-live'),
+          onSecondaire: () => Navigator.pushNamed(context, '/studio-agence'),
         );
       }
       if (acces?.essaiExpire == true) {
@@ -462,21 +462,21 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
               'Votre essai gratuit de 3 jours est terminé. Abonnez-vous pour retrouver la régie, '
               'le chat IA et votre Livre Guide personnalisé. Aucun prélèvement automatique n\'a eu lieu.',
           bouton: 'S\'abonner maintenant : 10 USD / 30 jours',
-          onPressed: () => Navigator.pushNamed(context, '/studio-live'),
-          secondaire: 'Voir l\'offre Studio Live',
-          onSecondaire: () => Navigator.pushNamed(context, '/studio-live'),
+          onPressed: () => Navigator.pushNamed(context, '/studio-agence'),
+          secondaire: 'Voir l\'offre Studio Agence',
+          onSecondaire: () => Navigator.pushNamed(context, '/studio-agence'),
         );
       }
       return _Porte(
         icone: Icons.card_giftcard_rounded,
-        titre: 'Démarrez votre Studio Live',
+        titre: 'Démarrez votre Studio Agence',
         texte:
             'Essayez gratuitement pendant 3 jours, sans carte : régie, co-animateur et chat IA '
             '(20 messages par jour). Le Livre Guide s\'ouvre avec l\'abonnement.',
         bouton: 'Essayer gratuitement 3 jours',
         onPressed: _demarrerEssaiDepuisRegie,
         secondaire: 'S\'abonner maintenant : 10 USD / 30 jours',
-        onSecondaire: () => Navigator.pushNamed(context, '/studio-live'),
+        onSecondaire: () => Navigator.pushNamed(context, '/studio-agence'),
       );
     }
 
@@ -581,7 +581,7 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
                               key: const ValueKey<int>(2),
                               estEssai: _acces?.estEssai == true,
                               onSouscrire: () =>
-                                  Navigator.pushNamed(context, '/studio-live'),
+                                  Navigator.pushNamed(context, '/studio-agence'),
                             ),
                   },
                 ),
@@ -2270,7 +2270,7 @@ class _GuideVerrouille extends StatelessWidget {
                       ? 'Votre essai gratuit inclut la régie, le co-animateur et le chat IA '
                             '(20 messages par jour). Le Livre Guide personnalisé est généré '
                             'dès votre passage à l\'abonnement payant.'
-                      : 'Le Livre Guide personnalisé est inclus dans l\'abonnement Studio Live, '
+                      : 'Le Livre Guide personnalisé est inclus dans l\'abonnement Studio Agence, '
                             'généré pour votre métier et envoyé par email.',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
@@ -2329,7 +2329,7 @@ class _OngletGuide extends StatelessWidget {
             child: SizedBox(
               width: 330,
               child: OrButton(
-                label: '← Retourner dans ma régie Studio Live',
+                label: '← Retourner dans ma régie Studio Agence',
                 icone: Icons.sensors_rounded,
                 plein: false,
                 onPressed: onRetour,
@@ -2460,7 +2460,7 @@ class _OngletGuide extends StatelessWidget {
             child: SizedBox(
               width: 330,
               child: OrButton(
-                label: '← Retourner dans ma régie Studio Live',
+                label: '← Retourner dans ma régie Studio Agence',
                 icone: Icons.sensors_rounded,
                 plein: false,
                 onPressed: onRetour,

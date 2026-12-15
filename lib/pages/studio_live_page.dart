@@ -61,7 +61,7 @@ class _StudioLivePageState extends State<StudioLivePage> {
   }
 
   Future<void> _chargerAcces() async {
-    // Sur un chargement direct de /studio-live, Supabase peut restaurer la
+    // Sur un chargement direct de /studio-agence, Supabase peut restaurer la
     // session après le premier build : on attend avant de conclure "anonyme".
     try {
       for (var i = 0; i < 40; i++) {
@@ -88,7 +88,7 @@ class _StudioLivePageState extends State<StudioLivePage> {
       if (!demarre || !mounted) return;
       await _chargerAcces();
       if (!mounted) return;
-      Navigator.pushNamed(context, '/studio/regie');
+      Navigator.pushNamed(context, '/studio-agence');
       return;
     }
     if (utilisateur.emailConfirmedAt == null) {
@@ -110,7 +110,7 @@ class _StudioLivePageState extends State<StudioLivePage> {
       await _chargerAcces();
       if (!mounted) return;
       setState(() => _essaiEnCours = false);
-      Navigator.pushNamed(context, '/studio/regie');
+      Navigator.pushNamed(context, '/studio-agence');
     } catch (erreur) {
       if (!mounted) return;
       setState(() => _essaiEnCours = false);
@@ -160,7 +160,7 @@ class _StudioLivePageState extends State<StudioLivePage> {
                             const SizedBox(height: 12),
                             _BandeauAdmin(
                               onRegie: () =>
-                                  Navigator.pushNamed(context, '/studio/regie'),
+                                  Navigator.pushNamed(context, '/studio-agence'),
                             ),
                           ],
                           if (_acces?.estPaye == true) ...<Widget>[
@@ -181,7 +181,7 @@ class _StudioLivePageState extends State<StudioLivePage> {
                             onEssai: _demarrerEssai,
                             onSouscrire: _ouvrirSouscription,
                             onRegie: () =>
-                                Navigator.pushNamed(context, '/studio/regie'),
+                                Navigator.pushNamed(context, '/studio-agence'),
                           ),
                           const SizedBox(height: 44),
                           const _ParcoursDirect(),
@@ -488,7 +488,7 @@ class _TexteHero extends StatelessWidget {
                       label: essaiActif
                           ? 'S\'abonner maintenant : 10 USD / 30 jours'
                           : (essaiExpire
-                                ? 'Voir le Studio Live'
+                                ? 'Voir le Studio Agence'
                                 : 'S\'abonner maintenant : 10 USD / 30 jours'),
                       icone: Icons.workspace_premium_rounded,
                       plein: false,
@@ -722,7 +722,7 @@ class _VisuelRegiePro extends StatelessWidget {
                 const SizedBox(width: 7),
                 const Expanded(
                   child: Text(
-                    'e-booklive · studio live',
+                    'e-booklive · studio agence',
                     style: TextStyle(
                       color: Color(0xFFDCE6F5),
                       fontSize: 10.5,
@@ -1175,7 +1175,7 @@ class _BandeauEssai extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => Navigator.pushNamed(context, '/studio/regie'),
+            onPressed: () => Navigator.pushNamed(context, '/studio-agence'),
             child: const Text('Ma régie', style: TextStyle(color: K.or)),
           ),
         ],
@@ -1242,7 +1242,7 @@ class _BandeauActif extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Votre Studio Live est actif · ${abonnement.joursRestants} jours restants',
+              'Votre Studio Agence est actif · ${abonnement.joursRestants} jours restants',
               style: const TextStyle(
                 color: K.text,
                 fontSize: 12,
@@ -1251,7 +1251,7 @@ class _BandeauActif extends StatelessWidget {
             ),
           ),
           TextButton(
-            onPressed: () => Navigator.pushNamed(context, '/studio/regie'),
+            onPressed: () => Navigator.pushNamed(context, '/studio-agence'),
             child: const Text('Ma régie', style: TextStyle(color: K.emeraude)),
           ),
         ],
@@ -1853,7 +1853,7 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: <Widget>[
                               Text(
-                                'Studio Live — 1 mois',
+                                'Studio Agence — 1 mois',
                                 style: TextStyle(
                                   color: K.text,
                                   fontSize: 16,
@@ -2116,7 +2116,7 @@ class _StudioActivationPageState extends State<_StudioActivationPage> {
                       const SizedBox(height: 18),
                       Text(
                         actif
-                            ? 'Votre Studio Live est actif'
+                            ? 'Votre Studio Agence est actif'
                             : 'Activation en cours',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
@@ -2171,7 +2171,7 @@ class _StudioActivationPageState extends State<_StudioActivationPage> {
                           icone: Icons.sensors_rounded,
                           onPressed: () => Navigator.pushNamedAndRemoveUntil(
                             context,
-                            '/studio/regie',
+                            '/studio-agence',
                             (r) => false,
                           ),
                         ),

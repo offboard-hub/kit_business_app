@@ -9,7 +9,7 @@ import 'models.dart';
 ///
 ///  Prix de référence :
 ///   • Kits métiers : FCFA (XOF), tarifs existants conservés.
-///   • Studio Live  : 10 USD (source de vérité), SasPay en devise locale,
+///   • Studio Agence  : 10 USD (source de vérité), SasPay en devise locale,
 ///     YouCan Pay en MAD (Maroc) ou USD ailleurs.
 ///
 ///  Le montant réellement facturé est toujours recalculé par le serveur.
@@ -111,7 +111,7 @@ const List<Offre> kitsBoutique = offres;
 class Prix {
   const Prix._();
 
-  /// Abonnement Studio Live : 10 USD pour 30 jours.
+  /// Abonnement Studio Agence : 10 USD pour 30 jours.
   static const int studioUsd = 10;
   static const int studioJours = 30;
 
@@ -131,7 +131,7 @@ class Prix {
     return arrondir(prixXof * (tauxXof[devise] ?? 1), devise);
   }
 
-  /// Montant du Studio Live dans la devise réellement facturée.
+  /// Montant du Studio Agence dans la devise réellement facturée.
   static num montantStudio(PaysMonde pays) {
     if (pays.viaSasPay) {
       return arrondir(studioXof * pays.taux, pays.devise);
@@ -165,7 +165,7 @@ class Prix {
     );
   }
 
-  /// Devis complet du Studio Live (10 USD / 30 jours).
+  /// Devis complet du Studio Agence (10 USD / 30 jours).
   static DevisPrix devisStudio(PaysMonde pays) {
     if (pays.viaSasPay) {
       return DevisPrix(

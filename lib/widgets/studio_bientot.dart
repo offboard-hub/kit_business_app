@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme.dart';
 import 'app_header.dart';
 
-/// Ouvre l'annonce « Studio Live arrive bientôt » sans quitter la page.
+/// Ouvre l'annonce « Studio Agence arrive bientôt » sans quitter la page.
 Future<void> ouvrirStudioBientot(BuildContext context) async {
   await showDialog<void>(
     context: context,
@@ -29,7 +29,7 @@ Future<void> ouvrirStudioBientot(BuildContext context) async {
               ),
               const SizedBox(height: 16),
               const Text(
-                'Studio Live momentanément fermé',
+                'Studio Agence momentanément fermé',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: K.text,
@@ -73,7 +73,7 @@ Future<void> ouvrirStudioBientot(BuildContext context) async {
   );
 }
 
-/// Page de repli pour les anciens liens directs vers /studio-live.
+/// Page de repli pour les anciens liens directs vers /studio-agence.
 class StudioBientotPage extends StatelessWidget {
   const StudioBientotPage({super.key});
 
@@ -103,7 +103,7 @@ class StudioBientotPage extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
                             const Text(
-                              'Studio Live momentanément fermé',
+                              'Studio Agence momentanément fermé',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: K.text,

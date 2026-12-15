@@ -29,7 +29,7 @@ enum Fournisseur {
   }
 }
 
-/// Résultat de la création d'un checkout (kit ou Studio Live).
+/// Résultat de la création d'un checkout (kit ou Studio Agence).
 class CheckoutCree {
   const CheckoutCree({
     required this.orderId,
@@ -484,7 +484,7 @@ class AvisSite {
 //  STUDIO LIVE — abonnement 10 USD, sessions, guide, chat temps réel
 // ============================================================================
 
-/// Essai gratuit Studio Live (3 jours), créé uniquement côté serveur.
+/// Essai gratuit Studio Agence (3 jours), créé uniquement côté serveur.
 class EssaiStudio {
   const EssaiStudio({
     required this.userId,
@@ -549,7 +549,7 @@ class EssaiStudio {
   }
 }
 
-/// Accès effectif au Studio Live : abonnement payé actif OU essai non expiré.
+/// Accès effectif au Studio Agence : abonnement payé actif OU essai non expiré.
 class AccesStudio {
   const AccesStudio({this.abonnement, this.essai});
 
@@ -578,7 +578,7 @@ class AccesStudio {
   }
 }
 
-/// Abonnement Studio Live (30 jours).
+/// Abonnement Studio Agence (30 jours).
 class AbonnementStudio {
   const AbonnementStudio({
     required this.id,

@@ -30,7 +30,7 @@ class AppConfig {
 
   static String get lienWhatsAppAide {
     final message = Uri.encodeComponent(
-      'Bonjour e-booklive 👋 Je souhaite des informations sur les kits métiers et le Studio Live.',
+      'Bonjour e-booklive 👋 Je souhaite des informations sur les kits métiers et le Studio Agence.',
     );
     return 'https://wa.me/$whatsappAide?text=$message';
   }
@@ -42,16 +42,16 @@ class AppConfig {
   /// quel vendeur répondre.
   static String lienWhatsAppStudio(String roomId) {
     final message = Uri.encodeComponent(
-      'Bonjour, je viens du Studio Live [room:$roomId]',
+      'Bonjour, je viens du Studio Agence [room:$roomId]',
     );
     return 'https://wa.me/$whatsappAide?text=$message';
   }
 
-  static String get lienStudio => '$siteUrl/studio-live';
+  static String get lienStudio => '$siteUrl/studio-agence';
 
   static String get lienGuide => '$siteUrl/guide';
 
-  /// Abonnement Studio Live : 10 USD pour 30 jours (source de vérité).
+  /// Abonnement Studio Agence : 10 USD pour 30 jours (source de vérité).
   static const int studioPrixUsd = 10;
 
   /// Diffusion publique du Studio (Owncast) — lecteur spectateur.
@@ -60,7 +60,7 @@ class AppConfig {
   /// Relais IA léger (DeepSeek → Gemini + webhook WhatsApp + Supabase).
   static const String relayUrl = 'https://relay.e-booklive.offboard-hub.com';
 
-  /// Domaine Jitsi auto-hébergé (visio du Studio Live).
+  /// Domaine Jitsi auto-hébergé (visio du Studio Agence).
   static const String jitsiDomain = 'meet.e-booklive.offboard-hub.com';
 
   /// URL publique d'une Edge Function.

@@ -88,7 +88,7 @@ class SplashPage extends StatelessWidget {
                     const WordmarkEbooklive(taille: 30),
                     const SizedBox(height: 10),
                     const Text(
-                      'La Boutique  ·  Studio Live',
+                      'La Boutique  ·  Studio Agence',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: K.muted,

@@ -14,7 +14,7 @@ import 'whatsapp.dart';
 
 /// ============================================================================
 ///  BARRE DE NAVIGATION MINIMALISTE
-///  Logo e-booklive · 3 accès (La Boutique, Studio Live, Guide & Tutoriel) ·
+///  Logo e-booklive · 3 accès (La Boutique, Studio Agence, Guide & Tutoriel) ·
 ///  Aide WhatsApp discrète · menu Compte.
 ///  ⚠️ /admin-videos n'apparaît que si l'utilisateur est réellement admin.
 /// ============================================================================
@@ -133,10 +133,10 @@ class _AppHeaderState extends State<AppHeader> {
                             ),
                             const SizedBox(width: 2),
                             _LienNav(
-                              label: 'Studio Live',
-                              route: '/studio-live',
+                              label: 'Studio Agence',
+                              route: '/studio-agence',
                               onTap: () =>
-                                  Navigator.pushNamed(context, '/studio-live'),
+                                  Navigator.pushNamed(context, '/studio-agence'),
                             ),
                             const SizedBox(width: 2),
                             _LienNav(
@@ -204,7 +204,7 @@ class _AppHeaderState extends State<AppHeader> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  const LogoLockup(sousTitre: 'La Boutique · Studio Live'),
+                  const LogoLockup(sousTitre: 'La Boutique · Studio Agence'),
                   const SizedBox(height: 20),
                   _LigneMenu(
                     icone: Icons.storefront_rounded,
@@ -217,11 +217,11 @@ class _AppHeaderState extends State<AppHeader> {
                   ),
                   _LigneMenu(
                     icone: Icons.sensors_rounded,
-                    label: 'Studio Live',
+                    label: 'Studio Agence',
                     sousTitre: 'Essai 3 jours · 10 USD / 30 jours',
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.pushNamed(context, '/studio-live');
+                      Navigator.pushNamed(context, '/studio-agence');
                     },
                   ),
                   _LigneMenu(

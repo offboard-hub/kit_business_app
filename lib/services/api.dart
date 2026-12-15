@@ -57,7 +57,7 @@ class ApiService {
   }
 
   // --------------------------------------------------------------------------
-  //  CHECKOUT — routage SasPay / YouCan Pay (kits & Studio Live)
+  //  CHECKOUT — routage SasPay / YouCan Pay (kits & Studio Agence)
   //  Paddle est conservé pour la phase 2 (validation du compte Paddle).
   // --------------------------------------------------------------------------
   static String _fonctionCheckout(Fournisseur fournisseur) =>
@@ -136,7 +136,7 @@ class ApiService {
     }
   }
 
-  /// Crée un checkout pour l'abonnement Studio Live (10 USD / 30 jours).
+  /// Crée un checkout pour l'abonnement Studio Agence (10 USD / 30 jours).
   static Future<CheckoutCree> creerCheckoutStudio({
     required String nomActivite,
     required String metierCode,

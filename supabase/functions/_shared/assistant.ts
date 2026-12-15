@@ -1,7 +1,7 @@
 // ============================================================================
 //  ASSISTANTE IA DU SITE — « Awa » connaît les deux univers e-booklive :
-//  La Boutique (kits métiers) et le Studio Live (10 USD / 30 jours).
-//  Elle redirige vers /boutique, /studio-live ou /guide.
+//  La Boutique (kits métiers) et le Studio Agence (10 USD / 30 jours).
+//  Elle redirige vers /boutique, /studio-agence ou /guide.
 // ============================================================================
 
 import {
@@ -44,7 +44,7 @@ export interface ReponseAssistant {
 export const SUGGESTIONS = [
   "Quel kit pour mon métier ?",
   "Combien coûte le Pack Complet ?",
-  "C'est quoi le Studio Live à 10 USD ?",
+  "C'est quoi le Studio Agence à 10 USD ?",
   "Comment lancer mon premier live ?",
   "Quels pays sont acceptés ?",
   "Comment je reçois mon guide ?",
@@ -77,7 +77,7 @@ const ROLES_AGENTS: Record<Exclude<AgentClient, "awa">, string> = {
   librairie: `RÔLE : Conseillère librairie e-booklive.
 Tu réponds UNIQUEMENT sur les livres et librairies : Ebook Maroc (« Apprendre l’anglais avec Darija », 39 DH) et Ebook Africa (« Objectif Entretien — 48 h », 6 pages, 1 000 FCFA).
 Tu recommandes un ouvrage selon l’objectif, tu expliques le format PDF, le paiement SasPay/YouCan Pay et la livraison email.
-Tu ne parles pas des kits business ni du Studio Live sauf pour rediriger poliment.`,
+Tu ne parles pas des kits business ni du Studio Agence sauf pour rediriger poliment.`,
   carriere: `RÔLE : Coach carrière e-booklive.
 Tu aides à préparer un CV, une lettre de motivation et un entretien. Tu tiens compte de la photo optionnelle, du parcours, des motivations et du pays.
 Tu orientes vers CV Africa (/ebook-africa/cv) et ses offres : CV 2 000 FCFA, CV + lettre 3 000 FCFA, Pack Africa (CV + lettre + entretien) 4 549 FCFA.
@@ -153,19 +153,19 @@ ${routesTexte()}
 Le Guide & Tutoriel public (gratuit) est ici : ${lienGuide()}.
 
 COMMENT ÇA MARCHE :
-1. Le client choisit son secteur, puis son offre (La Boutique) ou le Studio Live.
+1. Le client choisit son secteur, puis son offre (La Boutique) ou le Studio Agence.
 2. Il renseigne le nom de son projet, son pays, son numéro WhatsApp et son email.
 3. Le montant est calculé côté serveur dans la devise locale : SasPay (mobile money
    ou carte) dans les 23 pays, YouCan Pay (MAD au Maroc, USD ailleurs) partout ailleurs.
 4. Dès le paiement confirmé, le kit est généré (DeepSeek + Gemini) et les liens sont
    envoyés immédiatement par email, puis affichés sur la page de confirmation.
-   Pour le Studio Live, le guide est généré et envoyé par email, et la régie s'ouvre.
+   Pour le Studio Agence, le guide est généré et envoyé par email, et la régie s'ouvre.
 
 RÈGLES DE RÉPONSE :
 - Français simple, chaleureux, direct. 3 à 6 lignes maximum, pas de jargon.
-- Si on demande un prix, donne le montant exact : kits en FCFA, Studio Live en USD
+- Si on demande un prix, donne le montant exact : kits en FCFA, Studio Agence en USD
   (et l'équivalent FCFA si la personne est dans un pays FCFA).
-- Distingue toujours clairement La Boutique (paiement unique), le Studio Live (abonnement)
+- Distingue toujours clairement La Boutique (paiement unique), le Studio Agence (abonnement)
   et les Librairies numériques (livres PDF).
 - Pour un livre, ne propose que les ouvrages listés dans LES LIBRAIRIES NUMÉRIQUES.
 - Pour découvrir un livre, oriente vers ${SITE_URL}/ebook-maroc ou ${SITE_URL}/ebook-africa.
@@ -266,10 +266,10 @@ function reponseDeSecours(question: string): ReponseAssistant {
     `• Prompts IA + scripts : ${formaterFcfa(OFFRES.prompt.prixFcfa)}`,
     `• Livre Stratégique : ${formaterFcfa(OFFRES.livre.prixFcfa)}`,
     `• Pack Complet (livre + prompts) : ${formaterFcfa(OFFRES.pack.prixFcfa)}`,
-    `• Studio Live : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours (régie + guide offert)`,
+    `• Studio Agence : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours (régie + guide offert)`,
     "",
     `La Boutique : ${lienAchat()}`,
-    `Le Studio Live : ${lienStudio()}`,
+    `Le Studio Agence : ${lienStudio()}`,
     `Le Guide & Tutoriel : ${lienGuide()}`,
     `Ou écrivez-nous : ${lienAideWhatsApp()}`,
   ].join("\n");
@@ -291,7 +291,7 @@ export async function repondreAssistant(
   if (!question) {
     return {
       reply:
-        "Bonjour 👋 Je suis Awa, l'assistante e-booklive. Vous cherchez un kit métier pour votre activité, ou le Studio Live pour vendre en direct ?",
+        "Bonjour 👋 Je suis Awa, l'assistante e-booklive. Vous cherchez un kit métier pour votre activité, ou le Studio Agence pour vendre en direct ?",
       ctaUrl: lienAchat(),
       suggestions: SUGGESTIONS,
     };
@@ -303,7 +303,7 @@ export async function repondreAssistant(
       reply:
         "Bonjour 👋 Je suis Awa. Je vous aide à choisir : un kit métier (e-commerce, immobilier, " +
         "restauration, beauté, formation, transport, services B2B, santé, ou votre propre métier) " +
-        "ou bien le Studio Live pour vendre en direct. Que voulez-vous faire ?",
+        "ou bien le Studio Agence pour vendre en direct. Que voulez-vous faire ?",
       ctaUrl: lienAchat(),
       suggestions: SUGGESTIONS,
     };
@@ -340,7 +340,7 @@ export function paysExiste(code: string): boolean {
 export function deuxUniversTexte(): string {
   return [
     `La Boutique : ${KITS_METIERS.length} kits métiers (dont Autre métier), paiement unique en FCFA.`,
-    `Le Studio Live : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours, régie + chat IA + guide offert.`,
+    `Le Studio Agence : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours, régie + chat IA + guide offert.`,
     `Secteurs : ${SECTEURS.map((s) => s.label).join(", ")}.`,
     `Offre la plus choisie : ${libelleOffre("pack")} à ${formaterFcfa(OFFRES.pack.prixFcfa)}.`,
   ].join("\n");

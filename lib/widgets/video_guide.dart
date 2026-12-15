@@ -19,16 +19,8 @@ class _VideoGuideState extends State<VideoGuide> {
 
   static const _videos = <_VideoItem>[
     _VideoItem(
-      titre: 'e-booklive \u2014 la visite guid\u00e9e',
-      sousTitre: 'La Boutique, Awa IA, le Studio Live',
-      url: 'videos/presentation-ebooklive.mp4',
-      poster: 'videos/poster-presentation.jpg',
-      duree: '0:50',
-      tag: 'PR\u00c9SENTATION',
-    ),
-    _VideoItem(
       titre: 'Découvrir e-booklive en 30 secondes',
-      sousTitre: 'La Boutique, les kits métiers et le Studio Live',
+      sousTitre: 'La Boutique, les kits métiers et le Studio Agence',
       url: 'videos/decouvrir-ebooklive.mp4',
       poster: 'videos/poster-decouvrir.jpg',
       duree: '0:30',
@@ -72,7 +64,7 @@ class _VideoGuideState extends State<VideoGuide> {
             const SizedBox(width: 10),
             const Expanded(
               child: Text(
-                'Regardez avant de commander — la visite guidée et les essentiels en 50 secondes.',
+                'Regardez avant de commander — tout est montré en 30 secondes.',
                 style: TextStyle(color: K.muted, fontSize: 12.5),
               ),
             ),

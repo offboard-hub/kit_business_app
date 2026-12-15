@@ -1,0 +1,64 @@
+{
+  "name": "Studio Agence — Agent IA multi-tenant (webhook)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agence-chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-agence",
+      "name": "Webhook Agence",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "agence-chat"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/agence-chat",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({tenant_slug: $json.body.tenant_slug || 'studio-agence', agent_key: $json.body.agent_key || 'whatsapp', message: $json.body.message || '', session_id: $json.body.session_id || '', canal: $json.body.canal || 'web', contact_nom: $json.body.contact_nom || null}) }}",
+        "options": {}
+      },
+      "id": "agent-multitenant",
+      "name": "Agent multi-tenant",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond-agence",
+      "name": "Réponse au client",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [520, 0]
+    }
+  ],
+  "connections": {
+    "Webhook Agence": {
+      "main": [[{ "node": "Agent multi-tenant", "type": "main", "index": 0 }]]
+    },
+    "Agent multi-tenant": {
+      "main": [[{ "node": "Réponse au client", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "studio-agence-v1",
+  "meta": { "templateCredsSetupCompleted": true }
+}

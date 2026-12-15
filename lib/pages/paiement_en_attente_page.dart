@@ -15,7 +15,7 @@ import 'studio_regie_page.dart';
 
 /// ============================================================================
 ///  PAGE D'ATTENTE — vérifie le paiement SasPay ou YouCan Pay, puis ouvre
-///  la livraison du kit (ConfirmationPage) ou la régie Studio Live.
+///  la livraison du kit (ConfirmationPage) ou la régie Studio Agence.
 /// ============================================================================
 class PaiementEnAttentePage extends StatefulWidget {
   const PaiementEnAttentePage({
@@ -230,7 +230,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                           const SizedBox(height: 22),
                           Text(
                             _studio
-                                ? 'Activation de votre Studio Live'
+                                ? 'Activation de votre Studio Agence'
                                 : 'En attente de votre paiement',
                             textAlign: TextAlign.center,
                             style: const TextStyle(

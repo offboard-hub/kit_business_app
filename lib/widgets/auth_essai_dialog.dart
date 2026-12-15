@@ -6,7 +6,7 @@ import '../core/theme.dart';
 import '../services/api.dart';
 
 /// Modale d'inscription / connexion utilisée avant le démarrage de l'essai
-/// gratuit Studio Live. Le compte est créé si nécessaire, l'essai est démarré
+/// gratuit Studio Agence. Le compte est créé si nécessaire, l'essai est démarré
 /// côté serveur, puis l'email d'accueil / d'activation est envoyé via Resend.
 Future<bool> demarrerEssaiAvecCompte(BuildContext context) async {
   final resultat = await showDialog<bool>(

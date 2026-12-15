@@ -15,13 +15,13 @@ const ROOT = '/var/www/e-booklive';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.paddle.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://youcanpay.com https://*.youcanpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.paddle.com https://sandbox-api.paddle.com https://meet.jit.si wss://meet.jit.si https://meet.e-booklive.offboard-hub.com wss://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://fonts.gstatic.com https://youcanpay.com https://*.youcanpay.com; frame-src 'self' https://live.e-booklive.offboard-hub.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://*.paddle.com https://youcanpay.com https://*.youcanpay.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.supabase.co https://youcanpay.com https://*.youcanpay.com; frame-ancestors 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.paddle.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://youcanpay.com https://*.youcanpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.paddle.com https://sandbox-api.paddle.com https://meet.jit.si wss://meet.jit.si https://meet.e-booklive.offboard-hub.com wss://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://fonts.gstatic.com https://youcanpay.com https://*.youcanpay.com https://n8n.e-booklive.offboard-hub.com; frame-src 'self' https://live.e-booklive.offboard-hub.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://*.paddle.com https://youcanpay.com https://*.youcanpay.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.supabase.co https://youcanpay.com https://*.youcanpay.com; frame-ancestors 'self'";
 
 const PERMISSIONS_POLICY = 'camera=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com"), microphone=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com"), display-capture=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com"), fullscreen=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com")';
 
 const REWRITES = new Map([
   ['/boutique', '/boutique.html'],
-  ['/studio-live', '/studio-live.html'],
+  ['/studio-agence', '/studio-agence/index.html'],
   ['/guide', '/guide.html'],
   ['/ebook-maroc', '/ebook-maroc.html'],
   ['/ebook-africa', '/ebook-africa.html'],
@@ -38,12 +38,17 @@ const REWRITES = new Map([
   ['/mentions-legales', '/mentions-legales.html'],
 ]);
 
+const REDIRECTS = new Map([
+  ['/studio-live', '/studio-agence'],
+  ['/studio-live/', '/studio-agence'],
+  ['/studio/regie', '/studio-agence'],
+  ['/studio/regie/', '/studio-agence'],
+]);
+
 const NOINDEX_PATHS = new Set([
   '/ebook-maroc/merci',
   '/ebook-africa/merci',
   '/ebook-africa/cv/merci',
-  '/studio-live',
-  '/studio/regie',
   '/mon-espace',
   '/admin-videos',
 ]);
@@ -130,6 +135,11 @@ function serve(req, res) {
     return;
   }
   const reqPath = urlPath(req.url);
+  if (REDIRECTS.has(reqPath)) {
+    res.writeHead(301, { Location: REDIRECTS.get(reqPath), 'Cache-Control': 'no-cache' });
+    res.end();
+    return;
+  }
   let file = resolveFile(reqPath);
   if (file === null) {
     res.writeHead(400);

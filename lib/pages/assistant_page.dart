@@ -266,7 +266,7 @@ class _EnTete extends StatelessWidget {
                   ),
                 ),
                 const Text(
-                  'Prix par pays · La Boutique · Studio Live · Guide',
+                  'Prix par pays · La Boutique · Studio Agence · Guide',
                   style: TextStyle(color: K.faint, fontSize: 10.5),
                 ),
               ],
@@ -309,9 +309,9 @@ class _Raccourcis extends StatelessWidget {
       ),
       (
         Icons.sensors_rounded,
-        'Studio Live',
+        'Studio Agence',
         '10 \$ / 30 jours',
-        '/studio-live',
+        '/studio-agence',
       ),
       (
         Icons.menu_book_rounded,

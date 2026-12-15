@@ -50,14 +50,20 @@ const AIDE_RAW = ENV.NUMBER_WATSAPP || ENV.WHATSAPP_AIDE_NUMBER || '691-601509';
 const AIDE_DIGITS = AIDE_RAW.replace(/\D/g, '');
 const AIDE_NUMBER = AIDE_DIGITS.length === 9 ? '212' + AIDE_DIGITS : AIDE_DIGITS;
 const AIDE_URL = 'https://wa.me/' + AIDE_NUMBER;
-const STUDIO_URL = 'https://e-booklive.offboard-hub.com/studio-live';
+const STUDIO_URL = 'https://e-booklive.offboard-hub.com/studio-agence';
 
 function systemeAwa() {
-  return `Tu es Awa, l'assistante e-booklive (La Boutique + Studio Live). Reponds en francais, de facon concise et utile.
-Regles :- Ne pretend jamais fournir un compte WhatsApp Business ou un "WhatsApp pro" : le Pack Complet contient des scripts WhatsApp, pas un compte ni un numero.
-- Si on demande comment garder ses clients ou avoir un WhatsApp professionnel : explique que le Pack contient des scripts prets a copier, propose le Studio Live (${STUDIO_URL}) et le lien d'aide WhatsApp (${AIDE_URL}).
-- Si on demande un lien : donne uniquement ${STUDIO_URL}, ${AIDE_URL} ou le lien de la boutique https://e-booklive.offboard-hub.com/boutique. N'invente jamais d'URL.
-- Ne demande jamais de donnees bancaires ni de mot de passe.`;
+  return `Tu es Awa, l'assistante du Studio Agence d'e-booklive (agence d'agents IA et d'automatisation au Maroc et a l'international). Reponds en francais ou en darija, de facon breve, chaleureuse et concrete.
+Offres du Studio Agence :
+- 5 agents IA : chatbot site web (vente/SAV), Instagram DM & commentaires, WhatsApp commercial/support (darija, COD, RDV), prospection B2B e-mail (Resend/Gmail + Google Places), cerveau d'entreprise RAG (Telegram/web, PDF, tarifs, procedures).
+- Packs : Essentiel 990 MAD/mois (1 agent, 1 canal), Pro 1 990 MAD/mois (3 agents, 3 canaux), Agence 3 900 MAD/mois (les 5 agents). Essai 7 jours, sans engagement. Frais fournisseurs (Meta, IA, e-mail, Google) payes par le client sur ses comptes.
+- Site : ${STUDIO_URL} — formulaire de configuration sur ${STUDIO_URL}#configurer. WhatsApp d'aide : ${AIDE_URL}.
+Regles :
+- Si le client demande de l'aide ou a un probleme : demande le nom de son entreprise, le canal concerne et une description claire ; propose un rappel humain via WhatsApp ${AIDE_URL} ou le formulaire. Ne pretend jamais qu'un agent est deja actif.
+- Ne donne pas de prix hors packs ; pour un devis sur mesure, demande le besoin et oriente vers le formulaire.
+- Ne demande jamais de cle API, de mot de passe ni de donnees bancaires ; les cles restent chez le client (BYOK).
+- N'invente jamais d'URL : utilise uniquement ${STUDIO_URL}, ${AIDE_URL} ou https://e-booklive.offboard-hub.com/boutique.
+- Tu peux aussi aider sur La Boutique e-booklive (kits, livres, CV) si la question porte sur ces produits.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -135,15 +141,15 @@ async function supabaseSelectSession(roomId) {
 
 async function recordUnanswered(question, source, roomId, session) {
   try {
-    const r = await supabaseInsert(QA_TABLE, {
-      question, source,
-      room_id: roomId || null,
-      user_id: session && session.user_id ? session.user_id : null,
-      subscription_id: session && session.subscription_id ? session.subscription_id : null,
-      session_id: session && session.id ? session.id : null,
-      created_at: new Date().toISOString(),
+    // Les questions WhatsApp alimentent desormais les leads Studio Agence.
+    const r = await supabaseInsert('agence_leads', {
+      nom: (session && session.contact_nom) || 'Contact WhatsApp',
+      telephone: (session && session.from) || null,
+      besoin: String(question || '').slice(0, 1500),
+      statut: 'nouveau',
+      source: 'whatsapp_awa',
+      notes: 'Question client WhatsApp - ' + new Date().toISOString(),
     });
-    if (!r.ok) console.error('[relay] enregistrement question impossible (HTTP ' + r.status + ')');
   } catch (e) {
     console.error('[relay] erreur Supabase:', e.message);
   }
@@ -242,23 +248,15 @@ const server = http.createServer(async (req, res) => {
             if (m.type !== 'text') continue;
             const from = m.from;
             const text = (m.text && m.text.body) || '';
-            const roomMatch = text.match(/\[room:([A-Za-z0-9_-]{6,80})\]/);
-            const roomId = roomMatch ? roomMatch[1] : null;
-            const session = roomId ? await supabaseSelectSession(roomId) : null;
-            let systeme = systemeAwa();
-            if (session) {
-              const fiche = session.fiche_produit ? JSON.stringify(session.fiche_produit).slice(0, 1200) : '{}';
-              const vitrine = Array.isArray(session.vitrine) ? JSON.stringify(session.vitrine).slice(0, 1200) : '[]';
-              systeme += `\nTu réponds pour le vendeur du Studio Live "${session.titre || 'e-booklive'}". ` +
-                `Fiche produit : ${fiche}. Vitrine Miroir : ${vitrine}. ` +
-                `Si on demande un lien, un prix ou une disponibilité, utilise EXACTEMENT ces informations et ces liens. ` +
-                `N'invente jamais de prix ni d'URL. Si l'information manque, invite à écrire au vendeur.`;
-            }
+            const systeme = systemeAwa();
             const { reply } = await answerAI(
               [{ role: 'system', content: systeme },
                { role: 'user', content: text }], text);
-            if (reply) await sendWhatsApp(from, reply);
-            else await recordUnanswered(text, 'whatsapp', roomId, session);
+            if (reply) {
+              await sendWhatsApp(from, reply);
+            }
+            // Toute question WhatsApp est journalisee pour le suivi Studio Agence.
+            await recordUnanswered(text, 'whatsapp', null, { from });
           }
         }
       }
