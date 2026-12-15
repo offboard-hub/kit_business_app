@@ -110,6 +110,15 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
         '?invite=${session.inviteToken}';
   }
 
+  /// Lien à partager : le client écrit au numéro WhatsApp Meta de la
+  /// plateforme avec l'identifiant de salle ; Awa répond avec la fiche du
+  /// vendeur et ses liens.
+  String get _lienWhatsApp {
+    final session = _session;
+    if (session == null) return '';
+    return AppConfig.lienWhatsAppStudio(session.roomId);
+  }
+
   Future<void> _charger() async {
     setState(() {
       _chargement = true;
@@ -520,6 +529,7 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
                       nomAnimateur: _nomAnimateur,
                       lienPublication: _lienPublication,
                       lienInvitation: _lienInvitation,
+                      lienWhatsApp: _lienWhatsApp,
                       onCopier: _copier,
                       onTerminer: _terminer,
                       onPreparer: () => setState(() => _onglet = 0),
@@ -1088,6 +1098,7 @@ class _OngletDirect extends StatelessWidget {
     required this.nomAnimateur,
     required this.lienPublication,
     required this.lienInvitation,
+    required this.lienWhatsApp,
     required this.onCopier,
     required this.onTerminer,
     required this.onPreparer,
@@ -1098,6 +1109,7 @@ class _OngletDirect extends StatelessWidget {
   final String nomAnimateur;
   final String lienPublication;
   final String lienInvitation;
+  final String lienWhatsApp;
   final Future<void> Function(String, String) onCopier;
   final Future<void> Function() onTerminer;
   final VoidCallback onPreparer;
@@ -1126,6 +1138,7 @@ class _OngletDirect extends StatelessWidget {
           nomAnimateur: nomAnimateur,
           lienPublication: lienPublication,
           lienInvitation: lienInvitation,
+          lienWhatsApp: lienWhatsApp,
           onCopier: onCopier,
           onTerminer: onTerminer,
         );
@@ -1165,6 +1178,7 @@ class _ZoneVideo extends StatelessWidget {
     required this.nomAnimateur,
     required this.lienPublication,
     required this.lienInvitation,
+    required this.lienWhatsApp,
     required this.onCopier,
     required this.onTerminer,
   });
@@ -1174,6 +1188,7 @@ class _ZoneVideo extends StatelessWidget {
   final String nomAnimateur;
   final String lienPublication;
   final String lienInvitation;
+  final String lienWhatsApp;
   final Future<void> Function(String, String) onCopier;
   final Future<void> Function() onTerminer;
 
@@ -1249,6 +1264,17 @@ class _ZoneVideo extends StatelessWidget {
                     icon: const Icon(
                       Icons.link_rounded,
                       color: K.muted,
+                      size: 18,
+                    ),
+                  ),
+                if (lienWhatsApp.isNotEmpty)
+                  IconButton(
+                    tooltip: 'Copier le lien WhatsApp clients (Awa répond)',
+                    onPressed: () =>
+                        onCopier(lienWhatsApp, 'Lien WhatsApp clients'),
+                    icon: const Icon(
+                      Icons.chat_rounded,
+                      color: K.emeraude,
                       size: 18,
                     ),
                   ),

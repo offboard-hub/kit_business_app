@@ -281,6 +281,43 @@ function reponseDeSecours(question: string): ReponseAssistant {
   };
 }
 
+
+async function appelOpenRouterAssistant(
+  message: string,
+  historique: MessageHistorique[],
+  agent: AgentClient = "awa",
+): Promise<{ texte: string; suggestions: string[] }> {
+  const cle = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+  if (!cle) throw new Error("OPENROUTER_API_KEY manquante.");
+  const base = (Deno.env.get("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+  const messages = [
+    { role: "system", content: systemPrompt(agent) },
+    ...historique.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+    { role: "user", content: message },
+  ];
+  const reponse = await fetch(`${base}/chat/completions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${cle}`,
+      "HTTP-Referer": "https://e-booklive.offboard-hub.com",
+      "X-Title": "e-booklive",
+    },
+    body: JSON.stringify({
+      model: Deno.env.get("OPENROUTER_MODEL") ?? "deepseek/deepseek-chat",
+      temperature: 0.6,
+      max_tokens: 380,
+      messages,
+    }),
+    signal: AbortSignal.timeout(45_000),
+  });
+  if (!reponse.ok) throw new Error(`OpenRouter a renvoyé HTTP ${reponse.status}`);
+  const donnees = await reponse.json();
+  const texte = String(donnees?.choices?.[0]?.message?.content ?? "").trim();
+  if (!texte) throw new Error("Réponse vide d'OpenRouter.");
+  return { texte, suggestions: SUGGESTIONS.slice(0, 4) };
+}
+
 export async function repondreAssistant(
   message: string,
   historique: MessageHistorique[] = [],
@@ -314,11 +351,17 @@ export async function repondreAssistant(
   } catch (erreurDeepSeek) {
     console.error("Assistant DeepSeek indisponible :", erreurDeepSeek);
     try {
-      const { texte, suggestions } = await appelGemini(question, historique, agent);
+      const { texte, suggestions } = await appelOpenRouterAssistant(question, historique, agent);
       return { reply: texte, ctaUrl: choisirCta(question), suggestions };
-    } catch (erreurGemini) {
-      console.error("Assistant Gemini indisponible :", erreurGemini);
-      return reponseDeSecours(question);
+    } catch (erreurOpenRouter) {
+      console.error("Assistant OpenRouter indisponible :", erreurOpenRouter);
+      try {
+        const { texte, suggestions } = await appelGemini(question, historique, agent);
+        return { reply: texte, ctaUrl: choisirCta(question), suggestions };
+      } catch (erreurGemini) {
+        console.error("Assistant Gemini indisponible :", erreurGemini);
+        return reponseDeSecours(question);
+      }
     }
   }
 }

@@ -116,8 +116,29 @@ async function envoyerWhatsApp(destinataire: string, texte: string): Promise<boo
 async function repondreMessage(numero: string, texte: string): Promise<string> {
   const conversationId = `wa:${numero}`;
   let historique: MessageHistorique[] = [];
+  let question = texte;
   try {
     const admin = adminClient();
+    // Lien WhatsApp d'un Studio : [room:xxxx] → Awa répond avec la fiche et
+    // la Vitrine du vendeur concerné.
+    const roomMatch = texte.match(/\[room:([A-Za-z0-9_-]{6,80})\]/);
+    const roomId = roomMatch ? roomMatch[1] : null;
+    if (roomId) {
+      const { data: session } = await admin
+        .from("studio_live_sessions")
+        .select("titre, fiche_produit, vitrine")
+        .eq("room_id", roomId)
+        .maybeSingle();
+      if (session) {
+        const fiche = JSON.stringify(session.fiche_produit ?? {}).slice(0, 1200);
+        const vitrine = JSON.stringify(session.vitrine ?? []).slice(0, 1200);
+        question =
+          `Contexte vendeur du Studio Live "${session.titre ?? "e-booklive"}" : ` +
+          `fiche produit ${fiche} ; Vitrine Miroir ${vitrine}. ` +
+          `Utilise ces informations et recopie exactement les liens fournis. ` +
+          `Question du client : ${texte}`;
+      }
+    }
     const { data } = await admin
       .from("site_assistant_messages")
       .select("role, content")
@@ -131,7 +152,7 @@ async function repondreMessage(numero: string, texte: string): Promise<string> {
         role: ligne.role === "assistant" ? "assistant" : "user",
         content: ligne.content,
       }));
-    const reponse = await repondreAssistant(texte, historique, "awa");
+    const reponse = await repondreAssistant(question, historique, "awa");
     await admin.from("site_assistant_messages").insert([
       { conversation_id: conversationId, channel: "whatsapp", role: "user", content: texte },
       { conversation_id: conversationId, channel: "whatsapp", role: "assistant", content: reponse.reply },

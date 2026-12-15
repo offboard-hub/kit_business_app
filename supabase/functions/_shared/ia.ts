@@ -118,6 +118,47 @@ export async function appelGemini(prompt: string, options: OptionsIA = {}): Prom
   return texte;
 }
 
+
+/** Appel OpenRouter (modèle configurable via OPENROUTER_MODEL, défaut auto). */
+export async function appelOpenRouter(prompt: string, options: OptionsIA = {}): Promise<string> {
+  const cle = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+  if (!cle) throw new Error("OPENROUTER_API_KEY n'est pas configurée.");
+  const base = (Deno.env.get("OPENROUTER_BASE_URL") ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+  const messages: Array<Record<string, string>> = [];
+  if (options.systeme) messages.push({ role: "system", content: options.systeme });
+  messages.push({ role: "user", content: prompt });
+
+  const reponse = await fetchIA(
+    `${base}/chat/completions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cle}`,
+        "HTTP-Referer": "https://e-booklive.offboard-hub.com",
+        "X-Title": "e-booklive",
+      },
+      body: JSON.stringify({
+        model: Deno.env.get("OPENROUTER_MODEL") ?? "deepseek/deepseek-chat",
+        temperature: options.temperature ?? 0.7,
+        max_tokens: options.maxTokens ?? 1024,
+        messages,
+        ...(options.json ? { response_format: { type: "json_object" } } : {}),
+      }),
+    },
+    options.timeoutMs ?? 60_000,
+    "OpenRouter",
+  );
+  if (!reponse.ok) {
+    const detail = await reponse.text();
+    throw new Error(`OpenRouter a renvoyé ${reponse.status} : ${detail.slice(0, 300)}`);
+  }
+  const donnees = await reponse.json();
+  const contenu = donnees?.choices?.[0]?.message?.content;
+  if (!contenu) throw new Error("Réponse OpenRouter vide.");
+  return String(contenu);
+}
+
 /** Retire les fences Markdown et isole le premier objet JSON exploitable. */
 export function extraireJson<T>(texte: string): T {
   let propre = (texte ?? "").trim();

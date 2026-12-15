@@ -37,6 +37,16 @@ class AppConfig {
 
   static String get lienCommande => '$siteUrl/boutique';
 
+  /// Lien WhatsApp client d'un Studio : le client écrit au numéro Meta de la
+  /// plateforme, le message contient l'identifiant de salle pour qu'Awa sache
+  /// quel vendeur répondre.
+  static String lienWhatsAppStudio(String roomId) {
+    final message = Uri.encodeComponent(
+      'Bonjour, je viens du Studio Live [room:$roomId]',
+    );
+    return 'https://wa.me/$whatsappAide?text=$message';
+  }
+
   static String get lienStudio => '$siteUrl/studio-live';
 
   static String get lienGuide => '$siteUrl/guide';

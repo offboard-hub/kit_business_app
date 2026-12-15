@@ -15,6 +15,7 @@ import {
   telephoneE164,
   type TypeProduit,
 } from "../_shared/config.ts";
+import { DUREE_STUDIO_JOURS, type TypeAchat } from "../_shared/pricing.ts";
 import {
   estTypeProduit,
   libelleOffre,
@@ -40,6 +41,7 @@ interface CorpsRequete {
   probleme?: string;
   email?: string;
   produit_type?: string;
+  kind?: string;
 }
 
 function nettoyer(valeur: unknown, max: number): string {
@@ -58,6 +60,7 @@ serve(async (req) => {
 
   try {
     const corps = (await req.json().catch(() => ({}))) as CorpsRequete;
+    const kind: TypeAchat = nettoyer(corps.kind, 10).toLowerCase() === "studio" ? "studio" : "kit";
     const pays = paysParCode(nettoyer(corps.pays_code, 2));
     if (!pays) return erreur("Choisissez votre pays dans la liste.");
     if (pays.route === "saspay") {
@@ -74,7 +77,7 @@ serve(async (req) => {
     const metierLabel = labelSaisi.length >= 2 ? labelSaisi : metier.label;
 
     const prenom = nettoyer(corps.prenom, 60);
-    if (prenom.length < 2) return erreur("Renseignez votre prénom (2 caractères minimum).");
+    if (kind === "kit" && prenom.length < 2) return erreur("Renseignez votre prénom (2 caractères minimum).");
 
     const cas = nettoyer(corps.cas, 30) === "activite_existante"
       ? "activite_existante"
@@ -90,6 +93,76 @@ serve(async (req) => {
 
     const email = nettoyer(corps.email, 160).toLowerCase();
     if (!emailValide(email)) return erreur("Renseignez un email valide.");
+
+    // ------------------------------------------------------------------
+    //  STUDIO LIVE — Pass 30 jours (10 USD, paiement unique YouCan)
+    // ------------------------------------------------------------------
+    if (kind === "studio") {
+      const admin = adminClient();
+      const utilisateur = await utilisateurCourant(req);
+      const tarif = montantYoucan("studio", null, pays.code);
+      const referenceXof = prixReferenceXof("studio", null);
+      const base = SITE_URL.replace(/\/$/, "");
+
+      const { data: abonnement, error: erreurAbo } = await admin
+        .from("studio_subscriptions")
+        .insert({
+          user_id: utilisateur?.id ?? null,
+          email,
+          nom_activite: nomProjet,
+          metier_code: metier.code,
+          metier_label: metierLabel,
+          pays_code: pays.code,
+          pays_label: pays.nom,
+          devise: tarif.devise,
+          montant_local: tarif.montant,
+          montant_usd: 10,
+          provider: "youcan",
+          status: "EN_ATTENTE",
+          guide_status: "EN_ATTENTE",
+        })
+        .select("id")
+        .single();
+      if (erreurAbo || !abonnement) {
+        throw new Error(`CrÃ©ation de l'abonnement Studio impossible : ${erreurAbo?.message ?? "inconnu"}`);
+      }
+      const subscriptionId = String(abonnement.id);
+      const token = await tokeniserYoucan({
+        montant: tarif.montant,
+        devise: tarif.devise,
+        orderId: subscriptionId,
+        successUrl: `${base}/studio-live?abonnement=${encodeURIComponent(subscriptionId)}&youcan=1`,
+        errorUrl: `${base}/studio-live?abonnement=${encodeURIComponent(subscriptionId)}&youcan=0`,
+      });
+      const { error: erreurToken } = await admin
+        .from("studio_subscriptions")
+        .update({ youcan_token_id: token.tokenId })
+        .eq("id", subscriptionId);
+      if (erreurToken) throw new Error("Impossible d'enregistrer le token YouCan Pay.");
+
+      return json({
+        success: true,
+        provider: "youcan",
+        kind: "studio",
+        order_id: null,
+        subscription_id: subscriptionId,
+        transaction_id: token.transactionId ?? "",
+        token_id: token.tokenId,
+        public_key: clePubliqueYoucan(),
+        checkout_url: `${base}/youcanpay.html?token=${encodeURIComponent(token.tokenId)}` +
+          `&key=${encodeURIComponent(clePubliqueYoucan())}&order=${encodeURIComponent(subscriptionId)}`,
+        environment: environnementYoucan(),
+        montant: tarif.montant,
+        devise: tarif.devise,
+        montant_indicatif: tarif.montantIndicatif,
+        devise_indicative: tarif.deviseIndicative,
+        montant_fcfa: referenceXof,
+        offre: libelleOffre("studio"),
+        metier: metierLabel,
+        pays: pays.nom,
+        duree_jours: DUREE_STUDIO_JOURS,
+      });
+    }
 
     const typeBrut = nettoyer(corps.produit_type, 20).toLowerCase();
     if (!estTypeProduit(typeBrut)) return erreur("Choisissez une offre valide.");

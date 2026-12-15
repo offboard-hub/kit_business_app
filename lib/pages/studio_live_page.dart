@@ -1373,12 +1373,9 @@ class _SouscriptionSheetState extends State<_SouscriptionSheet> {
     }
 
     final pays = CountryStore.pays.value;
-    // Le Studio Live est vendu en paiement unique 10 USD. SasPay couvre les
-    // pays à mobile money ; hors SasPay, Paddle prend le relais (YouCan ne
-    // gère pour l'instant que les kits). Le serveur recalcule le prix.
-    final fournisseur = pays.viaSasPay
-        ? Fournisseur.sasPay
-        : Fournisseur.paddle;
+    // SasPay pour les pays à mobile money ; YouCan Pay pour le Maroc et
+    // l'international (Paddle n'est pas encore activé pour le Studio).
+    final fournisseur = Prix.fournisseur(pays);
     final secteur = secteurParCode(_metierCode) ?? secteurs.first;
 
     setState(() => _chargement = true);

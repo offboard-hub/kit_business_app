@@ -13,7 +13,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
-import { appelDeepSeek, appelGemini } from "../_shared/ia.ts";
+import { appelDeepSeek, appelGemini, appelOpenRouter } from "../_shared/ia.ts";
 import { chargerSessionParRoom, compterReponsesIaEssai, sessionAccesActif, verifierAccesSession } from "../_shared/studio.ts";
 
 const LIMITE_ESSAI_JOUR = 20;
@@ -253,17 +253,24 @@ Règles :
         { systeme, maxTokens: 260, temperature: 0.75 },
       )).trim();
     } catch (erreurIa) {
-      // Bascule automatique sur Gemini (secours) avant le repli statique.
-      console.error("live-auto-chat : DeepSeek indisponible, bascule Gemini.", erreurIa);
+      console.error("live-auto-chat : DeepSeek indisponible, bascule OpenRouter.", erreurIa);
       try {
-        reply = (await appelGemini(
+        reply = (await appelOpenRouter(
           `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
           { maxTokens: 260, temperature: 0.75 },
         )).trim();
-      } catch (erreurGemini) {
-        console.error("live-auto-chat : Gemini indisponible, repli statique.", erreurGemini);
-        reply = reponseDeSecours(fiche);
-        secoursUtilise = true;
+      } catch (erreurOpenRouter) {
+        console.error("live-auto-chat : OpenRouter indisponible, bascule Gemini.", erreurOpenRouter);
+        try {
+          reply = (await appelGemini(
+            `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
+            { maxTokens: 260, temperature: 0.75 },
+          )).trim();
+        } catch (erreurGemini) {
+          console.error("live-auto-chat : Gemini indisponible, repli statique.", erreurGemini);
+          reply = reponseDeSecours(fiche);
+          secoursUtilise = true;
+        }
       }
     }
 

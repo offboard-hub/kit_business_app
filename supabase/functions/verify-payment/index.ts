@@ -323,7 +323,7 @@ async function reponseStudio(
 
 async function journaliserTransaction(params: {
   userId: string | null;
-  provider: "saspay" | "paddle";
+  provider: "saspay" | "paddle" | "youcan";
   token: string | null;
   produitType: string | null;
   montant: number;
@@ -399,6 +399,53 @@ serve(async (req) => {
           paid: true,
           source: "deja_actif",
           proprietaire,
+        });
+      }
+
+      // ---------------- YouCan Pay ----------------
+      if (provider === "youcan") {
+        const transaction = await transactionYoucanPourCommande(abonnement.id);
+        if (!transaction) {
+          return await reponseStudio(abonnement, {
+            paid: false,
+            source: "youcan",
+            proprietaire,
+            message: "Paiement YouCan en attente de confirmation. Terminez le paiement puis actualisez.",
+          });
+        }
+        if (!transactionYoucanPayee(transaction.statut)) {
+          return await reponseStudio(abonnement, {
+            paid: false,
+            source: "youcan",
+            proprietaire,
+            message: `Paiement YouCan en attente (statut ${transaction.statut || "pending"}).`,
+          });
+        }
+        const problemeYoucan = controlerMontantYoucan(transaction, {
+          montant_local: Number(abonnement.montant_local),
+          devise_locale: abonnement.devise,
+        } as Commande);
+        if (problemeYoucan) return erreur(problemeYoucan, 402);
+        if (transaction.id) {
+          await admin
+            .from("studio_subscriptions")
+            .update({ youcan_transaction_id: transaction.id })
+            .eq("id", abonnement.id);
+        }
+        await journaliserTransaction({
+          userId: abonnement.user_id,
+          provider: "youcan",
+          token: transaction.id ?? transaction.orderId,
+          produitType: null,
+          montant: Number(abonnement.montant_local),
+          devise: abonnement.devise,
+        });
+        const activation = await activerAbonnementStudio(abonnement.id, { attendreGuide: false });
+        return await reponseStudio(activation.abonnement, {
+          paid: true,
+          source: "youcan",
+          proprietaire,
+          guide: activation.guide,
         });
       }
 

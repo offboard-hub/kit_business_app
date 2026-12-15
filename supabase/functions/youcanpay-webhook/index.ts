@@ -9,6 +9,7 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerCommande, livrerCommande } from "../_shared/fulfillment.ts";
 import { chargerBookOrderParOrder, livrerBookOrder } from "../_shared/book-delivery.ts";
+import { activerAbonnementStudio, chargerAbonnement } from "../_shared/studio.ts";
 import { clePriveeYoucan, environnementYoucan } from "../_shared/youcan.ts";
 import { DEVISES_ENTIERES } from "../_shared/countries.ts";
 
@@ -73,7 +74,62 @@ serve(async (req) => {
   try {
     const admin = adminClient();
     const commande = await chargerCommande(orderId);
-    if (!commande) return erreur("Commande introuvable.", 404);
+    if (!commande) {
+      // Le même webhook confirme aussi les Pass Studio Live (abonnement).
+      const abonnement = await chargerAbonnement(orderId);
+      if (!abonnement || abonnement.provider !== "youcan") {
+        return erreur("Commande introuvable.", 404);
+      }
+      if (echec) {
+        await admin
+          .from("studio_subscriptions")
+          .update({ status: "ECHEC" })
+          .eq("id", orderId)
+          .in("status", ["EN_ATTENTE"]);
+        return json({ received: true, statut: "ECHEC", studio: true });
+      }
+      const attendu = Number(abonnement.montant_local ?? 0);
+      const deviseAttendue = String(abonnement.devise ?? "").toUpperCase();
+      const baseAmount = Number(transaction.base_amount ?? transaction.baseAmount ?? NaN);
+      const baseDevise = String(transaction.base_currency ?? transaction.baseCurrency ?? "").toUpperCase();
+      const montantCentimes = Number(transaction.amount);
+      const devise = String(transaction.currency ?? "").toUpperCase();
+      let montantRecu = NaN;
+      let deviseRecue = "";
+      if (Number.isFinite(baseAmount) && baseAmount > 0 && baseDevise) {
+        montantRecu = Math.abs(baseAmount - attendu) <= Math.abs(baseAmount / 100 - attendu)
+          ? baseAmount
+          : baseAmount / 100;
+        deviseRecue = baseDevise;
+      } else if (Number.isFinite(montantCentimes) && devise) {
+        montantRecu = montantCentimes / 100;
+        deviseRecue = devise;
+      }
+      if (
+        Number.isFinite(montantRecu) && deviseRecue === deviseAttendue && attendu > 0 &&
+        montantRecu + (DEVISES_ENTIERES.has(deviseAttendue) ? 1 : 0.02) < attendu
+      ) {
+        return erreur("Montant YouCan Pay incohérent avec l'abonnement Studio.", 400);
+      }
+      const transactionId = String(transaction.id ?? "");
+      await admin
+        .from("studio_subscriptions")
+        .update({
+          youcan_transaction_id: transactionId || null,
+          status: "PAYE",
+          paid_at: new Date().toISOString(),
+        })
+        .eq("id", abonnement.id)
+        .in("status", ["EN_ATTENTE", "ECHEC"]);
+      const activation = await activerAbonnementStudio(abonnement.id, { attendreGuide: false });
+      return json({
+        received: true,
+        paid: true,
+        studio: true,
+        subscription_id: abonnement.id,
+        status: activation.abonnement.status,
+      });
+    }
     if (commande.provider !== "youcan") {
       return erreur("Cette commande n'a pas été payée via YouCan Pay.", 409);
     }
