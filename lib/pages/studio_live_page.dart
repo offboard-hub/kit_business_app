@@ -34,6 +34,7 @@ class _StudioLivePageState extends State<StudioLivePage> {
   final String? _abonnementId = Uri.base.queryParameters['abonnement'];
   AccesStudio? _acces;
   bool _essaiEnCours = false;
+  bool _estAdmin = false;
   Timer? _minuteurAcces;
 
   @override
@@ -60,9 +61,23 @@ class _StudioLivePageState extends State<StudioLivePage> {
   }
 
   Future<void> _chargerAcces() async {
+    // Sur un chargement direct de /studio-live, Supabase peut restaurer la
+    // session après le premier build : on attend avant de conclure "anonyme".
+    try {
+      for (var i = 0; i < 40; i++) {
+        if (Supabase.instance.client.auth.currentUser != null) break;
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      }
+    } catch (_) {
+      // Tests/widgets hors application : Supabase n'est pas initialisé.
+    }
     final acces = await ApiService.accesStudio();
+    final admin = await ApiService.estAdmin();
     if (!mounted) return;
-    setState(() => _acces = acces);
+    setState(() {
+      _acces = acces;
+      _estAdmin = admin;
+    });
   }
 
   Future<void> _demarrerEssai() async {
@@ -141,6 +156,13 @@ class _StudioLivePageState extends State<StudioLivePage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: <Widget>[
+                          if (_estAdmin) ...<Widget>[
+                            const SizedBox(height: 12),
+                            _BandeauAdmin(
+                              onRegie: () =>
+                                  Navigator.pushNamed(context, '/studio/regie'),
+                            ),
+                          ],
                           if (_acces?.estPaye == true) ...<Widget>[
                             const SizedBox(height: 12),
                             _BandeauActif(abonnement: _acces!.abonnement!),
@@ -1066,6 +1088,59 @@ class _BullesPro extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _BandeauAdmin extends StatelessWidget {
+  const _BandeauAdmin({required this.onRegie});
+
+  final VoidCallback onRegie;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: <Color>[Color(0xFF0C1422), Color(0xFF123B30)],
+        ),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: K.or.withValues(alpha: 0.38)),
+      ),
+      child: Row(
+        children: <Widget>[
+          const Icon(Icons.verified_user_rounded, color: K.orSoft, size: 18),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Mode administrateur · pilotez le Studio sans paiement ni abonnement.',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          TextButton(
+            onPressed: onRegie,
+            style: TextButton.styleFrom(
+              backgroundColor: K.orSoft,
+              foregroundColor: const Color(0xFF0C1422),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              minimumSize: Size.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text(
+              'Ouvrir la régie',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+            ),
+          ),
+        ],
       ),
     );
   }

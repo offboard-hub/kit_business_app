@@ -14,7 +14,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { appelDeepSeek, appelGemini } from "../_shared/ia.ts";
-import { chargerSessionParRoom, compterReponsesIaEssai, estAdminSession, sessionAccesActif, verifierAccesSession } from "../_shared/studio.ts";
+import { abonnementActifSession, chargerSessionParRoom, compterReponsesIaEssai, estAdminSession, sessionAccesActif, verifierAccesSession } from "../_shared/studio.ts";
 
 const LIMITE_ESSAI_JOUR = 20;
 
@@ -128,7 +128,8 @@ serve(async (req) => {
     const acces = await verifierAccesSession(req, session, inviteToken);
     const accesActif = await sessionAccesActif(session);
     const adminSession = await estAdminSession(session);
-    const salleOuverte = (session.statut === "PRET" || session.statut === "EN_DIRECT") && accesActif && (!!session.subscription_id || adminSession);
+    const aboActif = await abonnementActifSession(session);
+    const salleOuverte = (session.statut === "PRET" || session.statut === "EN_DIRECT") && accesActif && (aboActif || adminSession);
 
     if (!accesActif) {
       return erreur(
@@ -173,7 +174,7 @@ serve(async (req) => {
 
     // Essai gratuit : 20 réponses IA maximum par jour et par utilisateur.
     // Les salles d'essai n'ont pas de subscription_id (accès via studio_trials).
-    if (!session.subscription_id && session.user_id && !adminSession) {
+    if (!aboActif && session.user_id && !adminSession) {
       const dejaGenerees = await compterReponsesIaEssai(session.user_id);
       if (dejaGenerees >= LIMITE_ESSAI_JOUR) {
         return erreur(

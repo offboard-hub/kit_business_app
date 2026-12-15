@@ -255,17 +255,44 @@ export async function estAdminSession(session: StudioSessionLive): Promise<boole
   }
 }
 
+/** L'abonnement lié à la session est-il ACTIF, non expiré et bien du propriétaire ? */
+export async function abonnementActifSession(session: StudioSessionLive): Promise<boolean> {
+  if (!session.subscription_id) return false;
+  const abonnement = await chargerAbonnement(session.subscription_id);
+  if (!abonnement || abonnement.status !== "ACTIF") return false;
+  if (abonnement.expires_at && new Date(abonnement.expires_at).getTime() <= Date.now()) return false;
+  if (session.user_id && abonnement.user_id && abonnement.user_id !== session.user_id) return false;
+  return true;
+}
+
+/** Dernier abonnement ACTIF non expiré d'un utilisateur. */
+export async function abonnementActifUtilisateur(userId: string): Promise<StudioAbonnement | null> {
+  const admin = adminClient();
+  const { data } = await admin
+    .from("studio_subscriptions")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("status", "ACTIF")
+    .order("expires_at", { ascending: false })
+    .limit(3);
+  for (const abonnement of (data ?? []) as StudioAbonnement[]) {
+    if (!abonnement.expires_at || new Date(abonnement.expires_at).getTime() > Date.now()) {
+      return abonnement;
+    }
+  }
+  return null;
+}
+
 /** L'accès à une salle est-il actif (admin, abonnement payé ou essai non expiré) ? */
 export async function sessionAccesActif(session: StudioSessionLive): Promise<boolean> {
   if (await estAdminSession(session)) return true;
-  if (session.subscription_id) {
-    const abonnement = await chargerAbonnement(session.subscription_id);
-    if (!abonnement || abonnement.status !== "ACTIF") return false;
-    if (!abonnement.expires_at) return true;
-    return new Date(abonnement.expires_at).getTime() > Date.now();
+  // Le propriétaire garde l'accès à ses salles avec son abonnement actif ou son
+  // essai actif, même si une ancienne session porte un subscription_id en attente.
+  if (session.user_id) {
+    if (await abonnementActifUtilisateur(session.user_id)) return true;
+    if (essaiActif(await chargerEssai(session.user_id))) return true;
   }
-  if (!session.user_id) return false;
-  return essaiActif(await chargerEssai(session.user_id));
+  return abonnementActifSession(session);
 }
 
 /** Nombre de réponses IA générées aujourd'hui pour un essai (limite 20/j). */

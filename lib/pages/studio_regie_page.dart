@@ -125,7 +125,13 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       _erreur = null;
     });
     try {
-      final utilisateur = Supabase.instance.client.auth.currentUser;
+      // Sur un chargement direct de /studio/regie, la session Supabase peut
+      // être restaurée quelques instants après le premier build.
+      var utilisateur = Supabase.instance.client.auth.currentUser;
+      for (var i = 0; utilisateur == null && i < 80; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        utilisateur = Supabase.instance.client.auth.currentUser;
+      }
       if (utilisateur == null) {
         setState(() {
           _chargement = false;
@@ -148,6 +154,7 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       }
 
       final abonnement = acces.abonnement;
+      final aboSessionId = acces.estPaye ? (abonnement?.id ?? '') : '';
       final sessions = await ApiService.mesSessionsLive(abonnement?.id);
       SessionLive session;
       final reprise = sessions.where((s) => s.statut != 'TERMINE').toList();
@@ -156,7 +163,7 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
       } else {
         session = SessionLive(
           id: '',
-          subscriptionId: abonnement?.id ?? '',
+          subscriptionId: aboSessionId,
           userId: utilisateur.id,
           roomId: _hex(8),
           inviteToken: _hex(12),
@@ -390,6 +397,8 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
             children: <Widget>[
               _BarreHaute(
                 acces: _acces,
+                estAdmin: _estAdmin,
+                statut: _session?.statut,
                 onAccueil: () => Navigator.pushNamedAndRemoveUntil(
                   context,
                   '/',
@@ -473,11 +482,21 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1480),
+        constraints: const BoxConstraints(maxWidth: 1180),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
           child: Column(
             children: <Widget>[
+              _SessionHeader(
+                titre: _titre.text.trim().isEmpty
+                    ? 'Votre prochain live'
+                    : _titre.text.trim(),
+                statut: _session?.statut ?? 'BROUILLON',
+                estAdmin: _estAdmin,
+                lien: _lienPublication,
+                onCopier: () => _copier(_lienPublication, 'Lien spectateur'),
+              ),
+              const SizedBox(height: 12),
               _Onglets(
                 actif: _onglet,
                 onChanged: (index) => setState(() => _onglet = index),
@@ -581,45 +600,117 @@ class _StudioRegiePageState extends State<StudioRegiePage> {
 class _BarreHaute extends StatelessWidget {
   const _BarreHaute({
     required this.acces,
+    required this.estAdmin,
+    required this.statut,
     required this.onAccueil,
     required this.onGuide,
   });
 
   final AccesStudio? acces;
+  final bool estAdmin;
+  final String? statut;
   final VoidCallback onAccueil;
   final VoidCallback onGuide;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+    final large = MediaQuery.sizeOf(context).width > 620;
+    final libelle = estAdmin
+        ? 'Mode admin · illimité'
+        : (acces == null
+              ? 'Connexion…'
+              : acces!.estPaye
+              ? '${acces!.abonnement!.joursRestants} j restants'
+              : acces!.estEssai
+              ? '${acces!.essai!.compteARebours} d\'essai'
+              : acces!.essaiExpire
+              ? 'Essai terminé'
+              : acces!.libelleAcces);
+    final couleurLibelle =
+        estAdmin || acces?.estPaye == true || acces?.estEssai == true
+        ? const Color(0xFF9AF0CF)
+        : (acces?.essaiExpire == true
+              ? const Color(0xFFFFB4B4)
+              : const Color(0xFF9AA8BA));
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: <Color>[
+            Color(0xFF0B1320),
+            Color(0xFF0E1B2B),
+            Color(0xFF0A111C),
+          ],
+        ),
+        border: Border(bottom: BorderSide(color: Color(0x33D4A63A), width: 1)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
       child: Row(
         children: <Widget>[
           InkWell(
             borderRadius: BorderRadius.circular(10),
             onTap: onAccueil,
-            child: const Padding(
-              padding: EdgeInsets.all(3),
-              child: LogoLockup(tailleLogo: 32, tailleTexte: 17),
+            child: Padding(
+              padding: const EdgeInsets.all(3),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  const LogoEbooklive(size: 32),
+                  if (large) ...<Widget>[
+                    const SizedBox(width: 9),
+                    Text.rich(
+                      TextSpan(
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
+                        ),
+                        children: const <InlineSpan>[
+                          TextSpan(
+                            text: 'e',
+                            style: TextStyle(color: Color(0xFFF6D98A)),
+                          ),
+                          TextSpan(
+                            text: '-book',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          TextSpan(
+                            text: 'live',
+                            style: TextStyle(color: Color(0xFF6EE7B7)),
+                          ),
+                          TextSpan(
+                            text: '.',
+                            style: TextStyle(color: Color(0xFFF6D98A)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
             decoration: BoxDecoration(
-              color: K.emeraude.withValues(alpha: 0.1),
+              color: const Color(0xFFF6D98A).withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: K.emeraude.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: const Color(0xFFF6D98A).withValues(alpha: 0.35),
+              ),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(Icons.sensors_rounded, size: 12, color: K.emeraude),
+                Icon(Icons.sensors_rounded, size: 11, color: Color(0xFFF6D98A)),
                 SizedBox(width: 5),
                 Text(
                   'RÉGIE',
                   style: TextStyle(
-                    color: K.emeraude,
+                    color: Color(0xFFF6D98A),
                     fontSize: 8.5,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 1,
@@ -628,42 +719,59 @@ class _BarreHaute extends StatelessWidget {
               ],
             ),
           ),
+          if (large && statut != null) ...<Widget>[
+            const SizedBox(width: 9),
+            _StatutChip(statut: statut!),
+          ],
           const Spacer(),
-          if (acces != null)
+          if (large)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
-                color: K.surface.withValues(alpha: 0.55),
+                color: Colors.white.withValues(alpha: 0.06),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: K.border),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
               ),
-              child: Text(
-                acces!.estPaye
-                    ? '${acces!.abonnement!.joursRestants} j restants'
-                    : acces!.estEssai
-                    ? '${acces!.essai!.compteARebours} d\'essai'
-                    : acces!.essaiExpire
-                    ? 'Essai terminé'
-                    : acces!.libelleAcces,
-                style: TextStyle(
-                  color: acces!.estPaye || acces!.estEssai
-                      ? K.emeraude
-                      : (acces!.essaiExpire ? K.danger : K.faint),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (estAdmin) ...<Widget>[
+                    const Icon(
+                      Icons.verified_user_rounded,
+                      size: 11,
+                      color: Color(0xFFF6D98A),
+                    ),
+                    const SizedBox(width: 5),
+                  ],
+                  Text(
+                    libelle,
+                    style: TextStyle(
+                      color: couleurLibelle,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
             ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 4),
           IconButton(
             tooltip: 'Mon livre guide',
             onPressed: onGuide,
-            icon: const Icon(Icons.menu_book_rounded, color: K.muted, size: 20),
+            icon: const Icon(
+              Icons.menu_book_rounded,
+              color: Color(0xFFDCE6F5),
+              size: 19,
+            ),
           ),
           IconButton(
             tooltip: 'Quitter la régie',
             onPressed: onAccueil,
-            icon: const Icon(Icons.close_rounded, color: K.muted, size: 21),
+            icon: const Icon(
+              Icons.close_rounded,
+              color: Color(0xFFDCE6F5),
+              size: 20,
+            ),
           ),
         ],
       ),
@@ -671,9 +779,212 @@ class _BarreHaute extends StatelessWidget {
   }
 }
 
-// ============================================================================
-//  ONGLETS
-// ============================================================================
+class _StatutChip extends StatelessWidget {
+  const _StatutChip({required this.statut});
+
+  final String statut;
+
+  @override
+  Widget build(BuildContext context) {
+    final direct = statut == 'EN_DIRECT';
+    final pret = statut == 'PRET';
+    final couleur = direct
+        ? const Color(0xFFFF6B6B)
+        : pret
+        ? const Color(0xFF6EE7B7)
+        : const Color(0xFF9AA8BA);
+    final label = direct
+        ? 'EN DIRECT'
+        : pret
+        ? 'PRÊT'
+        : 'BROUILLON';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: couleur.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: couleur.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(Icons.circle, size: 6, color: couleur),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              color: couleur,
+              fontSize: 7.5,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 0.7,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SessionHeader extends StatelessWidget {
+  const _SessionHeader({
+    required this.titre,
+    required this.statut,
+    required this.estAdmin,
+    required this.lien,
+    required this.onCopier,
+  });
+
+  final String titre;
+  final String statut;
+  final bool estAdmin;
+  final String lien;
+  final VoidCallback onCopier;
+
+  @override
+  Widget build(BuildContext context) {
+    final mobile = MediaQuery.sizeOf(context).width < 700;
+    final direct = statut == 'EN_DIRECT';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            Color(0xFF102033),
+            Color(0xFF0C2A24),
+            Color(0xFF0B1522),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFFD4A63A).withValues(alpha: 0.28),
+        ),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0B1522).withValues(alpha: 0.18),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF6D98A).withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: const Color(0xFFF6D98A).withValues(alpha: 0.35),
+              ),
+            ),
+            child: Icon(
+              direct ? Icons.sensors_rounded : Icons.videocam_rounded,
+              color: const Color(0xFFF6D98A),
+              size: 21,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Flexible(
+                      child: Text(
+                        'SALLE LIVE',
+                        style: const TextStyle(
+                          color: Color(0xFFF6D98A),
+                          fontSize: 8,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                    ),
+                    if (estAdmin) ...<Widget>[
+                      const SizedBox(width: 7),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF6EE7B7)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          'ADMIN',
+                          style: TextStyle(
+                            color: Color(0xFF9AF0CF),
+                            fontSize: 7,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  titre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.4,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  direct
+                      ? 'Vous êtes en direct · répondez avec Awa, vendez via la Vitrine.'
+                      : 'Préparez votre fiche, vérifiez vos liens, puis lancez votre direct.',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF9AA8BA),
+                    fontSize: 10.5,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!mobile && lien.isNotEmpty) ...<Widget>[
+            const SizedBox(width: 12),
+            OutlinedButton.icon(
+              onPressed: onCopier,
+              icon: const Icon(Icons.link_rounded, size: 15),
+              label: const Text('Copier le lien spectateur'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFFF6D98A),
+                side: BorderSide(
+                  color: const Color(0xFFF6D98A).withValues(alpha: 0.4),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _Onglets extends StatelessWidget {
   const _Onglets({required this.actif, required this.onChanged, this.statut});
 

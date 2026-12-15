@@ -14,6 +14,7 @@ import { chargerCommandeParSession, livrerCommande, type Commande } from "../_sh
 import { chargerBookOrderParOrder, livrerBookOrder } from "../_shared/book-delivery.ts";
 import { enArrierePlan } from "../_shared/background.ts";
 import { OFFRES } from "../_shared/config.ts";
+import { DEVISES_ENTIERES } from "../_shared/countries.ts";
 import {
   activerAbonnementStudio,
   chargerAbonnement,

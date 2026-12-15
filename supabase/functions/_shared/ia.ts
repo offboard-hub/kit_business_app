@@ -84,7 +84,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
 
 /** Appel Gemini (generateContent) — renvoie le texte concaténé. */
 export async function appelGemini(prompt: string, options: OptionsIA = {}): Promise<string> {
-  const cle = Deno.env.get("GEMINI_API_KEY");
+  const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   if (!cle) throw new Error("GEMINI_API_KEY n'est pas configurée.");
   const modele = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 

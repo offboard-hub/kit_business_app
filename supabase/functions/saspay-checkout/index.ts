@@ -147,7 +147,7 @@ serve(async (req) => {
     // ------------------------------------------------------------------
     // 2 bis. MODE LIVE — ACHAT DE DÉMONSTRATION ADMINISTRATEUR (gratuit)
     // ------------------------------------------------------------------
-    const demo = kind === "kit" && !!produit && live?.actif && !!utilisateur &&
+    const demo = kind === "kit" && !!produit && !!utilisateur &&
       await estAdminUtilisateur(utilisateur);
     if (demo && produit) {
       const offre = OFFRES[produit as TypeProduit];

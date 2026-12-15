@@ -30,8 +30,8 @@ const pages = {
     description: "Choisissez votre secteur et votre offre : livre 22 pages, prompts IA + scripts et Pack complet adaptés à votre métier et à votre pays.",
   },
   "studio-live": {
-    title: "Studio Live — momentanément fermé | e-booklive",
-    description: "Le Studio Live est momentanément fermé. Retrouvez les livres, CV et kits business dans La Boutique e-booklive.",
+    title: "Studio Live — direct, Vitrine Miroir et chat IA | e-booklive",
+    description: "Ouvrez votre Studio Live : essai 3 jours, Pass 30 jours à 10 USD, direct vidéo, Vitrine Miroir, chat IA Awa et liens WhatsApp. Paiement SasPay ou YouCan.",
   },
   "assistant": {
     title: "Awa — assistante e-booklive | e-booklive",

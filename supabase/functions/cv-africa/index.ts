@@ -63,7 +63,7 @@ function base64(bytes: Uint8Array): string {
 }
 
 async function genererContenu(corps: CorpsCv): Promise<{ contenu: ContenuCv; moteur: "deepseek" | "gemini" | "local" }> {
-  const cle = Deno.env.get("GEMINI_API_KEY");
+  const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   const modele = Deno.env.get("GEMINI_CV_MODEL") ?? "gemini-3.5-flash-lite";
   const offre = corps.offre === "pack" ? "pack" : corps.offre === "cv_lettre" ? "cv_lettre" : "cv";
   const avecLettre = offre !== "cv";
@@ -515,12 +515,13 @@ serve(async (req) => {
 
   try {
     const corps = (await req.json().catch(() => ({}))) as CorpsCv;
+    const envoyer = corps.envoyer === true;
     // Un envoi email payant (CV / lettre / pack) n'est autorisé que depuis
     // cv-africa-verify (appel interne avec la clé service_role).
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const entete = req.headers.get("Authorization") ?? "";
     const appelInterne = !!serviceKey && entete === `Bearer ${serviceKey}`;
-    if (corps.envoyer === true && !appelInterne) {
+    if (envoyer && !appelInterne) {
       return erreur("Paiement requis pour envoyer votre CV par email.", 403);
     }
     const email = nettoyer(corps.email, 160).toLowerCase();
@@ -544,7 +545,7 @@ serve(async (req) => {
 
     let emailEnvoye = false;
     let erreurEmail: string | null = null;
-    if (corps.envoyer) {
+    if (envoyer) {
       const cle = Deno.env.get("RESEND_API_KEY");
       const from = Deno.env.get("RESEND_FROM_EMAIL") ??
         "e-booklive <bonjour@e-booklive.offboard-hub.com>";

@@ -224,7 +224,7 @@ async function appelGemini(
   historique: MessageHistorique[],
   agent: AgentClient = "awa",
 ): Promise<{ texte: string; suggestions: string[] }> {
-  const cle = Deno.env.get("GEMINI_API_KEY");
+  const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   if (!cle) throw new Error("GEMINI_API_KEY manquante.");
   const modele = Deno.env.get("GEMINI_ASSISTANT_MODEL") ?? "gemini-3.5-flash-lite";
   const contents = [

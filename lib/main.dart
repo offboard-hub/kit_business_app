@@ -346,7 +346,10 @@ class _EbookliveAppState extends State<EbookliveApp>
   }
 
   Route<dynamic> _genererRoute(RouteSettings settings) {
-    final nom = settings.name ?? '/';
+    // Normalise le chemin : sur le web, PlatformDispatcher.defaultRouteName
+    // peut contenir la query string (?invite=, ?abonnement=, ?commande=…).
+    final nomBrut = settings.name ?? '/';
+    final nom = Uri.parse(nomBrut).path.isEmpty ? '/' : Uri.parse(nomBrut).path;
     final arguments = settings.arguments;
     final uri = uriNavigateur();
     Widget page;
