@@ -62,7 +62,7 @@ function base64(bytes: Uint8Array): string {
   return btoa(texte);
 }
 
-async function genererContenu(corps: CorpsCv): Promise<ContenuCv> {
+async function genererContenu(corps: CorpsCv): Promise<{ contenu: ContenuCv; moteur: "deepseek" | "gemini" | "local" }> {
   const cle = Deno.env.get("GEMINI_API_KEY");
   const modele = Deno.env.get("GEMINI_CV_MODEL") ?? "gemini-3.5-flash-lite";
   const offre = corps.offre === "pack" ? "pack" : corps.offre === "cv_lettre" ? "cv_lettre" : "cv";
@@ -95,6 +95,57 @@ Réponds uniquement par un JSON valide :
   "lettre": "3 à 4 phrases de lettre de motivation"${avecEntretien ? ',\n  "entretien": [{"question": "question", "reponse": "réponse conseillée"}]' : ",\n  \"entretien\": []"}
 }`;
 
+  // 1) DeepSeek en priorité (le CV est un texte structuré, rapide et fiable).
+  const cleDeepSeek = Deno.env.get("DEEPSEEK_API_KEY");
+  if (cleDeepSeek) {
+    try {
+      const reponse = await fetch("https://api.deepseek.com/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${cleDeepSeek}`,
+        },
+        body: JSON.stringify({
+          model: Deno.env.get("DEEPSEEK_CV_MODEL") ?? "deepseek-chat",
+          temperature: 0.5,
+          max_tokens: 1600,
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: "Tu es un coach carrière. Tu réponds uniquement par un JSON valide, sans texte autour." },
+            { role: "user", content: prompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(60_000),
+      });
+      if (reponse.ok) {
+        const donnees = await reponse.json();
+        const texte = String(donnees?.choices?.[0]?.message?.content ?? "");
+        const jsonTexte = texte.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        const contenu = JSON.parse(jsonTexte) as ContenuCv;
+        if (contenu.profil && Array.isArray(contenu.experiences)) {
+          return {
+            contenu: {
+              profil: String(contenu.profil).slice(0, 900),
+              experiences: contenu.experiences.slice(0, 6).map((x) => String(x).slice(0, 240)),
+              competences: (contenu.competences ?? []).slice(0, 8).map((x) => String(x).slice(0, 80)),
+              qualites: (contenu.qualites ?? []).slice(0, 4).map((x) => String(x).slice(0, 80)),
+              lettre: avecLettre ? String(contenu.lettre ?? "").slice(0, 1400) : "",
+              entretien: avecEntretien && Array.isArray(contenu.entretien)
+                ? contenu.entretien.slice(0, 5).map((q) => ({
+                  question: String(q.question ?? "").slice(0, 180),
+                  reponse: String(q.reponse ?? "").slice(0, 500),
+                })).filter((q) => q.question)
+                : [],
+            },
+            moteur: "deepseek",
+          };
+        }
+      }
+    } catch (erreurDeepSeek) {
+      console.error("CV DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
+    }
+  }
+
   if (cle) {
     try {
       const reponse = await fetch(
@@ -122,21 +173,25 @@ Réponds uniquement par un JSON valide :
         const contenu = JSON.parse(jsonTexte) as ContenuCv;
         if (contenu.profil && Array.isArray(contenu.experiences)) {
           return {
-            profil: String(contenu.profil).slice(0, 900),
-            experiences: contenu.experiences.slice(0, 6).map((x) => String(x).slice(0, 240)),
-            competences: (contenu.competences ?? []).slice(0, 8).map((x) => String(x).slice(0, 80)),
-            qualites: (contenu.qualites ?? []).slice(0, 4).map((x) => String(x).slice(0, 80)),
-            lettre: avecLettre ? String(contenu.lettre ?? "").slice(0, 1400) : "",
-            entretien: avecEntretien && Array.isArray(contenu.entretien)
-              ? contenu.entretien.slice(0, 5).map((q) => ({
-                question: String(q.question ?? "").slice(0, 180),
-                reponse: String(q.reponse ?? "").slice(0, 500),
-              })).filter((q) => q.question)
-              : [],
+            contenu: {
+              profil: String(contenu.profil).slice(0, 900),
+              experiences: contenu.experiences.slice(0, 6).map((x) => String(x).slice(0, 240)),
+              competences: (contenu.competences ?? []).slice(0, 8).map((x) => String(x).slice(0, 80)),
+              qualites: (contenu.qualites ?? []).slice(0, 4).map((x) => String(x).slice(0, 80)),
+              lettre: avecLettre ? String(contenu.lettre ?? "").slice(0, 1400) : "",
+              entretien: avecEntretien && Array.isArray(contenu.entretien)
+                ? contenu.entretien.slice(0, 5).map((q) => ({
+                  question: String(q.question ?? "").slice(0, 180),
+                  reponse: String(q.reponse ?? "").slice(0, 500),
+                })).filter((q) => q.question)
+                : [],
+            },
+            moteur: "gemini",
           };
         }
       }
-    } catch (_) {
+    } catch (erreurGemini) {
+      console.error("CV Gemini indisponible, version locale :", erreurGemini);
       // On retombe sur une version locale propre.
     }
   }
@@ -147,10 +202,11 @@ Réponds uniquement par un JSON valide :
     .filter(Boolean)
     .slice(0, 5);
   return {
-    profil:
-      `Je suis ${nettoyer(corps.prenom, 40)} ${nettoyer(corps.nom, 60)}, candidat(e) au poste de ` +
-      `${nettoyer(corps.poste, 100)}. Ma formation et mes projets m'ont permis de développer ` +
-      `des compétences concrètes que je souhaite mettre au service d'une équipe ambitieuse.`,
+    contenu: {
+      profil:
+        `Je suis ${nettoyer(corps.prenom, 40)} ${nettoyer(corps.nom, 60)}, candidat(e) au poste de ` +
+        `${nettoyer(corps.poste, 100)}. Ma formation et mes projets m'ont permis de développer ` +
+        `des compétences concrètes que je souhaite mettre au service d'une équipe ambitieuse.`,
     experiences: experiences.length ? experiences : [
       "Réalisation de projets académiques et personnels en lien avec le poste visé.",
       "Travail en équipe, organisation et respect des délais.",
@@ -195,6 +251,8 @@ Réponds uniquement par un JSON valide :
         },
       ]
       : [],
+    },
+    moteur: "local",
   };
 }
 
@@ -475,7 +533,7 @@ serve(async (req) => {
     if (!emailValide(email)) return erreur("Renseignez un email valide.");
     if (poste.length < 3) return erreur("Renseignez le poste visé.");
 
-    const contenu = await genererContenu({
+    const { contenu, moteur } = await genererContenu({
       ...corps,
       prenom,
       nom,
@@ -524,6 +582,7 @@ serve(async (req) => {
     return json({
       success: true,
       contenu,
+      moteur,
       email_envoye: emailEnvoye,
       erreur_email: erreurEmail,
       message: emailEnvoye

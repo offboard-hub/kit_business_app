@@ -87,8 +87,13 @@ Réponds UNIQUEMENT avec un JSON valide :
   "accroche_whatsapp": "message WhatsApp de 2 phrases pour vendre l'offre dès aujourd'hui"
 }`;
 
-  const brut = await appelDeepSeek(prompt, { json: true });
-  return extraireJson<Record<string, unknown>>(brut);
+  try {
+    return extraireJson<Record<string, unknown>>(await appelDeepSeek(prompt, { json: true }));
+  } catch (erreurDeepSeek) {
+    console.error("Stratégie DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
+    const brut = await appelGemini(prompt, { json: true, temperature: 0.5 });
+    return extraireJson<Record<string, unknown>>(brut);
+  }
 }
 
 async function produireLivre(input: KitInput, strategie: Record<string, unknown>): Promise<string> {
@@ -162,11 +167,18 @@ Contraintes :
     const objet = extraireJson<{ values?: string[][] }>(brut);
     const values = objet?.values;
     if (Array.isArray(values) && values.length > 1) return values;
-    return null;
-  } catch (erreur) {
-    console.error("Sheet Gemini indisponible :", erreur);
-    return null;
+  } catch (erreurGemini) {
+    console.error("Sheet Gemini indisponible, bascule DeepSeek :", erreurGemini);
+    try {
+      const brut = await appelDeepSeek(prompt, { json: true });
+      const objet = extraireJson<{ values?: string[][] }>(brut);
+      const values = objet?.values;
+      if (Array.isArray(values) && values.length > 1) return values;
+    } catch (erreurDeepSeek) {
+      console.error("Sheet DeepSeek indisponible :", erreurDeepSeek);
+    }
   }
+  return null;
 }
 
 // ----------------------------------------------------------------------------
