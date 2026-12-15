@@ -14,6 +14,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import {
   chargerSessionParRoom,
+  estAdminSession,
   sessionAccesActif,
   verifierAccesSession,
   type StudioSessionLive,
@@ -118,7 +119,10 @@ serve(async (req) => {
     }
 
     // 2. Salle ouverte au public : session minimale, sans jeton.
-    if ((session.statut === "PRET" || session.statut === "EN_DIRECT") && session.subscription_id) {      return json({
+    // Un admin (mode pilote gratuit) peut ouvrir sa salle sans abonnement.
+    const adminSession = await estAdminSession(session);
+    if ((session.statut === "PRET" || session.statut === "EN_DIRECT") && (session.subscription_id || adminSession)) {
+      return json({
         success: true,
         room_id: session.room_id,
         invite: false,

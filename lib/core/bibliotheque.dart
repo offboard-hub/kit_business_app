@@ -98,7 +98,7 @@ const List<LivreEbook> livresMaroc = <LivreEbook>[
         'La méthode progressive A0 → A2 pour apprendre l’anglais avec les passerelles '
         'entre le français, la darija marocaine et l’arabe standard. 20 chapitres, '
         'dialogues authentiques, exercices corrigés et parcours de 30 jours.',
-    couverture: 'assets/bibliotheque/maroc/apprendre-anglais-daridja.png',
+    couverture: 'assets/bibliotheque/maroc/apprendre-anglais-daridja.webp',
     categorie: 'Langues',
     prixAffiche: '39 DH',
     pages: 30,
@@ -120,7 +120,7 @@ const List<LivreEbook> livresAfrique = <LivreEbook>[
         'Le guide intensif des 48 heures pour décrocher le poste : plan d’action '
         'heure par heure, méthode STAR, réponses aux questions pièges, gestion du '
         'trac et préparation des questions à poser au recruteur.',
-    couverture: 'assets/bibliotheque/afrique/objectif-entretien-48h.png',
+    couverture: 'assets/bibliotheque/afrique/objectif-entretien-48h.webp',
     categorie: 'Emploi',
     prixAffiche: '1 000 FCFA',
     pages: 6,

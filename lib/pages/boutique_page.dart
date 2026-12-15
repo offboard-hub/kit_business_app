@@ -282,7 +282,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
                 const Padding(
                   padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
                   child: VitrinePhoto(
-                    image: 'assets/splash/vendeuse-boutique.png',
+                    image: 'assets/splash/vendeuse-boutique.webp',
                     badge: 'LA BOUTIQUE',
                     titre: 'Des kits business avec une vraie accompagnatrice.',
                     sousTitre: 'Aïcha prépare ton live et tes produits : choisis ton secteur, ton offre et passe à l’action.',

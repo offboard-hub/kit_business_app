@@ -33,6 +33,9 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" as="image" href="images/vendeuse-live.webp" fetchpriority="high">
+  <link rel="preload" as="script" href="main.dart.js">
+  <link rel="preload" as="fetch" href="canvaskit/canvaskit.wasm" crossorigin>
 
   <script type="application/ld+json">
   {
@@ -687,7 +690,7 @@
 
       <div class="splash-showcase" id="splash-showcase" aria-hidden="true">
         <div class="splash-seller-wrap">
-          <img class="splash-seller" src="images/vendeuse-live.png" alt="" loading="eager">
+          <img class="splash-seller" src="images/vendeuse-live.webp" alt="" loading="eager">
         </div>
         <div class="splash-products">
           <img class="splash-product" src="images/livre-strategique.png" alt="" loading="eager">

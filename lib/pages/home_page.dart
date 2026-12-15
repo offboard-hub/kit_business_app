@@ -353,7 +353,7 @@ class _VitrineVendeuse extends StatelessWidget {
             fit: StackFit.expand,
             children: <Widget>[
               Image.asset(
-                'assets/splash/vendeuse-boutique.png',
+                'assets/splash/vendeuse-boutique.webp',
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stack) => Container(
                   color: K.surfaceAlt,
@@ -1295,7 +1295,7 @@ class _SectionLibrairies extends StatelessWidget {
             'La méthode A0 → A2 avec darija et arabe standard. 30 pages, PDF.',
         prix: _prixMaroc(pays),
         couleur: K.or,
-        image: 'assets/bibliotheque/maroc/apprendre-anglais-daridja.png',
+        image: 'assets/bibliotheque/maroc/apprendre-anglais-daridja.webp',
         onTap: onMaroc,
       ),
       _CarteLibrarie(
@@ -1305,7 +1305,7 @@ class _SectionLibrairies extends StatelessWidget {
         description: 'Le guide intensif pour convaincre, gérer son stress et décrocher le poste.',
         prix: _prixPays(1000, pays),
         couleur: K.emeraude,
-        image: 'assets/bibliotheque/afrique/objectif-entretien-48h.png',
+        image: 'assets/bibliotheque/afrique/objectif-entretien-48h.webp',
         onTap: onAfrique,
       ),
       _CarteLibrarie(

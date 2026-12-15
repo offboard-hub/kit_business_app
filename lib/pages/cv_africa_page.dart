@@ -150,7 +150,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                 const Padding(
                   padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
                   child: VitrinePhoto(
-                    image: 'assets/splash/vendeuse-live.png',
+                    image: 'assets/splash/vendeuse-live.webp',
                     badge: 'CV AFRICA',
                     titre: 'Ton CV avec photo, parcours et motivations.',
                     sousTitre: 'Prépare un CV professionnel, une lettre et un entretien avec l’accompagnement d’Awa.',

@@ -43,9 +43,6 @@ const ENV = loadEnv(ENV_PATH);
 const DEEPSEEK_KEY = ENV.DEEPSEEK_API_KEY || '';
 const GEMINI_KEY = ENV.GEMINI_API || ENV.GEMINI_API_KEY || '';
 const SUPABASE_KEY = ENV.SUPABASE_SERVICE_ROLE_KEY || '';
-const OPENROUTER_KEY = ENV.OPENROUTER_API_KEY || '';
-const OPENROUTER_BASE = (ENV.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/+$/, '');
-const OPENROUTER_MODEL = ENV.OPENROUTER_MODEL || 'deepseek/deepseek-chat';
 const WHATSAPP_TOKEN = ENV.API_TOKEN_WHATSAPP || '';
 const WHATSAPP_ID = ENV.ID_WHATSAPP || '';
 const WHATSAPP_VERIFY_TOKEN = process.env.WHATSAPP_VERIFY_TOKEN || '';
@@ -90,32 +87,12 @@ async function geminiChat(text) {
 }
 
 
-async function openrouterChat(messages) {
-  const res = await fetch(`${OPENROUTER_BASE}/chat/completions`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + OPENROUTER_KEY,
-      'HTTP-Referer': 'https://e-booklive.offboard-hub.com',
-      'X-Title': 'e-booklive',
-    },
-    body: JSON.stringify({ model: OPENROUTER_MODEL, messages, temperature: 0.7, max_tokens: 400 }),
-  });
-  if (!res.ok) throw new Error('OpenRouter HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
-  const data = await res.json();
-  return data.choices && data.choices[0] && data.choices[0].message
-    ? data.choices[0].message.content : '';
-}
 
 async function answerAI(messages, userText) {
   let reply = null, provider = null, error = null;
-  if (OPENROUTER_KEY) {
-    try { reply = await openrouterChat(messages); provider = 'openrouter'; }
-    catch (e) { error = e.message; }
-  }
-  if (!reply && DEEPSEEK_KEY) {
+  if (DEEPSEEK_KEY) {
     try { reply = await deepseekChat(messages); provider = 'deepseek'; }
-    catch (e) { error = (error ? error + ' | ' : '') + e.message; }
+    catch (e) { error = e.message; }
   }
   if (!reply && GEMINI_KEY) {
     try { reply = await geminiChat(userText); provider = 'gemini'; }
@@ -211,7 +188,6 @@ const server = http.createServer(async (req, res) => {
       status: 'ok',
       providers: {
         deepseek: !!DEEPSEEK_KEY,
-        openrouter: !!OPENROUTER_KEY,
         gemini: !!GEMINI_KEY,
         supabase: !!SUPABASE_KEY,
         whatsapp: !!(WHATSAPP_TOKEN && WHATSAPP_ID),
@@ -294,7 +270,7 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log('[relay] démarré sur ' + HOST + ':' + PORT +
     ' | deepseek=' + (DEEPSEEK_KEY ? 'ok' : 'absent') +
-    ' openrouter=' + (OPENROUTER_KEY ? 'ok' : 'absent') +
+
     ' gemini=' + (GEMINI_KEY ? 'ok' : 'absent') +
     ' supabase=' + (SUPABASE_KEY ? 'ok' : 'absent') +
     ' whatsapp=' + ((WHATSAPP_TOKEN && WHATSAPP_ID) ? 'ok' : 'absent'));

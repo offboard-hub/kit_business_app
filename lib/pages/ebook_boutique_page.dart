@@ -124,7 +124,7 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
                 const Padding(
                   padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
                   child: VitrinePhoto(
-                    image: 'assets/splash/vendeuse-boutique.png',
+                    image: 'assets/splash/vendeuse-boutique.webp',
                     badge: 'LIBRAIRIES NUMÉRIQUES',
                     titre:
                         'Des livres avec des visages, pas seulement du texte.',

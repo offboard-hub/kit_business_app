@@ -239,8 +239,25 @@ export function essaiActif(essai: StudioEssai | null): boolean {
   return new Date(essai.trial_ends_at).getTime() > Date.now();
 }
 
-/** L'accès à une salle est-il actif (abonnement payé ou essai non expiré) ? */
+/** L'utilisateur de la session est-il administrateur (mode pilote gratuit) ? */
+export async function estAdminSession(session: StudioSessionLive): Promise<boolean> {
+  if (!session.user_id) return false;
+  try {
+    const admin = adminClient();
+    const { data } = await admin
+      .from("profiles")
+      .select("is_admin")
+      .eq("id", session.user_id)
+      .maybeSingle();
+    return data?.is_admin === true;
+  } catch {
+    return false;
+  }
+}
+
+/** L'accès à une salle est-il actif (admin, abonnement payé ou essai non expiré) ? */
 export async function sessionAccesActif(session: StudioSessionLive): Promise<boolean> {
+  if (await estAdminSession(session)) return true;
   if (session.subscription_id) {
     const abonnement = await chargerAbonnement(session.subscription_id);
     if (!abonnement || abonnement.status !== "ACTIF") return false;

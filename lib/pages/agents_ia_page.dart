@@ -81,7 +81,7 @@ class AgentsIaPage extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
                   child: VitrinePhoto(
-                    image: 'assets/splash/vendeuse-boutique.png',
+                    image: 'assets/splash/vendeuse-boutique.webp',
                     badge: 'UNE SEULE AWA',
                     titre: 'Awa, cinq modes, une seule conversation.',
                     sousTitre: 'Elle garde tout ce que tu dis. Choisis un mode : elle change de ton et d’objectif, jamais d’identité.',

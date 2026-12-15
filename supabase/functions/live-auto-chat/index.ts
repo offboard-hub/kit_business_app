@@ -13,8 +13,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
-import { appelDeepSeek, appelGemini, appelOpenRouter } from "../_shared/ia.ts";
-import { chargerSessionParRoom, compterReponsesIaEssai, sessionAccesActif, verifierAccesSession } from "../_shared/studio.ts";
+import { appelDeepSeek, appelGemini } from "../_shared/ia.ts";
+import { chargerSessionParRoom, compterReponsesIaEssai, estAdminSession, sessionAccesActif, verifierAccesSession } from "../_shared/studio.ts";
 
 const LIMITE_ESSAI_JOUR = 20;
 
@@ -127,7 +127,8 @@ serve(async (req) => {
     const inviteToken = nettoyer(corps.invite_token, 200);
     const acces = await verifierAccesSession(req, session, inviteToken);
     const accesActif = await sessionAccesActif(session);
-    const salleOuverte = (session.statut === "PRET" || session.statut === "EN_DIRECT") && accesActif && !!session.subscription_id;
+    const adminSession = await estAdminSession(session);
+    const salleOuverte = (session.statut === "PRET" || session.statut === "EN_DIRECT") && accesActif && (!!session.subscription_id || adminSession);
 
     if (!accesActif) {
       return erreur(
@@ -172,7 +173,7 @@ serve(async (req) => {
 
     // Essai gratuit : 20 réponses IA maximum par jour et par utilisateur.
     // Les salles d'essai n'ont pas de subscription_id (accès via studio_trials).
-    if (!session.subscription_id && session.user_id) {
+    if (!session.subscription_id && session.user_id && !adminSession) {
       const dejaGenerees = await compterReponsesIaEssai(session.user_id);
       if (dejaGenerees >= LIMITE_ESSAI_JOUR) {
         return erreur(
@@ -248,29 +249,21 @@ Règles :
     let reply = "";
     let secoursUtilise = false;
     try {
-      reply = (await appelOpenRouter(
-        `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
-        { maxTokens: 260, temperature: 0.75 },
+      reply = (await appelDeepSeek(
+        `Conversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
+        { systeme, maxTokens: 260, temperature: 0.75 },
       )).trim();
-    } catch (erreurOpenRouter) {
-      console.error("live-auto-chat : OpenRouter indisponible, bascule DeepSeek.", erreurOpenRouter);
+    } catch (erreurDeepSeek) {
+      console.error("live-auto-chat : DeepSeek indisponible, bascule Gemini.", erreurDeepSeek);
       try {
-        reply = (await appelDeepSeek(
-          `Conversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
-          { systeme, maxTokens: 260, temperature: 0.75 },
+        reply = (await appelGemini(
+          `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
+          { maxTokens: 260, temperature: 0.75 },
         )).trim();
-      } catch (erreurDeepSeek) {
-        console.error("live-auto-chat : DeepSeek indisponible, bascule Gemini.", erreurDeepSeek);
-        try {
-          reply = (await appelGemini(
-            `${systeme}\n\nConversation récente :\n${conversation}\n\nNouvelle question du spectateur : ${message}`,
-            { maxTokens: 260, temperature: 0.75 },
-          )).trim();
-        } catch (erreurGemini) {
-          console.error("live-auto-chat : Gemini indisponible, repli statique.", erreurGemini);
-          reply = reponseDeSecours(fiche);
-          secoursUtilise = true;
-        }
+      } catch (erreurGemini) {
+        console.error("live-auto-chat : Gemini indisponible, repli statique.", erreurGemini);
+        reply = reponseDeSecours(fiche);
+        secoursUtilise = true;
       }
     }
 

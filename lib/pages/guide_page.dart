@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
+import '../widgets/video_guide.dart';
 
 /// ============================================================================
 ///  GUIDE & TUTORIEL — 3 étapes illustrées, interactives et concrètes.
@@ -116,6 +117,8 @@ class _GuidePageState extends State<GuidePage> {
                             ),
                           ),
                           const SizedBox(height: 28),
+                          const VideoGuide(),
+                          const SizedBox(height: 30),
                           _navigationEtapes(),
                           const SizedBox(height: 22),
                           AnimatedSwitcher(
