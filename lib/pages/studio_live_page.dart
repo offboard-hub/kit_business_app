@@ -161,6 +161,8 @@ class _StudioLivePageState extends State<StudioLivePage> {
                             onRegie: () =>
                                 Navigator.pushNamed(context, '/studio/regie'),
                           ),
+                          const SizedBox(height: 44),
+                          const _ParcoursDirect(),
                           const SizedBox(height: 56),
                           _Avantages(),
                           const SizedBox(height: 64),
@@ -232,7 +234,7 @@ class _Hero extends StatelessWidget {
           onSouscrire: onSouscrire,
           onRegie: onRegie,
         );
-        const visuel = _VisuelRegie();
+        const visuel = _VisuelRegiePro();
 
         return Padding(
           padding: const EdgeInsets.only(top: 28, bottom: 10),
@@ -283,48 +285,69 @@ class _TexteHero extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: 9,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                const Puce(
-                  texte: 'Studio Live',
-                  icone: Icons.sensors_rounded,
-                  couleur: K.emeraude,
-                ),
-                const Puce(
-                  texte: '10 USD / 30 jours',
-                  icone: Icons.sell_rounded,
-                ),
-                if (essaiActif)
-                  Puce(
-                    texte: 'Essai · ${acces!.essai!.compteARebours}',
-                    icone: Icons.timer_rounded,
-                    couleur: K.or,
-                  )
-                else if (essaiJamaisUtilise)
-                  const Puce(
-                    texte: 'Essai gratuit 3 jours',
-                    icone: Icons.card_giftcard_rounded,
-                    couleur: K.or,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
                   ),
-                Puce(
-                  texte: pays.viaSasPay
-                      ? 'Paiement ${pays.devise}'
-                      : 'Paiement ${pays.deviseYoucan}',
-                  icone: Icons.public_rounded,
-                  couleur: K.emeraude,
+                  decoration: BoxDecoration(
+                    color: K.emeraudeDeep.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: K.emeraudeDeep.withValues(alpha: 0.28),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(
+                          color: K.emeraude,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const Text(
+                        'STUDIO LIVE',
+                        style: TextStyle(
+                          color: K.emeraudeDeep,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.3,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                if (essaiActif || essaiJamaisUtilise) ...<Widget>[
+                  Text(
+                    essaiActif
+                        ? 'Essai · ${acces!.essai!.compteARebours}'
+                        : 'Essai 3 jours · sans carte',
+                    style: const TextStyle(
+                      color: K.orDeep,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ],
             ),
-            const SizedBox(height: 22),
-            const Text(
+            const SizedBox(height: 18),
+            Text(
               'Votre studio de vente\nen direct, clé en main.',
               style: TextStyle(
                 color: K.text,
-                fontSize: 44,
-                height: 1.07,
+                fontSize: MediaQuery.sizeOf(context).width < 600 ? 34 : 42,
+                height: 1.06,
                 fontWeight: FontWeight.w900,
-                letterSpacing: -1.6,
+                letterSpacing: -1.5,
               ),
             ),
             const SizedBox(height: 18),
@@ -358,9 +381,7 @@ class _TexteHero extends StatelessWidget {
                           runSpacing: 2,
                           children: <Widget>[
                             Text(
-                              devis.devise == 'USD'
-                                  ? '10,00 \$'
-                                  : devis.principal,
+                              '10,00 \$',
                               style: const TextStyle(
                                 color: K.emeraudeSoft,
                                 fontSize: 32,
@@ -381,7 +402,7 @@ class _TexteHero extends StatelessWidget {
                         Text(
                           devis.devise == 'USD'
                               ? '${pays.drapeau} ${pays.nom} · prix fixe en USD'
-                              : '${devis.indicatif ?? ''}  ·  équivalent de 10 \$',
+                              : '≈ ${devis.principal} / 30 jours · ${pays.drapeau} ${pays.nom} · sans engagement',
                           style: const TextStyle(
                             color: K.muted,
                             fontSize: 10.5,
@@ -502,6 +523,554 @@ class _TexteHero extends StatelessWidget {
   }
 }
 
+class _ParcoursDirect extends StatelessWidget {
+  const _ParcoursDirect();
+
+  @override
+  Widget build(BuildContext context) {
+    const etapes = <(String, String, IconData)>[
+      (
+        'Choisissez votre produit',
+        'Dans la Vitrine Miroir, sélectionnez l\'article, le prix et le lien de paiement à présenter.',
+        Icons.inventory_2_rounded,
+      ),
+      (
+        'Mettez-le à l\'antenne',
+        'Le produit s\'affiche côté spectateur avec son prix et son lien. Un clic, et votre client sait quoi acheter.',
+        Icons.live_tv_rounded,
+      ),
+      (
+        'Répondez avec Awa',
+        'Le chat IA répond avec votre fiche, vos prix et votre lien WhatsApp, même quand vous êtes en plein direct.',
+        Icons.auto_awesome_rounded,
+      ),
+    ];
+
+    return Column(
+      children: <Widget>[
+        const TitreSection(
+          surtitre: 'Du produit au direct',
+          titre: 'Trois gestes, une vente.',
+          centre: true,
+        ),
+        const SizedBox(height: 22),
+        LayoutBuilder(
+          builder: (context, contraintes) {
+            final large = contraintes.maxWidth > 760;
+            final cartes = <Widget>[
+              for (var i = 0; i < etapes.length; i++)
+                Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: K.surface,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: K.border),
+                    boxShadow: const <BoxShadow>[
+                      BoxShadow(
+                        color: Color(0x0F142033),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Container(
+                            width: 34,
+                            height: 34,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient: K.direct,
+                              borderRadius: BorderRadius.circular(11),
+                            ),
+                            child: Text(
+                              '0${i + 1}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          Icon(etapes[i].$3, color: K.orDeep, size: 20),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        etapes[i].$1,
+                        style: const TextStyle(
+                          color: K.text,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        etapes[i].$2,
+                        style: const TextStyle(
+                          color: K.muted,
+                          fontSize: 11.5,
+                          height: 1.55,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ];
+            if (large) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(child: cartes[0]),
+                  const SizedBox(width: 12),
+                  Expanded(child: cartes[1]),
+                  const SizedBox(width: 12),
+                  Expanded(child: cartes[2]),
+                ],
+              );
+            }
+            return Column(
+              children: <Widget>[
+                for (final carte in cartes)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: carte,
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Aperçu "salle de régie" premium : cadre sombre, produit à l'antenne,
+/// chat Awa et Vitrine Miroir.
+class _VisuelRegiePro extends StatelessWidget {
+  const _VisuelRegiePro();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[
+            Color(0xFF0C1422),
+            Color(0xFF101B2E),
+            Color(0xFF0A111C),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: K.or.withValues(alpha: 0.34)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0A111C).withValues(alpha: 0.32),
+            blurRadius: 42,
+            offset: const Offset(0, 20),
+          ),
+          BoxShadow(
+            color: K.emeraude.withValues(alpha: 0.12),
+            blurRadius: 40,
+            offset: const Offset(0, 0),
+          ),
+        ],
+      ),
+      child: Column(
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 2, 4, 10),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: K.emeraude,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                const Expanded(
+                  child: Text(
+                    'e-booklive · studio live',
+                    style: TextStyle(
+                      color: Color(0xFFDCE6F5),
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.2,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE5484D).withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFFE5484D).withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(Icons.circle, color: Color(0xFFFF6B6B), size: 6),
+                      SizedBox(width: 4),
+                      Text(
+                        'EN DIRECT',
+                        style: TextStyle(
+                          color: Color(0xFFFFB4B4),
+                          fontSize: 7.5,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.9,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: MediaQuery.sizeOf(context).width < 700 ? 210 : 300,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  flex: 3,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: <Color>[
+                                Color(0xFF17253C),
+                                Color(0xFF0C1524),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Positioned.fill(
+                          child: Opacity(
+                            opacity: 0.38,
+                            child: Image.asset(
+                              'assets/splash/vendeuse-live.webp',
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                            ),
+                          ),
+                        ),
+                        const Positioned.fill(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: <Color>[
+                                  Color(0xCC0C1524),
+                                  Color(0x440C1524),
+                                  Color(0xE60A111C),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: -30,
+                          bottom: -40,
+                          child: Container(
+                            width: 220,
+                            height: 220,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                colors: <Color>[
+                                  K.emeraude.withValues(alpha: 0.28),
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 12,
+                          top: 12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0A111C)
+                                  .withValues(alpha: 0.55),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: K.or.withValues(alpha: 0.45),
+                              ),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Icon(
+                                  Icons.push_pin_rounded,
+                                  color: K.or,
+                                  size: 10,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  'À L\'ANTENNE',
+                                  style: TextStyle(
+                                    color: K.orSoft,
+                                    fontSize: 7.5,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.8,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 14,
+                          right: 14,
+                          bottom: 14,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              const Text(
+                                'Robe wax édition limitée',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: <Widget>[
+                                  const Text(
+                                    '9 000 FCFA',
+                                    style: TextStyle(
+                                      color: K.orSoft,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: K.emeraude.withValues(alpha: 0.22),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Text(
+                                      'Vitrine Miroir',
+                                      style: TextStyle(
+                                        color: Color(0xFF9AF0CF),
+                                        fontSize: 8,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        Center(
+                          child: Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: K.direct,
+                              boxShadow: <BoxShadow>[
+                                BoxShadow(
+                                  color: K.emeraude.withValues(alpha: 0.4),
+                                  blurRadius: 26,
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (MediaQuery.sizeOf(context).width > 700) ...<Widget>[
+                  const SizedBox(width: 9),
+                  Expanded(
+                    flex: 2,
+                    child: Container(
+                      padding: const EdgeInsets.all(11),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF111C2E).withValues(alpha: 0.92),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.07),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 12,
+                                color: K.or,
+                              ),
+                              const SizedBox(width: 5),
+                              const Expanded(
+                                child: Text(
+                                  'AWA · CHAT IA',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: K.orSoft,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: 0.6,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.circle,
+                                color: K.emeraude,
+                                size: 6,
+                              ),
+                              const SizedBox(width: 3),
+                              const Text(
+                                'en ligne',
+                                style: TextStyle(
+                                  color: Color(0xFF8FA3BE),
+                                  fontSize: 7.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _BullesPro(
+                            texte: 'Quel est le prix de la robe ?',
+                            assistant: false,
+                          ),
+                          _BullesPro(
+                            texte: 'Elle est à 9 000 FCFA. Je vous envoie le lien de commande ?',
+                            assistant: true,
+                          ),
+                          _BullesPro(
+                            texte: 'Oui, je prends !',
+                            assistant: false,
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: K.emeraude.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Row(
+                              children: <Widget>[
+                                Icon(
+                                  Icons.chat_rounded,
+                                  size: 10,
+                                  color: Color(0xFF9AF0CF),
+                                ),
+                                SizedBox(width: 5),
+                                Expanded(
+                                  child: Text(
+                                    'Lien WhatsApp envoyé au client',
+                                    style: TextStyle(
+                                      color: Color(0xFF9AF0CF),
+                                      fontSize: 7.8,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BullesPro extends StatelessWidget {
+  const _BullesPro({required this.texte, required this.assistant});
+
+  final String texte;
+  final bool assistant;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: Align(
+        alignment: assistant ? Alignment.centerLeft : Alignment.centerRight,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          decoration: BoxDecoration(
+            color: assistant
+                ? K.emeraude.withValues(alpha: 0.16)
+                : Colors.white.withValues(alpha: 0.07),
+            borderRadius: BorderRadius.circular(9),
+            border: assistant
+                ? Border.all(color: K.emeraude.withValues(alpha: 0.28))
+                : null,
+          ),
+          child: Text(
+            texte,
+            style: TextStyle(
+              color: assistant
+                  ? const Color(0xFFD9F7EC)
+                  : const Color(0xFFDCE6F5),
+              fontSize: 8.5,
+              height: 1.4,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BandeauEssai extends StatelessWidget {
   const _BandeauEssai({required this.essai});
 
@@ -616,256 +1185,6 @@ class _BandeauActif extends StatelessWidget {
   }
 }
 
-class _VisuelRegie extends StatelessWidget {
-  const _VisuelRegie();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 400,
-      child: GlassCard(
-        padding: EdgeInsets.zero,
-        rayon: 26,
-        child: Column(
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              decoration: const BoxDecoration(
-                border: Border(bottom: BorderSide(color: K.border)),
-              ),
-              child: Row(
-                children: <Widget>[
-                  for (final couleur in <Color>[K.danger, K.or, K.emeraude])
-                    Padding(
-                      padding: const EdgeInsets.only(right: 5),
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          color: couleur.withValues(alpha: 0.7),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'studio live · régie',
-                      style: TextStyle(color: K.faint, fontSize: 10.5),
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
-                    ),
-                    decoration: BoxDecoration(
-                      color: K.danger.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: K.danger.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: const Text(
-                      '● EN DIRECT',
-                      style: TextStyle(
-                        color: K.danger,
-                        fontSize: 8.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    flex: 3,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: <Widget>[
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: <Color>[
-                                Color(0xFFFFFCF5),
-                                Color(0xFFF1E7D2),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Center(
-                          child: Container(
-                            width: 52,
-                            height: 52,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: K.direct,
-                              boxShadow: <BoxShadow>[
-                                BoxShadow(
-                                  color: K.emeraude.withValues(alpha: 0.28),
-                                  blurRadius: 24,
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.videocam_rounded,
-                              color: K.bg,
-                              size: 25,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          left: 10,
-                          right: 10,
-                          bottom: 10,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: <Widget>[
-                              _BoutonOutil(icone: Icons.mic_rounded),
-                              const SizedBox(width: 7),
-                              _BoutonOutil(icone: Icons.videocam_rounded),
-                              const SizedBox(width: 7),
-                              _BoutonOutil(
-                                icone: Icons.screen_share_rounded,
-                                actif: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(width: 1, color: K.border),
-                  Expanded(
-                    flex: 2,
-                    child: Padding(
-                      padding: const EdgeInsets.all(11),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          const Row(
-                            children: <Widget>[
-                              Icon(
-                                Icons.auto_awesome_rounded,
-                                size: 13,
-                                color: K.emeraude,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                'Chat IA',
-                                style: TextStyle(
-                                  color: K.emeraude,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 9),
-                          _MiniMessage(
-                            texte: 'Quel est le prix de la robe ?',
-                            assistant: false,
-                          ),
-                          _MiniMessage(
-                            texte: 'La robe wax est à 9 000 FCFA, livraison offerte aujourd\'hui.',
-                            assistant: true,
-                          ),
-                          _MiniMessage(
-                            texte: 'Je prends ! Comment commander ?',
-                            assistant: false,
-                          ),
-                          const Spacer(),
-                          const Text(
-                            'Réponse copiée en 1 clic pour TikTok.',
-                            style: TextStyle(
-                              color: K.faint,
-                              fontSize: 8.5,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BoutonOutil extends StatelessWidget {
-  const _BoutonOutil({required this.icone, this.actif = false});
-
-  final IconData icone;
-  final bool actif;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: actif
-            ? K.emeraude.withValues(alpha: 0.2)
-            : K.bg.withValues(alpha: 0.62),
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: actif
-              ? K.emeraude.withValues(alpha: 0.5)
-              : Colors.white.withValues(alpha: 0.12),
-        ),
-      ),
-      child: Icon(icone, size: 14, color: actif ? K.emeraude : K.text),
-    );
-  }
-}
-
-class _MiniMessage extends StatelessWidget {
-  const _MiniMessage({required this.texte, required this.assistant});
-
-  final String texte;
-  final bool assistant;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: assistant ? Alignment.centerLeft : Alignment.centerRight,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 5),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        decoration: BoxDecoration(
-          color: assistant
-              ? K.emeraude.withValues(alpha: 0.09)
-              : K.or.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(9),
-          border: Border.all(
-            color: assistant
-                ? K.emeraude.withValues(alpha: 0.2)
-                : K.or.withValues(alpha: 0.18),
-          ),
-        ),
-        child: Text(
-          texte,
-          style: const TextStyle(color: K.text, fontSize: 8.5, height: 1.35),
-        ),
-      ),
-    );
-  }
-}
-
-// ============================================================================
-//  AVANTAGES / CONTENU / ÉTAPES
-// ============================================================================
 class _Avantages extends StatelessWidget {
   const _Avantages();
 

@@ -370,6 +370,8 @@ class OrButton extends StatefulWidget {
     this.hauteur = 50,
     this.chargement = false,
     this.large = true,
+    this.fond,
+    this.couleurTexte,
   });
 
   final String label;
@@ -379,6 +381,12 @@ class OrButton extends StatefulWidget {
   final double hauteur;
   final bool chargement;
   final bool large;
+
+  /// Fond personnalisé (ex. dégradé émeraude du Studio).
+  final Gradient? fond;
+
+  /// Couleur du texte/icône/indicateur ; blanc pour un fond foncé.
+  final Color? couleurTexte;
 
   @override
   State<OrButton> createState() => _OrButtonState();
@@ -397,7 +405,7 @@ class _OrButtonState extends State<OrButton> {
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
-              color: widget.plein ? K.ink : K.text,
+              color: widget.couleurTexte ?? (widget.plein ? K.ink : K.text),
               strokeWidth: 2.4,
             ),
           )
@@ -409,7 +417,7 @@ class _OrButtonState extends State<OrButton> {
                 Icon(
                   widget.icone,
                   size: 18,
-                  color: widget.plein ? K.ink : K.text,
+                  color: widget.couleurTexte ?? (widget.plein ? K.ink : K.text),
                 ),
                 const SizedBox(width: 9),
               ],
@@ -421,7 +429,8 @@ class _OrButtonState extends State<OrButton> {
                     fontWeight: FontWeight.w800,
                     fontSize: 14.5,
                     letterSpacing: -0.2,
-                    color: widget.plein ? K.ink : K.text,
+                    color:
+                        widget.couleurTexte ?? (widget.plein ? K.ink : K.text),
                   ),
                 ),
               ),
@@ -439,7 +448,9 @@ class _OrButtonState extends State<OrButton> {
         width: widget.large ? double.infinity : null,
         decoration: BoxDecoration(
           gradient: widget.plein
-              ? (_survol && actif ? K.marque : K.orGradient)
+              ? (_survol && actif
+                    ? (widget.fond ?? K.marque)
+                    : (widget.fond ?? K.orGradient))
               : null,
           color: widget.plein
               ? null
@@ -457,7 +468,9 @@ class _OrButtonState extends State<OrButton> {
           boxShadow: widget.plein && actif
               ? <BoxShadow>[
                   BoxShadow(
-                    color: K.or.withValues(alpha: _survol ? 0.38 : 0.24),
+                    color: (widget.fond != null ? K.emeraude : K.or).withValues(
+                      alpha: _survol ? 0.38 : 0.24,
+                    ),
                     blurRadius: _survol ? 30 : 22,
                     offset: const Offset(0, 9),
                   ),

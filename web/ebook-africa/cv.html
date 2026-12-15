@@ -631,6 +631,89 @@
       .progress-wrap { margin-top: 20px; }
     }
   </style>
+
+  <style id="static-landing-style">
+    /* Landing statique : contenu utile visible pendant que Flutter démarre. */
+    .static-landing {
+      position: fixed;
+      inset: 0;
+      z-index: 9000;
+      display: none;
+      overflow-y: auto;
+      color: #142033;
+      background:
+        radial-gradient(ellipse 55% 45% at 92% 0%, rgba(212, 166, 58, 0.14), transparent 65%),
+        radial-gradient(ellipse 50% 50% at 0% 100%, rgba(46, 139, 110, 0.10), transparent 65%),
+        linear-gradient(180deg, #FBF8F0 0%, #F6F1E4 100%);
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    .static-landing.visible { display: block; }
+    .static-landing.landing-out { opacity: 0; visibility: hidden; pointer-events: none; }
+    .sl-header {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .sl-brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #142033; font-weight: 800; font-size: 19px; letter-spacing: -.6px; }
+    .sl-brand img { width: 38px; height: 38px; border-radius: 12px; }
+    .sl-brand b { color: #B8860B; }
+    .sl-brand em { color: #0F5C44; font-style: normal; }
+    .sl-nav { margin-left: auto; display: flex; align-items: center; gap: 20px; }
+    .sl-nav a { color: #53606F; text-decoration: none; font-size: 13px; font-weight: 600; }
+    .sl-nav a:hover { color: #0F5C44; }
+    .sl-nav-cta { background: #0F5C44; color: #fff !important; padding: 9px 16px; border-radius: 10px; font-weight: 800 !important; }
+    .sl-main { max-width: 1120px; margin: 0 auto; padding: 22px 22px 34px; }
+    .sl-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 42px; align-items: center; padding: 22px 0 30px; }
+    .sl-eyebrow { display: inline-flex; align-items: center; gap: 8px; color: #0F5C44; font-size: 10px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; }
+    .sl-eyebrow::before { content: ""; width: 18px; height: 2px; background: #B8860B; border-radius: 2px; }
+    .sl-copy h1 { margin: 16px 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(38px, 4.4vw, 58px); line-height: 1.06; letter-spacing: -1.6px; color: #101B2C; font-weight: 700; }
+    .sl-copy h1 em { color: #0F5C44; font-style: italic; }
+    .sl-desc { margin: 0; max-width: 520px; color: #53606F; font-size: 15px; line-height: 1.65; }
+    .sl-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .sl-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border-radius: 11px; font-size: 13.5px; font-weight: 800; text-decoration: none; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .sl-btn.primary { background: linear-gradient(135deg, #0F5C44, #1C7A5C); color: #fff; box-shadow: 0 12px 26px rgba(15, 92, 68, .24); }
+    .sl-btn.ghost { background: rgba(255,255,255,.7); color: #142033; border: 1px solid rgba(20,32,51,.16); }
+    .sl-btn:hover { transform: translateY(-2px); }
+    .sl-btn.primary:hover { box-shadow: 0 16px 32px rgba(15, 92, 68, .32); }
+    .sl-proof { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 20px; color: #6B7684; font-size: 11px; }
+    .sl-proof span { display: inline-flex; align-items: center; gap: 5px; }
+    .sl-proof i { color: #0F5C44; font-style: normal; font-weight: 900; }
+    .sl-media-frame { position: relative; border-radius: 22px; overflow: hidden; background: #0B111C; border: 1px solid rgba(212,166,58,.4); box-shadow: 0 26px 60px rgba(16, 27, 44, .22), 0 0 0 6px rgba(255,255,255,.55); }
+    .sl-media-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0B111C; object-fit: cover; }
+    .sl-play { position: absolute; inset: 0; width: 100%; border: 0; background: linear-gradient(180deg, rgba(11,17,28,.06), rgba(11,17,28,.58)); color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-family: inherit; }
+    .sl-play span { width: 62px; height: 62px; border-radius: 50%; background: #F6D98A; color: #142033; display: grid; place-items: center; font-size: 24px; padding-left: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.3); transition: transform .2s ease; }
+    .sl-play b { font-size: 13px; letter-spacing: .2px; }
+    .sl-play i { font-style: normal; font-size: 10px; opacity: .8; }
+    .sl-play:hover span { transform: scale(1.06); }
+    .sl-play.hidden { display: none; }
+    .sl-ai-tag { position: absolute; top: 12px; left: 12px; background: rgba(11,17,28,.72); color: #F6D98A; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(246,217,138,.35); backdrop-filter: blur(6px); }
+    .sl-media-caption { margin: 12px 2px 0; color: #6B7684; font-size: 11px; line-height: 1.5; }
+    .sl-offers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 6px; }
+    .sl-offer { display: flex; flex-direction: column; gap: 7px; padding: 16px 17px; background: rgba(255,255,255,.7); border: 1px solid rgba(20,32,51,.09); border-radius: 15px; text-decoration: none; color: inherit; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    .sl-offer:hover { transform: translateY(-3px); border-color: rgba(212,166,58,.55); box-shadow: 0 16px 32px rgba(20,32,51,.08); }
+    .sl-offer small { color: #8A93A0; font-size: 9px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .sl-offer strong { font-size: 15px; color: #101B2C; }
+    .sl-offer .sl-price { color: #0F5C44; font-weight: 900; font-size: 14px; }
+    .sl-offer p { margin: 0; color: #6B7684; font-size: 11px; line-height: 1.45; }
+    .sl-footer { max-width: 1120px; margin: 0 auto; padding: 0 22px 30px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; color: #7C8794; font-size: 10.5px; }
+    .sl-footer a { color: #53606F; text-decoration: none; }
+    @media (max-width: 860px) {
+      .sl-header { padding: 14px 16px; }
+      .sl-nav a:not(.sl-nav-cta) { display: none; }
+      .sl-main { padding: 10px 16px 24px; }
+      .sl-hero { grid-template-columns: 1fr; gap: 22px; padding-top: 10px; }
+      .sl-copy h1 { font-size: 38px; margin-top: 12px; }
+      .sl-media { order: 2; }
+      .sl-offers { grid-template-columns: 1fr; }
+      .sl-footer { padding: 0 16px 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sl-btn, .sl-offer, .sl-play span { transition: none !important; }
+    }
+  </style>
 </head>
 <body>
 
@@ -746,6 +829,77 @@
 
   <div id="splash-curtain" aria-hidden="true"><span></span><span></span></div>
 
+  <!-- Landing statique : s'affiche à 2 s si Flutter n'est pas encore prêt. -->
+  <div id="static-landing" class="static-landing" aria-hidden="true">
+    <header class="sl-header">
+      <a class="sl-brand" href="/" aria-label="e-booklive">
+        <img src="icons/Icon-192.png" alt="">
+        <span><b>e</b>-book<em>live</em>.</span>
+      </a>
+      <nav class="sl-nav" aria-label="Navigation e-booklive">
+        <a href="/boutique">La Boutique</a>
+        <a href="/ebook-maroc">Ebook Maroc</a>
+        <a href="/ebook-africa">Ebook Africa</a>
+        <a href="/guide">Guide &amp; vidéos</a>
+        <a href="/studio-live" class="sl-nav-cta">Studio Live</a>
+      </nav>
+    </header>
+    <main class="sl-main">
+      <section class="sl-hero">
+        <div class="sl-copy">
+          <span class="sl-eyebrow" id="sl-eyebrow">La plateforme des entrepreneurs francophones</span>
+          <h1 id="sl-title">Des livres et un CV<br>pour passer <em>à l'action.</em></h1>
+          <p class="sl-desc" id="sl-desc">Des contenus concrets pour le Maroc et l'Afrique, prêts à télécharger et à utiliser aujourd'hui. Paiement local, livraison immédiate, et un Studio Live pour vendre en direct.</p>
+          <div class="sl-actions">
+            <a class="sl-btn primary" id="sl-primary" href="/boutique">Explorer La Boutique</a>
+            <a class="sl-btn ghost" id="sl-secondary" href="/studio-live">Découvrir le Studio Live</a>
+          </div>
+          <div class="sl-proof">
+            <span><i>✓</i> Paiement sécurisé SasPay / YouCan</span>
+            <span><i>✓</i> Livraison immédiate par email</span>
+            <span><i>✓</i> Support WhatsApp</span>
+          </div>
+        </div>
+        <div class="sl-media">
+          <div class="sl-media-frame">
+            <span class="sl-ai-tag">VIDÉO IA</span>
+            <video id="sl-video" poster="videos/poster-presentation.jpg" preload="none" playsinline></video>
+            <button class="sl-play" id="sl-play" type="button" aria-label="Lire la vidéo de présentation d'e-booklive">
+              <span>▶</span>
+              <b>Voir la présentation</b>
+              <i>e-booklive en 50 secondes</i>
+            </button>
+          </div>
+          <p class="sl-media-caption">La visite guidée : La Boutique, Awa IA, le Studio Live et les vidéos explicatives.</p>
+        </div>
+      </section>
+      <section class="sl-offers" aria-label="Offres e-booklive">
+        <a class="sl-offer" href="/ebook-maroc">
+          <small>Ebook Maroc</small>
+          <strong>Apprendre l'anglais avec Darija</strong>
+          <span class="sl-price">39 DH</span>
+          <p>Méthode A0 → A2, 30 pages, PDF immédiat.</p>
+        </a>
+        <a class="sl-offer" href="/ebook-africa">
+          <small>Ebook Africa</small>
+          <strong>Objectif Entretien — 48 h</strong>
+          <span class="sl-price">1 000 FCFA</span>
+          <p>Guide intense pour convaincre et décrocher le poste.</p>
+        </a>
+        <a class="sl-offer" href="/ebook-africa/cv">
+          <small>CV Africa</small>
+          <strong>Ton CV professionnel avec IA</strong>
+          <span class="sl-price">dès 2 000 FCFA</span>
+          <p>Formulaire guidé, rédaction IA et PDF envoyé par email.</p>
+        </a>
+      </section>
+    </main>
+    <footer class="sl-footer">
+      <span>© e-booklive · La Boutique · Studio Live · Guide &amp; vidéos</span>
+      <span><a href="/guide">Voir les vidéos explicatives</a> · <a href="/studio-live">Essayer le Studio Live</a></span>
+    </footer>
+  </div>
+
   <noscript>
     <div class="noscript">
       <h1>e-booklive — livres numériques, CV Africa et kits business</h1>
@@ -857,6 +1011,22 @@
       var finished = false;
       var statusTimer = null;
       var progressTimer = null;
+      var landing = document.getElementById('static-landing');
+      var flutterPret = false;
+
+      function montrerLanding() {
+        if (!landing) return;
+        landing.classList.add('visible');
+        landing.classList.remove('landing-out');
+        landing.setAttribute('aria-hidden', 'false');
+      }
+
+      function cacherLanding() {
+        if (!landing) return;
+        landing.classList.remove('visible');
+        landing.classList.add('landing-out');
+        landing.setAttribute('aria-hidden', 'true');
+      }
 
       function render() {
         var value = Math.max(0, Math.min(100, progress));
@@ -872,6 +1042,7 @@
           return;
         }
         finished = true;
+        if (!flutterPret) montrerLanding();
         if (statusTimer) clearInterval(statusTimer);
         if (progressTimer) clearInterval(progressTimer);
         if (curtain) curtain.classList.add('open');
@@ -922,9 +1093,22 @@
         render();
       }, 120);
 
-      window.addEventListener('flutter-first-frame', finish);
+      window.addEventListener('flutter-first-frame', function () {
+        flutterPret = true;
+        if (finished) {
+          cacherLanding();
+        } else {
+          finish();
+        }
+      });
       // Filet de sécurité long : on laisse Flutter peindre avant de retirer
       // le voile, sinon un démarrage lent laisse un écran noir.
+      // À 2 s, on retire le splash et on montre la landing statique si Flutter
+      // n'a pas encore peint sa première image.
+      setTimeout(function () {
+        if (!finished) finish();
+      }, 2000);
+      // Filet de sécurité long si Flutter ne répond jamais.
       setTimeout(finish, 18000);
 
       // Si Flutter n'a pas démarré après 22 s, on propose de recharger.
@@ -990,5 +1174,107 @@
     })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
+
+  <script>
+    /* Landing : contenu par route + lecture vidéo à la demande. */
+    (function () {
+      var routes = {
+        '/': {
+          eyebrow: 'La plateforme des entrepreneurs francophones',
+          title: 'Des livres et un CV<br>pour passer <em>à l\'action.</em>',
+          desc: 'Des contenus concrets pour le Maroc et l\'Afrique, prêts à télécharger et à utiliser aujourd\'hui. Paiement local, livraison immédiate, et un Studio Live pour vendre en direct.',
+          primary: ['Explorer La Boutique', '/boutique'],
+          secondary: ['Découvrir le Studio Live', '/studio-live']
+        },
+        '/boutique': {
+          eyebrow: 'La Boutique',
+          title: 'Votre kit business,<br>prêt à <em>exécuter.</em>',
+          desc: 'Choisissez votre métier, votre prix et votre devise. Livre stratégique, prompts IA et scripts WhatsApp : tout est prêt à l\'emploi.',
+          primary: ['Choisir mon kit', '/boutique'],
+          secondary: ['Voir le guide', '/guide']
+        },
+        '/ebook-maroc': {
+          eyebrow: 'Ebook Maroc · 39 DH',
+          title: 'Apprendre l\'anglais<br>avec <em>Darija.</em>',
+          desc: 'La méthode A0 → A2 avec darija et arabe standard, 30 pages, livrée immédiatement par email.',
+          primary: ['Découvrir Ebook Maroc', '/ebook-maroc'],
+          secondary: ['Tous les kits', '/boutique']
+        },
+        '/ebook-africa': {
+          eyebrow: 'Ebook Africa · 1 000 FCFA',
+          title: 'Objectif Entretien,<br><em>48 heures.</em>',
+          desc: 'Le guide intense pour convaincre, gérer son stress et décrocher le poste. Livraison immédiate par email.',
+          primary: ['Découvrir Ebook Africa', '/ebook-africa'],
+          secondary: ['Créer mon CV', '/ebook-africa/cv']
+        },
+        '/ebook-africa/cv': {
+          eyebrow: 'CV Africa · dès 2 000 FCFA',
+          title: 'Un CV qui vous<br>ouvre des <em>portes.</em>',
+          desc: 'Formulaire guidé, rédaction IA, lettre de motivation et PDF professionnel envoyé par email.',
+          primary: ['Créer mon CV', '/ebook-africa/cv'],
+          secondary: ['Voir le guide', '/guide']
+        },
+        '/guide': {
+          eyebrow: 'Guide & Tutoriel',
+          title: 'Tout comprendre<br>en trois <em>étapes.</em>',
+          desc: 'Commander un kit, configurer sa régie live, utiliser Awa IA et le Livre Guide. Avec des vidéos explicatives pour tout montrer.',
+          primary: ['Commencer le guide', '/guide'],
+          secondary: ['Voir le Studio Live', '/studio-live']
+        },
+        '/agents-ia': {
+          eyebrow: 'Agents IA',
+          title: 'Awa, votre<br>assistante <em>IA.</em>',
+          desc: 'Une assistante pour choisir un kit, préparer un CV ou répondre à vos clients. Cinq modes, une seule interlocutrice.',
+          primary: ['Parler à Awa', '/assistant'],
+          secondary: ['Explorer La Boutique', '/boutique']
+        },
+        '/assistant': {
+          eyebrow: 'Awa IA',
+          title: 'Une question ?<br>Awa vous <em>répond.</em>',
+          desc: 'Posez votre question sur les kits, les livres, le CV ou le Studio Live. Awa vous guide et vous donne le bon lien.',
+          primary: ['Parler à Awa', '/assistant'],
+          secondary: ['Voir La Boutique', '/boutique']
+        },
+        '/studio-live': {
+          eyebrow: 'Studio Live · Essai 3 jours',
+          title: 'Votre studio de vente<br>en direct, <em>clé en main.</em>',
+          desc: 'Régie live, co-animateur à distance, Vitrine Miroir, chat IA et lien WhatsApp : essayez 3 jours, puis 10 USD pour 30 jours.',
+          primary: ['Essayer 3 jours', '/studio-live'],
+          secondary: ['Voir le guide', '/guide']
+        },
+        '/communaute': {
+          eyebrow: 'Communauté e-booklive',
+          title: 'Ils ont lancé,<br>ils <em>racontent.</em>',
+          desc: 'Partagez votre parcours et découvrez les retours de ceux qui ont lancé leur activité avec nos kits.',
+          primary: ['Lire la communauté', '/communaute'],
+          secondary: ['Explorer La Boutique', '/boutique']
+        }
+      };
+      var path = window.location.pathname.replace(/\/+$/, '') || '/';
+      var r = routes[path] || routes['/'];
+      var set = function (id, value) { var el = document.getElementById(id); if (el) el.innerHTML = value; };
+      set('sl-eyebrow', r.eyebrow);
+      set('sl-title', r.title);
+      set('sl-desc', r.desc);
+      var p = document.getElementById('sl-primary');
+      var s = document.getElementById('sl-secondary');
+      if (p) { p.textContent = r.primary[0]; p.href = r.primary[1]; }
+      if (s) { s.textContent = r.secondary[0]; s.href = r.secondary[1]; }
+      var video = document.getElementById('sl-video');
+      var play = document.getElementById('sl-play');
+      if (video && play) {
+        play.addEventListener('click', function () {
+          if (!video.getAttribute('src')) {
+            video.setAttribute('src', 'videos/presentation-ebooklive.mp4');
+          }
+          video.setAttribute('controls', '');
+          play.classList.add('hidden');
+          var p = video.play();
+          if (p && p.catch) p.catch(function () { play.classList.remove('hidden'); });
+        });
+        video.addEventListener('ended', function () { play.classList.remove('hidden'); });
+      }
+    })();
+  </script>
 </body>
 </html>

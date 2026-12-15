@@ -1,12 +1,12 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../core/theme.dart';
 import 'video_guide_web_stub.dart'
     if (dart.library.html) 'video_guide_web.dart'
     as impl;
 
-/// Section Â« VidÃ©os explicatives Â» : cartes animÃ©es, lecture Ã  la demande
-/// (aucune vidÃ©o n'est chargÃ©e avant le clic â†’ pas d'impact sur la latence).
+/// Section Â« Vidéos explicatives Â» : cartes animées, lecture Ã  la demande
+/// (aucune vidéo n'est chargée avant le clic → pas d'impact sur la latence).
 class VideoGuide extends StatefulWidget {
   const VideoGuide({super.key});
 
@@ -19,16 +19,24 @@ class _VideoGuideState extends State<VideoGuide> {
 
   static const _videos = <_VideoItem>[
     _VideoItem(
-      titre: 'DÃ©couvrir e-booklive en 30 secondes',
-      sousTitre: 'La Boutique, les kits mÃ©tiers et le Studio Live',
+      titre: 'e-booklive \u2014 la visite guid\u00e9e',
+      sousTitre: 'La Boutique, Awa IA, le Studio Live',
+      url: 'videos/presentation-ebooklive.mp4',
+      poster: 'videos/poster-presentation.jpg',
+      duree: '0:50',
+      tag: 'PR\u00c9SENTATION',
+    ),
+    _VideoItem(
+      titre: 'Découvrir e-booklive en 30 secondes',
+      sousTitre: 'La Boutique, les kits métiers et le Studio Live',
       url: 'videos/decouvrir-ebooklive.mp4',
       poster: 'videos/poster-decouvrir.jpg',
       duree: '0:30',
-      tag: 'DÃ‰COUVRIR',
+      tag: 'DÉCOUVRIR',
     ),
     _VideoItem(
       titre: 'Commander et recevoir son kit',
-      sousTitre: 'Paiement, livraison et accÃ¨s Ã  votre espace',
+      sousTitre: 'Paiement, livraison et accès Ã  votre espace',
       url: 'videos/commander-et-recevoir.mp4',
       poster: 'videos/poster-commander.jpg',
       duree: '0:30',
@@ -52,7 +60,7 @@ class _VideoGuideState extends State<VideoGuide> {
                 border: Border.all(color: K.emeraude.withValues(alpha: 0.35)),
               ),
               child: const Text(
-                'VIDÃ‰OS EXPLICATIVES',
+                'VIDÉOS EXPLICATIVES',
                 style: TextStyle(
                   color: K.emeraudeDeep,
                   fontSize: 9,
@@ -64,7 +72,7 @@ class _VideoGuideState extends State<VideoGuide> {
             const SizedBox(width: 10),
             const Expanded(
               child: Text(
-                'Regardez avant de commander â€” tout est montrÃ© en 30 secondes.',
+                'Regardez avant de commander — la visite guidée et les essentiels en 50 secondes.',
                 style: TextStyle(color: K.muted, fontSize: 12.5),
               ),
             ),
@@ -243,7 +251,7 @@ class _VideoCardState extends State<_VideoCard> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${widget.video.duree} Â· ${widget.video.sousTitre}',
+                      '${widget.video.duree} · ${widget.video.sousTitre}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -276,4 +284,3 @@ class _VideoPlayer extends StatelessWidget {
 
 Widget lecteurVideo(String url, String poster) =>
     impl.lecteurVideo(url, poster);
-
