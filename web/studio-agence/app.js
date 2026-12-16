@@ -93,18 +93,19 @@
     if (!grid) return;
     grid.innerHTML = agents.map((a, i) => {
       const ex = EXAMPLES[a.agent_key] || { client: 'Une question client…', agent: 'L’agent répond avec vos informations et passe la main si besoin.' };
-      const wide = i === 0 ? ' wide' : '';
-      return `<article class="agent-card reveal${wide}">
-        <div class="agent-top"><div class="agent-ico">${esc(a.icone || '🤖')}</div><div><span class="agent-tag">${esc(a.canal || 'Agent IA')}</span></div></div>
+      const soon = a.is_active === false;
+      const wide = (i === 0 && !soon) ? ' wide' : '';
+      return `<article class="agent-card reveal${wide}${soon ? ' soon' : ''}">
+        <div class="agent-top"><div class="agent-ico">${esc(a.icone || '🤖')}</div><div><span class="agent-tag">${esc(a.canal || 'Agent IA')}</span></div>${soon ? '<span class="agent-soon-badge">Bientôt disponible</span>' : ''}</div>
         <h3>${esc(a.nom)}</h3>
         <p class="agent-promise">${esc(a.promesse)}</p>
         <p class="agent-desc">${esc(a.description)}</p>
         <ul class="agent-list">${(a.livrables || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-        <button type="button" class="agent-toggle" aria-expanded="false" aria-controls="ex-${esc(a.agent_key)}">Voir un échange</button>
+        ${soon ? `<div class="agent-soon-note">Activation sous 7 jours — validation Meta en cours. Déjà inclus dans votre pack, sans nouveau paiement.</div>` : `<button type="button" class="agent-toggle" aria-expanded="false" aria-controls="ex-${esc(a.agent_key)}">Voir un échange</button>
         <div class="agent-example" id="ex-${esc(a.agent_key)}">
           <b>Client :</b> ${esc(ex.client)}
           <span class="ex-out"><b>Agent :</b> ${esc(ex.agent)}</span>
-        </div>
+        </div>`}
       </article>`;
     }).join('');
     grid.querySelectorAll('.agent-toggle').forEach((btn) => {

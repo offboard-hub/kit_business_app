@@ -58,11 +58,17 @@ serve(async (req) => {
     const admin = adminClient();
     const { data: catalogue } = await admin
       .from("agence_catalog")
-      .select("agent_key, nom, ordre")
+      .select("agent_key, nom, ordre, is_active")
       .eq("actif", true)
       .order("ordre", { ascending: true });
-    const tous = (catalogue ?? []) as Array<{ agent_key: string; nom: string; ordre: number }>;
+    const tous = ((catalogue ?? []) as Array<{ agent_key: string; nom: string; ordre: number; is_active: boolean }>)
+      .filter((a) => a.is_active === true);
     if (!tous.length) return erreur("Catalogue des agents indisponible.", 503);
+
+    // Phase 2 (Instagram / WhatsApp) : masquée jusqu'à validation Meta.
+    if (agentChoisi && !tous.some((a) => a.agent_key === agentChoisi)) {
+      return erreur("Cet agent sera disponible sous 7 jours (validation Meta en cours). Choisissez un agent ouvert : chatbot site, cerveau d'entreprise ou prospection B2B.", 400);
+    }
 
     const nb = PLANS[plan] ?? 1;
     const choisis = tous.filter((a) => a.agent_key === agentChoisi);

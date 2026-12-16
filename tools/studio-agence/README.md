@@ -249,3 +249,14 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - Compte owner : `admin@e-booklive.offboard-hub.com` — mot de passe dans `/opt/n8n/OWNER.txt` sur le serveur.
 - Vérifié : `POST /rest/login` → 200, cookie de session valide, `GET /rest/workflows` → 200 (workflow Studio Agence présent).
 - En cas d’échec navigateur : ouvrir en navigation privée, saisir l’URL exacte `https://live.e-booklive.offboard-hub.com/` (sans `/n8n`), ou demander une réinitialisation du mot de passe owner.
+
+
+## 17. Phase 1 / Phase 2 + Agent Reach (16/12/2026)
+
+- **Audit `.env`** : DeepSeek, Gemini, OpenRouter, Supabase, Resend, Meta, WhatsApp, YouCan présents ; **Telegram invalide** (`TOKEN_BOT_TELEGRAM` = `the HTTP API:`) ; **Google Places en 403** (`APIPLACE-GOOGLE_MAPS`, à activer Places API (New) + facturation) ; OAuth Google présent (`ID_CLIENT_GOOGLE`/`ID_SECRET_CLIENT_GOOGLE` poussés serveur en `GOOGLE_OAUTH_CLIENT_ID/SECRET`) mais pas de redirect/tokens ; `JSON_GOOGLE=dans fichier` sans fichier ; Custom Search absent.
+- **Agent Reach 1.6.2** installé pour `www-data` dans `/opt/agent-reach` (CLI `/opt/agent-reach/.local/bin/agent-reach`, HOME `/opt/agent-reach`), canaux par défaut : web, GitHub, YouTube, Bilibili, V2EX ; test `web search` OK.
+- **Relais** : `POST /research` (header `x-research-key` = `RESEARCH_API_KEY`, allowlist, `execFile`, timeout 90 s) — testé 200, 401 sans clé.
+- **n8n** : workflow `Studio Agence — Agent Recherche (Agent Reach)` ID `QIOWwkgwSpGJt0wY` ; webhook `POST /n8n/webhook/agence-recherche` testé 200.
+- **Flags** : migration `20260101003300` ; `is_active=true` pour `chatbot_site`, `cerveau_entreprise`, `prospection_b2b` ; `false` pour `instagram_dm`, `whatsapp` (note « Activation sous 7 jours ») ; site : 3 cartes ouvertes + 2 « Bientôt disponible » ; formulaire sans les 2 agents ; `agence-lead` refuse la Phase 2 (400) et accepte la Phase 1 (200).
+- **Plan complet** : `docs/studio-agence/plan-execution-2-phases.md` (audit, mapping tables, Edge functions, relais, n8n, frontend, tests, blocages, ordre J1–J5).
+- **OpenRouter** : `deepseek/deepseek-chat` + `openai/gpt-oss-20b` (économiques) ; `google/gemini-3.5-flash` partiel ; `nvidia/nemotron-3.5-lightning:free` vide.

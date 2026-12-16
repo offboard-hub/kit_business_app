@@ -10,6 +10,7 @@
 const http = require('http');
 const fs = require('fs');
 const crypto = require('crypto');
+const { execFile } = require('child_process');
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -67,6 +68,9 @@ const IG_GRAPH = 'https://graph.instagram.com/v21.0';
 const META_GRAPH = 'https://graph.facebook.com/v20.0';
 const AGENCE_SLUG = 'studio-agence';
 const META_BASE = STUDIO_URL.replace('/studio-agence', '');
+const RESEARCH_KEY = ENV.RESEARCH_API_KEY || process.env.RESEARCH_API_KEY || '';
+const AGENT_REACH_BIN = process.env.AGENT_REACH_BIN || '/opt/agent-reach/.local/bin/agent-reach';
+const AGENT_REACH_HOME = process.env.AGENT_REACH_HOME || '/opt/agent-reach';
 
 
 function systemeAwa() {
@@ -394,6 +398,33 @@ async function traiterMetaWebhook(body) {
   }
 }
 
+
+// ---------------------------------------------------------------------------
+// 7) AGENT REACH — recherche web / GitHub / YouTube pour les agents
+// ---------------------------------------------------------------------------
+function runAgentReach(args, timeoutMs) {
+  return new Promise((resolve) => {
+    try {
+      execFile(AGENT_REACH_BIN, args, {
+        timeout: timeoutMs || 90000,
+        maxBuffer: 6 * 1024 * 1024,
+        env: {
+          ...process.env,
+          HOME: AGENT_REACH_HOME,
+          PATH: '/opt/agent-reach/.local/bin:/usr/local/bin:/usr/bin:/bin',
+        },
+      }, (err, stdout, stderr) => {
+        let parsed = null;
+        try { parsed = JSON.parse(String(stdout || '').trim()); } catch (_) {}
+        if (parsed) return resolve({ ok: true, data: parsed });
+        resolve({ ok: false, error: err ? String(err.message || err).slice(0, 300) : 'sortie non JSON', stderr: String(stderr || '').slice(0, 300), stdout: String(stdout || '').slice(0, 500) });
+      });
+    } catch (e) {
+      resolve({ ok: false, error: String(e.message || e) });
+    }
+  });
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const p = url.pathname;
@@ -410,6 +441,46 @@ const server = http.createServer(async (req, res) => {
         whatsapp: !!(WHATSAPP_TOKEN && WHATSAPP_ID),
       },
     });
+  }
+
+  // --- Agent Reach : recherche web / GitHub / YouTube ---
+  if (method === 'POST' && p === '/research') {
+    if (RESEARCH_KEY && String(req.headers['x-research-key'] || '') !== RESEARCH_KEY) {
+      return send(res, 401, { error: 'clé de recherche invalide' });
+    }
+    try {
+      const body = await readBody(req);
+      const mode = String(body.mode || 'search').toLowerCase();
+      const query = String(body.query || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 300);
+      const limit = Math.min(8, Math.max(1, parseInt(body.limit || 5, 10) || 5));
+      let args = null;
+      if (mode === 'channels') {
+        args = ['channels'];
+      } else if (mode === 'read') {
+        const u = String(body.url || '').trim();
+        if (!/^https?:\/\/[^\s]+$/i.test(u)) return send(res, 400, { error: 'URL invalide' });
+        args = ['read', u];
+      } else if (mode === 'github') {
+        const target = String(body.target || query || '').trim().slice(0, 200);
+        if (!target) return send(res, 400, { error: 'recherche GitHub vide' });
+        const action = body.action === 'read' ? 'read' : 'search';
+        args = action === 'read' ? ['github', 'read', target] : ['github', 'search', target, '--limit', String(limit)];
+      } else if (mode === 'youtube') {
+        const target = String(body.target || query || '').trim().slice(0, 300);
+        if (!target) return send(res, 400, { error: 'recherche YouTube vide' });
+        const action = body.action === 'read' ? 'read' : 'search';
+        args = action === 'read' ? ['youtube', 'read', target] : ['youtube', 'search', target, '--limit', String(limit)];
+      } else {
+        if (query.length < 2) return send(res, 400, { error: 'requête trop courte' });
+        args = ['web', 'search', query, '--limit', String(limit)];
+      }
+      const out = await runAgentReach(args, 90000);
+      if (!out.ok) return send(res, 502, { ok: false, mode, error: out.error, stderr: out.stderr });
+      return send(res, 200, { ok: true, mode, backend: 'agent-reach', data: out.data });
+    } catch (e) {
+      console.error('[research] :', e.message);
+      return send(res, 500, { ok: false, error: 'recherche indisponible' });
+    }
   }
 
   // --- chat Studio (DeepSeek -> Gemini) ---

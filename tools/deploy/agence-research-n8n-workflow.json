@@ -1,0 +1,80 @@
+{
+  "name": "Studio Agence — Agent Recherche (Agent Reach)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agence-recherche",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-recherche",
+      "name": "Webhook Recherche",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "agence-recherche"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $json.body || {};\nconst mode = String(b.mode || 'search').toLowerCase();\nconst query = String(b.query || '').replace(/[\\u0000-\\u001f]/g, ' ').trim().slice(0, 300);\nconst url = String(b.url || '').trim().slice(0, 500);\nconst target = String(b.target || '').trim().slice(0, 300);\nconst limit = Math.min(8, Math.max(1, parseInt(b.limit || 5, 10) || 5));\nconst action = String(b.action || '').toLowerCase();\nreturn [{ json: { mode, query, url, target, limit, action } }];"
+      },
+      "id": "prepare-recherche",
+      "name": "Valider la requête",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:3001/research",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "x-research-key", "value": "__RESEARCH_KEY__" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 100000
+        }
+      },
+      "id": "agent-reach-http",
+      "name": "Agent Reach (relais)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 0]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "id": "respond-recherche",
+      "name": "Réponse au client",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [760, 0]
+    }
+  ],
+  "connections": {
+    "Webhook Recherche": {
+      "main": [[{ "node": "Valider la requête", "type": "main", "index": 0 }]]
+    },
+    "Valider la requête": {
+      "main": [[{ "node": "Agent Reach (relais)", "type": "main", "index": 0 }]]
+    },
+    "Agent Reach (relais)": {
+      "main": [[{ "node": "Réponse au client", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "versionId": "studio-agence-research-v1",
+  "meta": { "templateCredsSetupCompleted": true }
+}
