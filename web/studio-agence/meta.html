@@ -52,15 +52,11 @@
     <p class="lead">Cette page lance l’autorisation officielle Meta. À la fin, le token est échangé, stocké côté serveur dans Supabase et l’agent Instagram est connecté. Aucun token n’est affiché ici.</p>
     <div id="states" style="margin:8px 0 4px"></div>
     <div class="btns">
-      <a class="btn p" href="/meta/connect?mode=unified&tenant_slug=studio-agence&agent_key=instagram_dm">Générer le token — Unified Login (nouvelles apps)</a>
-      <a class="btn s" href="/meta/connect?mode=instagram&tenant_slug=studio-agence&agent_key=instagram_dm">Instagram Login (anciennes apps)</a>
-      <a class="btn s" href="/meta/connect?mode=facebook&tenant_slug=studio-agence&agent_key=instagram_dm">Facebook Login (Page + Instagram)</a>
+      <a class="btn p" href="/meta/connect?mode=unified&tenant_slug=studio-agence&agent_key=instagram_dm">Reconnecter via Unified Login</a>
       <a class="btn d" href="/meta/status" target="_blank" rel="noopener">État JSON</a>
     </div>
     <p class="note">Si un bouton renvoie une erreur de configuration, ajoute d’abord les identifiants Meta dans <code>/opt/e-booklive/.env</code> puis redémarre le relais (<code>systemctl restart relay</code>).</p>
-    <div class="banner err" style="margin-top:12px"><strong>Pourquoi « Cette page n’est malheureusement pas disponible » ?</strong><br>
-    L’app <code>Agent-orchestre</code> utilise <strong>Facebook Login for Business</strong> : une URL <code>dialog/oauth?...&amp;scope=...</code> (bouton Facebook Login) ne charge pas sur ce type d’app — Meta attend un <strong><code>config_id</code></strong>, pas une liste de <code>scope</code>. Ce n’est donc pas un problème de rôle Developer ni de vérification.<br>
-    <strong>Deux solutions :</strong> (1) <strong>Unified Login</strong> avec le <code>config_id</code> ci-dessous ; (2) <strong>générer le token à la main</strong> dans Meta puis l’importer (voir « Option manuelle »).</div>
+    <div class="banner ok"><strong>Le flux actif est Unified Login.</strong> L’app <code>Agent-orchestre</code> utilise Facebook Login for Business : le bouton Facebook Login classique (avec <code>scope</code>) a été retiré car il ne peut pas fonctionner sur cette app. Le token peut être renouvelé via <strong>Unified Login</strong> (config_id déjà configuré) ou importé depuis « Option manuelle ».</div>
     <div class="banner warn" style="margin-top:10px"><strong>Rôle Developer ≠ Instagram Tester ≠ Business vérifié.</strong> Le rôle Developer donne accès à l’app, pas les permissions Instagram. En mode Développement, le compte Instagram doit être invité comme <strong>Instagram Tester</strong> et accepter l’invitation (Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur). La vérification Business n’est pas requise pour tester avec ton compte ; elle sert pour les clients externes (Live / App Review).</div>
   </div>
 
@@ -146,6 +142,10 @@
     var m = j.meta || {};
     var el = document.getElementById('states');
     var parts = [];
+    if (m.instagram && m.instagram.connected) {
+      parts.push('<span class="state on">● Instagram connecté' + (m.instagram.username ? ' — @' + m.instagram.username : '') + '</span>');
+      if (!q.get('status')) { b.innerHTML = '<div class="banner ok"><strong>Agent Instagram opérationnel ✅</strong>' + (m.instagram.username ? ' Compte : <strong>@' + m.instagram.username + '</strong>.' : '') + ' Les DM et commentaires sont reçus sur le webhook et l’agent répond. Envoie un message privé ou un commentaire pour tester.</div>'; }
+    }
     parts.push('<span class="state ' + (m.unified_login_configured ? 'on' : 'off') + '">' + (m.unified_login_configured ? '● Unified Login configuré' : '○ Unified Login : config_id manquant') + '</span>');
     parts.push('<span class="state ' + (m.instagram_login_configured ? 'on' : 'off') + '">' + (m.instagram_login_configured ? '● Instagram Login configuré' : '○ Instagram Login : identifiants manquants') + '</span>');
     parts.push('<span class="state ' + (m.facebook_login_configured ? 'on' : 'off') + '">' + (m.facebook_login_configured ? '● Facebook Login configuré' : '○ Facebook Login : identifiants manquants') + '</span>');

@@ -342,9 +342,10 @@ async function traiterMetaWebhook(body) {
   for (const entry of entries) {
     const igId = String(entry.id || '');
     const ch = (channels || []).find((c) => c.config && (String(c.config.ig_user_id) === igId || String(c.config.page_id) === igId));
-    if (!ch || !ch.config || !ch.config.page_access_token) continue;
+    if (!ch || !ch.config) continue;
     const cfg = ch.config;
-    const token = cfg.page_access_token;
+    const token = cfg.page_access_token || cfg.access_token;
+    if (!token) continue;
     const pageId = cfg.page_id;
     const tenantName = (await sbGetMeta('agence_tenants', `id=eq.${ch.tenant_id}&select=nom_entreprise&limit=1`))?.[0]?.nom_entreprise || 'votre entreprise';
     // Messages privés Instagram
@@ -454,8 +455,23 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (method === 'GET' && p === '/meta/status') {
+    let instagram = { connected: false };
+    try {
+      const chs = await sbGetMeta('agence_channels', 'canal=eq.instagram&select=statut,config,external_id,updated_at&limit=1');
+      const c = chs && chs[0];
+      if (c) instagram = {
+        connected: c.statut === 'actif' && !!(c.config && (c.config.access_token || c.config.page_access_token)),
+        username: (c.config && c.config.ig_username) || null,
+        ig_user_id: c.external_id || null,
+        provider: (c.config && c.config.provider) || null,
+        subscribed: !!(c.config && c.config.subscribed),
+        token_expires_at: (c.config && c.config.token_expires_at) || null,
+        connected_at: (c.config && c.config.connected_at) || c.updated_at || null,
+      };
+    } catch (_) {}
     return send(res, 200, {
       meta: {
+        instagram,
         app_id_configured: !!META_APP_ID,
         app_secret_configured: !!META_APP_SECRET,
         verify_token_configured: !!META_VERIFY_TOKEN,

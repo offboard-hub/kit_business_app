@@ -201,3 +201,14 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
   ```
   Le script détecte le type de token (BISU Unified Login ou Instagram Login), récupère le compte Instagram, l’enregistre dans `agence_channels` (tenant `studio-agence`, agent `instagram_dm`), abonne le compte aux webhooks et affiche le résultat sans jamais logger le token.
 - Le token WhatsApp `AWA-SYSTEM` (système) a été inspecté : `expires_at: 0` (permanent), app `Agent-orchestre`, scopes WhatsApp uniquement ; il ne peut pas servir pour Instagram (`/me/accounts` vide).
+
+
+## 12. Instagram connecté (16/12/2026 03:05)
+
+- Alias trouvés dans le `.env` local : `META_TOKEN_ACCESS_INSTAGRAM` (token, 261 car.) et `META_ID_CONFIGURATION=2349136132540200` ; mappés en `META_IG_TOKEN` et `META_CONFIG_ID`, puis poussés (config_id) dans le `.env` serveur.
+- `import_meta_token.py` a validé le token : **Business Integration System User token** (`unified_login`), compte Instagram **@fadimatatoure351** (`17841413578864428`), business `1246104021214726` ; compte abonné aux webhooks (`subscribe_ig=200`) ; canal enregistré dans `agence_channels` (statut actif).
+- `/meta/status` → `instagram.connected: true`, `username: fadimatatoure351`, `provider: unified_login`, `subscribed: true`, `unified_login_configured: true`.
+- OAuth **Unified Login** réparé avec `config_id=2349136132540200` : `/meta/connect?mode=unified` redirige vers `facebook.com/dialog/oauth?...config_id=...`.
+- Webhook Instagram vérifié : signature invalide → 401 ; événement signé valide → 200, conversation créée, réponse IA tentée (échec uniquement car l’expéditeur de test était fictif).
+- La page admin affiche « Instagram connecté — @fadimatatoure351 » ; le bouton Facebook Login incompatible a été retiré.
+- Test restant : envoyer un vrai DM ou commentaire depuis un autre compte Instagram à @fadimatatoure351 et vérifier `agence_conversations`/`agence_messages`.
