@@ -50,3 +50,23 @@ Notes: Instagram professional account required; no advertising features; no data
 > - Instagram test account: `@studioagence.test` / [mot de passe]
 > - Ajouté comme **Instagram Tester** et invitation acceptée.
 > Ne jamais mettre le mot de passe dans le screencast, un document ou le chat.
+
+
+---
+
+## WhatsApp — à ajouter dans la même App Review
+
+### whatsapp_business_messaging
+Studio Agence is an AI automation agency. Businesses connect their own WhatsApp Business account (or use our demo business line) so our agents can answer customer questions, share product information, confirm cash-on-delivery orders and book appointments. We use whatsapp_business_messaging to receive inbound WhatsApp messages via webhooks and send replies generated from the business's own knowledge base and rules. The agent replies only to customer-initiated conversations, never sends unsolicited bulk messages, and hands the conversation to a human when the customer asks for one or when the request is sensitive (refund, complaint, personal data). Messages are stored in the client's isolated workspace for follow-up and quality control. We do not use WhatsApp for advertising or for contacting people who have not messaged the business first.
+
+### whatsapp_business_management
+We use whatsapp_business_management to identify the connected WhatsApp Business Account and phone number, check their verification and quality status, manage the webhook subscription for the connected account, and read the approved message templates that the business chooses to use. This lets us display the connected number in the onboarding screen and ensure the agent is only replying from the business's own number. We do not access businesses or numbers that have not connected to our app, and we do not modify templates without the client's instruction.
+
+### WhatsApp — test instructions (reviewer)
+WhatsApp demo number: +212 691 601 509 (verified business name: e-booklive; quality: GREEN; mode: LIVE).
+Send a WhatsApp message from your phone to this number, for example: “Bonjour, je voudrais des informations sur Studio Agence”. The assistant replies in French or Darija with information about the Studio Agence AI agents. Ask “Quels sont vos tarifs ?” to receive the available packs, and “Je veux parler à un humain” to see the human handover. The agent only responds to inbound conversations; it does not send unsolicited messages and does not use templates at this stage. Data deletion instructions: https://e-booklive.offboard-hub.com/meta/data-deletion-instructions.
+
+### WhatsApp — notes
+- Business-initiated messages: not used at launch; only customer-initiated conversations; approved templates + opt-in required if added later.
+- Opt-out: STOP / arrêter / ne plus écrire → acknowledged, no further messages, opt-out logged.
+- No advertising, no bulk campaigns, no data sale.

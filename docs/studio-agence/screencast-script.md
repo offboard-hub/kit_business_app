@@ -27,3 +27,20 @@ Enregistre en français puis ajoute des sous-titres anglais (CapCut/YouTube) ; o
 2. Vérifie que la réponse DM et la réponse commentaire sont visibles.
 3. Mets la vidéo sur un lien non listé (Loom/Drive/YouTube unlisted) ou téléverse-la dans l’App Review.
 4. Ne diffuse jamais ce lien publiquement.
+
+
+---
+
+## Vidéo WhatsApp séparée (1 min 20)
+
+**Numéro de démo** : +212 691 601 509 (e-booklive, vérifié, GREEN, LIVE).
+**Préparation** : téléphone avec WhatsApp, conversation ouverte avec e-booklive.
+
+| Temps | Écran | Voix off (anglais) |
+|---|---|---|
+| 0:00–0:15 | Conversation WhatsApp avec e-booklive +212 691 601 509. | “This is the WhatsApp channel of Studio Agence. The business line is +212 691 601 509.” |
+| 0:15–0:40 | Envoie « Bonjour, je voudrais des informations sur Studio Agence » ; montre la réponse. | “A customer sends an inbound message. The webhook delivers it to our agent, which answers in French or Darija using the business’s own information.” |
+| 0:40–1:00 | Envoie « Quels sont vos tarifs ? » puis « Je veux parler à un humain » ; montre les réponses. | “The agent answers pricing questions from the approved catalog and hands over to a human when the customer asks.” |
+| 1:00–1:20 | Page de suppression / confidentialité, puis retour conversation. | “We reply only to inbound conversations, never send unsolicited bulk messages, honor opt-out requests and let users request data deletion.” |
+
+Ne montre aucun token, aucun numéro d’un client réel, aucune donnée personnelle.

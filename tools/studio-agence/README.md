@@ -222,3 +222,13 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - Tenant de démo App Review créé : `demo-app-review` (agent `instagram_dm`) ; lien de connexion : `https://e-booklive.offboard-hub.com/meta/connect?mode=unified&tenant_slug=demo-app-review&agent_key=instagram_dm` (302 vérifié).
 - Permissions à demander : `instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments` (retirer les permissions publicitaires de la config Unified Login). App Domains, privacy, CGV, data deletion, webhook et redirect URI sont prêts à être collés.
 - Reste côté utilisatrice : lancer la vérification Business (documents), ajouter App Domains/domaine, créer le compte Instagram test + tester, enregistrer le screencast et soumettre l’App Review.
+
+
+## 14. WhatsApp dans l’App Review (16/12/2026)
+
+- Kit mis à jour : section **2.9 WhatsApp** dans le PDF/HTML (permissions `whatsapp_business_messaging` + `whatsapp_business_management`, justifications EN/FR, réponses formulaire, script screencast 1 min 20, instructions réviseur, après-approbation Embedded Signup/BYOK).
+- Fichiers mis à jour : `Kit-Verification-Business-App-Review-Studio-Agence.pdf`, `kit-verification-business-app-review.html`, `reponses-app-review-en.md`, `checklist-aujourdhui.md`, `screencast-script.md`.
+- Numéro de démo WhatsApp : **+212 691 601 509** — e-booklive, vérifié, qualité GREEN, mode LIVE. Webhook actif vers le relais.
+- Prompt WhatsApp complété : réponse uniquement aux messages entrants, pas de messages non sollicités, gestion STOP/opt-out, relais humain pour réclamations/remboursements/données personnelles.
+- Permissions : `whatsapp_business_messaging` + `whatsapp_business_management` (même review ; Meta peut les traiter séparément) ; `business_management` seulement si Embedded Signup/Tech Provider. Pas de templates au lancement (conversations initiées par le client uniquement).
+- Après approbation : statut Tech Provider + Embedded Signup ou BYOK pour les numéros clients ; modèles approuvés + opt-in si relances/campagnes.

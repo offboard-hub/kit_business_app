@@ -79,7 +79,7 @@
   <tr><th style="width:18%">Créneau</th><th>Action</th><th style="width:22%">Où</th></tr>
   <tr><td><b>15 min</b></td><td>Vérifier les informations légales + rattacher l’app et les actifs (Page, Instagram) au Business Portfolio, puis <b>lancer la vérification Business</b>.</td><td>business.facebook.com → Paramètres → Sécurité</td></tr>
   <tr><td><b>20 min</b></td><td>Compléter les réglages de l’app : App Domains, privacy, CGV, data deletion, webhook ; nettoyer la configuration Unified Login (3 permissions, sans pub).</td><td>developers.facebook.com/apps/1701031764750885</td></tr>
-  <tr><td><b>25 min</b></td><td>Créer un 2<sup>e</sup> compte Instagram Professionnel de test, l’ajouter comme <b>Instagram Tester</b>, accepter l’invitation, tester un DM + un commentaire.</td><td>App Roles + Instagram web</td></tr>
+  <tr><td><b>25 min</b></td><td>Créer un 2<sup>e</sup> compte Instagram Professionnel de test, l’ajouter comme <b>Instagram Tester</b>, accepter l’invitation, tester un DM + un commentaire. Tester aussi WhatsApp : message au <b>+212 691 601 509</b> et réponse de l’agent.</td><td>App Roles + Instagram web + WhatsApp</td></tr>
   <tr><td><b>30 min</b></td><td>Enregistrer le screencast (script section 3.5) avec les deux comptes Instagram.</td><td>Téléphone / OBS / Loom</td></tr>
   <tr><td><b>20 min</b></td><td>Remplir l’App Review avec les textes fournis, joindre le screencast, soumettre.</td><td>App Review → Permissions and Features</td></tr>
 </table>
@@ -266,9 +266,68 @@ We use instagram_manage_comments to receive new comments on the connected busine
 2. Select the business portfolio and the Instagram account, approve the requested permissions (instagram_basic, instagram_manage_messages, instagram_manage_comments).<br>
 3. Send a direct message to the connected account from another Instagram account, for example: “Bonjour, je voudrais commander deux savons et une huile, livraison à Dakar ?”. The agent replies with product/price/delivery information and captures the lead.<br>
 4. Comment “Prix ?” on one of the account’s posts; the agent replies publicly and invites the customer to continue in DM.<br>
-5. Visit the data deletion instructions page to see how to request deletion; the Meta callback is https://e-booklive.offboard-hub.com/meta/data-deletion.<br><br>
+5. Visit the data deletion instructions page to see how to request deletion; the Meta callback is https://e-booklive.offboard-hub.com/meta/data-deletion.<br><br><b>WhatsApp test (whatsapp_business_messaging):</b><br>Send a WhatsApp message from your phone to <b>+212 691 601 509</b> (verified business name: e-booklive), for example: “Bonjour, je voudrais des informations sur Studio Agence”. The assistant replies in French/Darija and answers questions about the agents and packs. Ask “Quels sont vos tarifs ?” and “Je veux parler à un humain”. We only reply to inbound messages; no unsolicited messages, no bulk campaigns, no templates are sent at this stage. A WhatsApp screencast is attached.<br><br>
 <b>Notes:</b> Instagram professional account required; no advertising features; no data sale; conversations stored in the client’s isolated workspace; human handover available. A screencast of this exact flow is attached.</div>
 <div class="box warn"><b>Compte de test :</b> crée un 2<sup>e</sup> compte Instagram Professionnel (ex. @studioagence.test), ajoute-le comme <b>Instagram Tester</b> dans l’app (Use cases → Manage messaging &amp; content on Instagram → Customize → API setup with Unified login → Generate access tokens → Add account), accepte l’invitation dans Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur. Mets ses identifiants uniquement dans le champ « Test credentials » du formulaire App Review, jamais dans le screencast ni dans un document public.</div>
+</section>
+
+<!-- ================= WHATSAPP ================= -->
+<section class="pagebreak">
+<h2>2.9 WhatsApp — ajouter les permissions à la même App Review</h2>
+<p>Studio Agence utilise aussi WhatsApp Cloud API pour l’assistant d’aide et les agents commerciaux. Le numéro de démonstration est <b>+212 691 601 509</b> (nom vérifié <b>e-booklive</b>, qualité <b>GREEN</b>, mode <b>LIVE</b>). Les webhooks WhatsApp arrivent sur le relais Studio Agence.</p>
+
+<div class="box warn"><b>À savoir avant de soumettre :</b> l’App Review WhatsApp est soumise à la <b>vérification de l’entreprise</b>. Tu peux demander les permissions WhatsApp dans la même demande que les permissions Instagram, mais Meta peut les traiter séparément. Le passage en <b>Live</b> reste nécessaire pour les clients externes.</div>
+
+<h3>Permissions WhatsApp à demander</h3>
+<table>
+  <tr><th style="width:28%">Permission</th><th>Usage dans Studio Agence</th></tr>
+  <tr><td><code>whatsapp_business_messaging</code></td><td>Recevoir les messages WhatsApp entrants via webhook et envoyer les réponses de l’agent (support, informations produits, commandes COD, rendez-vous, relais humain).</td></tr>
+  <tr><td><code>whatsapp_business_management</code></td><td>Identifier le compte WhatsApp Business (WABA) et le numéro connectés, vérifier leur statut, gérer l’abonnement webhook et lire les modèles approuvés nécessaires au service. Aucun accès à un WABA non connecté par le client.</td></tr>
+  <tr><td><code>business_management</code></td><td><b>Optionnel</b> — uniquement si tu demandes Embedded Signup / Tech Provider pour connecter les WABA de tes clients. Ne pas demander pour la première review.</td></tr>
+</table>
+<p class="small">Ne demande pas <code>ads_management</code>, <code>pages_messaging</code> (sauf si tu utilises Messenger) ni <code>whatsapp_business_manage_events</code> sans usage démontré. Chaque permission doit être justifiée par une fonctionnalité visible dans le screencast.</p>
+
+<h3>Justifications à copier (EN)</h3>
+<div class="en"><span class="tag">whatsapp_business_messaging — English</span>
+Studio Agence is an AI automation agency. Businesses connect their own WhatsApp Business account (or use our demo business line) so our agents can answer customer questions, share product information, confirm cash-on-delivery orders and book appointments. We use whatsapp_business_messaging to receive inbound WhatsApp messages via webhooks and send replies generated from the business's own knowledge base and rules. The agent replies only to customer-initiated conversations, never sends unsolicited bulk messages, and hands the conversation to a human when the customer asks for one or when the request is sensitive (refund, complaint, personal data). Messages are stored in the client's isolated workspace for follow-up and quality control. We do not use WhatsApp for advertising or for contacting people who have not messaged the business first.</div>
+<div class="box"><b>FR :</b> répondre aux messages entrants des clients (support, infos produits, commandes COD, RDV), jamais de messages non sollicités, relais humain, journalisation dans l’espace client. Pas de publicité WhatsApp.</div>
+
+<div class="en"><span class="tag">whatsapp_business_management — English</span>
+We use whatsapp_business_management to identify the connected WhatsApp Business Account and phone number, check their verification and quality status, manage the webhook subscription for the connected account, and read the approved message templates that the business chooses to use. This lets us display the connected number in the onboarding screen and ensure the agent is only replying from the business's own number. We do not access businesses or numbers that have not connected to our app, and we do not modify templates without the client's instruction.</div>
+<div class="box"><b>FR :</b> identifier le WABA/numéro connecté, vérifier son statut, gérer l’abonnement webhook, lire les modèles approuvés choisis par le client. Aucun accès aux WABA non connectés.</div>
+
+<h3>Réponses formulaire (WhatsApp)</h3>
+<table>
+  <tr><th style="width:30%">Question</th><th>Réponse</th></tr>
+  <tr><td>Use case</td><td>Customer support and sales assistance on WhatsApp for businesses: answering inbound questions, sharing product/pricing/delivery information, confirming COD orders and appointments, human handover.</td></tr>
+  <tr><td>How is WhatsApp used?</td><td>Inbound messages → webhook → agent reply from the business’s approved knowledge; optional human escalation; conversation and lead logging; no outbound campaigns, no bulk messaging.</td></tr>
+  <tr><td>Business-initiated messages</td><td>Not used at launch. The agent only responds to customer-initiated conversations. If a business later wants follow-ups, approved templates will be used with opt-in consent.</td></tr>
+  <tr><td>Opt-out</td><td>If a customer asks to stop (STOP / arrêter / ne plus écrire), the agent acknowledges and does not message again; opt-out requests are logged for the business.</td></tr>
+  <tr><td>Test number</td><td>+212 691 601 509 (e-booklive) — live, verified, GREEN quality.</td></tr>
+</table>
+
+<h3>Script screencast WhatsApp (1 min 20 — séparé ou intégré à la vidéo principale)</h3>
+<table>
+  <tr><th style="width:14%">Temps</th><th style="width:44%">À l’écran</th><th>Voix off (anglais)</th></tr>
+  <tr><td>0:00–0:15</td><td>Téléphone : ouvre WhatsApp, conversation avec <b>e-booklive +212 691 601 509</b>.</td><td>“This is the WhatsApp channel of Studio Agence. The business line is +212 691 601 509.”</td></tr>
+  <tr><td>0:15–0:40</td><td>Envoie « Bonjour, je voudrais des informations sur Studio Agence » ; montre la réponse de l’agent.</td><td>“A customer sends an inbound message. The webhook delivers it to our agent, which answers in French or Darija using the business’s own information.”</td></tr>
+  <tr><td>0:40–1:00</td><td>Envoie « Quels sont vos tarifs ? » puis « Je veux parler à un humain » ; montre les réponses.</td><td>“The agent answers pricing questions from the approved catalog and hands over to a human when the customer asks.”</td></tr>
+  <tr><td>1:00–1:20</td><td>Montre la page de suppression / confidentialité ; retour à la conversation.</td><td>“We reply only to inbound conversations, never send unsolicited bulk messages, honor opt-out requests and let users request data deletion.”</td></tr>
+</table>
+<div class="box"><b>Si Meta exige une vidéo par permission :</b> enregistre ce screencast WhatsApp séparément (1 min 20) et joins-le à la review WhatsApp, en plus de la vidéo Instagram.</div>
+
+<h3>Instructions réviseur WhatsApp (à ajouter dans “Test instructions”)</h3>
+<div class="en"><span class="tag">English — copy</span>
+<b>WhatsApp demo number:</b> +212 691 601 509 (verified business name: e-booklive; quality: GREEN; mode: LIVE).<br>
+Send a WhatsApp message from your phone to this number, for example: “Bonjour, je voudrais des informations sur Studio Agence”. The assistant replies in French or Darija with information about the Studio Agence AI agents. Ask “Quels sont vos tarifs ?” to receive the available packs, and “Je veux parler à un humain” to see the human handover. The agent only responds to inbound conversations; it does not send unsolicited messages and does not use templates at this stage. Data deletion instructions: https://e-booklive.offboard-hub.com/meta/data-deletion-instructions.</div>
+
+<h3>Après approbation — clients WhatsApp</h3>
+<ol>
+  <li>Pour tes propres numéros : le numéro actuel fonctionne déjà (mode LIVE, webhook relais).</li>
+  <li>Pour les numéros de tes clients : demande le statut <b>Tech Provider</b> et mets en place <b>Embedded Signup</b> (Facebook Login for Business + configuration WhatsApp) <b>ou</b> utilise le mode BYOK (chaque client fournit son WABA / phone ID / token, stocké dans <code>agence_channels</code>, jamais exposé).</li>
+  <li>Les messages sortants non sollicités (relances, campagnes) nécessitent des <b>modèles approuvés</b> et un consentement opt-in ; l’agent de réponse entrante n’en a pas besoin.</li>
+  <li>Surveille la qualité du numéro (GREEN → YELLOW/RED) et les opt-out.</li>
+</ol>
 </section>
 
 <!-- ================= REJECTIONS ================= -->
@@ -312,6 +371,8 @@ We use instagram_manage_comments to receive new comments on the connected busine
   <tr><td>Callback suppression</td><td>https://e-booklive.offboard-hub.com/meta/data-deletion (testé : ✅)</td></tr>
   <tr><td>Connexion Instagram actuelle</td><td>@fadimatatoure351 — token Unified Login actif, abonné aux webhooks</td></tr>
   <tr><td>Webhook Instagram</td><td>actif — <code>messages</code>, <code>comments</code>, <code>mentions</code>, <code>messaging_postbacks</code>, <code>message_reactions</code></td></tr>
+  <tr><td>WhatsApp démo</td><td>+212 691 601 509 — e-booklive · qualité GREEN · LIVE · webhook relais actif</td></tr>
+  <tr><td>App Review — WhatsApp</td><td>permissions <code>whatsapp_business_messaging</code>, <code>whatsapp_business_management</code> (même demande)</td></tr>
   <tr><td>Tenant de démo</td><td><code>demo-app-review</code> (créé pour la review ; ne pas utiliser pour la production)</td></tr>
   <tr><td>App Review — permissions</td><td>https://developers.facebook.com/apps/1701031764750885/app-review/permissions/</td></tr>
   <tr><td>App Settings — Basic</td><td>https://developers.facebook.com/apps/1701031764750885/settings/basic/</td></tr>
@@ -328,6 +389,7 @@ We use instagram_manage_comments to receive new comments on the connected busine
   <li>Screencast enregistré (≤ 3 min) montrant consentement + DM + commentaire + suppression.</li>
   <li>Textes de justification EN collés pour chaque permission ; instructions réviseur collées.</li>
   <li>Aucun secret/token dans le screencast, les captures ou les textes.</li>
+  <li>WhatsApp : message réel au +212 691 601 509 testé (réponse Awa), permissions <code>whatsapp_business_messaging</code> + <code>whatsapp_business_management</code> justifiées, screencast WhatsApp joint.</li>
   <li>Formulaire soumis ; e-mail de confirmation conservé ; répondre sous 48 h aux demandes de Meta.</li>
 </ul>
 <div class="box ok"><b>Contact :</b> WhatsApp +212 691 601 509 · bonjour@e-booklive.offboard-hub.com — pour toute pièce Meta (code de vérification de domaine, nouveau config_id, changement d’app), transmets-la et je l’ajoute dans la foulée.</div>

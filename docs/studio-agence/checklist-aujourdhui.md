@@ -30,18 +30,20 @@
 - [ ] App → Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login → **Generate access tokens → Add account** : ajouter ce compte comme **Instagram Tester**.
 - [ ] Accepter l’invitation : Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur.
 - [ ] Tester depuis ce compte : DM à @fadimatatoure351 → réponse ; commentaire « Prix ? » → réponse.
+- [ ] **WhatsApp** : envoyer « Bonjour, je voudrais des informations sur Studio Agence » au **+212 691 601 509** → réponse de Awa ; tester « Quels sont vos tarifs ? » et « Je veux parler à un humain ».
 - [ ] Vérifier que la conversation/lead est bien enregistrée (je peux le vérifier pour toi).
 
 ## 4) Screencast — 30 min
-- [ ] Suivre le script : `screencast-script.md` (2 min 45).
-- [ ] Montrer : consentement (3 permissions) → compte connecté → DM + réponse → commentaire + réponse → page de suppression.
+- [ ] Suivre le script : `screencast-script.md` (2 min 45 + 1 min 20 WhatsApp).
+- [ ] Montrer : consentement (3 permissions) → compte connecté → DM + réponse → commentaire + réponse → page de suppression ; puis vidéo WhatsApp (message entrant → réponse → humain).
 - [ ] Voix anglaise si possible ; sinon français + sous-titres anglais.
 - [ ] Aucun token / mot de passe / email visible à l’écran.
 
 ## 5) App Review — 20 min
 - [ ] App Review → Permissions and Features → demander l’**Advanced Access** pour `instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments`.
 - [ ] Coller les textes de justification : `reponses-app-review-en.md`.
-- [ ] Coller les instructions réviseur (section 2.6 du kit) dans « Test instructions ».
+- [ ] Coller les instructions réviseur (section 2.6 du kit + bloc WhatsApp) dans « Test instructions ».
+- [ ] Permissions WhatsApp : `whatsapp_business_messaging` + `whatsapp_business_management` (justifications section 2.9 du kit).
 - [ ] Joindre le screencast + identifiants du compte de test (uniquement dans le champ sécurisé).
 - [ ] Soumettre ; conserver l’email/écran de confirmation.
 
