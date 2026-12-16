@@ -175,3 +175,17 @@ Vérifié le 16/12/2026 :
 Le relais supporte désormais les 3 modes : `unified`, `instagram`, `facebook` (`/meta/status` → `unified_login_configured`, `config_id_present`). Le bouton **Unified Login** de `/studio-agence/meta.html` renvoie 503 tant que `META_CONFIG_ID` est vide.
 
 Si l'utilisatrice génère un token manuellement depuis **Generate access tokens**, le stocker côté serveur (ou le confier à l'admin) pour l'injecter dans `agence_channels` (`canal=instagram`) et tester.
+
+
+## 10. Webhooks Meta configurés (16/12/2026)
+
+Via l’API Graph (app `1701031764750885`), les abonnements sont maintenant :
+| Objet | Callback | Champs | État |
+|---|---|---|---|
+| `instagram` | `https://e-booklive.offboard-hub.com/meta/webhook` | `messages`, `comments`, `mentions`, `messaging_postbacks`, `message_reactions` | actif |
+| `whatsapp_business_account` | `https://relay.e-booklive.offboard-hub.com/webhook/whatsapp` | `messages`, alertes, qualité, sécurité… | actif |
+
+Vérifications GET des deux callbacks : **200** avec le verify token du relais.
+- Les messages WhatsApp arrivent désormais au **relais Studio Agence** (prompt Awa Studio Agence + journal `agence_leads`) et non plus à l’ancienne fonction Supabase.
+- L’objet `instagram` étant accepté par l’app, le **produit Instagram est bien présent** : le blocage restant pour le token est le rôle **Instagram Tester** (à accepter) ou le `config_id` **Unified Login**.
+- Les scopes Facebook Login ont été réduits aux permissions nécessaires (`instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments`, `pages_show_list`, `pages_read_engagement`) pour éviter les permissions non disponibles.
