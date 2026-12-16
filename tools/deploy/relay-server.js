@@ -60,6 +60,8 @@ const META_SCOPES = process.env.META_SCOPES || ENV.META_SCOPES || 'instagram_bas
 const META_IG_APP_ID = ENV.META_INSTAGRAM_APP_ID || process.env.META_INSTAGRAM_APP_ID || '';
 const META_IG_APP_SECRET = ENV.META_INSTAGRAM_APP_SECRET || process.env.META_INSTAGRAM_APP_SECRET || '';
 const META_IG_SCOPES = process.env.META_IG_SCOPES || ENV.META_IG_SCOPES || 'instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments,instagram_business_manage_insights';
+const META_CONFIG_ID = ENV.META_CONFIG_ID || process.env.META_CONFIG_ID || '';
+const UNIFIED_SCOPES = 'instagram_basic,instagram_manage_messages,instagram_manage_comments';
 const META_SECRET = META_APP_SECRET || META_IG_APP_SECRET || '';
 const IG_GRAPH = 'https://graph.instagram.com/v21.0';
 const META_GRAPH = 'https://graph.facebook.com/v20.0';
@@ -357,8 +359,10 @@ async function traiterMetaWebhook(body) {
         const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: text }], text);
         if (reply) {
           const isIg = cfg.provider === 'instagram_login';
+          const isUnified = cfg.provider === 'unified_login';
           const opt = { method: 'POST', body: { recipient: JSON.stringify({ id: sender }), message: JSON.stringify({ text: reply }), messaging_type: 'RESPONSE' } };
           if (isIg) await igApi(`/${cfg.ig_user_id}/messages`, token, opt);
+          else if (isUnified) await metaGraph(`/${cfg.ig_user_id}/messages`, token, opt);
           else await metaGraph(`/${pageId}/messages`, token, opt);
           await metaConversation(ch.tenant_id, ch.agent_id, sender, 'Contact Instagram', reply, 'assistant');
         }
@@ -430,7 +434,8 @@ const server = http.createServer(async (req, res) => {
     const body = `<h1>Studio Agence · Connexion Meta</h1>
       ${okConfig ? '<div class="ok">App Meta configurée : vous pouvez générer le token en cliquant ci-dessous.</div>' : '<div class="warn"><strong>Configuration incomplète.</strong> Ajoutez <code>META_APP_ID</code> et <code>META_APP_SECRET</code> dans <code>/opt/e-booklive/.env</code> puis redémarrez le relais.</div>'}
       <p>Cette page sert à <strong>générer le token Instagram/Facebook</strong> via l’OAuth Meta et à l’enregistrer dans Supabase (chiffré côté serveur, jamais exposé).</p>
-      <p><a class="btn" href="/meta/connect?mode=instagram&tenant_slug=studio-agence&agent_key=instagram_dm">Générer le token — Instagram Login (recommandé)</a><a class="btn" style="background:#142033" href="/meta/connect?mode=facebook&tenant_slug=studio-agence&agent_key=instagram_dm">Facebook Login (Page + Instagram)</a><a class="btn" style="background:#5b6878" href="/meta/status">Voir l’état (JSON)</a></p>
+      <p><a class="btn" href="/meta/connect?mode=unified&tenant_slug=studio-agence&agent_key=instagram_dm">Générer le token — Unified Login (nouvelles apps)</a><a class="btn" href="/meta/connect?mode=instagram&tenant_slug=studio-agence&agent_key=instagram_dm">Instagram Login (anciennes apps)</a><a class="btn" style="background:#142033" href="/meta/connect?mode=facebook&tenant_slug=studio-agence&agent_key=instagram_dm">Facebook Login (Page + Instagram)</a><a class="btn" style="background:#5b6878" href="/meta/status">Voir l’état (JSON)</a></p>
+      <p><strong>Unified Login</strong> (recommandé pour les apps créées récemment) : renseignez <code>META_CONFIG_ID</code> (Meta for Developers → Use cases → Manage messaging &amp; content on Instagram → Customize → API setup with Unified login → Create new configuration → Use this configuration → copier le <code>config_id</code>). <strong>Instagram Login</strong> : ancien flux, uniquement si l’écran « API setup with Instagram login » existe encore. <strong>Facebook Login</strong> : Page + compte Instagram Professionnel lié.</p>
       <p><strong>Instagram Login</strong> : renseignez <code>META_INSTAGRAM_APP_ID</code> et <code>META_INSTAGRAM_APP_SECRET</code> (Meta for Developers → Instagram → API setup with Instagram login). <strong>Facebook Login</strong> : <code>META_APP_ID</code> + <code>META_APP_SECRET</code> et une Page Facebook avec un compte Instagram Professionnel lié.</p>
       <h2 style="font-size:18px;color:#142033">URLs à coller dans Meta for Developers</h2>
       <ul>
@@ -456,6 +461,8 @@ const server = http.createServer(async (req, res) => {
         verify_token_configured: !!META_VERIFY_TOKEN,
         facebook_login_configured: !!(META_APP_ID && META_APP_SECRET),
         instagram_login_configured: !!(META_IG_APP_ID && META_IG_APP_SECRET),
+        unified_login_configured: !!(META_APP_ID && META_APP_SECRET && META_CONFIG_ID),
+        config_id_present: !!META_CONFIG_ID,
         redirect_uri: META_REDIRECT_URI,
         scopes_facebook: META_SCOPES.split(','),
         scopes_instagram: META_IG_SCOPES.split(','),
@@ -473,11 +480,28 @@ const server = http.createServer(async (req, res) => {
 
   if (method === 'GET' && p === '/meta/connect') {
     try {
-      const mode = url.searchParams.get('mode') || ((META_IG_APP_ID && META_IG_APP_SECRET) ? 'instagram' : 'facebook');
+      const mode = url.searchParams.get('mode') || ((META_CONFIG_ID && META_APP_ID && META_APP_SECRET) ? 'unified' : ((META_IG_APP_ID && META_IG_APP_SECRET) ? 'instagram' : 'facebook'));
       const slug = url.searchParams.get('tenant_slug') || AGENCE_SLUG;
       const agentKey = url.searchParams.get('agent_key') || 'instagram_dm';
       if (!['instagram_dm', 'whatsapp', 'chatbot_site'].includes(agentKey)) {
         return metaSendHtml(res, 400, metaHtml('Agent invalide', '<h1>Agent invalide</h1><p>Agent attendu : instagram_dm.</p>'));
+      }
+      if (mode === 'unified') {
+        if (!META_APP_ID || !META_APP_SECRET || !META_CONFIG_ID) {
+          return metaSendHtml(res, 503, metaHtml('Unified Login incomplet', `<h1>Unified Login incomplet</h1><div class="warn">Ajoutez <code>META_APP_ID</code>, <code>META_APP_SECRET</code> et <code>META_CONFIG_ID</code> dans <code>/opt/e-booklive/.env</code>, puis <code>systemctl restart relay</code>.<br><br>Le <strong>config_id</strong> se trouve dans Meta for Developers → Use cases → <em>Manage messaging &amp; content on Instagram</em> → Customize → <em>API setup with Unified login</em> → <em>Create new configuration</em> → <em>Use this configuration</em>.</div><p><a class="btn" href="/meta/">Retour</a></p>`));
+        }
+        const { tenant, agent } = await ensureAgenceAgent(slug, agentKey, 'Instagram DM & commentaires');
+        const state = signMetaState({ t: tenant.id, a: agent.id, k: agentKey, s: slug, m: 'unified', ts: Date.now() });
+        const auth = new URL('https://www.facebook.com/dialog/oauth');
+        auth.searchParams.set('client_id', META_APP_ID);
+        auth.searchParams.set('config_id', META_CONFIG_ID);
+        auth.searchParams.set('redirect_uri', META_REDIRECT_URI);
+        auth.searchParams.set('response_type', 'code');
+        auth.searchParams.set('display', 'popup');
+        auth.searchParams.set('prompt', 'login');
+        auth.searchParams.set('state', state);
+        res.writeHead(302, { Location: auth.toString(), 'Cache-Control': 'no-store' });
+        return res.end();
       }
       if (mode === 'instagram') {
         if (!META_IG_APP_ID || !META_IG_APP_SECRET) {
@@ -526,6 +550,43 @@ const server = http.createServer(async (req, res) => {
       const st = verifyMetaState(url.searchParams.get('state'));
       if (!st) return redirectError('state OAuth invalide ou expiré');
       const redirect = META_BASE + '/studio-agence/meta.html?status=success';
+      if (st.m === 'unified') {
+        if (!META_APP_ID || !META_APP_SECRET || !META_CONFIG_ID) throw new Error('META_APP_ID / META_APP_SECRET / META_CONFIG_ID manquants');
+        // 1) code -> Business Integration System User access token (Graph v27, sans redirect_uri)
+        const ur = await fetch(`${META_GRAPH}/oauth/access_token?` + new URLSearchParams({ client_id: META_APP_ID, client_secret: META_APP_SECRET, code }).toString());
+        const uj = await ur.json().catch(() => ({}));
+        if (!ur.ok || !uj.access_token) throw new Error('échange code Unified Login: ' + ((uj.error && uj.error.message) || 'refusé par Meta'));
+        const token = uj.access_token;
+        let expiresAt = uj.expires_in ? new Date(Date.now() + Number(uj.expires_in) * 1000).toISOString() : null;
+        // 2) business + comptes Instagram partagés
+        const me = await metaGraph('/me?fields=client_business_id', token);
+        const igs = await metaGraph('/me/assigned_instagram_accounts?fields=id,username', token);
+        const ig = (igs.data || [])[0];
+        if (!ig || !ig.id) throw new Error('aucun compte Instagram professionnel partagé avec l’app (assigned_instagram_accounts vide)');
+        let username = ig.username || '';
+        let name = '';
+        try { const d = await metaGraph(`/${ig.id}?fields=id,username,name,followers_count,profile_picture_url`, token); username = d.username || username; name = d.name || ''; } catch (_) {}
+        // 3) abonner le compte Instagram aux webhooks (best effort)
+        let subscribed = false;
+        try {
+          await metaGraph(`/${ig.id}/subscribed_apps`, token, { method: 'POST', body: { subscribed_fields: 'messages,messaging_postbacks,message_reactions,comments,mentions' } });
+          subscribed = true;
+        } catch (e) { console.error('[meta] subscribe IG unified :', e.message); }
+        const config = {
+          provider: 'unified_login', meta_user_id: String(ig.id),
+          client_business_id: String(me.client_business_id || ''),
+          ig_user_id: String(ig.id), ig_username: username, ig_name: name,
+          access_token: token, token_type: uj.token_type || 'business_integration_system_user',
+          token_expires_at: expiresAt, config_id: META_CONFIG_ID,
+          scopes: UNIFIED_SCOPES.split(','), subscribed, connected_at: new Date().toISOString(),
+        };
+        const row = { tenant_id: st.t, agent_id: st.a, canal: 'instagram', external_id: String(ig.id), config, statut: 'actif' };
+        const saved = await sbWriteMeta('agence_channels', 'POST', row, 'on_conflict=tenant_id,agent_id,canal', 'resolution=merge-duplicates,return=representation');
+        if (!saved.ok) throw new Error('enregistrement Supabase: ' + (saved.text || saved.error || 'échec'));
+        const u = redirect + '&ig=' + encodeURIComponent(username || ig.id) + '&mode=unified';
+        res.writeHead(302, { Location: u, 'Cache-Control': 'no-store' });
+        return res.end();
+      }
       if (st.m === 'instagram') {
         if (!META_IG_APP_ID || !META_IG_APP_SECRET) throw new Error('META_INSTAGRAM_APP_ID / META_INSTAGRAM_APP_SECRET manquants');
         // 1) code -> token court (Instagram Login)

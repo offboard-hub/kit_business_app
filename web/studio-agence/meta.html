@@ -52,7 +52,8 @@
     <p class="lead">Cette page lance l’autorisation officielle Meta. À la fin, le token est échangé, stocké côté serveur dans Supabase et l’agent Instagram est connecté. Aucun token n’est affiché ici.</p>
     <div id="states" style="margin:8px 0 4px"></div>
     <div class="btns">
-      <a class="btn p" href="/meta/connect?mode=instagram&tenant_slug=studio-agence&agent_key=instagram_dm">Générer le token — Instagram Login</a>
+      <a class="btn p" href="/meta/connect?mode=unified&tenant_slug=studio-agence&agent_key=instagram_dm">Générer le token — Unified Login (nouvelles apps)</a>
+      <a class="btn s" href="/meta/connect?mode=instagram&tenant_slug=studio-agence&agent_key=instagram_dm">Instagram Login (anciennes apps)</a>
       <a class="btn s" href="/meta/connect?mode=facebook&tenant_slug=studio-agence&agent_key=instagram_dm">Facebook Login (Page + Instagram)</a>
       <a class="btn d" href="/meta/status" target="_blank" rel="noopener">État JSON</a>
     </div>
@@ -60,7 +61,18 @@
   </div>
 
   <div class="card">
-    <h2>Identifiants à mettre dans le <code>.env</code> serveur</h2>
+    <h2>Nouvelles apps Meta : Unified Login</h2>
+    <div class="banner warn" style="margin-bottom:12px">Si ton app a été créée récemment, Meta n’affiche plus « API setup with Instagram login » mais <strong>« API setup with Unified login »</strong>. L’ancien bouton Instagram Login peut alors renvoyer « page non active / non disponible » après la connexion. Utilise <strong>Unified Login</strong>.</div>
+    <ol>
+      <li>Meta for Developers → app → <strong>Use cases</strong> → <em>Manage messaging &amp; content on Instagram</em> → <strong>Customize</strong> → <strong>API setup with Unified login</strong>.</li>
+      <li><strong>Configure your app → Create new configuration</strong> → permissions <code>instagram_basic</code>, <code>instagram_manage_messages</code>, <code>instagram_manage_comments</code> (les publicités peuvent être ignorées) → <strong>Use this configuration</strong>.</li>
+      <li><strong>Redirect URL</strong> : <code>https://e-booklive.offboard-hub.com/meta/callback</code> → Save → copie le <strong>config_id</strong> (il n’est pas secret) dans <code>/opt/e-booklive/.env</code> :<br><code>META_CONFIG_ID=...</code></li>
+      <li><strong>Generate access tokens → Add account</strong> : invite ton compte Instagram Professionnel comme <strong>Instagram Tester</strong>, puis accepte l’invitation dans Instagram web → <strong>Paramètres → Permissions du site → Applications et sites web → Invitations de testeur</strong>.</li>
+      <li>Redémarre le relais, recharge cette page et clique <strong>Unified Login</strong>.</li>
+    </ol>
+    <p class="note">Sans <code>config_id</code> ni compte testeur accepté, le bouton Unified Login renvoie une erreur de configuration ; le bouton Instagram Login reste disponible pour les apps plus anciennes.</p>
+
+    <h2 style="margin-top:18px">Identifiants à mettre dans le <code>.env</code> serveur</h2>
     <p><strong>Instagram Login (recommandé)</strong> — Meta for Developers → ton app → <em>Instagram</em> → <em>API setup with Instagram login</em> :</p>
     <div class="urls">
       <div class="url"><b>META_INSTAGRAM_APP_ID</b><span>Instagram App ID</span></div>
@@ -70,6 +82,7 @@
     <div class="urls">
       <div class="url"><b>META_APP_ID</b><span>App ID</span></div>
       <div class="url"><b>META_APP_SECRET</b><span>App Secret (sert aussi à vérifier les signatures)</span></div>
+      <div class="url"><b>META_CONFIG_ID</b><span>config_id de la configuration Unified Login (non secret)</span></div>
     </div>
   </div>
 
@@ -115,6 +128,7 @@
     var m = j.meta || {};
     var el = document.getElementById('states');
     var parts = [];
+    parts.push('<span class="state ' + (m.unified_login_configured ? 'on' : 'off') + '">' + (m.unified_login_configured ? '● Unified Login configuré' : '○ Unified Login : config_id manquant') + '</span>');
     parts.push('<span class="state ' + (m.instagram_login_configured ? 'on' : 'off') + '">' + (m.instagram_login_configured ? '● Instagram Login configuré' : '○ Instagram Login : identifiants manquants') + '</span>');
     parts.push('<span class="state ' + (m.facebook_login_configured ? 'on' : 'off') + '">' + (m.facebook_login_configured ? '● Facebook Login configuré' : '○ Facebook Login : identifiants manquants') + '</span>');
     parts.push('<span class="state ' + (m.verify_token_configured ? 'on' : 'off') + '">' + (m.verify_token_configured ? '● Webhook verify token prêt' : '○ Verify token manquant') + '</span>');

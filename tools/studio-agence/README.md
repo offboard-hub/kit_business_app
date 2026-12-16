@@ -159,3 +159,19 @@ Après autorisation :
 Prérequis : compte Instagram **Professionnel** (Business/Creator). En mode Développement, l’admin/testeur de l’app peut autoriser son compte ; pour des clients externes, Meta exige l’**App Review** de `instagram_business_manage_messages` et `instagram_business_manage_comments`.
 
 Vérifications faites (16/12/2026 01:40) : identifiants Instagram Login branchés dans `/opt/e-booklive/.env` (`META_INSTAGRAM_APP_ID=1701031764750885`, secret présent) ; `/meta/status` → `instagram_login_configured: true` ; `/meta/connect?mode=instagram` redirige bien vers `www.instagram.com/oauth/authorize` via la page de login Instagram (`platform_app_id=1701031764750885`, scopes messages/comments/basic) ; page admin **200**, webhook GET **200**. Facebook Login reste non configuré (pas nécessaire pour ce flux).
+
+
+## 9. Meta — pourquoi « page non active / non disponible » et comment finir
+
+Vérifié le 16/12/2026 :
+- `.env` local contient **uniquement** `META_INSTAGRAM_APP_ID=1701031764750885` + `META_INSTAGRAM_APP_SECRET` (pas de `config_id`, pas de token Instagram). Ces valeurs ont été poussées dans le `.env` serveur ; `META_APP_ID`/`META_APP_SECRET` sont mirrorés sur les mêmes valeurs pour le flux Facebook Login.
+- L'app `1701031764750885` s'appelle **Agent-orchestre** : `GET /{app-id}/subscriptions` ne montre que `whatsapp_business_account` ; `GET /{app-id}/roles` montre 3 administrateurs (dont AWA-SYSTEM) et **aucun tester**.
+- Les deux pages de login (Instagram Login et Facebook Login) s'ouvrent ; l'échec arrive **après** la connexion, avant notre callback (0 canal, aucun log). L'ancien flux `instagram.com/oauth/authorize` n'est plus le flux recommandé pour les apps récentes : Meta pousse **Instagram API with Unified Login** (Facebook Login for Business, `config_id`, Graph v27, Business Integration System User token).
+
+### 2 causes probables (à vérifier dans le dashboard)
+1. **App en mode Développement + compte Instagram non testeur** : l'admin de l'app doit ajouter le compte Instagram Professionnel comme **Instagram Tester** (Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login → Generate access tokens → Add account), puis accepter l'invitation dans Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur. Sinon Meta affiche « page non active / non disponible ».
+2. **App récente : seul Unified Login est proposé** : l'ancien bouton Instagram Login échoue après login. Il faut créer une **configuration Facebook Login for Business** et récupérer son `config_id` (non secret) : Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login → Create new configuration → Use this configuration → Redirect URL `https://e-booklive.offboard-hub.com/meta/callback` → copier `config_id` → `META_CONFIG_ID=...` dans `/opt/e-booklive/.env` → `systemctl restart relay`.
+
+Le relais supporte désormais les 3 modes : `unified`, `instagram`, `facebook` (`/meta/status` → `unified_login_configured`, `config_id_present`). Le bouton **Unified Login** de `/studio-agence/meta.html` renvoie 503 tant que `META_CONFIG_ID` est vide.
+
+Si l'utilisatrice génère un token manuellement depuis **Generate access tokens**, le stocker côté serveur (ou le confier à l'admin) pour l'injecter dans `agence_channels` (`canal=instagram`) et tester.
