@@ -158,4 +158,4 @@ Après autorisation :
 
 Prérequis : compte Instagram **Professionnel** (Business/Creator). En mode Développement, l’admin/testeur de l’app peut autoriser son compte ; pour des clients externes, Meta exige l’**App Review** de `instagram_business_manage_messages` et `instagram_business_manage_comments`.
 
-Vérifications faites : page `/meta/` **200**, page admin **200**, webhook GET **200**, `/meta/status` OK ; connexions renvoient **503** tant que les identifiants Meta ne sont pas ajoutés (comportement attendu).
+Vérifications faites (16/12/2026 01:40) : identifiants Instagram Login branchés dans `/opt/e-booklive/.env` (`META_INSTAGRAM_APP_ID=1701031764750885`, secret présent) ; `/meta/status` → `instagram_login_configured: true` ; `/meta/connect?mode=instagram` redirige bien vers `www.instagram.com/oauth/authorize` via la page de login Instagram (`platform_app_id=1701031764750885`, scopes messages/comments/basic) ; page admin **200**, webhook GET **200**. Facebook Login reste non configuré (pas nécessaire pour ce flux).
