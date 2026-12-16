@@ -260,3 +260,28 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - **Flags** : migration `20260101003300` ; `is_active=true` pour `chatbot_site`, `cerveau_entreprise`, `prospection_b2b` ; `false` pour `instagram_dm`, `whatsapp` (note « Activation sous 7 jours ») ; site : 3 cartes ouvertes + 2 « Bientôt disponible » ; formulaire sans les 2 agents ; `agence-lead` refuse la Phase 2 (400) et accepte la Phase 1 (200).
 - **Plan complet** : `docs/studio-agence/plan-execution-2-phases.md` (audit, mapping tables, Edge functions, relais, n8n, frontend, tests, blocages, ordre J1–J5).
 - **OpenRouter** : `deepseek/deepseek-chat` + `openai/gpt-oss-20b` (économiques) ; `google/gemini-3.5-flash` partiel ; `nvidia/nemotron-3.5-lightning:free` vide.
+
+
+## 18. Audit complet + décor pro + corrections (16/12/2026 soir)
+
+### Agents utilisés
+- **qa-api** : audit technique complet (clés, services, n8n, Agent Reach, Supabase/RLS, webhooks, sécurité). Rapport : bloquants Google Places/OAuth, failles signature, données de test, etc.
+- **qa-site** : audit QA du site (pages, mobile, liens, SEO, anciens restes).
+- **studio-designer** : refonte du décor `/studio-agence` (hero cockpit « Régie Studio Agence », 5 cartes 3 actives/2 soon, section « Sous le capot », timeline, panneau « Bientôt », FAQ, CTA). Fichiers : `web/studio-agence/index.html` (50 550 o) + `styles.css` (91 083 o).
+
+### Corrigé
+- `/studio-agence/` (avec slash) sert désormais la bonne page (rewrite serveur) ; anciens `/studio-live.html`, `/studio-agence.html`, `/studio/regie.html` → 301 `/studio-agence`.
+- Sécurité : signature **WhatsApp** `X-Hub-Signature-256` obligatoire (401 si invalide, 200 si valide) ; **secret webhook Telegram** (`TELEGRAM_WEBHOOK_SECRET`) + `setWebhook` avec `secret_token` (401 sans secret) ; `RESEARCH_API_KEY` sur `/research` ; OWNER/config n8n en 600 ; scripts QA ignorés.
+- `agence-chat` filtre `is_active` ; agents Phase 1 ajoutés au tenant `studio-agence` ; test → `agent: chatbot_site`.
+- **Telegram** : bot `@StudiaAgentIAMaroc_bot` validé (`getMe` ok), webhook actif, route `/telegram/webhook` + IA + lead.
+- **Chatbot site** : `widget.js` public (Shadow DOM) + `widget_key`/snippet renvoyés par `agence-lead` + affichage du snippet après onboarding ; test widget réel OK (réponse DeepSeek).
+- Accueil Flutter : suppression vitrine live / faux prix 10 USD/30 j ; nouveau visuel Studio Agence (3 agents ouverts + 2 soon) ; CTA et textes mis à jour ; guide/FAQ/Awa/assistant/header/paiement corrigés ; tests 55/55.
+- SEO/statique : manifest, shell `/guide`, redirections, pluriels packs, features packs Phase 1.
+- Données de test nettoyées (tenants 3, leads 1, conversations 2, usage 0).
+
+### Reste / limites
+- **Google Places** : 403 `PERMISSION_DENIED` — activer Places API (New) + facturation + restriction de clé.
+- **Google OAuth** : client ID/secret OK mais pas de redirect/tokens ; `JSON_GOOGLE` invalide ; Gmail/Calendar/Sheets/Drive non branchés.
+- **Meta** : Phase 2 masquée ; attendre accès Fatima’s Business → vérification → App Review.
+- **J1 restant** : dashboard client, RAG vectoriel/chunks + upload PDF/Drive, workflow prospection Places, paiement/activation automatique, rate-limit Edge.
+- Paiement packs toujours non branché (YouCan/SasPay).

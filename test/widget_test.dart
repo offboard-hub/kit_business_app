@@ -52,10 +52,10 @@ void main() {
     expect(find.text('La Boutique'), findsWidgets);
     expect(find.text('Studio Agence'), findsWidgets);
     expect(find.text('Guide & Tutoriel'), findsWidgets);
-    expect(find.text('Caméra Produits'), findsOneWidget);
-    expect(find.text('Partage d\'Écran'), findsOneWidget);
+    expect(find.text('Chatbot site web'), findsOneWidget);
+    expect(find.text('Cerveau d’entreprise'), findsOneWidget);
     expect(find.text('Explorer La Boutique'), findsWidgets);
-    expect(find.text('Studio Agence — info'), findsWidgets);
+    expect(find.text('Découvrir Studio Agence'), findsWidgets);
   });
 
   testWidgets('l\'accueil tient sur un écran mobile', (tester) async {
@@ -69,7 +69,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Explorer La Boutique'), findsWidgets);
-    expect(find.text('Caméra Produits'), findsOneWidget);
+    expect(find.text('Chatbot site web'), findsOneWidget);
   });
 
   testWidgets('Studio Agence propose l\'essai gratuit et l\'abonnement', (

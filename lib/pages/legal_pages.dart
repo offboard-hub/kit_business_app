@@ -345,7 +345,7 @@ class FAQPage extends StatelessWidget {
             reponse:
                 'e-booklive réunit deux univers. Dans La Boutique, vous choisissez votre métier (7 secteurs ou « Autre métier »), '
                 'votre kit et votre pays : l\'IA rédige un livre stratégique et des prompts, envoyés immédiatement après paiement. '
-                'Dans le Studio Agence, vous activez une régie de vente en direct pour 10 USD / 30 jours, avec chat IA et Livre Guide offert.',
+                'Dans le Studio Agence, vous déployez des agents IA (chatbot site, cerveau d’entreprise, prospection B2B) pour automatiser vos ventes et votre support. Les agents Instagram et WhatsApp seront activés sous 7 jours après validation Meta.',
           ),
           FAQItem(
             question: 'Quels sont les prix des kits ?',
@@ -356,8 +356,8 @@ class FAQPage extends StatelessWidget {
           FAQItem(
             question: 'Combien coûte le Studio Agence ?',
             reponse:
-                '10 USD pour 30 jours. Via SasPay, le montant est débité dans la devise locale ; via YouCan Pay, en MAD au Maroc et en USD ailleurs (conversion indicative). '
-                'Sans engagement et sans reconduction automatique. Le Livre Guide Live personnalisé est inclus et offert.',
+                'Les packs Studio Agence sont proposés à partir de 990 DH/mois (Essentiel), 1 990 DH/mois (Pro) et 3 900 DH/mois (Agence), avec un essai de 7 jours et sans reconduction automatique. '
+                'Les frais des fournisseurs tiers (Meta, IA, e-mail, Google) sont payés directement par le client sur ses comptes.',
           ),
           FAQItem(
             question: 'Quels pays et quelles devises sont couverts ?',
@@ -382,19 +382,19 @@ class FAQPage extends StatelessWidget {
             question: 'Puis-je télécharger le livre en PDF ?',
             reponse:
                 'Oui. Le livre s\'ouvre dans votre navigateur avec un bouton « Télécharger en PDF » (ou « Imprimer » puis '
-                '« Enregistrer au format PDF » sur téléphone). Le Livre Guide Live se télécharge aussi en HTML depuis la régie.',
+                '« Enregistrer au format PDF » sur téléphone). Les documents de votre base de connaissances Studio Agence restent accessibles dans votre espace.',
           ),
           FAQItem(
-            question: 'Comment inviter un co-animateur ?',
+            question: 'Quels agents sont ouverts aujourd\'hui ?',
             reponse:
-                'Dans l\'onglet « Préparer mon Live », choisissez le format « Inviter un co-animateur ». Un lien unique '
-                '(/live/votre-salle?invite=…) est généré : envoyez-le à votre partenaire, il monte dans la salle depuis n\'importe où.',
+                'Trois agents sont ouverts immédiatement : le chatbot site web, le cerveau d\'entreprise (RAG + bot Telegram) et la prospection B2B (Google Places, Agent Reach, e-mails). '
+                'Les agents Instagram et WhatsApp sont prêts côté serveur et seront activés sous 7 jours après validation Meta — inclus dans votre pack, sans nouveau paiement.',
           ),
           FAQItem(
-            question: 'Le chat IA répond-il vraiment aux spectateurs ?',
+            question: 'Comment fonctionne le chatbot site ?',
             reponse:
-                'Oui. Le chat utilise votre Fiche Produit IA (titre, produits, prix, arguments) pour répondre en français. '
-                'Pour une question posée sur TikTok ou Instagram, saisissez-la dans la régie : la réponse arrive avec un bouton « Copier en 1 clic ».',
+                'Après votre inscription, vous recevez un snippet <script> unique à coller sur votre site (Shopify, YouCan, WordPress…). '
+                'Le widget répond 24h/24 en français ou en darija à partir de votre base de connaissances, capture les demandes et vous transmet les leads.',
           ),
           FAQItem(
             question: 'Comment obtenir de l\'aide ?',

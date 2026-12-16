@@ -37,36 +37,36 @@ class _GuidePageState extends State<GuidePage> {
     ),
     _EtapeGuide(
       surtitre: 'ÉTAPE 02',
-      titre: 'Configurer ma régie Studio Agence',
-      resume: 'Solo ou duo, caméra produits ou partage d\'écran : la régie s\'adapte à votre façon de vendre.',
+      titre: 'Choisir mon agent Studio Agence',
+      resume: 'Trois agents ouverts aujourd’hui, deux agents Meta activés sous 7 jours : choisissez le résultat que vous voulez obtenir.',
       icone: Icons.sensors_rounded,
       couleur: Color(0xFF34D399),
       points: <String>[
-        'Abonnez-vous pour 10 \$ / 30 jours (SasPay en devise locale, ou YouCan Pay en MAD au Maroc / USD ailleurs).',
-        'Choisissez vos plateformes : salle e-booklive, TikTok Live, YouTube Live, Instagram Live.',
-        'Format : animez seul ou invitez un co-animateur avec un lien unique.',
-        'Mode visuel : caméra produits (mode, accessoires) ou partage d\'écran (formation, logiciel).',
-        'Remplissez la Fiche Produit IA, puis lancez la salle Jitsi depuis l\'onglet « Salle en direct ».',
+        'Packs : Essentiel 990 DH/mois, Pro 1 990 DH/mois, Agence 3 900 DH/mois — essai 7 jours, sans engagement.',
+        'Agents ouverts : chatbot site web, cerveau d’entreprise (RAG + Telegram), prospection B2B (Google Places + Agent Reach + e-mails).',
+        'Agents Instagram et WhatsApp : déjà câblés côté serveur, activés sous 7 jours après validation Meta.',
+        'Renseignez votre activité, vos produits et vos procédures : l’agent est configuré sur votre métier.',
+        'Mise en service d’un premier agent sur un canal : 48h ouvrées.',
       ],
-      astuce: 'Le lien co-animateur ressemble à /live/votre-salle?invite=… : envoyez-le à votre partenaire, il monte depuis n\'importe où.',
-      action: 'Studio Agence — info',
+      astuce: 'Vous pouvez commencer par un seul agent (chatbot site par exemple) puis activer les autres agents ouverts sans changer de pack.',
+      action: 'Découvrir Studio Agence',
       route: '/studio-agence',
     ),
     _EtapeGuide(
       surtitre: 'ÉTAPE 03',
-      titre: 'Utiliser le Chat IA & le Livre Guide',
-      resume: 'Pendant le live, l\'IA répond aux spectateurs. Après le paiement, votre Livre Guide est rédigé pour votre métier.',
+      titre: 'Utiliser mes agents au quotidien',
+      resume: 'Votre chatbot répond sur votre site, votre bot Telegram répond aux équipes, la prospection trouve et contacte vos prospects.',
       icone: Icons.auto_awesome_rounded,
       couleur: Color(0xFF6EE7B7),
       points: <String>[
-        'Le chat IA (DeepSeek) utilise votre Fiche Produit pour répondre aux questions des spectateurs.',
-        'Pour une question posée sur TikTok ou Instagram, saisissez-la : la réponse arrive en quelques secondes.',
-        'Cliquez sur « Copier en 1 clic » et collez la réponse directement dans le chat du réseau social.',
-        'Votre Livre Guide Live est généré dès l\'activation : script d\'accroche, structure, caméra, vente.',
-        'Il reste accessible dans l\'onglet « Mon Livre Guide » et vous est envoyé par email.',
+        'Collez le snippet <script> fourni sur votre site : le chatbot répond 24h/24 en français ou en darija.',
+        'Cerveau d’entreprise : envoyez vos PDF, tarifs et procédures, puis interrogez le bot Telegram @StudiaAgentIAMaroc_bot.',
+        'Prospection B2B : Google Places + Agent Reach identifient les prospects, l’agent rédige et envoie les e-mails via Resend/Gmail.',
+        'Les conversations et les leads sont centralisés dans votre espace Studio Agence.',
+        'L’assistante Awa reste disponible pour vous guider à tout moment.',
       ],
-      astuce: 'L\'assistante Awa, en bas à droite, connaît les prix par pays et peut vous guider à tout moment.',
-      action: 'Parler à l\'assistante IA',
+      astuce: 'Les agents Instagram et WhatsApp s’activeront automatiquement dans votre pack dès la validation Meta — aucun nouveau paiement.',
+      action: 'Parler à l’assistante IA',
       route: '/assistant',
     ),
   ];
@@ -107,8 +107,8 @@ class _GuidePageState extends State<GuidePage> {
                           ),
                           const SizedBox(height: 14),
                           const Text(
-                            'Commander un kit, configurer sa régie live, utiliser le chat IA et le '
-                            'Livre Guide. Aucun jargon, uniquement ce qu\'il faut faire.',
+                            'Commander un kit, découvrir Studio Agence et lancer vos agents IA. '
+                            'Aucun jargon, uniquement ce qu\'il faut faire.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: K.muted,
@@ -344,7 +344,7 @@ class _GuidePageState extends State<GuidePage> {
       (
         'Ai-je besoin d\'un compte pour commander un kit ?',
         'Non. La commande se fait avec votre email et votre WhatsApp. Le compte sert à retrouver '
-            'vos achats et à accéder à la régie Studio Agence.',
+            'vos achats et à accéder à votre espace Studio Agence.',
       ),
       (
         'Comment les prix sont-ils convertis ?',
@@ -353,19 +353,16 @@ class _GuidePageState extends State<GuidePage> {
             'est affichée à titre indicatif.',
       ),
       (
-        'Le Studio Agence est-il vraiment à 10 \$ ?',
-        'Oui : 10 USD pour 30 jours. Via SasPay, il est débité dans la devise locale ; via YouCan Pay, en MAD au Maroc et en USD ailleurs (conversion indicative). Aucun frais '
-            'caché, aucun engagement.',
+        'Combien coûte Studio Agence ?',
+        'Les packs démarrent à 990 DH/mois (Essentiel), 1 990 DH/mois (Pro) et 3 900 DH/mois (Agence), avec un essai de 7 jours et sans reconduction automatique. Les frais fournisseurs (Meta, IA, e-mail, Google) sont payés par le client sur ses comptes.',
       ),
       (
-        'Puis-je inviter un co-animateur ?',
-        'Oui. Choisissez le format « Inviter un co-animateur » : un lien unique est généré. Votre '
-            'partenaire le reçoit et monte dans la salle depuis n\'importe où.',
+        'Quels agents sont ouverts aujourd’hui ?',
+        'Le chatbot site, le cerveau d’entreprise (RAG + Telegram) et la prospection B2B sont ouverts immédiatement. Instagram et WhatsApp sont prêts et s’activent sous 7 jours après validation Meta.',
       ),
       (
-        'Le Livre Guide est-il personnalisé ?',
-        'Oui, il est rédigé à partir de votre métier, de votre pays et de votre offre. Il est envoyé '
-            'par email dès l\'activation et reste disponible dans la régie.',
+        'Comment fonctionne le chatbot site ?',
+        'Vous recevez un snippet <script> unique à coller avant </body> sur votre site. Le widget répond 24h/24 à partir de votre base de connaissances et enregistre les demandes.',
       ),
     ];
 

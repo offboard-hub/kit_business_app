@@ -272,7 +272,7 @@ class _AuthEssaiDialogState extends State<_AuthEssaiDialog> {
                 ),
                 const Text(
                   'L\'essai inclut la régie, le chat IA (20 messages/jour) et la salle live. '
-                  'Le Livre Guide s\'ouvre après l\'abonnement.',
+                  'Votre espace Studio Agence s\'ouvre après activation.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: K.faint, fontSize: 10.5, height: 1.45),
                 ),

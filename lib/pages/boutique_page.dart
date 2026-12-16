@@ -285,7 +285,7 @@ class _BoutiquePageState extends State<BoutiquePage> {
                     image: 'assets/splash/vendeuse-boutique.webp',
                     badge: 'LA BOUTIQUE',
                     titre: 'Des kits business avec une vraie accompagnatrice.',
-                    sousTitre: 'Aïcha prépare ton live et tes produits : choisis ton secteur, ton offre et passe à l’action.',
+                    sousTitre: 'Aïcha prépare sa boutique et ses produits : choisis ton secteur, ton offre et passe à l’action.',
                     hauteur: 180,
                   ),
                 ),

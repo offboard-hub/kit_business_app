@@ -69,6 +69,9 @@ const META_GRAPH = 'https://graph.facebook.com/v20.0';
 const AGENCE_SLUG = 'studio-agence';
 const META_BASE = STUDIO_URL.replace('/studio-agence', '');
 const RESEARCH_KEY = ENV.RESEARCH_API_KEY || process.env.RESEARCH_API_KEY || '';
+const TELEGRAM_TOKEN = ENV.TELEGRAM_BOT_TOKEN || ENV.TOKEN_BOT_TELEGRAM || process.env.TELEGRAM_BOT_TOKEN || '';
+const TELEGRAM_SECRET = ENV.TELEGRAM_WEBHOOK_SECRET || process.env.TELEGRAM_WEBHOOK_SECRET || '';
+const TELEGRAM_API = 'https://api.telegram.org/bot' + TELEGRAM_TOKEN;
 const AGENT_REACH_BIN = process.env.AGENT_REACH_BIN || '/opt/agent-reach/.local/bin/agent-reach';
 const AGENT_REACH_HOME = process.env.AGENT_REACH_HOME || '/opt/agent-reach';
 
@@ -402,6 +405,43 @@ async function traiterMetaWebhook(body) {
 // ---------------------------------------------------------------------------
 // 7) AGENT REACH — recherche web / GitHub / YouTube pour les agents
 // ---------------------------------------------------------------------------
+async function telegramSend(chatId, text) {
+  if (!TELEGRAM_TOKEN) return { ok: false, error: 'token Telegram absent' };
+  try {
+    const r = await fetch(TELEGRAM_API + '/sendMessage', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text: String(text || '').slice(0, 3900), disable_web_page_preview: true }),
+    });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok && j.ok !== false, status: r.status, error: j.description };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+
+async function handleTelegramUpdate(update) {
+  try {
+    const msg = update && (update.message || update.edited_message);
+    if (!msg || !msg.chat || !msg.text) return;
+    const chatId = msg.chat.id;
+    const text = String(msg.text).trim().slice(0, 1500);
+    const nom = [msg.from && msg.from.first_name, msg.from && msg.from.last_name].filter(Boolean).join(' ') || (msg.from && msg.from.username) || 'Contact Telegram';
+    if (!text) return;
+    // journalisation (lead + usage) — sans exposer le chat_id publiquement
+    await recordUnanswered('[Telegram] ' + text, 'telegram', null, { from: String(chatId), contact_nom: nom });
+
+    let reply = '';
+    if (/^\/start\b|^\/help\b/i.test(text)) {
+      reply = "Bonjour 👋 Je suis Awa, l'assistante du Studio Agence (e-booklive). Posez-moi une question sur nos agents IA (chatbot site, cerveau d'entreprise, prospection B2B) ou sur les packs. Un humain peut prendre le relais à tout moment : https://wa.me/212691601509";
+    } else {
+      const { reply: aiReply } = await answerAI([
+        { role: 'system', content: systemeAwa() + "\nCanal : Telegram. Reponds en 2 a 4 phrases, en francais ou en darija, sans formater en Markdown (texte simple)." },
+        { role: 'user', content: text },
+      ], text);
+      reply = aiReply || "Merci pour votre message. Un conseiller vous répond rapidement sur WhatsApp : https://wa.me/212691601509";
+    }
+    await telegramSend(chatId, reply);
+  } catch (e) { console.error('[telegram] :', e.message); }
+}
+
 function runAgentReach(args, timeoutMs) {
   return new Promise((resolve) => {
     try {
@@ -441,6 +481,20 @@ const server = http.createServer(async (req, res) => {
         whatsapp: !!(WHATSAPP_TOKEN && WHATSAPP_ID),
       },
     });
+  }
+
+  // --- Telegram : webhook bot (Cerveau d'entreprise / support Studio Agence) ---
+  if (method === 'POST' && p === '/telegram/webhook') {
+    if (TELEGRAM_SECRET && String(req.headers['x-telegram-bot-api-secret-token'] || '') !== TELEGRAM_SECRET) {
+      return send(res, 401, { error: 'secret Telegram invalide' });
+    }
+    const update = await readBody(req);
+    send(res, 200, { ok: true });
+    handleTelegramUpdate(update).catch((e) => console.error('[telegram] :', e.message));
+    return;
+  }
+  if (method === 'GET' && p === '/telegram/status') {
+    return send(res, 200, { token_present: !!TELEGRAM_TOKEN, secret_configured: !!TELEGRAM_SECRET });
   }
 
   // --- Agent Reach : recherche web / GitHub / YouTube ---
@@ -832,7 +886,18 @@ const server = http.createServer(async (req, res) => {
 
   // --- webhook WhatsApp : message entrant (POST) ---
   if (method === 'POST' && p === '/webhook/whatsapp') {
-    const body = await readBody(req);
+    const raw = await readRawBody(req);
+    let body = {};
+    try { body = JSON.parse(raw || '{}'); } catch (_) {}
+    const waSecret = ENV.WHATSAPP_APP_SECRET || META_APP_SECRET || '';
+    if (waSecret) {
+      const sig = String(req.headers['x-hub-signature-256'] || '');
+      const expected = 'sha256=' + crypto.createHmac('sha256', waSecret).update(raw).digest('hex');
+      const a = Buffer.from(sig), b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return send(res, 401, { error: 'signature WhatsApp invalide' });
+      }
+    }
     // Répondre 200 immédiatement (WhatsApp attend un ACK rapide)
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end('{"status":"received"}');

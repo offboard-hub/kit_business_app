@@ -11,6 +11,7 @@ import { appelDeepSeek, appelGemini } from "../_shared/ia.ts";
 interface Corps {
   tenant_slug?: string;
   tenant_id?: string;
+  tenant_key?: string;
   agent_key?: string;
   message?: string;
   session_id?: string;
@@ -47,6 +48,10 @@ serve(async (req) => {
       const { data } = await admin.from("agence_tenants").select("id,nom_entreprise,plan,slug").eq("id", String(corps.tenant_id)).maybeSingle();
       tenant = data as typeof tenant;
     }
+    if (!tenant && corps.tenant_key) {
+      const { data } = await admin.from("agence_tenants").select("id,nom_entreprise,plan,slug").eq("widget_key", String(corps.tenant_key)).maybeSingle();
+      tenant = data as typeof tenant;
+    }
     if (!tenant) {
       const slug = String(corps.tenant_slug ?? "studio-agence").trim() || "studio-agence";
       const { data } = await admin.from("agence_tenants").select("id,nom_entreprise,plan,slug").eq("slug", slug).maybeSingle();
@@ -54,16 +59,17 @@ serve(async (req) => {
     }
     if (!tenant) return erreur("Espace Studio Agence introuvable.", 404);
 
+    const { data: catalogue } = await admin.from("agence_catalog").select("agent_key,nom,promesse,description,canal").eq("is_active", true).order("ordre");
+    const activeKeys = new Set((catalogue ?? []).map((a) => a.agent_key));
     const { data: agents } = await admin
       .from("agence_agents")
       .select("id,agent_key,nom,statut")
       .eq("tenant_id", tenant.id)
       .order("created_at", { ascending: true });
-    const actifs = (agents ?? []).filter((a) => a.statut === "actif");
-    const agent = actifs.find((a) => a.agent_key === (corps.agent_key ?? "whatsapp")) ?? actifs[0] ?? null;
+    // Phase 2 (Instagram/WhatsApp) masquée : seuls les agents is_active=true répondent.
+    const actifs = (agents ?? []).filter((a) => a.statut === "actif" && activeKeys.has(a.agent_key));
+    const agent = actifs.find((a) => a.agent_key === (corps.agent_key ?? "chatbot_site")) ?? actifs[0] ?? null;
     if (!agent) return json({ success: true, reply: secours(message), moteur: "secours", conversation_id: null });
-
-    const { data: catalogue } = await admin.from("agence_catalog").select("agent_key,nom,promesse,description,canal").eq("actif", true).order("ordre");
     const { data: plans } = await admin.from("agence_plans").select("code,nom,prix_mad,prix_usd,nb_agents,nb_canaux,conversations,features").order("ordre");
     const { data: knowledge } = await admin.from("agence_knowledge").select("titre,contenu").eq("tenant_id", tenant.id).limit(12);
     const { data: historique } = await admin

@@ -310,7 +310,7 @@ class _Raccourcis extends StatelessWidget {
       (
         Icons.sensors_rounded,
         'Studio Agence',
-        '10 \$ / 30 jours',
+        '3 agents ouverts · dès 990 DH',
         '/studio-agence',
       ),
       (

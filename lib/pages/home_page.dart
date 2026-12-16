@@ -14,7 +14,6 @@ import '../services/boutique_live_store.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
 import '../widgets/logo_ebooklive.dart';
-import '../widgets/mode_live_banner.dart';
 
 /// ============================================================================
 ///  ACCUEIL — deux univers, zéro surcharge.
@@ -97,15 +96,7 @@ class _HomePageState extends State<HomePage> {
                             onCv: () => _aller('/ebook-africa/cv'),
                           ),
                           const SizedBox(height: 30),
-                          const _VitrineVendeuse(),
-                          ValueListenableBuilder<EtatBoutiqueLive>(
-                            valueListenable: BoutiqueLiveStore.etat,
-                            builder: (context, live, _) => Padding(
-                              padding: const EdgeInsets.only(top: 18),
-                              child: ModeLiveBanner(etat: live),
-                            ),
-                          ),
-                          const SizedBox(height: 34),
+                          const SizedBox(height: 18),
                           _DeuxUnivers(
                             onBoutique: () => _aller('/boutique'),
                             onStudio: () =>
@@ -168,7 +159,7 @@ class _Hero extends StatelessWidget {
           onBoutique: onBoutique,
           onStudio: onStudio,
         );
-        const visuel = _VisuelHero();
+        const visuel = _VisuelAgenceHero();
 
         return Padding(
           padding: const EdgeInsets.only(top: 26, bottom: 8),
@@ -202,7 +193,6 @@ class _BlocTexteHero extends StatelessWidget {
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
         final kit = Prix.devisKit(3000, pays);
-        final studio = Prix.devisStudio(pays);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -258,7 +248,7 @@ class _BlocTexteHero extends StatelessWidget {
                 SizedBox(
                   width: 230,
                   child: OrButton(
-                    label: 'Studio Agence — info',
+                    label: 'Découvrir Studio Agence',
                     icone: Icons.sensors_rounded,
                     plein: false,
                     onPressed: onStudio,
@@ -273,7 +263,7 @@ class _BlocTexteHero extends StatelessWidget {
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
-                    'Kits dès ${kit.principal}  ·  Studio Agence ${studio.principal} / 30 jours',
+                    'Kits dès ${kit.principal}  ·  Studio Agence : 3 agents IA ouverts, 2 sous 7 jours',
                     style: const TextStyle(
                       color: K.faint,
                       fontSize: 12,
@@ -335,6 +325,219 @@ class _TitreDegrade extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _VisuelAgenceHero extends StatelessWidget {
+  const _VisuelAgenceHero();
+
+  Widget _ligne(IconData icone, String titre, String sousTitre, {bool soon = false}) {
+    return Container(
+      margin: const EdgeInsets.only(top: 9),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.055),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: (soon ? 0.10 : 0.14))),
+      ),
+      child: Row(
+        children: <Widget>[
+          Container(
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              color: soon ? const Color(0xFF6B5A2E) : const Color(0xFF1F8F6C),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icone, color: const Color(0xFFFBE9B6), size: 16),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  titre,
+                  style: const TextStyle(
+                    color: Color(0xFFF7F1E5),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  sousTitre,
+                  style: const TextStyle(
+                    color: Color(0xFFB9C9C1),
+                    fontSize: 9.5,
+                    height: 1.35,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+            decoration: BoxDecoration(
+              color: soon ? const Color(0xFF6B5A2E) : const Color(0xFF1F8F6C),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              soon ? 'SOUS 7 J' : 'OUVERT',
+              style: const TextStyle(
+                color: Color(0xFFF7F1E5),
+                fontSize: 7.5,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.6,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[Color(0xFF0D4637), Color(0xFF0B3B2E), Color(0xFF08261F)],
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: K.or.withValues(alpha: 0.45)),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0B3B2E).withValues(alpha: 0.28),
+            blurRadius: 38,
+            offset: const Offset(0, 18),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: <Color>[Color(0xFFFBE9B6), Color(0xFFD4A63A)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: const Text(
+                  'A',
+                  style: TextStyle(
+                    color: Color(0xFF0B3B2E),
+                    fontSize: 21,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'Georgia',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Studio Agence',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFFF7F1E5),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      'AI Automation Agency',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Color(0xFFC9AE6D),
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFBE9B6),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: const Text(
+                  'PHASE 1',
+                  style: TextStyle(
+                    color: Color(0xFF3A2A06),
+                    fontSize: 7.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Des agents IA qui\ntravaillent pour vous.',
+            style: TextStyle(
+              color: Color(0xFFF7F1E5),
+              fontSize: 25,
+              height: 1.08,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.8,
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Vos ventes, votre support et votre prospection tournent 24h/24.',
+            style: TextStyle(color: Color(0xFFB9C9C1), fontSize: 10.5, height: 1.5),
+          ),
+          _ligne(Icons.chat_bubble_outline_rounded, 'Chatbot site web', 'Vente & SAV 24h/24 · base de connaissances'),
+          _ligne(Icons.psychology_alt_rounded, 'Cerveau d’entreprise', 'RAG sur vos documents · bot Telegram'),
+          _ligne(Icons.track_changes_rounded, 'Prospection B2B', 'Google Places · Agent Reach · e-mails'),
+          _ligne(Icons.auto_awesome_rounded, 'Instagram & WhatsApp', 'Validation Meta en cours', soon: true),
+          const SizedBox(height: 11),
+          Wrap(
+            spacing: 6,
+            runSpacing: 5,
+            children: <Widget>[
+              for (final nom in <String>['n8n', 'Supabase', 'DeepSeek', 'Agent Reach'])
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.07),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                  ),
+                  child: Text(
+                    nom,
+                    style: const TextStyle(
+                      color: Color(0xFFD7E2DC),
+                      fontSize: 7.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1213,20 +1416,20 @@ class _DeuxUnivers extends StatelessWidget {
         final studio = _CarteUnivers(
           numero: '02',
           surtitre: 'Studio Agence',
-          titre: 'Vendez en direct,\ncomme un studio pro',
+          titre: 'Des agents IA qui\ntravaillent pour vous',
           description:
-              'Une régie live modulaire, un co-animateur à distance, un chat IA '
-              'commercial et votre Livre Guide Live personnalisé.',
+              'Chatbot site, cerveau d’entreprise RAG et prospection B2B : '
+              'des agents configurés sur votre métier, vos produits et vos procédures.',
           points: const <String>[
-            'Jitsi, caméra produits ou partage d\'écran',
-            'Chat IA temps réel DeepSeek',
-            'Livre Guide offert, envoyé par email',
+            'Chatbot site 24h/24 avec base de connaissances',
+            'Cerveau d’entreprise sur Telegram',
+            'Prospection B2B et recherche Agent Reach',
           ],
-          icone: Icons.sensors_rounded,
+          icone: Icons.auto_awesome_rounded,
           couleur: K.emeraude,
-          route: '10 \$ / 30 jours',
+          route: '3 agents ouverts',
           onTap: onStudio,
-          cta: 'Voir l’info Studio Agence',
+          cta: 'Découvrir Studio Agence',
           prix: _PrixStudio(),
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
@@ -1851,47 +2054,32 @@ class _PrixStudio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<PaysMonde>(
-      valueListenable: CountryStore.pays,
-      builder: (context, pays, _) {
-        final devis = Prix.devisStudio(pays);
-        final principal = devis.devise == 'USD' ? '10,00 \$' : devis.principal;
-        return Wrap(
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: 7,
-          runSpacing: 3,
-          children: <Widget>[
-            Text(
-              principal,
-              style: const TextStyle(
-                color: K.emeraudeSoft,
-                fontSize: 25,
-                fontWeight: FontWeight.w900,
-                letterSpacing: -0.6,
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.only(bottom: 4),
-              child: Text(
-                '/ 30 jours',
-                style: TextStyle(color: K.faint, fontSize: 10.5),
-              ),
-            ),
-            if (devis.indicatif != null) ...<Widget>[
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  devis.indicatif!,
-                  style: const TextStyle(color: K.faint, fontSize: 9.5),
-                ),
-              ),
-            ],
-          ],
-        );
-      },
+    return const Wrap(
+      crossAxisAlignment: WrapCrossAlignment.end,
+      spacing: 7,
+      children: <Widget>[
+        Text(
+          'dès 990 DH',
+          style: TextStyle(
+            color: K.emeraudeSoft,
+            fontSize: 23,
+            fontWeight: FontWeight.w900,
+            letterSpacing: -0.6,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(bottom: 4),
+          child: Text(
+            '/ mois',
+            style: TextStyle(color: K.faint, fontSize: 10.5),
+          ),
+        ),
+      ],
     );
   }
 }
+
+
 
 // ============================================================================
 //  CONFIANCE
@@ -2000,7 +2188,7 @@ class _Parcours extends StatelessWidget {
     const etapes = <(String, String, IconData)>[
       (
         'Choisissez votre univers',
-        'La Boutique pour un kit métier, ou Studio Agence pour vendre en direct.',
+        'La Boutique pour un kit métier, ou Studio Agence pour automatiser vos ventes.',
         Icons.grid_view_rounded,
       ),
       (
@@ -2009,8 +2197,8 @@ class _Parcours extends StatelessWidget {
         Icons.tune_rounded,
       ),
       (
-        'Recevez ou animez',
-        'Kit livré par email, ou régie live ouverte avec votre Livre Guide.',
+        'Recevez ou lancez',
+        'Kit livré par email, ou agent IA configuré et mis en ligne sous 48h.',
         Icons.rocket_launch_rounded,
       ),
     ];
@@ -2130,7 +2318,6 @@ class _SectionPays extends StatelessWidget {
                 live.prixEffectif(7000, apiType: 'pack'),
                 pays,
               );
-              final studio = Prix.devisStudio(pays);
               return Column(
                 children: <Widget>[
                   Row(
@@ -2178,11 +2365,9 @@ class _SectionPays extends StatelessWidget {
                           couleur: K.or,
                         ),
                         _ApercuPrix(
-                          label: 'Studio Agence — 30 jours',
-                          valeur: studio.principal == '10,00 \$'
-                              ? '10,00 \$'
-                              : studio.principal,
-                          detail: studio.indicatif ?? 'Livre Guide offert',
+                          label: 'Studio Agence — 3 agents ouverts',
+                          valeur: 'dès 990 DH / mois',
+                          detail: 'Instagram & WhatsApp sous 7 jours',
                           couleur: K.emeraude,
                         ),
                       ];
@@ -2723,7 +2908,7 @@ class _AppelFinal extends StatelessWidget {
               SizedBox(
                 width: 230,
                 child: OrButton(
-                  label: 'Studio Agence — info',
+                  label: 'Découvrir Studio Agence',
                   icone: Icons.sensors_rounded,
                   plein: false,
                   onPressed: onStudio,

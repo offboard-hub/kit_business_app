@@ -130,7 +130,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
           _verification = false;
           _message = resultat.message ??
               (resultat.paid
-                  ? 'Paiement reçu. Votre abonnement et votre Livre Guide se préparent…'
+                  ? 'Paiement reçu. Votre espace Studio Agence se prépare…'
                   : 'Paiement non encore confirmé. Validez la demande sur votre téléphone.');
         });
         return;
@@ -243,7 +243,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                           const SizedBox(height: 8),
                           Text(
                             _studio
-                                ? 'Dès la confirmation, votre abonnement de 30 jours et votre Livre Guide personnalisé sont activés.'
+                                ? 'Dès la confirmation, vos agents Studio Agence sont activés et votre espace est prêt.'
                                 : 'Une page ${checkout.fournisseur.libelle} s\'est ouverte. Validez le paiement de ${checkout.montantAffiche} sur votre téléphone, puis revenez ici.',
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: K.muted, fontSize: 13, height: 1.6),

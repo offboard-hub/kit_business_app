@@ -138,7 +138,7 @@ class _EbookliveAppState extends State<EbookliveApp>
       if (!mounted) return;
       setState(() {
         _progression = 0.84;
-        _message = 'Ouverture de La Boutique et du Studio Live…';
+        _message = 'Ouverture de La Boutique et de Studio Agence…';
       });
 
       final ecoule = DateTime.now().difference(debut);
@@ -169,7 +169,7 @@ class _EbookliveAppState extends State<EbookliveApp>
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'e-booklive — La Boutique & Studio Live',
+      title: 'e-booklive — La Boutique & Studio Agence',
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
       theme: _theme(),
@@ -577,8 +577,8 @@ String _titrePourRoute(String nom) {
     '/agents-ia': 'Agents IA — Awa, votre assistante | e-booklive',
     '/assistant': 'Awa IA — votre assistante e-booklive',
     '/studio-live':
-        'Studio Live — direct, Vitrine Miroir et chat IA | e-booklive',
-    '/studio/regie': 'Régie Studio Live | e-booklive',
+        'Studio Agence — agents IA & automatisation | e-booklive',
+    '/studio/regie': 'Studio Agence — agents IA & automatisation | e-booklive',
     '/communaute': 'Communauté e-booklive',
     '/mon-espace': 'Mon espace | e-booklive',
     '/auth': 'Connexion | e-booklive',
@@ -589,7 +589,7 @@ String _titrePourRoute(String nom) {
     '/confidentialite': 'Confidentialité | e-booklive',
     '/remboursement': 'Remboursement | e-booklive',
   };
-  return titres[nom] ?? 'e-booklive — La Boutique & Studio Live';
+  return titres[nom] ?? 'e-booklive — La Boutique & Studio Agence';
 }
 
 /// Synchronise l'URL du navigateur avec la route Flutter (path strategy).

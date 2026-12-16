@@ -4,15 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Studio Agence — agents IA & automatisation pour vendre 24h/24 | e-booklive</title>
-  <meta name="description" content="Studio Agence déploie 5 agents IA clés en main : chatbot site, Instagram DM, WhatsApp commercial, prospection B2B et cerveau d'entreprise. Multi-tenant, n8n + Supabase + DeepSeek/Gemini. Maroc & international.">
+  <meta name="description" content="Studio Agence déploie des agents IA clés en main pour PME : chatbot site, cerveau d'entreprise, prospection B2B. 3 agents ouverts, Instagram & WhatsApp sous 7 jours. n8n + Supabase + DeepSeek/Gemini. Maroc & international.">
   <meta name="theme-color" content="#0B3B2E">
   <meta property="og:title" content="Studio Agence — des agents IA qui travaillent pour vous 24h/24">
   <meta property="og:description" content="5 agents IA clés en main pour vendre, répondre et prospecter. Déploiement en 48h. Vos comptes, vos clés, vos données.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://e-booklive.offboard-hub.com/studio-agence">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Studio Agence — e-booklive">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="apple-touch-icon" href="/studio-agence/brand/studio-agence-icon-192.png">
   <link rel="stylesheet" href="/studio-agence/styles.css">
+  <noscript><style>.reveal{opacity:1 !important;transform:none !important}.agent-card.reveal{opacity:1}</style></noscript>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -26,19 +29,78 @@
   </script>
 </head>
 <body>
-  <a class="skip" href="#agents">Aller aux agents</a>
+  <a class="skip" href="#contenu">Aller au contenu</a>
 
-  <div class="topbar">
-    <span class="topbar-dot"></span>
-    <span>Studio Agence ouvre ses 10 premiers déploiements accompagnés — <strong>essai 7 jours</strong></span>
-    <a href="#configurer">Réserver ma place →</a>
+  <!-- Icônes SVG (aucune dépendance externe) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="sa-gold" x1="120" y1="90" x2="480" y2="520" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fbe9b6"/><stop offset="0.45" stop-color="#e3bd63"/><stop offset="1" stop-color="#b8860b"/>
+      </linearGradient>
+      <radialGradient id="sa-nodeGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#fff5d6"/><stop offset="0.55" stop-color="#e9c56f"/><stop offset="1" stop-color="#b8860b"/>
+      </radialGradient>
+      <filter id="sa-soft" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- Marque Studio Agence (A à 5 nœuds) — reprise du logo, inline pour éviter un SVG externe mal formé -->
+    <symbol id="sa-mark" viewBox="60 60 480 480">
+      <circle cx="300" cy="300" r="262" stroke="url(#sa-gold)" stroke-opacity=".38" stroke-width="3.2"/>
+      <circle cx="300" cy="300" r="232" stroke="#f7f1e5" stroke-opacity=".10" stroke-width="1.6"/>
+      <circle cx="300" cy="300" r="198" stroke="url(#sa-gold)" stroke-opacity=".28" stroke-width="2.2" stroke-dasharray="3 12"/>
+      <g filter="url(#sa-soft)">
+        <path d="M300 150 L162 442" stroke="url(#sa-gold)" stroke-width="17" stroke-linecap="round"/>
+        <path d="M300 150 L438 442" stroke="url(#sa-gold)" stroke-width="17" stroke-linecap="round"/>
+        <path d="M216 330 L384 330" stroke="url(#sa-gold)" stroke-width="14" stroke-linecap="round" opacity=".95"/>
+        <path d="M300 150 L300 330" stroke="#f7f1e5" stroke-opacity=".22" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+      <circle cx="300" cy="150" r="32" fill="url(#sa-nodeGlow)"/>
+      <circle cx="300" cy="150" r="54" stroke="#e9c56f" stroke-opacity=".35" stroke-width="2.2"/>
+      <circle cx="162" cy="442" r="27" fill="url(#sa-nodeGlow)"/>
+      <circle cx="438" cy="442" r="27" fill="url(#sa-nodeGlow)"/>
+      <circle cx="216" cy="330" r="20" fill="#f7f1e5"/>
+      <circle cx="384" cy="330" r="20" fill="#f7f1e5"/>
+      <circle cx="300" cy="300" r="10" fill="#0b3b2e"/>
+      <circle cx="300" cy="300" r="6" fill="#fbe9b6"/>
+      <circle cx="300" cy="86" r="4" fill="#e9c56f" opacity=".9"/>
+      <circle cx="104" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+      <circle cx="496" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+    </symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.5 2.5 5.2-5.4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l1 12h-15l1-12Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.2c0 4.4 2.8 7.5 7 8.8 4.2-1.3 7-4.4 7-8.8V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2M15.5 7.5 18 10"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v6c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 11v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6.2 7.9l4.6 8.3M17.8 7.9l-4.6 8.3"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3Z"/><path d="M19 16v4M17 18h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H5l-2 2V11.5a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M17.5 14.4A6 6 0 0 1 21 20"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6M20 16V6"/></symbol>
+    <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+  </svg>
+
+  <div class="topbar" role="region" aria-label="Annonce de lancement">
+    <span class="topbar-tag">Lancement</span>
+    <span class="topbar-text"><span class="tb-long">Studio Agence ouvre ses </span>10 premiers déploiements accompagnés — <strong>essai 7 jours</strong></span>
+    <a href="#configurer">Réserver ma place <span aria-hidden="true">→</span></a>
   </div>
 
   <header class="nav" id="nav">
     <a class="brand" href="/" aria-label="e-booklive — accueil">
       <img src="/studio-agence/brand/studio-agence-icon-192.png" alt="" width="40" height="40">
       <span class="brand-text"><b>e</b>-book<em>live</em></span>
-      <span class="brand-sep"></span>
+      <span class="brand-sep" aria-hidden="true"></span>
       <span class="brand-agence">Studio Agence</span>
     </a>
     <nav class="nav-links" id="nav-links" aria-label="Navigation Studio Agence">
@@ -49,24 +111,22 @@
       <a href="#faq">FAQ</a>
       <a class="nav-cta" href="#configurer">Configurer mon agent</a>
     </nav>
-    <button class="nav-burger" id="nav-burger" aria-label="Ouvrir le menu" aria-expanded="false">
+    <button class="nav-burger" id="nav-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
   </header>
 
-  <main>
-    <!-- HERO -->
-    <section class="hero">
-      <div class="hero-blob a"></div>
-      <div class="hero-blob b"></div>
+  <main id="contenu">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero-grid">
         <div class="hero-copy reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> AI AUTOMATION AGENCY · MAROC &amp; INTERNATIONAL</div>
-          <h1>Des agents IA qui<br>travaillent pour vous.<br><em>24h/24.</em></h1>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Studio Agence · Maroc &amp; international</div>
+          <h1 id="hero-title">Des agents IA<br>qui travaillent<br>pour vous.<br><em>24h/24.</em></h1>
           <p class="lead">Sur WhatsApp, Instagram, votre site et vos e-mails, vos clients obtiennent la bonne réponse, confirment leur commande ou prennent rendez-vous — en darija, français, arabe ou anglais. Votre équipe garde la main.</p>
           <div class="hero-actions">
-            <a class="btn primary" href="#configurer">Configurer mon agent <span>→</span></a>
-            <a class="btn ghost" href="#demo">Tester Awa en direct <span class="play-dot">●</span></a>
+            <a class="btn primary" href="#configurer">Configurer mon agent <span aria-hidden="true">→</span></a>
+            <a class="btn ghost" href="#demo"><span class="play-dot" aria-hidden="true"></span> Tester Awa en direct</a>
           </div>
           <ul class="hero-trust">
             <li>Déploiement en 48h ouvrées</li>
@@ -74,127 +134,332 @@
             <li>Vos comptes, vos clés (BYOK)</li>
           </ul>
           <div class="hero-stack">
-            <span>Propulsé par</span>
+            <span class="stack-label">Propulsé par</span>
             <span class="stack-chip">n8n</span>
             <span class="stack-chip">Supabase</span>
             <span class="stack-chip">DeepSeek</span>
             <span class="stack-chip">Gemini</span>
             <span class="stack-chip">Meta WhatsApp</span>
+
           </div>
         </div>
 
-        <div class="hero-visual reveal">
-          <div class="phone">
-            <div class="phone-top">
-              <div class="phone-avatar">A</div>
-              <div>
-                <strong>Awa · Studio Agence</strong>
-                <small><i class="online"></i> en ligne · répond en darija</small>
+        <div class="hero-visual">
+          <div class="hero-stage">
+          <div class="cockpit" role="group" aria-label="Aperçu de la régie d'agents Studio Agence — démonstration">
+            <div class="cockpit-bar">
+              <span class="cockpit-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="cockpit-brand">
+                <img src="/studio-agence/brand/studio-agence-icon-192.png" alt="" width="22" height="22">
+                <span>Régie <b>Studio Agence</b></span>
+              </span>
+              <span class="live-pill"><i aria-hidden="true"></i>Aperçu · démo</span>
+            </div>
+
+            <div class="cockpit-body">
+              <aside class="cockpit-side" aria-label="Agents et infrastructure">
+                <div class="side-head">
+                  <span>Agents</span>
+                  <span class="side-count">3 en ligne</span>
+                </div>
+                <ul class="cockpit-agents">
+                  <li>
+                    <span class="ca-ico" aria-hidden="true"><svg class="ico"><use href="#i-chat"></use></svg></span>
+                    <span class="ca-text"><strong>Chatbot site</strong><small><i class="ca-led on" aria-hidden="true"></i>En ligne</small></span>
+                  </li>
+                  <li>
+                    <span class="ca-ico" aria-hidden="true"><svg class="ico"><use href="#i-db"></use></svg></span>
+                    <span class="ca-text"><strong>Cerveau d’entreprise</strong><small><i class="ca-led on" aria-hidden="true"></i>En ligne</small></span>
+                  </li>
+                  <li>
+                    <span class="ca-ico" aria-hidden="true"><svg class="ico"><use href="#i-target"></use></svg></span>
+                    <span class="ca-text"><strong>Prospection B2B</strong><small><i class="ca-led on" aria-hidden="true"></i>En ligne</small></span>
+                  </li>
+                  <li class="is-soon">
+                    <span class="ca-ico" aria-hidden="true"><svg class="ico"><use href="#i-chat"></use></svg></span>
+                    <span class="ca-text"><strong>WhatsApp</strong><small><i class="ca-led wait" aria-hidden="true"></i>Sous 7 jours</small></span>
+                  </li>
+                  <li class="is-soon">
+                    <span class="ca-ico" aria-hidden="true"><svg class="ico"><use href="#i-instagram"></use></svg></span>
+                    <span class="ca-text"><strong>Instagram DM</strong><small><i class="ca-led wait" aria-hidden="true"></i>Sous 7 jours</small></span>
+                  </li>
+                </ul>
+                <div class="cockpit-infra">
+                  <div class="infra-label">Infrastructure</div>
+                  <div class="infra-row"><i class="ca-led on" aria-hidden="true"></i><span>n8n</span><em>opérationnel</em></div>
+                  <div class="infra-row"><i class="ca-led on" aria-hidden="true"></i><span>Agent Reach</span><em>recherche active</em></div>
+                  <div class="infra-row"><i class="ca-led on" aria-hidden="true"></i><span>Supabase</span><em>données isolées</em></div>
+                  <div class="infra-row"><i class="ca-led wait" aria-hidden="true"></i><span>Meta</span><em>validation en cours</em></div>
+                </div>
+              </aside>
+
+              <div class="cockpit-main">
+                <div class="cockpit-chat-head">
+                  <span class="chat-avatar">A</span>
+                  <div>
+                    <strong>Awa · Studio Agence</strong>
+                    <small><i class="online" aria-hidden="true"></i> en ligne · répond en darija</small>
+                  </div>
+                  <span class="phone-wa">WhatsApp</span>
+                </div>
+                <div class="cockpit-chat" id="hero-chat">
+                  <div class="bubble in" data-step="1">Salam Awa 👋 Wach 3andkom f les packs ?</div>
+                  <div class="bubble out" data-step="2">Salam ! 3andna 3 packs : Essentiel 990 DH, Pro 1 990 DH, Agence 3 900 DH / mois.</div>
+                  <div class="bubble in" data-step="3">Bghit agent WhatsApp li yconfirmi les commandes COD.</div>
+                  <div class="bubble out" data-step="4">Parfait ✅ Pack Pro : WhatsApp + site + Instagram. Le site peut être en ligne en 48h ; WhatsApp s’active sous 7 jours. On vous appelle ?</div>
+                  <div class="typing" id="hero-typing" aria-hidden="true"><span></span><span></span><span></span></div>
+                </div>
+                <div class="cockpit-compose" aria-hidden="true">
+                  <span class="compose-input">Écrire un message…</span>
+                  <span class="compose-send"><svg class="ico"><use href="#i-arrow"></use></svg></span>
+                </div>
               </div>
-              <span class="phone-wa">WhatsApp</span>
             </div>
-            <div class="phone-chat" id="hero-chat">
-              <div class="bubble in" data-step="1">Salam Awa 👋 Wach 3andkom f les packs ?</div>
-              <div class="bubble out" data-step="2">Salam ! 3andna 3 packs : Essentiel 990 DH, Pro 1 990 DH, Agence 3 900 DH / mois.</div>
-              <div class="bubble in" data-step="3">Bghit agent WhatsApp li yconfirmi les commandes COD.</div>
-              <div class="bubble out" data-step="4">Parfait ✅ Le pack Pro inclut WhatsApp + site + Instagram. On connecte votre numéro et on lance en 48h. On vous appelle ?</div>
-              <div class="typing" id="hero-typing"><span></span><span></span><span></span></div>
-            </div>
-            <div class="phone-foot">
-              <span class="phone-input">Écrire un message…</span>
-              <span class="phone-send">➤</span>
+
+            <div class="cockpit-foot">
+              <span><i class="ca-led on" aria-hidden="true"></i>3 agents actifs</span>
+              <span><i class="ca-led wait" aria-hidden="true"></i>2 canaux sous 7 jours</span>
+              <span class="cockpit-foot-note">Conversation de démonstration</span>
             </div>
           </div>
-          <div class="float-card fc1"><span class="fc-ico">⚡</span><div><strong>Réponse en 2 s</strong><small>avant que le client parte</small></div></div>
-          <div class="float-card fc2"><span class="fc-ico">🛒</span><div><strong>Commande confirmée</strong><small>COD · adresse · rappel</small></div></div>
-          <div class="float-card fc3"><span class="fc-ico">🧠</span><div><strong>Vos données</strong><small>Supabase + RAG privé</small></div></div>
+
+          <div class="float-card fc1">
+            <span class="fc-ico" aria-hidden="true"><svg class="ico"><use href="#i-bolt"></use></svg></span>
+            <div><strong>Réponse en 2 s</strong><small>avant que le client parte</small></div>
+          </div>
+          <div class="float-card fc2">
+            <span class="fc-ico" aria-hidden="true"><svg class="ico"><use href="#i-bag"></use></svg></span>
+            <div><strong>Commande confirmée</strong><small>COD · adresse · rappel</small></div>
+          </div>
+          <div class="float-card fc3">
+            <span class="fc-ico" aria-hidden="true"><svg class="ico"><use href="#i-shield"></use></svg></span>
+            <div><strong>Vos données</strong><small>Supabase · RAG privé</small></div>
+          </div>
+          </div>
         </div>
       </div>
+
       <div class="wrap hero-stats reveal">
-        <div><strong>5</strong><span>agents IA — 3 ouverts, 2 sous 7 jours</span></div>
-        <div><strong>48h</strong><span>pour un premier agent en ligne</span></div>
-        <div><strong>24/7</strong><span>sans pause, sans oubli</span></div>
-        <div><strong>4</strong><span>langues : darija, FR, AR, EN</span></div>
+        <div class="stat"><strong>5</strong><span>agents IA — 3 ouverts, 2 sous 7 jours</span></div>
+        <div class="stat"><strong>48h</strong><span>pour un premier agent en ligne</span></div>
+        <div class="stat"><strong>24/7</strong><span>sans pause, sans oubli</span></div>
+        <div class="stat"><strong>4</strong><span>langues : darija, FR, AR, EN</span></div>
       </div>
     </section>
 
-    <!-- AGENTS -->
-    <section class="section" id="agents">
+    <!-- ============ AGENTS ============ -->
+    <section class="section agents-section" id="agents">
       <div class="wrap">
         <div class="section-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> LE CATALOGUE</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Le catalogue</div>
           <h2>Cinq agents. <em>Une seule équipe.</em></h2>
           <p>Choisissez le résultat que vous voulez obtenir. Chaque agent est configuré sur votre métier, vos produits, vos tarifs et votre ton — pas un chatbot générique.</p>
         </div>
-        <div class="phase-banner reveal"><strong>3 agents ouverts aujourd’hui</strong><span>Chatbot site · Cerveau d’entreprise · Prospection B2B</span><em>Instagram &amp; WhatsApp : activation sous 7 jours (validation Meta en cours)</em></div>
+        <div class="phase-banner reveal">
+          <div class="phase-status">
+            <span class="pulse" aria-hidden="true"></span>
+            <div><strong>3 agents ouverts aujourd’hui</strong><span>Chatbot site · Cerveau d’entreprise · Prospection B2B</span></div>
+          </div>
+          <div class="phase-eta">
+            <svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg>
+            <em>Instagram &amp; WhatsApp : activation sous 7 jours <span>· validation Meta en cours</span></em>
+          </div>
+        </div>
         <div class="agents-grid" id="agents-grid" aria-live="polite"></div>
-        <p class="section-note">Les exemples d'échanges sont des démonstrations. Les agents réels sont entraînés avec <strong>vos</strong> documents et connectés à <strong>vos</strong> comptes.</p>
+        <p class="section-note"><svg class="ico" aria-hidden="true"><use href="#i-spark"></use></svg><span>Les exemples d’échanges sont des démonstrations. Les agents réels sont entraînés avec <strong>vos</strong> documents et connectés à <strong>vos</strong> comptes.</span></p>
       </div>
     </section>
 
-    <!-- PACKS -->
+    <!-- ============ PACKS ============ -->
     <section class="section packs-section" id="packs">
       <div class="wrap">
         <div class="section-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> TARIFS DE LANCEMENT</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Tarifs de lancement</div>
           <h2>Un pack clair. <em>Zéro surprise.</em></h2>
           <p>Abonnement mensuel sans engagement. La mise en service et les frais fournisseurs (Meta, IA, e-mail) sont à part et payés directement sur vos comptes.</p>
         </div>
         <div class="plans-grid" id="plans-grid" aria-live="polite"></div>
-        <p class="phase-note">Les agents Instagram et WhatsApp seront activés automatiquement sous 7 jours après validation Meta — inclus dans votre pack, sans nouveau paiement.</p>
+        <div class="packs-included reveal">
+          <span class="pi-label"><svg class="ico" aria-hidden="true"><use href="#i-check-circle"></use></svg> Inclus dans chaque pack</span>
+          <ul>
+            <li>Mise en service accompagnée</li>
+            <li>Vos comptes, vos clés (BYOK)</li>
+            <li>Base de connaissances privée</li>
+            <li>Essai 7 jours, sans engagement</li>
+          </ul>
+        </div>
+        <p class="phase-note"><svg class="ico" aria-hidden="true"><use href="#i-clock"></use></svg><span>Les agents Instagram et WhatsApp seront activés automatiquement sous 7 jours après validation Meta — inclus dans votre pack, sans nouveau paiement.</span></p>
         <div class="packs-foot">
-          <div class="packs-note"><strong>Besoin d'un parcours sur mesure ?</strong> Multi-clients, ERP, volume important, plusieurs langues : on chiffre ensemble. <a href="#configurer">Demander un devis →</a></div>
-          <div class="packs-trust"><span>✓ Sans engagement</span><span>✓ Paiement local ou carte</span><span>✓ Données hébergées dans votre espace</span></div>
+          <div class="packs-note"><strong>Besoin d’un parcours sur mesure ?</strong> Multi-clients, ERP, volume important, plusieurs langues : on chiffre ensemble. <a href="#configurer">Demander un devis →</a></div>
+          <div class="packs-trust"><span>Sans engagement</span><span>Paiement local ou carte</span><span>Données hébergées dans votre espace</span></div>
         </div>
       </div>
     </section>
 
-    <!-- FONCTIONNEMENT -->
+    <!-- ============ FONCTIONNEMENT ============ -->
     <section class="section dark-section" id="fonctionnement">
       <div class="wrap">
         <div class="section-head light reveal">
-          <div class="eyebrow"><span class="eyebrow-dot gold"></span> COMMENT ÇA MARCHE</div>
-          <h2>De l'idée au premier client <em>en 4 étapes.</em></h2>
+          <div class="eyebrow"><span class="eyebrow-dot gold"></span> Comment ça marche</div>
+          <h2>De l’idée au premier client <em>en 4 étapes.</em></h2>
           <p>Pas de projet interminable. Un parcours prioritaire, un canal, des indicateurs. Le reste vient ensuite.</p>
         </div>
         <div class="steps">
-          <div class="step reveal"><span class="step-no">01</span><h3>Choisir un résultat</h3><p>On définit Ensemble LE parcours prioritaire : commandes COD confirmées, RDV pris, prospects qualifiés… et ce que l'agent peut faire seul.</p></div>
-          <div class="step reveal"><span class="step-no">02</span><h3>Connecter vos comptes</h3><p>WhatsApp, Instagram, Telegram, Gmail, Google Places : vous activez les accès, on les branche en sécurité. Vos clés restent chez vous.</p></div>
-          <div class="step reveal"><span class="step-no">03</span><h3>Préparer &amp; tester</h3><p>On charge vos tarifs, FAQ et procédures. On teste les cas réels : prix absent, adresse incomplète, demande de conseiller, désabonnement.</p></div>
-          <div class="step reveal"><span class="step-no">04</span><h3>Lancer sous contrôle</h3><p>Un canal d'abord, puis les autres. Vous suivez les conversations et les leads ; on ajuste après les premiers échanges.</p></div>
+          <div class="step reveal">
+            <div class="step-top"><span class="step-no">01</span><span class="step-ico" aria-hidden="true"><svg class="ico"><use href="#i-target"></use></svg></span></div>
+            <h3>Choisir un résultat</h3>
+            <p>On définit ensemble le parcours prioritaire : commandes COD confirmées, RDV pris, prospects qualifiés… et ce que l’agent peut faire seul.</p>
+          </div>
+          <div class="step reveal">
+            <div class="step-top"><span class="step-no">02</span><span class="step-ico" aria-hidden="true"><svg class="ico"><use href="#i-key"></use></svg></span></div>
+            <h3>Connecter vos comptes</h3>
+            <p>WhatsApp, Instagram, Telegram, Gmail, Google Places : vous activez les accès, on les branche en sécurité. Vos clés restent chez vous.</p>
+          </div>
+          <div class="step reveal">
+            <div class="step-top"><span class="step-no">03</span><span class="step-ico" aria-hidden="true"><svg class="ico"><use href="#i-check-circle"></use></svg></span></div>
+            <h3>Préparer &amp; tester</h3>
+            <p>On charge vos tarifs, FAQ et procédures. On teste les cas réels : prix absent, adresse incomplète, demande de conseiller, désabonnement.</p>
+          </div>
+          <div class="step reveal">
+            <div class="step-top"><span class="step-no">04</span><span class="step-ico" aria-hidden="true"><svg class="ico"><use href="#i-bolt"></use></svg></span></div>
+            <h3>Lancer sous contrôle</h3>
+            <p>Un canal d’abord, puis les autres. Vous suivez les conversations et les leads ; on ajuste après les premiers échanges.</p>
+          </div>
         </div>
-        <div class="security-strip reveal">
-          <div><span class="sec-ico">🔐</span><div><strong>BYOK — Bring Your Own Keys</strong><small>Vos clés API sont chiffrées côté serveur, jamais envoyées dans un message.</small></div></div>
-          <div><span class="sec-ico">🏠</span><div><strong>Vos données restent les vôtres</strong><small>Supabase, RAG privé, isolation multi-tenant par tenant_id.</small></div></div>
-          <div><span class="sec-ico">🤝</span><div><strong>Relais humain</strong><small>L'agent passe la main à votre équipe dès qu'il le faut.</small></div></div>
+
+        <div class="data-panel reveal">
+          <div class="data-head">
+            <div class="eyebrow light"><span class="eyebrow-dot gold"></span> Vos données, vos règles</div>
+            <h3>Vos données restent les vôtres.</h3>
+            <p>Pas de boîte noire, pas de revente. Chaque client a son espace isolé, ses clés et ses accès. Vous gardez la main sur ce qui est dit, envoyé et conservé.</p>
+          </div>
+          <div class="security-strip">
+            <div>
+              <span class="sec-ico" aria-hidden="true"><svg class="ico"><use href="#i-key"></use></svg></span>
+              <div><strong>BYOK — Bring Your Own Keys</strong><small>Vos clés API sont chiffrées côté serveur, jamais envoyées dans un message.</small></div>
+            </div>
+            <div>
+              <span class="sec-ico" aria-hidden="true"><svg class="ico"><use href="#i-db"></use></svg></span>
+              <div><strong>Vos données restent les vôtres</strong><small>Supabase, RAG privé, isolation multi-tenant par tenant_id.</small></div>
+            </div>
+            <div>
+              <span class="sec-ico" aria-hidden="true"><svg class="ico"><use href="#i-users"></use></svg></span>
+              <div><strong>Relais humain</strong><small>L’agent passe la main à votre équipe dès qu’il le faut.</small></div>
+            </div>
+            <div>
+              <span class="sec-ico" aria-hidden="true"><svg class="ico"><use href="#i-shield"></use></svg></span>
+              <div><strong>Aucune revente, aucun verrou</strong><small>Vos données restent dans votre espace. Export possible à tout moment.</small></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- DEMO -->
+    <!-- ============ SOUS LE CAPOT ============ -->
+    <section class="section stack-section" id="capot">
+      <div class="wrap">
+        <div class="section-head-row reveal">
+          <div class="section-head">
+            <div class="eyebrow"><span class="eyebrow-dot"></span> Sous le capot</div>
+            <h2>Une vraie infrastructure, <em>pas une boîte noire.</em></h2>
+            <p>Derrière chaque réponse : un workflow n8n, une base Supabase isolée, un modèle DeepSeek ou Gemini — et une recherche Agent Reach quand il faut aller chercher l’information. Vous n’avez rien à installer.</p>
+          </div>
+          <div class="head-badge">
+            <span class="head-badge-ico" aria-hidden="true"><svg class="ico"><use href="#i-key"></use></svg></span>
+            <div><strong>BYOK</strong><span>Vos clés, vos comptes, vos coûts.</span></div>
+          </div>
+        </div>
+
+        <div class="pipeline reveal" role="list" aria-label="Chaîne de traitement d’un agent">
+          <div class="pipe-node" role="listitem">
+            <span class="pipe-no" aria-hidden="true">01</span>
+            <span class="pipe-ico" aria-hidden="true"><svg class="ico"><use href="#i-chat"></use></svg></span>
+            <div><strong>Vos canaux</strong><small>Site, WhatsApp, Instagram, e-mail, Telegram</small></div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"></use></svg></span>
+          <div class="pipe-node" role="listitem">
+            <span class="pipe-no" aria-hidden="true">02</span>
+            <span class="pipe-ico" aria-hidden="true"><svg class="ico"><use href="#i-flow"></use></svg></span>
+            <div><strong>n8n orchestre</strong><small>Webhook, relances, cron, escalade</small></div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"></use></svg></span>
+          <div class="pipe-node" role="listitem">
+            <span class="pipe-no" aria-hidden="true">03</span>
+            <span class="pipe-ico" aria-hidden="true"><svg class="ico"><use href="#i-spark"></use></svg></span>
+            <div><strong>L’IA répond</strong><small>DeepSeek / Gemini + base privée</small></div>
+          </div>
+          <span class="pipe-arrow" aria-hidden="true"><svg class="ico"><use href="#i-arrow"></use></svg></span>
+          <div class="pipe-node" role="listitem">
+            <span class="pipe-no" aria-hidden="true">04</span>
+            <span class="pipe-ico" aria-hidden="true"><svg class="ico"><use href="#i-users"></use></svg></span>
+            <div><strong>Vous gardez la main</strong><small>Leads, rendez-vous, relais humain</small></div>
+          </div>
+        </div>
+
+        <div class="stack-grid">
+          <article class="stack-card reveal">
+            <div class="stack-card-top"><span class="stack-ico" aria-hidden="true"><svg class="ico"><use href="#i-flow"></use></svg></span><span class="stack-tag">Orchestration</span></div>
+            <h3>n8n</h3>
+            <p>Webhooks, relances, tâches planifiées, escalade : un workflow par parcours, le même moteur pour chaque client.</p>
+          </article>
+          <article class="stack-card reveal">
+            <div class="stack-card-top"><span class="stack-ico" aria-hidden="true"><svg class="ico"><use href="#i-db"></use></svg></span><span class="stack-tag">Données &amp; RAG</span></div>
+            <h3>Supabase</h3>
+            <p>Tenants, agents, conversations, leads et base de connaissances isolés par tenant_id. Rien ne se mélange.</p>
+          </article>
+          <article class="stack-card reveal">
+            <div class="stack-card-top"><span class="stack-ico" aria-hidden="true"><svg class="ico"><use href="#i-spark"></use></svg></span><span class="stack-tag">Raisonnement</span></div>
+            <h3>DeepSeek / Gemini</h3>
+            <p>Réponses, qualification et rédaction. DeepSeek en principal, Gemini en relais.</p>
+          </article>
+          <article class="stack-card reach reveal">
+            <div class="stack-card-top"><span class="stack-ico" aria-hidden="true"><svg class="ico"><use href="#i-search"></use></svg></span><span class="stack-tag">Recherche</span></div>
+            <h3>Agent Reach</h3>
+            <p>Recherche web pour enrichir les prospects et la veille, déclenchée depuis n8n. Vous validez avant l’envoi.</p>
+          </article>
+          <article class="stack-card reveal">
+            <div class="stack-card-top"><span class="stack-ico" aria-hidden="true"><svg class="ico"><use href="#i-instagram"></use></svg></span><span class="stack-flags"><span class="stack-tag">Canaux</span><span class="stack-flag">Bientôt</span></span></div>
+            <h3>Meta · WhatsApp</h3>
+            <p>Instagram DM et WhatsApp Business : validation Meta en cours, activation sous 7 jours.</p>
+          </article>
+          <article class="stack-card reveal">
+            <div class="stack-card-top"><span class="stack-ico" aria-hidden="true"><svg class="ico"><use href="#i-mail"></use></svg></span><span class="stack-tag">E-mail</span></div>
+            <h3>Resend / Gmail</h3>
+            <p>Confirmations, alertes et e-mails de prospection, depuis vos comptes et vos clés.</p>
+          </article>
+        </div>
+
+        <p class="stack-note"><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg><span>Rien à installer : on configure, on teste et on maintient. Vos accès et vos clés restent chez vous ; les coûts fournisseurs sont payés directement sur vos comptes. <a href="#faq">Une question technique ? Voir la FAQ →</a></span></p>
+      </div>
+    </section>
+
+    <!-- ============ DÉMO ============ -->
     <section class="section demo-section" id="demo">
       <div class="wrap demo-grid">
         <div class="demo-copy reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> DÉMO EN DIRECT</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Démo en direct</div>
           <h2>Parlez à Awa.<br><em>Comme un vrai client.</em></h2>
-          <p>Cette démo tourne sur notre vraie chaîne : <strong>n8n → Supabase → DeepSeek/Gemini</strong>. Posez une question sur les agents, les packs, WhatsApp, Instagram ou l'onboarding.</p>
+          <p>Cette démo tourne sur notre vraie chaîne : <strong>n8n → Supabase → DeepSeek/Gemini</strong>. Posez une question sur les agents, les packs, WhatsApp, Instagram ou l’onboarding.</p>
           <ul class="check-list">
             <li>Réponses en darija ou en français</li>
             <li>Connaît les 5 agents et les 3 packs</li>
             <li>Vous oriente vers le formulaire ou un humain</li>
           </ul>
-          <div class="demo-hint">Une question récurrente ? Elle sera bientôt traitée automatiquement par l'agent WhatsApp d'aide du Studio.</div>
+          <div class="demo-hint">
+            <svg class="ico" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <span>Une question récurrente ? Elle sera bientôt traitée automatiquement par l’agent WhatsApp d’aide du Studio.</span>
+          </div>
         </div>
         <div class="chat-card reveal">
           <div class="chat-top">
             <div class="chat-avatar">A</div>
-            <div><strong>Awa</strong><small><i class="online"></i> Studio Agence · démo n8n</small></div>
+            <div><strong>Awa</strong><small><i class="online" aria-hidden="true"></i> Studio Agence · démo n8n</small></div>
             <span class="chat-badge">DÉMO</span>
           </div>
-          <div class="chat-body" id="chat-body">
-            <div class="bubble in">Bonjour 👋 Je suis Awa, l'assistante du Studio Agence. Vous cherchez un agent pour vendre, répondre à vos clients ou prospecter ?</div>
+          <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation avec Awa">
+            <div class="bubble in">Bonjour 👋 Je suis Awa, l’assistante du Studio Agence. Vous cherchez un agent pour vendre, répondre à vos clients ou prospecter ?</div>
           </div>
-          <div class="chat-suggest" id="chat-suggest">
+          <div class="chat-suggest" id="chat-suggest" aria-label="Questions suggérées">
             <button type="button" data-q="Quels sont vos packs et vos tarifs ?">Quels sont vos tarifs ?</button>
             <button type="button" data-q="Je vends sur WhatsApp, comment confirmer les commandes COD ?">Agent WhatsApp COD</button>
             <button type="button" data-q="Comment connecter mon compte Instagram ?">Instagram DM</button>
@@ -208,11 +473,11 @@
       </div>
     </section>
 
-    <!-- ONBOARDING -->
+    <!-- ============ ONBOARDING ============ -->
     <section class="section onboarding" id="configurer">
       <div class="wrap onboard-grid">
         <div class="onboard-copy reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> CONFIGURER MON AGENT</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Configurer mon agent</div>
           <h2>Dites-nous ce que vous voulez<br><em>automatiser.</em></h2>
           <p>Réponse sous 24h ouvrées. On vous propose un parcours prioritaire, le pack adapté et la liste des accès à connecter. Vous démarrez en essai 7 jours.</p>
           <ol class="mini-steps">
@@ -221,32 +486,47 @@
             <li><span>3</span><div><strong>On connecte et on teste</strong><small>Un canal, un parcours, des indicateurs.</small></div></li>
           </ol>
           <div class="help-box">
-            <strong>Vous voulez juste poser une question ?</strong>
-            <span>Écrivez-nous sur WhatsApp : <a href="https://wa.me/212691601509?text=Bonjour%2C%20je%20viens%20du%20Studio%20Agence" target="_blank" rel="noopener">+212 691 601 509</a></span>
+            <span class="help-ico" aria-hidden="true"><svg class="ico"><use href="#i-chat"></use></svg></span>
+            <div>
+              <strong>Vous voulez juste poser une question ?</strong>
+              <span>Écrivez-nous sur WhatsApp : <a href="https://wa.me/212691601509?text=Bonjour%2C%20je%20viens%20du%20Studio%20Agence" target="_blank" rel="noopener">+212 691 601 509</a></span>
+            </div>
           </div>
+          <ul class="onboard-trust">
+            <li>Réponse sous 24h ouvrées</li>
+            <li>Essai 7 jours</li>
+            <li>Aucun paiement maintenant</li>
+          </ul>
         </div>
         <div class="form-card reveal">
+          <div class="form-head">
+            <div>
+              <span class="form-kicker">Formulaire d’essai</span>
+              <h3>Votre espace en 2 minutes.</h3>
+            </div>
+            <span class="form-badge"><i aria-hidden="true"></i>Réponse sous 24h</span>
+          </div>
           <form id="lead-form" novalidate>
             <div class="form-row">
               <label>Votre nom <span>*</span><input name="nom" type="text" required maxlength="90" placeholder="Aïcha Diop" autocomplete="name"></label>
               <label>Entreprise <span>*</span><input name="entreprise" type="text" required maxlength="120" placeholder="Aïcha Beauté" autocomplete="organization"></label>
             </div>
             <div class="form-row">
-              <label>E-mail <span>*</span><input name="email" type="email" required maxlength="160" placeholder="vous@entreprise.com" autocomplete="email"></label>
-              <label>WhatsApp <span>*</span><input name="telephone" type="tel" required maxlength="40" placeholder="+212 6 00 00 00 00" autocomplete="tel"></label>
+              <label>E-mail <span>*</span><input name="email" type="email" required maxlength="160" placeholder="vous@entreprise.com" autocomplete="email" inputmode="email"></label>
+              <label>WhatsApp <span>*</span><input name="telephone" type="tel" required maxlength="40" placeholder="+212 6 00 00 00 00" autocomplete="tel" inputmode="tel"></label>
             </div>
             <div class="form-row">
               <label>Pays<select name="pays"><option value="MA">Maroc</option><option value="SN">Sénégal</option><option value="CI">Côte d'Ivoire</option><option value="CM">Cameroun</option><option value="FR">France</option><option value="AE">Émirats arabes unis</option><option value="autre">Autre</option></select></label>
               <label>Secteur<input name="secteur" type="text" maxlength="80" placeholder="E-commerce, clinique, agence…"></label>
             </div>
-            <div class="form-row">
+            <div class="form-row form-row-agent">
               <label>Agent qui vous intéresse<select name="agent_key" id="agent-select"><option value="">Je ne sais pas encore — conseillez-moi</option><option value="chatbot_site">Chatbot site web</option><option value="instagram_dm" disabled>Instagram DM &amp; commentaires — bientôt (sous 7 jours)</option><option value="whatsapp" disabled>WhatsApp commercial &amp; support — bientôt (sous 7 jours)</option><option value="prospection_b2b">Prospection B2B e-mail &amp; recherche</option><option value="cerveau_entreprise">Cerveau d'entreprise (RAG)</option></select></label>
               <label>Pack souhaité<select name="plan" id="plan-select"><option value="essentiel">Essentiel — 990 DH/mois</option><option value="pro" selected>Pro — 1 990 DH/mois</option><option value="agence">Agence — 3 900 DH/mois</option><option value="sur_mesure">Sur mesure / je ne sais pas</option></select></label>
             </div>
             <label class="full">Votre besoin en quelques mots <span>*</span><textarea name="besoin" required maxlength="1500" rows="4" placeholder="Ex. : je vends des cosmétiques sur WhatsApp et Instagram ; je veux confirmer les commandes COD et répondre aux questions sur la livraison."></textarea></label>
             <label class="honeypot" aria-hidden="true">Ne pas remplir<input name="honeypot" type="text" tabindex="-1" autocomplete="off"></label>
             <label class="consent"><input type="checkbox" name="consent" required checked> J'accepte d'être recontacté par e-mail ou WhatsApp au sujet de ma demande. Aucune donnée n'est revendue.</label>
-            <button class="btn primary full-btn" type="submit" id="lead-submit">Créer mon espace en essai <span>→</span></button>
+            <button class="btn primary full-btn" type="submit" id="lead-submit">Créer mon espace en essai <span aria-hidden="true">→</span></button>
             <p class="form-note">Essai 7 jours · aucun paiement maintenant · vos clés API restent chez vous.</p>
             <div class="form-result" id="form-result" role="status" hidden></div>
           </form>
@@ -254,47 +534,133 @@
       </div>
     </section>
 
-    <!-- PREUVES -->
-    <section class="section proof-section">
+    <!-- ============ PREUVES / POURQUOI ============ -->
+    <section class="section proof-section" id="pourquoi">
       <div class="wrap">
         <div class="section-head reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> CE QUI NOUS DIFFÉRENCIE</div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Pourquoi Studio Agence</div>
           <h2>Une agence qui <em>reste à vos côtés.</em></h2>
+          <p>Des choix d’architecture assumés, des limites claires et un humain au bout du fil. Voilà ce qui se passe derrière le décor.</p>
         </div>
         <div class="proof-grid">
-          <div class="proof-card reveal"><span>🧩</span><h3>Multi-tenant, pas du copier-coller</h3><p>Un seul workflow n8n, un webhook unique, un tenant_id par client. Chaque agent lit votre base, votre ton et vos règles.</p></div>
-          <div class="proof-card reveal"><span>🔑</span><h3>BYOK, vos clés restent les vôtres</h3><p>Meta, Instagram, Telegram, Google, Resend, IA : vous gardez le contrôle des accès et des coûts fournisseurs.</p></div>
-          <div class="proof-card reveal"><span>📊</span><h3>Des leads, pas seulement des messages</h3><p>Chaque conversation peut devenir un lead qualifié, un rendez-vous ou une commande suivie dans votre tableau de bord.</p></div>
-          <div class="proof-card reveal"><span>🛟</span><h3>Un humain reprend quand il faut</h3><p>L'agent sait dire « je passe la main ». Vous gardez la relation client et les décisions sensibles.</p></div>
+          <article class="proof-card reveal">
+            <span class="proof-ico" aria-hidden="true"><svg class="ico"><use href="#i-layers"></use></svg></span>
+            <h3>Multi-tenant, pas du copier-coller</h3>
+            <p>Un seul workflow n8n, un webhook unique, un tenant_id par client. Chaque agent lit votre base, votre ton et vos règles.</p>
+          </article>
+          <article class="proof-card reveal">
+            <span class="proof-ico" aria-hidden="true"><svg class="ico"><use href="#i-key"></use></svg></span>
+            <h3>BYOK, vos clés restent les vôtres</h3>
+            <p>Meta, Instagram, Telegram, Google, Resend, IA : vous gardez le contrôle des accès et des coûts fournisseurs.</p>
+          </article>
+          <article class="proof-card reveal">
+            <span class="proof-ico" aria-hidden="true"><svg class="ico"><use href="#i-chart"></use></svg></span>
+            <h3>Des leads, pas seulement des messages</h3>
+            <p>Chaque conversation peut devenir un lead qualifié, un rendez-vous ou une commande suivie dans votre espace.</p>
+          </article>
+          <article class="proof-card reveal">
+            <span class="proof-ico" aria-hidden="true"><svg class="ico"><use href="#i-users"></use></svg></span>
+            <h3>Un humain reprend quand il faut</h3>
+            <p>L’agent sait dire « je passe la main ». Vous gardez la relation client et les décisions sensibles.</p>
+          </article>
+          <article class="proof-card reveal">
+            <span class="proof-ico" aria-hidden="true"><svg class="ico"><use href="#i-search"></use></svg></span>
+            <h3>La recherche, pas une liste au hasard</h3>
+            <p>Google Places pour trouver, Agent Reach pour enrichir, DeepSeek pour qualifier et rédiger. Vous validez avant l’envoi.</p>
+          </article>
+          <article class="proof-card reveal">
+            <span class="proof-ico" aria-hidden="true"><svg class="ico"><use href="#i-globe"></use></svg></span>
+            <h3>Pensé pour le Maroc et l’international</h3>
+            <p>Darija, français, arabe, anglais. Un accompagnement en français, des cas d’usage pensés pour les PME marocaines et les équipes à l’international.</p>
+          </article>
+        </div>
+        <div class="engagements reveal">
+          <span class="eng-label"><span class="eyebrow-dot gold" aria-hidden="true"></span> Nos engagements</span>
+          <ul>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Réponse sous 24h ouvrées</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Déploiement en 48h ouvrées</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Essai 7 jours, sans engagement</li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-check"></use></svg>Support WhatsApp</li>
+          </ul>
         </div>
       </div>
     </section>
 
-    <!-- FAQ -->
+    <!-- ============ BIENTÔT ============ -->
+    <section class="section soon-section" id="bientot" aria-labelledby="bientot-title">
+      <div class="wrap">
+        <div class="soon-panel reveal">
+          <svg class="soon-mark" aria-hidden="true" focusable="false"><use href="#sa-mark"></use></svg>
+          <div class="soon-copy">
+            <div class="eyebrow light"><span class="eyebrow-dot gold"></span> Bientôt disponible</div>
+            <h2 id="bientot-title">Instagram &amp; WhatsApp arrivent.<br><em>Vous serez déjà prêt.</em></h2>
+            <p>La validation Meta est en cours. Dès qu’elle est validée, les deux agents sont activés sous 7 jours — inclus dans votre pack, sans nouveau paiement.</p>
+            <div class="soon-actions">
+              <a class="btn gold" href="#configurer">Réserver mon activation <span aria-hidden="true">→</span></a>
+              <a class="btn ghost-light" href="#agents">Voir les agents ouverts</a>
+            </div>
+            <p class="soon-foot">Aucun engagement : démarrez avec un agent ouvert, activez les autres à leur sortie.</p>
+          </div>
+          <ol class="soon-timeline" aria-label="Feuille de route">
+            <li class="done">
+              <span class="tl-dot" aria-hidden="true"><svg class="ico"><use href="#i-check"></use></svg></span>
+              <div><strong>3 agents ouverts</strong><small>Chatbot site · Cerveau d’entreprise · Prospection B2B</small></div>
+              <span class="tl-tag">En ligne</span>
+            </li>
+            <li class="now">
+              <span class="tl-dot" aria-hidden="true"><svg class="ico"><use href="#i-clock"></use></svg></span>
+              <div><strong>Validation Meta en cours</strong><small>Instagram DM &amp; WhatsApp Business</small></div>
+              <span class="tl-tag">En cours</span>
+            </li>
+            <li>
+              <span class="tl-dot" aria-hidden="true"><svg class="ico"><use href="#i-bolt"></use></svg></span>
+              <div><strong>Activation sous 7 jours</strong><small>Inclus dans votre pack, sans nouveau paiement</small></div>
+              <span class="tl-tag">Sous 7 j</span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
     <section class="section faq-section" id="faq">
       <div class="wrap faq-grid">
         <div class="faq-copy reveal">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> QUESTIONS FRÉQUENTES</div>
-          <h2>Tout ce qu'on nous<br><em>demande souvent.</em></h2>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Questions fréquentes</div>
+          <h2>Tout ce qu’on nous<br><em>demande souvent.</em></h2>
           <p>Une autre question ? <a href="https://wa.me/212691601509?text=Bonjour%2C%20j%27ai%20une%20question%20sur%20Studio%20Agence" target="_blank" rel="noopener">Écrivez-nous sur WhatsApp</a>.</p>
+          <div class="faq-help">
+            <span class="faq-help-ico" aria-hidden="true"><svg class="ico"><use href="#i-chat"></use></svg></span>
+            <div>
+              <strong>Un projet précis à chiffrer ?</strong>
+              <p>Décrivez-le en 2 minutes dans le formulaire : on revient vers vous sous 24h ouvrées. <a href="#configurer">Configurer mon agent →</a></p>
+            </div>
+          </div>
         </div>
         <div class="faq-list reveal">
-          <details open><summary>Combien de temps pour être en ligne ?</summary><p>Un premier agent sur un canal est généralement actif en 48h ouvrées : cadrage, accès, base de connaissances et tests. Les packs Pro et Agence ajoutent les autres agents/canaux progressivement.</p></details>
-          <details><summary>Qui paie les frais Meta, IA, e-mail, Google ?</summary><p>Vous, directement sur vos comptes (BYOK). L'abonnement Studio Agence couvre la configuration, l'hébergement, les workflows et la maintenance. Les frais fournisseurs ne sont pas inclus.</p></details>
-          <details><summary>Mes données et celles de mes clients sont-elles protégées ?</summary><p>Chaque client a son espace isolé (multi-tenant) dans Supabase. Les clés API sont stockées côté serveur et jamais exposées dans le site. Les conversations restent dans votre espace, avec des règles d'accès strictes.</p></details>
-          <details><summary>Est-ce que l'agent répond en darija ?</summary><p>Oui. Les agents sont configurés pour le français, la darija, l'arabe et l'anglais. Les formulations sensibles (prix, promesses, remises) sont validées avec vous avant la mise en ligne.</p></details>
-          <details><summary>Puis-je tester avant de m'engager ?</summary><p>Oui : essai 7 jours après cadrage, sans engagement. Vous pouvez arrêter à tout moment ; vos données et votre base restent disponibles pour export.</p></details>
-          <details><summary>Et si l'agent ne sait pas répondre ?</summary><p>Il le dit, propose un rappel humain et enregistre la question. Vous retrouvez ces questions sans réponse dans votre espace pour enrichir la base.</p></details>
+          <details open><summary>Quels agents sont disponibles aujourd’hui ?</summary><p>Trois agents sont ouverts : Chatbot site web, Cerveau d’entreprise et Prospection B2B. Instagram DM et WhatsApp commercial sont en cours de validation Meta ; ils seront activés sous 7 jours et déjà inclus dans votre pack, sans nouveau paiement.</p></details>
+          <details><summary>Combien de temps pour être en ligne ?</summary><p>Un premier agent sur un canal est généralement actif en 48h ouvrées : cadrage, accès, base de connaissances et tests. Les packs Pro et Agence ajoutent les autres agents et canaux progressivement.</p></details>
+          <details><summary>Qui paie les frais Meta, IA, e-mail, Google ?</summary><p>Vous, directement sur vos comptes (BYOK). L’abonnement Studio Agence couvre la configuration, l’hébergement, les workflows et la maintenance. Les frais fournisseurs ne sont pas inclus.</p></details>
+          <details><summary>Comment fonctionne la prospection B2B ?</summary><p>L’agent identifie des prospects locaux (Google Places), enrichit la recherche avec Agent Reach, qualifie les contacts et rédige des e-mails personnalisés. Vous validez avant l’envoi ; les réponses positives arrivent dans votre agenda. Les accès Google Places et Resend/Gmail sont les vôtres.</p></details>
+          <details><summary>Mes données et celles de mes clients sont-elles protégées ?</summary><p>Chaque client a son espace isolé (multi-tenant) dans Supabase. Les clés API sont stockées côté serveur et jamais exposées dans le site. Les conversations restent dans votre espace, avec des règles d’accès strictes. Aucune donnée n’est revendue.</p></details>
+          <details><summary>Est-ce que l’agent répond en darija ?</summary><p>Oui. Les agents sont configurés pour le français, la darija, l’arabe et l’anglais. Les formulations sensibles (prix, promesses, remises) sont validées avec vous avant la mise en ligne.</p></details>
+          <details><summary>Puis-je tester avant de m’engager ?</summary><p>Oui : essai 7 jours après cadrage, sans engagement. Vous pouvez arrêter à tout moment ; vos données et votre base restent disponibles pour export.</p></details>
+          <details><summary>Et si l’agent ne sait pas répondre ?</summary><p>Il le dit, propose un rappel humain et enregistre la question. Vous retrouvez ces questions sans réponse dans votre espace pour enrichir la base.</p></details>
         </div>
       </div>
     </section>
 
-    <!-- FINAL CTA -->
-    <section class="final-cta">
+    <!-- ============ CTA FINAL ============ -->
+    <section class="final-cta" aria-labelledby="final-title">
+      <svg class="final-mark" aria-hidden="true" focusable="false"><use href="#sa-mark"></use></svg>
       <div class="wrap final-inner reveal">
-        <div><div class="eyebrow light"><span class="eyebrow-dot gold"></span> PRÊT À AUTOMATISER ?</div><h2>Votre premier agent peut<br>être en ligne <em>cette semaine.</em></h2></div>
+        <div class="final-copy">
+          <div class="eyebrow light"><span class="eyebrow-dot gold"></span> Prêt à automatiser ?</div>
+          <h2 id="final-title">Votre premier agent peut<br>être en ligne <em>cette semaine.</em></h2>
+          <p class="final-sub">Essai 7 jours · sans engagement · réponse sous 24h ouvrées</p>
+        </div>
         <div class="final-actions">
-          <a class="btn gold" href="#configurer">Configurer mon agent <span>→</span></a>
+          <a class="btn gold" href="#configurer">Configurer mon agent <span aria-hidden="true">→</span></a>
           <a class="btn ghost-light" href="#demo">Tester la démo</a>
         </div>
       </div>
@@ -303,16 +669,52 @@
 
   <footer class="footer">
     <div class="wrap footer-grid">
-      <div>
-        <a class="brand" href="/"><img src="/studio-agence/brand/studio-agence-icon-192.png" alt="" width="36" height="36"><span class="brand-text"><b>e</b>-book<em>live</em></span><span class="brand-sep"></span><span class="brand-agence">Studio Agence</span></a>
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="e-booklive — accueil">
+          <img src="/studio-agence/brand/studio-agence-icon-192.png" alt="" width="38" height="38">
+          <span class="brand-text"><b>e</b>-book<em>live</em></span>
+          <span class="brand-sep" aria-hidden="true"></span>
+          <span class="brand-agence">Studio Agence</span>
+        </a>
         <p class="footer-note">Agents IA &amp; automatisation pour PME, e-commerçants, cliniques et agences — Maroc, Afrique francophone et international.</p>
         <p class="footer-note">Une marque <a href="/">e-booklive</a> · <a href="/boutique">La Boutique</a> · <a href="/guide">Guide</a></p>
+        <div class="footer-badges" aria-label="Points de confiance">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-shield"></use></svg>BYOK</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#i-db"></use></svg>Multi-tenant</span>
+          <span><svg class="ico" aria-hidden="true"><use href="#i-lock"></use></svg>Données privées</span>
+        </div>
       </div>
-      <div><h4>Agents</h4><a href="#agents">Chatbot site web</a><a href="#agents">Instagram DM</a><a href="#agents">WhatsApp commercial</a><a href="#agents">Prospection B2B</a><a href="#agents">Cerveau d'entreprise</a></div>
-      <div><h4>Studio</h4><a href="#packs">Packs &amp; tarifs</a><a href="#fonctionnement">Fonctionnement</a><a href="#demo">Démo Awa</a><a href="#configurer">Configurer mon agent</a><a href="#faq">FAQ</a></div>
-      <div><h4>Contact</h4><a href="https://wa.me/212691601509?text=Bonjour%2C%20je%20viens%20du%20Studio%20Agence" target="_blank" rel="noopener">WhatsApp : +212 691 601 509</a><a href="mailto:bonjour@e-booklive.offboard-hub.com">bonjour@e-booklive.offboard-hub.com</a><a href="/cgv">CGV</a><a href="/confidentialite">Confidentialité</a><a href="/mentions-legales">Mentions légales</a></div>
+      <div>
+        <h3 class="footer-title">Agents</h3>
+        <a href="#agents">Chatbot site web</a>
+        <a href="#agents">Instagram DM</a>
+        <a href="#agents">WhatsApp commercial</a>
+        <a href="#agents">Prospection B2B</a>
+        <a href="#agents">Cerveau d’entreprise</a>
+      </div>
+      <div>
+        <h3 class="footer-title">Studio</h3>
+        <a href="#packs">Packs &amp; tarifs</a>
+        <a href="#fonctionnement">Fonctionnement</a>
+        <a href="#capot">Sous le capot</a>
+        <a href="#demo">Démo Awa</a>
+        <a href="#bientot">Bientôt disponible</a>
+        <a href="#configurer">Configurer mon agent</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h3 class="footer-title">Contact</h3>
+        <a href="https://wa.me/212691601509?text=Bonjour%2C%20je%20viens%20du%20Studio%20Agence" target="_blank" rel="noopener">WhatsApp : +212 691 601 509</a>
+        <a href="mailto:bonjour@e-booklive.offboard-hub.com">bonjour@e-booklive.offboard-hub.com</a>
+        <a href="/cgv">CGV</a>
+        <a href="/confidentialite">Confidentialité</a>
+        <a href="/mentions-legales">Mentions légales</a>
+      </div>
     </div>
-    <div class="wrap footer-bottom"><span>© 2026 Studio Agence — e-booklive. Tous droits réservés.</span><span>n8n · Supabase · DeepSeek · Gemini · Meta WhatsApp · Resend</span></div>
+    <div class="wrap footer-bottom">
+      <span>© 2026 Studio Agence — e-booklive. Tous droits réservés.</span>
+      <span>n8n · Supabase · DeepSeek · Gemini · Agent Reach · Meta WhatsApp · Resend</span>
+    </div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -93,13 +93,15 @@ serve(async (req) => {
         statut: "essai",
         objectif: besoin || null,
       })
-      .select("id")
+      .select("id, widget_key")
       .single();
     if (errTenant || !tenant) {
       console.error("agence-lead tenant :", errTenant);
       return erreur("Impossible de créer votre espace pour le moment.", 500);
     }
     const tenantId = String(tenant.id);
+    const widgetKey = String((tenant as { widget_key?: string }).widget_key ?? "");
+    const snippet = `<script src="https://e-booklive.offboard-hub.com/studio-agence/widget.js" data-key="${widgetKey}" defer></script>`;
 
     const agents = choisis.map((a) => ({
       tenant_id: tenantId,
@@ -163,6 +165,8 @@ serve(async (req) => {
       success: true,
       reference: tenantId.slice(0, 8).toUpperCase(),
       tenant_id: tenantId,
+      widget_key: widgetKey,
+      snippet,
       agents: choisis.map((a) => a.agent_key),
       plan,
       message: "Votre espace Studio Agence est créé en essai. Nous vous contactons sous 24h ouvrées pour connecter vos comptes.",

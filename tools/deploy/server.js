@@ -22,6 +22,7 @@ const PERMISSIONS_POLICY = 'camera=(self "https://meet.jit.si" "https://meet.e-b
 const REWRITES = new Map([
   ['/boutique', '/boutique.html'],
   ['/studio-agence', '/studio-agence/index.html'],
+  ['/studio-agence/', '/studio-agence/index.html'],
   ['/guide', '/guide.html'],
   ['/ebook-maroc', '/ebook-maroc.html'],
   ['/ebook-africa', '/ebook-africa.html'],
@@ -40,6 +41,9 @@ const REWRITES = new Map([
 
 const REDIRECTS = new Map([
   ['/studio-live', '/studio-agence'],
+  ['/studio-live.html', '/studio-agence'],
+  ['/studio-agence.html', '/studio-agence'],
+  ['/studio/regie.html', '/studio-agence'],
   ['/studio-live/', '/studio-agence'],
   ['/studio/regie', '/studio-agence'],
   ['/studio/regie/', '/studio-agence'],

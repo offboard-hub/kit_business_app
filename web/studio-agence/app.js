@@ -124,7 +124,8 @@
     const grid = $('#plans-grid');
     if (!grid) return;
     grid.innerHTML = plans.map((p) => {
-      const cap = `${p.nb_agents} agent${p.nb_agents > 1 ? 's' : ''} · ${p.nb_canaux} canal${p.nb_canaux > 1 ? 'aux' : ''} · ${p.conversations ? Number(p.conversations).toLocaleString('fr-FR') + ' conversations/mois' : 'conversations sur mesure'}`;
+      const motCanal = p.nb_canaux > 1 ? 'canaux' : 'canal';
+      const cap = `${p.nb_agents} agent${p.nb_agents > 1 ? 's' : ''} · ${p.nb_canaux} ${motCanal} · ${p.conversations ? Number(p.conversations).toLocaleString('fr-FR') + ' conversations/mois' : 'conversations sur mesure'}`;
       return `<article class="plan${p.populaire ? ' pop' : ''}">
         ${p.populaire ? '<span class="plan-badge">Le plus choisi</span>' : ''}
         <span class="plan-name">${esc(p.nom)}</span>
@@ -267,7 +268,7 @@
         const j = await r.json();
         if (!r.ok || !j.success) throw new Error(j.error || 'Demande impossible');
         result.className = 'form-result ok';
-        result.innerHTML = `<strong>Bienvenue${data.nom ? ' ' + esc(String(data.nom).split(' ')[0]) : ''} 🎉</strong><br>Votre espace Studio Agence <strong>${esc(j.reference || '')}</strong> est créé en essai (${esc(String(j.plan || data.plan))}). Agents prévus : ${esc((j.agents || []).join(', '))}.<br>On vous contacte sous 24h ouvrées pour connecter vos comptes. Une question ? <a href="${WHATSAPP}?text=${encodeURIComponent('Bonjour, je viens de créer mon espace Studio Agence ' + (j.reference || ''))}" target="_blank" rel="noopener">WhatsApp +212 691 601 509</a>.`;
+        result.innerHTML = `<strong>Bienvenue${data.nom ? ' ' + esc(String(data.nom).split(' ')[0]) : ''} 🎉</strong><br>Votre espace Studio Agence <strong>${esc(j.reference || '')}</strong> est créé en essai (${esc(String(j.plan || data.plan))}). Agents prévus : ${esc((j.agents || []).join(', '))}.<br>On vous contacte sous 24h ouvrées pour connecter vos comptes. Une question ? <a href="${WHATSAPP}?text=${encodeURIComponent('Bonjour, je viens de créer mon espace Studio Agence ' + (j.reference || ''))}" target="_blank" rel="noopener">WhatsApp +212 691 601 509</a>.${j.snippet ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #b9dccd"><strong>Votre widget Chatbot site est prêt.</strong><br><span style="font-size:10px;color:#5b6878">Copiez ce code et collez-le juste avant &lt;/body&gt; sur votre site (Shopify, YouCan, WordPress…) :</span><pre style="margin:7px 0;padding:9px;background:#0b3b2e;color:#f6e7b8;border-radius:9px;font-size:9.5px;white-space:pre-wrap;word-break:break-all;user-select:all">${esc(j.snippet)}</pre><span style="font-size:10px;color:#5b6878">Clé widget : <code>${esc(j.widget_key || '')}</code> — ne la partagez pas publiquement en dehors de votre site.</span></div>` : ''}`;
         result.hidden = false;
         leadForm.reset();
         const sel = $('#plan-select');

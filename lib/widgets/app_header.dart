@@ -218,7 +218,7 @@ class _AppHeaderState extends State<AppHeader> {
                   _LigneMenu(
                     icone: Icons.sensors_rounded,
                     label: 'Studio Agence',
-                    sousTitre: 'Essai 3 jours · 10 USD / 30 jours',
+                    sousTitre: '3 agents ouverts · dès 990 DH / mois',
                     onTap: () {
                       Navigator.pop(context);
                       Navigator.pushNamed(context, '/studio-agence');

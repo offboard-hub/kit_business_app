@@ -83,7 +83,7 @@ class AssistantState extends ChangeNotifier {
       texte:
           'Bonjour 👋 Je suis Awa, l\'assistante e-booklive. Je vous aide à choisir '
           'entre La Boutique et le Studio Agence, à comprendre les prix dans votre '
-          'devise et à préparer votre direct. Que puis-je faire pour vous ?',
+          'devise et à lancer vos agents IA. Que puis-je faire pour vous ?',
       assistant: true,
       date: DateTime.now(),
     ),
@@ -104,7 +104,7 @@ class AssistantState extends ChangeNotifier {
     'Quel kit pour ma boutique en ligne ?',
     'Combien coûte le Studio Agence au Maroc ?',
     'Comment fonctionne le paiement SasPay ?',
-    'Comment préparer mon premier live ?',
+    'Comment démarrer avec Studio Agence ?',
   ];
 
   String? cta;

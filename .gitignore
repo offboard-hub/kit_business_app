@@ -69,3 +69,4 @@ pub/*.zip
 /tools/.pylibs/
 .tmp/
 
+/tools/qa/
