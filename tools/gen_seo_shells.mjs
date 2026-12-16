@@ -31,7 +31,7 @@ const pages = {
   },
   "studio-agence": {
     title: "Studio Agence — direct, Vitrine Miroir et chat IA | e-booklive",
-    description: "Ouvrez votre Studio Agence : essai 3 jours, Pass 30 jours à 10 USD, direct vidéo, Vitrine Miroir, chat IA Awa et liens WhatsApp. Paiement SasPay ou YouCan.",
+    description: "Découvrez Studio Agence : 3 agents IA ouverts (chatbot site, cerveau d’entreprise, prospection B2B), essai 7 jours et packs dès 990 DH/mois. Instagram et WhatsApp arrivent sous 7 jours.",
   },
   "assistant": {
     title: "Awa — assistante e-booklive | e-booklive",
