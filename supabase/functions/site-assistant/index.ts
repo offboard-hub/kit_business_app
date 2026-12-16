@@ -18,7 +18,7 @@ serve(async (req) => {
     return json({
       success: true,
       service: "site-assistant",
-      univers: ["boutique", "studio-live"],
+      univers: ["boutique", "studio-agence"],
       message: "Envoyez un POST JSON { message, conversation_id }.",
     });
   }

@@ -44,6 +44,8 @@ const REDIRECTS = new Map([
   ['/studio-live.html', '/studio-agence'],
   ['/studio-agence.html', '/studio-agence'],
   ['/studio/regie.html', '/studio-agence'],
+  ['/data-deletion-instructions', '/meta/data-deletion-instructions'],
+  ['/studio-agence/meta', '/studio-agence/meta.html'],
   ['/studio-live/', '/studio-agence'],
   ['/studio/regie', '/studio-agence'],
   ['/studio/regie/', '/studio-agence'],

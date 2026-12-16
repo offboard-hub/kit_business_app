@@ -1,6 +1,6 @@
 // ============================================================================
 //  ASSISTANTE IA DU SITE — « Awa » connaît les deux univers e-booklive :
-//  La Boutique (kits métiers) et le Studio Agence (10 USD / 30 jours).
+//  La Boutique (kits métiers) et Studio Agence (agents IA, packs 990/1990/3900 DH/mois).
 //  Elle redirige vers /boutique, /studio-agence ou /guide.
 // ============================================================================
 
@@ -44,7 +44,7 @@ export interface ReponseAssistant {
 export const SUGGESTIONS = [
   "Quel kit pour mon métier ?",
   "Combien coûte le Pack Complet ?",
-  "C'est quoi le Studio Agence à 10 USD ?",
+  "C'est quoi Studio Agence ?",
   "Comment lancer mon premier live ?",
   "Quels pays sont acceptés ?",
   "Comment je reçois mon guide ?",
@@ -118,12 +118,12 @@ LES UNIVERS E-BOOKLIVE :
 ${catalogueTexte()}
    Chaque kit contient un livre stratégique et/ou des prompts IA + scripts WhatsApp,
    rédigés pour le métier, le pays et la devise du client.
-2. LE STUDIO LIVE — un abonnement de ${PRIX_STUDIO_USD} USD pour ${DUREE_STUDIO_JOURS} jours
-   (≈ ${formaterMontant(PRIX_STUDIO_XOF, "XOF")} dans les pays SasPay, facturé en MAD au Maroc / USD ailleurs via YouCan Pay) :
-${studioTexte()}
-   Il inclut la régie live, le chat IA commercial en direct, la salle pour un
-   co-animateur invité et un Livre Guide Live personnalisé OFFERT.
-   La page publique est ${lienStudio()} ; la régie (abonnés) est ${SITE_URL}/studio/regie.
+2. STUDIO AGENCE — l'agence d'agents IA et d'automatisation de e-booklive :
+   3 agents sont OUVERTS aujourd'hui : le chatbot site web (widget 24h/24), le cerveau d'entreprise (RAG sur documents + bot Telegram @StudiaAgentIAMaroc_bot) et la prospection B2B (Google Places, Agent Reach, e-mails via Resend/Gmail).
+   Les agents Instagram et WhatsApp sont deja cables et seront ACTIVES SOUS 7 JOURS apres validation Meta (affiches « Bientot disponible » en attendant).
+   Packs : Essentiel 990 DH/mois, Pro 1 990 DH/mois, Agence 3 900 DH/mois. Essai 7 jours, sans engagement, sans reconduction automatique. Les frais fournisseurs (Meta, IA, e-mail, Google) sont payes directement par le client sur ses comptes.
+   Page publique : ${SITE_URL}/studio-agence ; connexion Meta : ${SITE_URL}/studio-agence/meta.html.
+   IMPORTANT : il n'y a PLUS de regie live, de co-animateur, de Jitsi, de salle live ni de Livre Guide Live. Ne parle jamais de ces anciennes offres et ne renvoie jamais vers /studio-live.
 3. LES LIBRAIRIES NUMÉRIQUES :
 - Ebook Maroc (${SITE_URL}/ebook-maroc) : livres PDF pour le Maroc. Premier ouvrage :
   « Apprendre l’anglais avec Darija » de Fatima Zahra El-Mansour, 30 pages,
@@ -159,12 +159,11 @@ COMMENT ÇA MARCHE :
    ou carte) dans les 23 pays, YouCan Pay (MAD au Maroc, USD ailleurs) partout ailleurs.
 4. Dès le paiement confirmé, le kit est généré (DeepSeek + Gemini) et les liens sont
    envoyés immédiatement par email, puis affichés sur la page de confirmation.
-   Pour le Studio Agence, le guide est généré et envoyé par email, et la régie s'ouvre.
+   Pour Studio Agence, l'agent est configuré et mis en service sous 48h ouvrées (premier agent), et les agents Instagram/WhatsApp s'activent sous 7 jours après validation Meta.
 
 RÈGLES DE RÉPONSE :
 - Français simple, chaleureux, direct. 3 à 6 lignes maximum, pas de jargon.
-- Si on demande un prix, donne le montant exact : kits en FCFA, Studio Agence en USD
-  (et l'équivalent FCFA si la personne est dans un pays FCFA).
+- Si on demande un prix, donne le montant exact : kits en FCFA ; Studio Agence en MAD (990 / 1 990 / 3 900 DH/mois, avec équivalent USD indicatif).
 - Distingue toujours clairement La Boutique (paiement unique), le Studio Agence (abonnement)
   et les Librairies numériques (livres PDF).
 - Pour un livre, ne propose que les ouvrages listés dans LES LIBRAIRIES NUMÉRIQUES.
@@ -176,7 +175,7 @@ RÈGLES DE RÉPONSE :
 - Ne demande jamais de données de carte bancaire ni de mot de passe.
 
 LIEN BOUTIQUE : ${lienAchat()}
-LIEN STUDIO LIVE : ${lienStudio()}
+LIEN STUDIO AGENCE : ${lienStudio()}
 GUIDE & TUTORIEL : ${lienGuide()}
 SITE : ${SITE_URL}
 AIDE WHATSAPP : ${lienAideWhatsApp()}`;
@@ -266,7 +265,7 @@ function reponseDeSecours(question: string): ReponseAssistant {
     `• Prompts IA + scripts : ${formaterFcfa(OFFRES.prompt.prixFcfa)}`,
     `• Livre Stratégique : ${formaterFcfa(OFFRES.livre.prixFcfa)}`,
     `• Pack Complet (livre + prompts) : ${formaterFcfa(OFFRES.pack.prixFcfa)}`,
-    `• Studio Agence : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours (régie + guide offert)`,
+    `• Studio Agence : packs dès 990 DH/mois (Essentiel), 1 990 DH/mois (Pro), 3 900 DH/mois (Agence), essai 7 jours — 3 agents ouverts : chatbot site, cerveau d'entreprise, prospection B2B`,
     "",
     `La Boutique : ${lienAchat()}`,
     `Le Studio Agence : ${lienStudio()}`,
@@ -340,7 +339,7 @@ export function paysExiste(code: string): boolean {
 export function deuxUniversTexte(): string {
   return [
     `La Boutique : ${KITS_METIERS.length} kits métiers (dont Autre métier), paiement unique en FCFA.`,
-    `Le Studio Agence : ${PRIX_STUDIO_USD} USD / ${DUREE_STUDIO_JOURS} jours, régie + chat IA + guide offert.`,
+    `Studio Agence : packs dès 990 DH/mois, 3 agents ouverts (chatbot site, cerveau d'entreprise, prospection B2B), essai 7 jours, sans engagement.`,
     `Secteurs : ${SECTEURS.map((s) => s.label).join(", ")}.`,
     `Offre la plus choisie : ${libelleOffre("pack")} à ${formaterFcfa(OFFRES.pack.prixFcfa)}.`,
   ].join("\n");

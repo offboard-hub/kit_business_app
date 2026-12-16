@@ -285,3 +285,12 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - **Meta** : Phase 2 masquée ; attendre accès Fatima’s Business → vérification → App Review.
 - **J1 restant** : dashboard client, RAG vectoriel/chunks + upload PDF/Drive, workflow prospection Places, paiement/activation automatique, rate-limit Edge.
 - Paiement packs toujours non branché (YouCan/SasPay).
+
+
+### Derniers correctifs post-audit qa-site (16/12/2026 23:40)
+- **Awa `/assistant`** : prompt backend réécrit (Studio Agence, packs 990/1 990/3 900 DH, 3 agents ouverts + 2 sous 7 jours, plus de régie/co-animateur/Jitsi/Livre Guide ; lien `/studio-agence`) ; fallbacks locaux corrigés ; `site-assistant` redéployé ; test réel → réponse 990/1 990/3 900 DH + lien Studio Agence.
+- **Fallback `/guide`** : description « régie live » supprimée du générateur et de tous les shells HTML ; `/guide` live = 0 occurrence « régie live ».
+- **SEO `/studio-agence`** : canonical, og:image 1200×630 (`brand/studio-agence-og.png`), twitter:card ; entrées `sitemap.xml` (studio-agence, cv-africa).
+- **Redirections** : `/data-deletion-instructions` → `/meta/data-deletion-instructions` ; `/studio-agence/meta` → `/studio-agence/meta.html` ; `/studio-live.html`, `/studio-agence.html`, `/studio/regie.html` → `/studio-agence`.
+- `manifest.json` : Paddle → YouCan Pay.
+- Restent mineurs : titres runtime Flutter (map), mojibake `video_guide.dart:31` + CTA, code legacy Jitsi bundlé, `/meta/status` public, perf Flutter variable.
