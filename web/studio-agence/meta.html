@@ -58,10 +58,10 @@
       <a class="btn d" href="/meta/status" target="_blank" rel="noopener">État JSON</a>
     </div>
     <p class="note">Si un bouton renvoie une erreur de configuration, ajoute d’abord les identifiants Meta dans <code>/opt/e-booklive/.env</code> puis redémarre le relais (<code>systemctl restart relay</code>).</p>
-    <div class="banner warn" style="margin-top:12px"><strong>Rôle Developer ≠ Instagram Tester ≠ Business vérifié.</strong><br>
-    • <strong>Facebook Login</strong> : utilise ton compte <strong>Facebook Developer</strong> (rôle sur l’app) ; il faut une <strong>Page Facebook publiée/active</strong> reliée à ton compte Instagram Professionnel. Si Meta dit « page non active » → publie/active la Page, puis réessaie.<br>
-    • <strong>Unified Login</strong> : l’app doit appartenir à un <strong>Business Portfolio</strong> (même non vérifié pour tester) ; ton compte Instagram doit être invité comme <strong>Instagram Tester</strong> et l’invitation acceptée (rôle Developer Facebook ne remplace pas ce rôle Instagram).<br>
-    • Le fait que l’app ne soit pas vérifiée bloque surtout le passage en <strong>Live / App Review</strong> pour des clients externes, pas les tests avec ton propre compte et ta Page.</div>
+    <div class="banner err" style="margin-top:12px"><strong>Pourquoi « Cette page n’est malheureusement pas disponible » ?</strong><br>
+    L’app <code>Agent-orchestre</code> utilise <strong>Facebook Login for Business</strong> : une URL <code>dialog/oauth?...&amp;scope=...</code> (bouton Facebook Login) ne charge pas sur ce type d’app — Meta attend un <strong><code>config_id</code></strong>, pas une liste de <code>scope</code>. Ce n’est donc pas un problème de rôle Developer ni de vérification.<br>
+    <strong>Deux solutions :</strong> (1) <strong>Unified Login</strong> avec le <code>config_id</code> ci-dessous ; (2) <strong>générer le token à la main</strong> dans Meta puis l’importer (voir « Option manuelle »).</div>
+    <div class="banner warn" style="margin-top:10px"><strong>Rôle Developer ≠ Instagram Tester ≠ Business vérifié.</strong> Le rôle Developer donne accès à l’app, pas les permissions Instagram. En mode Développement, le compte Instagram doit être invité comme <strong>Instagram Tester</strong> et accepter l’invitation (Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur). La vérification Business n’est pas requise pour tester avec ton compte ; elle sert pour les clients externes (Live / App Review).</div>
   </div>
 
   <div class="card">
@@ -106,9 +106,23 @@
   </div>
 
   <div class="card">
+    <h2>Option manuelle — générer le token dans Meta et l’importer</h2>
+    <p>Si tu ne veux pas créer de <code>config_id</code> tout de suite, génère le token directement dans Meta :</p>
+    <ol>
+      <li>Meta for Developers → app <code>Agent-orchestre</code> → <strong>Use cases</strong> → <em>Manage messaging &amp; content on Instagram</em> → <strong>Customize</strong> → <strong>API setup with Unified login</strong>.</li>
+      <li><strong>Generate access tokens → Add account</strong> : invite ton compte Instagram Professionnel comme <strong>Instagram Tester</strong>.</li>
+      <li>Accepte l’invitation dans <strong>Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur</strong>.</li>
+      <li>Reviens dans Meta → <strong>Generate token</strong> → connecte-toi avec ce compte Instagram → copie le token (il n’est affiché qu’une fois).</li>
+      <li>Ajoute-le dans ton <code>.env</code> local :<br><code>META_IG_TOKEN=EAA...</code></li>
+      <li>Dis-le-moi : je lance l’import (<code>tools/qa/import_meta_token.py</code>). Le script détecte le type de token, récupère le compte Instagram, l’enregistre dans <code>agence_channels</code> et l’abonne aux webhooks.</li>
+    </ol>
+    <p class="note">Ne colle pas le token dans le chat : mets-le dans le <code>.env</code> local (ou directement dans le <code>.env</code> serveur) et préviens-moi.</p>
+  </div>
+
+  <div class="card">
     <h2>Dans quel ordre ?</h2>
     <ol>
-      <li>Dans Meta for Developers, ajoute l’URL de callback ci-dessus (+ l’App Domain) dans les paramètres de l’app / Instagram.</li>
+      <li>Dans Meta for Developers, ajoute l’URL de callback ci-dessus (+ l’App Domain) dans les paramètres de l’app / Instagram.</li><li><strong>Apps récentes</strong> : crée la configuration <strong>Unified Login</strong> (Use cases → Manage messaging &amp; content on Instagram → Customize → API setup with Unified login → Create new configuration → Use this configuration), copie le <code>config_id</code> et mets-le dans <code>META_CONFIG_ID</code>.</li>
       <li>Récupère les identifiants (Instagram App ID + Secret, ou App ID + Secret) et ajoute-les dans <code>/opt/e-booklive/.env</code> sur le serveur.</li>
       <li>Redémarre : <code>systemctl restart relay</code>, puis recharge cette page.</li>
       <li>Clique <strong>Générer le token — Instagram Login</strong>, connecte-toi avec le compte Instagram Professionnel et autorise les permissions.</li>

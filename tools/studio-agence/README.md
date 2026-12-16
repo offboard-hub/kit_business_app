@@ -189,3 +189,15 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - Les messages WhatsApp arrivent désormais au **relais Studio Agence** (prompt Awa Studio Agence + journal `agence_leads`) et non plus à l’ancienne fonction Supabase.
 - L’objet `instagram` étant accepté par l’app, le **produit Instagram est bien présent** : le blocage restant pour le token est le rôle **Instagram Tester** (à accepter) ou le `config_id` **Unified Login**.
 - Les scopes Facebook Login ont été réduits aux permissions nécessaires (`instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments`, `pages_show_list`, `pages_read_engagement`) pour éviter les permissions non disponibles.
+
+
+## 11. Cause exacte de « page non disponible » + import manuel du token (16/12/2026)
+
+- Diagnostic confirmé : l’app `Agent-orchestre` est une app **Facebook Login for Business** ; l’URL `dialog/oauth?...&scope=...` (bouton Facebook Login) ne peut pas se charger et Meta affiche « Cette page n’est malheureusement pas disponible ». Ce n’est ni le rôle Developer ni la vérification Business qui bloquent, mais l’absence de **`config_id`** (ou l’usage de `scope` au lieu de `config_id`).
+- Solution 1 : **Unified Login** — créer la configuration dans le dashboard, récupérer `config_id`, le mettre dans `META_CONFIG_ID` dans `.env`, puis `systemctl restart relay` ; le bouton Unified Login fonctionne.
+- Solution 2 : **token manuel** — Meta → Use cases → Manage messaging & content on Instagram → Customize → API setup with Unified login → **Generate access tokens** → Add account (inviter le compte IG comme **Instagram Tester**) → accepter l’invitation dans Instagram web → Generate token → copier le token → l’ajouter dans `.env` local sous `META_IG_TOKEN=EAA...` → lancer :
+  ```bash
+  python tools/qa/import_meta_token.py
+  ```
+  Le script détecte le type de token (BISU Unified Login ou Instagram Login), récupère le compte Instagram, l’enregistre dans `agence_channels` (tenant `studio-agence`, agent `instagram_dm`), abonne le compte aux webhooks et affiche le résultat sans jamais logger le token.
+- Le token WhatsApp `AWA-SYSTEM` (système) a été inspecté : `expires_at: 0` (permanent), app `Agent-orchestre`, scopes WhatsApp uniquement ; il ne peut pas servir pour Instagram (`/me/accounts` vide).
