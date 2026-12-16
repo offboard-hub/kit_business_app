@@ -34,7 +34,8 @@ const REWRITES = new Map([
   ['/faq', '/faq.html'],
   ['/contact', '/contact.html'],
   ['/cgv', '/cgv.html'],
-  ['/confidentialite', '/confidentialite.html'],
+  ['/confidentialite', '/confidentialite-static.html'],
+  ['/privacy', '/confidentialite-static.html'],
   ['/remboursement', '/remboursement.html'],
   ['/mentions-legales', '/mentions-legales.html'],
 ]);

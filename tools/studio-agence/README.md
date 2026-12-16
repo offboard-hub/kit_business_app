@@ -294,3 +294,15 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - **Redirections** : `/data-deletion-instructions` → `/meta/data-deletion-instructions` ; `/studio-agence/meta` → `/studio-agence/meta.html` ; `/studio-live.html`, `/studio-agence.html`, `/studio/regie.html` → `/studio-agence`.
 - `manifest.json` : Paddle → YouCan Pay.
 - Restent mineurs : titres runtime Flutter (map), mojibake `video_guide.dart:31` + CTA, code legacy Jitsi bundlé, `/meta/status` public, perf Flutter variable.
+
+
+## 19. Google OAuth — refus « privacy policy /faq » (17/12/2026)
+
+- Cause : l'URL des règles de confidentialité dans Google Cloud pointait sur `/faq` (page Flutter, peu de contenu indexable).
+- Correctif : nouvelle page **statique complète** `web/confidentialite-static.html` servie sur **`/confidentialite`** (et `/privacy`) ; 17 Ko, HTML lisible par les robots, avec :
+  - section **Google API Services / Limited Use** (FR + EN, phrase officielle Google) ;
+  - tableau des données Gmail / Calendar / Sheets / Drive / Places, finalités, rétention, suppression, sous-traitants, droits, CNDP ;
+  - suppression Meta/Google/WhatsApp, cookies, transferts, sécurité.
+- Vérifié en ligne : `GET /confidentialite` → 200, 16 996 o, « Google API Services User Data Policy » ×5, « Limited Use » ×3.
+- Dans Google Cloud → OAuth consent screen : **Privacy policy URL = https://e-booklive.offboard-hub.com/confidentialite** (remplacer `/faq`), homepage `/studio-agence`, App domain/Authorized domain `e-booklive.offboard-hub.com`, Terms `/cgv`, redirect URI `https://e-booklive.offboard-hub.com/google/callback` (route OAuth Google à déployer).
+- Prochaine étape technique : route `/google/callback` + échange de tokens + stockage dans `agence_channels`.
