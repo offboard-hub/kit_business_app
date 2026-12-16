@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit — Vérification Business &amp; App Review | Studio Agence</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+  :root { --ink:#0e1a2b; --em:#0f5c44; --em-deep:#0b3b2e; --gold:#b8860b; --gold-soft:#f6e7b8; --cream:#fbf8f0; --line:#e3dac8; --muted:#556274; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",Arial,sans-serif; color:var(--ink); background:#fff; font-size:10.5pt; line-height:1.48; }
+  .page { max-width: 190mm; margin: 0 auto; padding: 6mm 0; }
+  h1 { font-family:Georgia,serif; font-size:30pt; line-height:1.05; letter-spacing:-.6pt; margin:0 0 6pt; color:var(--em-deep); }
+  h2 { font-family:Georgia,serif; font-size:18pt; line-height:1.12; margin:18pt 0 7pt; color:var(--em-deep); border-bottom:2px solid var(--gold); padding-bottom:4pt; }
+  h3 { font-size:12pt; margin:13pt 0 5pt; color:var(--em); }
+  h4 { font-size:10.5pt; margin:9pt 0 3pt; }
+  p { margin:0 0 6pt; }
+  ul, ol { margin:0 0 7pt; padding-left:17pt; }
+  li { margin-bottom:2.5pt; }
+  .cover { min-height: 250mm; display:flex; flex-direction:column; justify-content:space-between; padding:10mm 0 6mm; }
+  .cover-top { display:flex; align-items:center; gap:8pt; font-size:10pt; font-weight:800; letter-spacing:.2pt; }
+  .badge { display:inline-block; background:var(--em); color:#fff; border-radius:999px; padding:5pt 10pt; font-size:8pt; font-weight:900; letter-spacing:1.2pt; text-transform:uppercase; }
+  .cover h1 { font-size:38pt; margin-top:22pt; }
+  .cover .sub { font-size:14pt; color:var(--muted); max-width:150mm; line-height:1.35; margin-top:8pt; }
+  .meta { border-top:1px solid var(--line); padding-top:8pt; font-size:9.5pt; color:var(--muted); display:grid; grid-template-columns:1fr 1fr; gap:4pt 14pt; }
+  .meta b { color:var(--ink); }
+  .box { background:var(--cream); border:1px solid var(--line); border-radius:8pt; padding:9pt 11pt; margin:7pt 0 9pt; }
+  .box.warn { background:#fff6e5; border-color:#e6c98b; }
+  .box.ok { background:#e8f3ee; border-color:#b9dccd; }
+  .box.dark { background:var(--em-deep); color:#f7f1e5; border-color:var(--em-deep); }
+  .box.dark b { color:var(--gold-soft); }
+  table { width:100%; border-collapse:collapse; margin:6pt 0 9pt; font-size:9.3pt; }
+  th, td { vertical-align:top; text-align:left; border:1px solid var(--line); padding:5pt 6pt; }
+  th { background:var(--cream); color:var(--em-deep); font-size:8.6pt; text-transform:uppercase; letter-spacing:.5pt; }
+  code, pre { font-family:Consolas,"Courier New",monospace; }
+  code { background:#f3eee2; border-radius:3pt; padding:.5pt 3pt; font-size:9pt; }
+  pre { background:#f7f3e8; border:1px solid var(--line); border-radius:6pt; padding:8pt 10pt; font-size:8.6pt; white-space:pre-wrap; word-break:break-word; line-height:1.45; margin:5pt 0 8pt; }
+  .check { list-style:none; padding-left:0; }
+  .check li { padding-left:15pt; position:relative; }
+  .check li::before { content:"☐"; position:absolute; left:0; top:0; color:var(--em); font-size:11pt; }
+  .tag { font-size:7.5pt; font-weight:900; letter-spacing:.7pt; text-transform:uppercase; background:#e8f3ee; color:var(--em); border-radius:999px; padding:2pt 6pt; display:inline-block; margin-bottom:3pt; }
+  .small { font-size:8.6pt; color:var(--muted); }
+  .pagebreak { page-break-before: always; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:10pt; }
+  .en { background:#f7f9fb; border-left:3px solid var(--em); padding:8pt 10pt; border-radius:0 6pt 6pt 0; margin:5pt 0 8pt; font-size:9.4pt; }
+  .en .tag { background:#e6eef4; color:#22425c; }
+  footer { margin-top:10pt; border-top:1px solid var(--line); padding-top:5pt; font-size:8pt; color:#8792a0; display:flex; justify-content:space-between; }
+  a { color:var(--em); }
+  .no-print { display:none; }
+  @media print { .page { max-width:none; padding:0; } h2 { break-after:avoid; } table, .box, .en, pre { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div>
+    <div class="cover-top">e-booklive <span style="color:var(--gold)">/</span> STUDIO AGENCE <span class="badge" style="margin-left:6pt">Kit opérationnel</span></div>
+    <h1>Vérification Business<br>&amp; App Review Meta</h1>
+    <p class="sub">Le guide complet pour faire les deux premières étapes <strong>aujourd’hui</strong> : vérifier l’entreprise dans Meta Business Suite, puis soumettre l’app <strong>Agent-orchestre</strong> à l’App Review pour les permissions Instagram.</p>
+    <div class="box dark" style="margin-top:18pt">
+      <b>Ce que ce kit contient :</b> documents et champs pour la vérification Business · checklist app settings · textes de justification EN/FR par permission · script de screencast minuté · instructions au réviseur · plan de la journée.
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>App Meta :</b> Agent-orchestre</div><div><b>App ID :</b> 1701031764750885</div>
+    <div><b>Config Unified Login :</b> 2349136132540200</div><div><b>Compte Instagram connecté :</b> @fadimatatoure351</div>
+    <div><b>Site :</b> e-booklive.offboard-hub.com/studio-agence</div><div><b>Page connexion :</b> /studio-agence/meta.html</div>
+    <div><b>Date :</b> 16 décembre 2026</div><div><b>Usage :</b> interne — ne pas diffuser</div>
+  </div>
+</section>
+
+<!-- ================= PLAN ================= -->
+<section class="pagebreak">
+<h2>0. Le plan d’aujourd’hui (2 h 30 max)</h2>
+<p>L’ordre recommandé est : <strong>1) vérification Business → 2) App Review → 3) Live</strong>. Tu peux préparer l’App Review pendant que la vérification est en cours. Ne bascule en Live qu’après approbation des permissions.</p>
+<table>
+  <tr><th style="width:18%">Créneau</th><th>Action</th><th style="width:22%">Où</th></tr>
+  <tr><td><b>15 min</b></td><td>Vérifier les informations légales + rattacher l’app et les actifs (Page, Instagram) au Business Portfolio, puis <b>lancer la vérification Business</b>.</td><td>business.facebook.com → Paramètres → Sécurité</td></tr>
+  <tr><td><b>20 min</b></td><td>Compléter les réglages de l’app : App Domains, privacy, CGV, data deletion, webhook ; nettoyer la configuration Unified Login (3 permissions, sans pub).</td><td>developers.facebook.com/apps/1701031764750885</td></tr>
+  <tr><td><b>25 min</b></td><td>Créer un 2<sup>e</sup> compte Instagram Professionnel de test, l’ajouter comme <b>Instagram Tester</b>, accepter l’invitation, tester un DM + un commentaire.</td><td>App Roles + Instagram web</td></tr>
+  <tr><td><b>30 min</b></td><td>Enregistrer le screencast (script section 3.5) avec les deux comptes Instagram.</td><td>Téléphone / OBS / Loom</td></tr>
+  <tr><td><b>20 min</b></td><td>Remplir l’App Review avec les textes fournis, joindre le screencast, soumettre.</td><td>App Review → Permissions and Features</td></tr>
+</table>
+<div class="box ok"><b>Déjà prêt côté technique (ne pas refaire) :</b> token Instagram importé et valide (@fadimatatoure351), webhook Instagram actif + compte abonné, callback data deletion testé, politique de confidentialité et CGV Studio Agence à jour, configuration Unified Login opérationnelle, tenant de démo App Review créé.</div>
+<div class="box warn"><b>Ce qui reste à faire par toi :</b> la vérification Business (documents), les réglages App Domains / certification dans Meta, la création du compte de test et l’enregistrement du screencast, la soumission de l’App Review. Aucun secret ne doit être copié dans ce document ou dans un screencast.</div>
+</section>
+
+<!-- ================= PART 1 ================= -->
+<section class="pagebreak">
+<h2>1. Vérification Business (Meta Business Suite)</h2>
+<p>Objectif : que Meta confirme l’existence légale de l’entreprise et rattache l’app à un Business Portfolio. Ce n’est pas le badge bleu Instagram, ni une vérification de compte personnel.</p>
+
+<h3>1.1 Prérequis — 10 minutes</h3>
+<ul class="check">
+  <li>Un <b>Business Portfolio</b> existe (business.facebook.com → Paramètres → Informations sur l’entreprise). S’il n’existe pas : <b>Créer un compte professionnel</b>.</li>
+  <li>L’app <b>Agent-orchestre</b> (ID 1701031764750885) est rattachée à ce portfolio : <b>Paramètres → Comptes → Applications</b> (ou « Apps »). Sinon, <b>Ajouter → Application</b> et sélectionner Agent-orchestre.</li>
+  <li>Les actifs sont dans le portfolio : la <b>Page Facebook</b> liée et le compte <b>Instagram Professionnel @fadimatatoure351</b> (Paramètres → Comptes → Pages / Comptes Instagram).</li>
+  <li>Le <b>system user AWA-SYSTEM</b> et les administrateurs de l’app sont rattachés au portfolio (Paramètres → Utilisateurs → Utilisateurs système).</li>
+</ul>
+
+<h3>1.2 Informations à préparer (identiques partout)</h3>
+<table>
+  <tr><th style="width:30%">Champ Meta</th><th>À fournir</th></tr>
+  <tr><td>Raison sociale / nom légal</td><td>Nom exact figurant sur les documents officiels (ex. Offboard-Hub / e-booklive selon ton statut).</td></tr>
+  <tr><td>Nom commercial</td><td>e-booklive / Studio Agence (optionnel).</td></tr>
+  <tr><td>Adresse</td><td>Adresse complète du siège ou du domicile professionnel, identique au justificatif.</td></tr>
+  <tr><td>Téléphone</td><td>Numéro joignable et vérifiable — utilisé par Meta pour un appel/SMS.</td></tr>
+  <tr><td>Site web / domaine</td><td><code>https://e-booklive.offboard-hub.com</code> — le domaine doit être rattaché et vérifiable.</td></tr>
+  <tr><td>Email professionnel</td><td>Email lié au domaine (ex. bonjour@e-booklive.offboard-hub.com), pas une adresse personnelle.</td></tr>
+  <tr><td>N° d’identification</td><td>Selon le pays : ICE / identifiant fiscal / numéro d’entreprise.</td></tr>
+</table>
+
+<h3>1.3 Documents à avoir sous la main (Maroc)</h3>
+<table>
+  <tr><th style="width:32%">Situation</th><th>Documents généralement acceptés par Meta</th></tr>
+  <tr><td><b>Société</b> (SARL, SAS, SA…)</td><td>Certificat d’immatriculation au Registre du Commerce (modèle J / extrait RC) · statuts · ICE · identifiant fiscal · patente ou taxe professionnelle · CNI du gérant · justificatif d’adresse (facture eau/électricité/télécom/banque de moins de 3 mois).</td></tr>
+  <tr><td><b>Auto-entrepreneur</b></td><td>Certificat d’auto-entrepreneur · CNI · justificatif d’adresse · justificatif d’activité (site, factures, relevé bancaire professionnel).</td></tr>
+  <tr><td><b>Association / coopérative</b></td><td>Récépissé / statuts · identifiant · CNI du responsable · justificatif d’adresse.</td></tr>
+</table>
+<p class="small">Meta peut demander des pièces complémentaires selon la forme juridique et le pays. N’envoie que les documents demandés, dans leur version originale lisible (PDF ou photo nette). Les documents doivent être cohérents avec les champs saisis.</p>
+
+<h3>1.4 Lancer la vérification — pas à pas</h3>
+<ol>
+  <li>Ouvre <b>business.facebook.com → Paramètres → Sécurité → Centre de sécurité → Vérification de l’entreprise</b> (ou « Start verification »).</li>
+  <li>Vérifie les informations légales proposées, corrige-les si besoin, puis <b>commence la vérification</b>.</li>
+  <li>Choisis le <b>moyen de vérification</b> (téléphone/SMS/appel, email de domaine, documents). Meta peut demander une <b>vérification du domaine</b> : ajoute l’enregistrement DNS TXT ou la balise meta fournie par Meta dans le site <code>e-booklive.offboard-hub.com</code> (dis-le-moi et je l’ajoute immédiatement : Caddy/Node ou DNS).</li>
+  <li>Fournis les documents demandés, avec le nom légal exact, l’adresse et le site.</li>
+  <li>Note le <b>numéro de dossier</b> et la date ; surveille les e-mails et le Centre de sécurité. Délai courant : 2–10 jours ouvrés.</li>
+</ol>
+<div class="box warn"><b>Si la vérification est refusée :</b> lis le motif exact dans le Centre de sécurité (document illisible, nom différent, adresse non prouvée, site inaccessible…), corrige, puis soumets à nouveau. Ne recrée pas un nouveau portfolio sans nécessité.</div>
+</section>
+
+<!-- ================= PART 1B ================= -->
+<section class="pagebreak">
+<h2>1.5 Rattachement app + actifs (à vérifier avant l’App Review)</h2>
+<table>
+  <tr><th style="width:35%">Élément</th><th>Où vérifier</th><th>Attendu</th></tr>
+  <tr><td>App dans le portfolio</td><td>Business Settings → Comptes → Applications</td><td>Agent-orchestre (1701031764750885) visible</td></tr>
+  <tr><td>Page Facebook</td><td>Business Settings → Comptes → Pages</td><td>Page liée au compte Instagram actif</td></tr>
+  <tr><td>Compte Instagram</td><td>Business Settings → Comptes → Comptes Instagram</td><td>@fadimatatoure351 (Professionnel)</td></tr>
+  <tr><td>Utilisateur système</td><td>Business Settings → Utilisateurs → Utilisateurs système</td><td>AWA-SYSTEM avec accès app + actifs</td></tr>
+  <tr><td>Administrateurs</td><td>App Dashboard → Roles</td><td>Ton compte Facebook est administrateur (et non seulement « développeur »)</td></tr>
+</table>
+<div class="box"><b>À ne pas confondre :</b> rôle <b>Developer</b> sur Facebook → accès à l’app en mode Développement. <b>Instagram Tester</b> → indispensable pour qu’un compte Instagram puisse autoriser l’app en mode Développement. <b>Business vérifié</b> → identité légale de l’entreprise. Les trois se cumulent, ils ne se remplacent pas.</div>
+
+<h3>1.6 Vérification du domaine (si Meta la demande)</h3>
+<p>Meta propose deux méthodes :</p>
+<ul>
+  <li><b>Balise meta</b> : Meta fournit une ligne <code>&lt;meta name="facebook-domain-verification" content="..." /&gt;</code> à placer dans le <code>&lt;head&gt;</code> de <code>e-booklive.offboard-hub.com</code> ;</li>
+  <li><b>DNS TXT</b> : un enregistrement TXT à créer sur le domaine (via ton registrar / Cloudflare / OVH).</li>
+</ul>
+<p>Envoie-moi le code fourni par Meta : je l’ajoute au site ou au DNS et on relance la vérification dans la foulée.</p>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="pagebreak">
+<h2>2. App Review — préparation</h2>
+<p>L’App Review sert à obtenir l’<b>Advanced Access</b> des permissions pour que des <b>clients externes</b> puissent connecter leur compte Instagram. Ton propre compte fonctionne déjà sans review.</p>
+
+<h3>2.1 Checklist des réglages de l’app (10 min)</h3>
+<table>
+  <tr><th style="width:36%">Réglage</th><th>Valeur exacte</th><th style="width:12%">Fait</th></tr>
+  <tr><td>App Domains (Settings → Basic)</td><td><code>e-booklive.offboard-hub.com</code></td><td>☐</td></tr>
+  <tr><td>Privacy Policy URL</td><td><code>https://e-booklive.offboard-hub.com/confidentialite</code></td><td>☐</td></tr>
+  <tr><td>Terms of Service URL</td><td><code>https://e-booklive.offboard-hub.com/cgv</code></td><td>☐</td></tr>
+  <tr><td>User Data Deletion (callback)</td><td><code>https://e-booklive.offboard-hub.com/meta/data-deletion</code></td><td>☐</td></tr>
+  <tr><td>Data Deletion Instructions URL</td><td><code>https://e-booklive.offboard-hub.com/meta/data-deletion-instructions</code></td><td>☐</td></tr>
+  <tr><td>Deauthorize Callback URL</td><td><code>https://e-booklive.offboard-hub.com/meta/deauthorize</code></td><td>☐</td></tr>
+  <tr><td>OAuth Redirect URI (Unified Login / Business login)</td><td><code>https://e-booklive.offboard-hub.com/meta/callback</code></td><td>☐</td></tr>
+  <tr><td>Webhook Callback URL</td><td><code>https://e-booklive.offboard-hub.com/meta/webhook</code></td><td>☐</td></tr>
+  <tr><td>Webhook fields</td><td><code>messages</code>, <code>comments</code>, <code>mentions</code>, <code>messaging_postbacks</code>, <code>message_reactions</code></td><td>☐</td></tr>
+  <tr><td>Verify token</td><td>celui de <code>relay.service</code> (déjà configuré ; dis-moi si tu veux la valeur)</td><td>☐</td></tr>
+  <tr><td>Catégorie / icône / email de contact</td><td>Business / Technologie · icon e-booklive · bonjour@e-booklive.offboard-hub.com</td><td>☐</td></tr>
+</table>
+
+<h3>2.2 Nettoyer la configuration Unified Login</h3>
+<p>Dans <b>Use cases → Manage messaging &amp; content on Instagram → Customize → API setup with Unified login → Configure your app</b>, ouvre la configuration <code>2349136132540200</code> (ou crée-en une nouvelle si Meta l’exige) :</p>
+<ul>
+  <li>Elle doit porter le label <b>Instagram Login Compatible</b>.</li>
+  <li>Permissions demandées : <code>instagram_basic</code>, <code>instagram_manage_messages</code>, <code>instagram_manage_comments</code> <b>uniquement</b>.</li>
+  <li><b>Retire</b> les permissions publicitaires (<code>ads_management</code>, <code>ads_read</code>) et tout accès non utilisé : Meta rejette plus facilement les permissions non justifiées.</li>
+  <li>Redirect URL : <code>https://e-booklive.offboard-hub.com/meta/callback</code>.</li>
+  <li>Enregistre, puis vérifie que le <code>config_id</code> utilisé par le serveur est toujours <code>2349136132540200</code> (sinon, envoie-moi le nouveau : je le mets dans <code>META_CONFIG_ID</code>).</li>
+</ul>
+</section>
+
+<!-- ================= PERMISSIONS ================= -->
+<section class="pagebreak">
+<h2>2.3 Justification des permissions (à copier dans l’App Review)</h2>
+<p>Meta attend une justification <b>par permission</b>, en anglais de préférence. Les textes ci-dessous sont rédigés pour Studio Agence. Adapte le nom du compte de test si besoin.</p>
+
+<h3>instagram_basic</h3>
+<div class="en"><span class="tag">English — copy</span>
+Studio Agence is an AI automation agency. Businesses connect their own Instagram professional account through our Unified Login flow so our agents can provide customer support and sales assistance on their behalf. We use instagram_basic to identify the connected Instagram professional account (ID, username, profile name), display which account is connected in the onboarding/connection screen, retrieve the list of Instagram accounts the client has shared with our app, and associate incoming messages/comments with the correct business account. We do not use this permission to scrape profiles, build audiences, or access accounts the client has not explicitly connected.</div>
+<div class="box"><b>FR — explication :</b> identifier le compte professionnel connecté (ID, username), afficher quel compte est relié, récupérer la liste des comptes partagés, associer messages/commentaires au bon client. Pas de scraping, pas de comptes non autorisés.</div>
+
+<h3>instagram_manage_messages</h3>
+<div class="en"><span class="tag">English — copy</span>
+We use instagram_manage_messages to receive Instagram direct messages sent to the connected business account via webhooks, answer customer questions about products, prices, delivery and availability, confirm orders or appointments, and hand the conversation over to a human when needed. Replies are generated from the business's own knowledge base and rules; every message is stored in the client's isolated workspace for follow-up and quality control. We do not send unsolicited bulk messages, and we do not read messages of accounts that have not connected to the app.</div>
+<div class="box"><b>FR :</b> recevoir les DM via webhook, répondre aux questions clients (produits, prix, livraison, commandes/RDV), passer la main à un humain, journaliser dans l’espace du client ; pas de spam, pas de comptes non connectés.</div>
+
+<h3>instagram_manage_comments</h3>
+<div class="en"><span class="tag">English — copy</span>
+We use instagram_manage_comments to receive new comments on the connected business account's posts and Reels through webhooks, reply publicly with short helpful answers (for example product availability, price, delivery), and invite the person to continue in direct message when the request needs personal details or a transaction. Comments are logged in the client's workspace so the business can follow up and measure engagement. We do not post automated comments on third-party accounts and we do not use comments for advertising retargeting.</div>
+<div class="box"><b>FR :</b> recevoir les commentaires des posts/Reels, répondre publiquement brièvement, inviter à passer en DM, journaliser ; pas de commentaires automatisés chez des tiers, pas de retargeting publicitaire.</div>
+
+<h3>Permissions à ne pas demander pour cette review</h3>
+<table>
+  <tr><th>Permission</th><th>Pourquoi s’en passer</th></tr>
+  <tr><td><code>ads_management</code>, <code>ads_read</code></td><td>Aucune publicité dans Studio Agence ; les demander rallonge et fragilise la review.</td></tr>
+  <tr><td><code>pages_manage_metadata</code>, <code>business_management</code></td><td>Non nécessaires pour Unified Login Instagram (les retirer de la config).</td></tr>
+  <tr><td><code>pages_show_list</code>, <code>pages_read_engagement</code></td><td>Uniquement si tu utilises le flux Facebook Login (Page + Instagram). Avec Unified Login, pas besoin.</td></tr>
+  <tr><td><code>whatsapp_business_messaging</code>, <code>whatsapp_business_management</code></td><td>À demander dans un second temps pour WhatsApp clients (Embedded Signup / Tech Provider), après la review Instagram.</td></tr>
+</table>
+</section>
+
+<!-- ================= FORM ================= -->
+<section class="pagebreak">
+<h2>2.4 Réponses pour le formulaire App Review</h2>
+<table>
+  <tr><th style="width:28%">Champ / question</th><th>Réponse recommandée</th></tr>
+  <tr><td>App name / description</td><td><b>Studio Agence</b> — AI agents for Instagram customer support &amp; sales for small businesses. Businesses connect their Instagram professional account, and our agents answer DMs and comments, qualify leads and hand over to a human when needed.</td></tr>
+  <tr><td>Use case</td><td>Customer support &amp; sales automation for businesses on their own Instagram professional accounts.</td></tr>
+  <tr><td>Platform / product</td><td>Instagram API with Unified Login — webhooks for messages and comments; Facebook Login for Business configuration.</td></tr>
+  <tr><td>How will you use the data?</td><td>Respond to customer messages and comments in real time, qualify leads, store conversation history in the client's isolated workspace, allow human follow-up, measure service quality. No advertising, no data sale, no profiling of third parties.</td></tr>
+  <tr><td>Do you store Instagram data?</td><td>Yes — messages, comments, sender IDs, account ID/username and tokens. Stored server-side in Supabase, isolated per client, encrypted in transit; retention 12 months for conversations (tokens until revoked/deletion).</td></tr>
+  <tr><td>Do you share data with third parties?</td><td>Only with processors needed to run the service: Meta Platforms, Supabase, n8n (self-hosted), DeepSeek and Google Gemini (AI reply generation), Resend (transactional email), Contabo/Caddy (hosting). No sale or rental of data. No advertising use.</td></tr>
+  <tr><td>Data deletion</td><td>Yes — callback <code>/meta/data-deletion</code> (tested), instructions at <code>/meta/data-deletion-instructions</code>, status page <code>/meta/data-deletion-status</code>, plus email/WhatsApp. Deletion within 30 days.</td></tr>
+  <tr><td>Age / audience</td><td>Businesses and professionals, 18+. Not directed to minors.</td></tr>
+  <tr><td>Test account</td><td>Use the test Instagram professional account provided in the “Test instructions” section (do not write its password in this document).</td></tr>
+</table>
+<div class="box warn"><b>Ne jamais</b> mentionner dans le formulaire des fonctionnalités que l’app ne fait pas (publication automatique, analyse de profils tiers, scraping, publicités, envoi de messages non sollicités). Reste factuel : DM + commentaires + réponses + leads + humain.</div>
+</section>
+
+<!-- ================= SCREENCAST ================= -->
+<section class="pagebreak">
+<h2>2.5 Script du screencast (2 min 45)</h2>
+<p><b>Matériel :</b> un ordinateur (écran de connexion + site) et un téléphone avec un <b>deuxième compte Instagram</b> (client) qui envoie un DM et un commentaire à @fadimatatoure351. Enregistre l’écran (OBS/Loom) + le téléphone (ou affiche les DM dans un onglet Instagram web). Parle en anglais si possible, sinon français avec sous-titres anglais.</p>
+<table>
+  <tr><th style="width:13%">Temps</th><th style="width:44%">À l’écran</th><th>Voix off (anglais)</th></tr>
+  <tr><td>0:00–0:20</td><td>Page <code>/studio-agence</code> : titre « Studio Agence — agents IA », 5 agents, packs.</td><td>“Studio Agence is an AI agency. Businesses connect their Instagram professional account, and our agents answer customer DMs and comments, qualify leads and escalate to a human when needed.”</td></tr>
+  <tr><td>0:20–0:50</td><td>Ouvre <code>/meta/connect?mode=unified&amp;tenant_slug=demo-app-review&amp;agent_key=instagram_dm</code>. Montre l’écran Meta : connexion Instagram/Facebook, sélection du Business Portfolio et du compte Instagram…</td><td>“The business signs in with our Unified Login configuration, selects its business portfolio and its Instagram professional account, and grants only the permissions needed: instagram_basic, instagram_manage_messages and instagram_manage_comments.”</td></tr>
+  <tr><td>0:50–1:15</td><td>Écran de succès <code>/studio-agence/meta.html</code> : « Instagram connecté — @fadimatatoure351 ».</td><td>“After authorization, the account is connected and subscribed to our webhooks. The business sees which account is connected; we keep the access token server-side and never expose it.”</td></tr>
+  <tr><td>1:15–1:45</td><td>Téléphone/Instagram : envoie un DM « Bonjour, je voudrais commander 2 savons et une huile, livraison à Dakar ? ». Montre la réponse de l’agent.</td><td>“A customer sends a direct message. The webhook delivers it to our agent, which answers with the business’s own prices, delivery information and order steps. The conversation is stored in the client’s isolated workspace and a lead is created.”</td></tr>
+  <tr><td>1:45–2:10</td><td>Sur un post/Reel : commente « Prix ? ». Montre la réponse publique puis le passage en DM.</td><td>“When a customer comments on a post, the agent replies publicly briefly and invites them to continue in DM for personal details.”</td></tr>
+  <tr><td>2:10–2:30</td><td>Ouvre <code>/meta/data-deletion-instructions</code> et la politique de confidentialité <code>/confidentialite</code>.</td><td>“Users can request deletion from the instructions page or through Meta’s data deletion callback; tokens, channels and conversations are removed and a confirmation is provided.”</td></tr>
+  <tr><td>2:30–2:45</td><td>Retour sur la page admin ou le site ; écran final « Studio Agence ».</td><td>“The agent can hand over to a human at any time. No advertising, no data sale; only the permissions required to reply to the business’s own customers.”</td></tr>
+</table>
+<div class="box"><b>À montrer absolument :</b> (1) l’écran de consentement avec les 3 permissions ; (2) le compte connecté ; (3) un DM reçu + réponse ; (4) un commentaire + réponse ; (5) la page de suppression des données. C’est la preuve d’usage réel de chaque permission.</div>
+</section>
+
+<!-- ================= REVIEWER ================= -->
+<section class="pagebreak">
+<h2>2.6 Instructions au réviseur (à coller dans “Test instructions”)</h2>
+<div class="en"><span class="tag">English — copy</span>
+<b>App:</b> Studio Agence — AI agents for Instagram customer support and sales.<br>
+<b>Website:</b> https://e-booklive.offboard-hub.com/studio-agence<br>
+<b>Connection page:</b> https://e-booklive.offboard-hub.com/meta/connect?mode=unified&amp;tenant_slug=demo-app-review&amp;agent_key=instagram_dm<br>
+<b>Privacy policy:</b> https://e-booklive.offboard-hub.com/confidentialite<br>
+<b>Terms:</b> https://e-booklive.offboard-hub.com/cgv<br>
+<b>Data deletion:</b> https://e-booklive.offboard-hub.com/meta/data-deletion-instructions<br><br>
+<b>How to test:</b><br>
+1. Open the connection page and sign in with the Instagram professional test account provided in the test credentials field (or your own Instagram professional account).<br>
+2. Select the business portfolio and the Instagram account, approve the requested permissions (instagram_basic, instagram_manage_messages, instagram_manage_comments).<br>
+3. Send a direct message to the connected account from another Instagram account, for example: “Bonjour, je voudrais commander deux savons et une huile, livraison à Dakar ?”. The agent replies with product/price/delivery information and captures the lead.<br>
+4. Comment “Prix ?” on one of the account’s posts; the agent replies publicly and invites the customer to continue in DM.<br>
+5. Visit the data deletion instructions page to see how to request deletion; the Meta callback is https://e-booklive.offboard-hub.com/meta/data-deletion.<br><br>
+<b>Notes:</b> Instagram professional account required; no advertising features; no data sale; conversations stored in the client’s isolated workspace; human handover available. A screencast of this exact flow is attached.</div>
+<div class="box warn"><b>Compte de test :</b> crée un 2<sup>e</sup> compte Instagram Professionnel (ex. @studioagence.test), ajoute-le comme <b>Instagram Tester</b> dans l’app (Use cases → Manage messaging &amp; content on Instagram → Customize → API setup with Unified login → Generate access tokens → Add account), accepte l’invitation dans Instagram web → Paramètres → Permissions du site → Applications et sites web → Invitations de testeur. Mets ses identifiants uniquement dans le champ « Test credentials » du formulaire App Review, jamais dans le screencast ni dans un document public.</div>
+</section>
+
+<!-- ================= REJECTIONS ================= -->
+<section class="pagebreak">
+<h2>2.7 Erreurs de review à éviter</h2>
+<table>
+  <tr><th style="width:38%">Motif fréquent</th><th>Correctif</th></tr>
+  <tr><td>Screencast absent ou ne montre pas la permission</td><td>Montre le consentement, puis l’usage réel : DM → réponse, commentaire → réponse. Chaque permission doit être visible.</td></tr>
+  <tr><td>Justification trop vague</td><td>Explique le bénéfice client + ce que l’app fait précisément + ce qu’elle ne fait pas (pas de pub, pas de scraping, pas de spam).</td></tr>
+  <tr><td>Permissions non utilisées / publicitaires</td><td>Retire <code>ads_management</code>, <code>ads_read</code>, <code>business_management</code>, <code>pages_manage_metadata</code> de la configuration.</td></tr>
+  <tr><td>Politique de confidentialité incomplète</td><td>Elle doit citer Instagram/Meta, les données traitées, la conservation, le partage, la suppression et le contact : c’est mis à jour sur <code>/confidentialite</code>.</td></tr>
+  <tr><td>Suppression des données absente</td><td>Callback + instructions + page de statut : testés et en ligne.</td></tr>
+  <tr><td>Compte de test invalide / non Tester</td><td>Le compte Instagram de test doit être ajouté comme Instagram Tester et l’invitation acceptée. Sinon, la connexion échoue.</td></tr>
+  <tr><td>Configuration non « Instagram Login Compatible »</td><td>Crée une nouvelle configuration avec <b>Create new configuration</b> ; ne réutilise pas une config publicitaire.</td></tr>
+  <tr><td>App en Développement au moment du test externe</td><td>La review peut être soumise en Développement ; après approbation, passe en <b>Live</b> pour les clients externes.</td></tr>
+  <tr><td>Domaine non vérifié / App Domain manquant</td><td>Ajoute <code>e-booklive.offboard-hub.com</code> dans App Domains et vérifie le domaine si Meta le demande.</td></tr>
+</table>
+
+<h2>2.8 Après l’approbation</h2>
+<ol>
+  <li><b>Passe l’app en Live</b> (App Dashboard → Publish / App Mode).</li>
+  <li>Teste avec un compte Instagram <b>externe</b> (pas admin/testeur) via le lien de connexion du tenant client.</li>
+  <li>Pour chaque client : crée son tenant (formulaire <code>/studio-agence#configurer</code> ou manuellement), puis envoie-lui le lien <code>/meta/connect?mode=unified&amp;tenant_slug=SON_TENANT&amp;agent_key=instagram_dm</code>.</li>
+  <li>Ensuite seulement : review WhatsApp (<code>whatsapp_business_messaging</code>, <code>whatsapp_business_management</code>) et Embedded Signup / BYOK pour les numéros clients.</li>
+  <li>Mets en place un suivi : taux de réponse, leads, erreurs webhook, révocation des tokens.</li>
+</ol>
+</section>
+
+<!-- ================= ANNEX ================= -->
+<section class="pagebreak">
+<h2>3. Liens utiles &amp; état technique</h2>
+<table>
+  <tr><th style="width:36%">Ressource</th><th>URL / état</th></tr>
+  <tr><td>Site Studio Agence</td><td>https://e-booklive.offboard-hub.com/studio-agence</td></tr>
+  <tr><td>Page de connexion Meta</td><td>https://e-booklive.offboard-hub.com/studio-agence/meta.html</td></tr>
+  <tr><td>Connexion démo App Review</td><td>https://e-booklive.offboard-hub.com/meta/connect?mode=unified&amp;tenant_slug=demo-app-review&amp;agent_key=instagram_dm</td></tr>
+  <tr><td>État technique</td><td>https://e-booklive.offboard-hub.com/meta/status</td></tr>
+  <tr><td>Politique de confidentialité</td><td>https://e-booklive.offboard-hub.com/confidentialite</td></tr>
+  <tr><td>CGV</td><td>https://e-booklive.offboard-hub.com/cgv</td></tr>
+  <tr><td>Instructions de suppression</td><td>https://e-booklive.offboard-hub.com/meta/data-deletion-instructions</td></tr>
+  <tr><td>Callback suppression</td><td>https://e-booklive.offboard-hub.com/meta/data-deletion (testé : ✅)</td></tr>
+  <tr><td>Connexion Instagram actuelle</td><td>@fadimatatoure351 — token Unified Login actif, abonné aux webhooks</td></tr>
+  <tr><td>Webhook Instagram</td><td>actif — <code>messages</code>, <code>comments</code>, <code>mentions</code>, <code>messaging_postbacks</code>, <code>message_reactions</code></td></tr>
+  <tr><td>Tenant de démo</td><td><code>demo-app-review</code> (créé pour la review ; ne pas utiliser pour la production)</td></tr>
+  <tr><td>App Review — permissions</td><td>https://developers.facebook.com/apps/1701031764750885/app-review/permissions/</td></tr>
+  <tr><td>App Settings — Basic</td><td>https://developers.facebook.com/apps/1701031764750885/settings/basic/</td></tr>
+  <tr><td>Business Verification</td><td>https://business.facebook.com/settings/security (Centre de sécurité)</td></tr>
+  <tr><td>Use cases / Unified Login</td><td>https://developers.facebook.com/apps/1701031764750885/use_cases/</td></tr>
+</table>
+
+<h3>Checklist finale avant de cliquer « Submit »</h3>
+<ul class="check">
+  <li>Vérification Business lancée (ou déjà approuvée) ; numéro de dossier noté.</li>
+  <li>App Domains, privacy, CGV, data deletion callback + instructions, webhook, redirect URI : enregistrés.</li>
+  <li>Configuration Unified Login « Instagram Login Compatible », 3 permissions uniquement.</li>
+  <li>Compte Instagram de test professionnel ajouté comme <b>Instagram Tester</b>, invitation acceptée, DM + commentaire testés.</li>
+  <li>Screencast enregistré (≤ 3 min) montrant consentement + DM + commentaire + suppression.</li>
+  <li>Textes de justification EN collés pour chaque permission ; instructions réviseur collées.</li>
+  <li>Aucun secret/token dans le screencast, les captures ou les textes.</li>
+  <li>Formulaire soumis ; e-mail de confirmation conservé ; répondre sous 48 h aux demandes de Meta.</li>
+</ul>
+<div class="box ok"><b>Contact :</b> WhatsApp +212 691 601 509 · bonjour@e-booklive.offboard-hub.com — pour toute pièce Meta (code de vérification de domaine, nouveau config_id, changement d’app), transmets-la et je l’ajoute dans la foulée.</div>
+<footer><span>Studio Agence — e-booklive · Kit Vérification Business &amp; App Review</span><span>16/12/2026 · interne</span></footer>
+</section>
+
+</div>
+</body>
+</html>

@@ -212,3 +212,13 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - Webhook Instagram vérifié : signature invalide → 401 ; événement signé valide → 200, conversation créée, réponse IA tentée (échec uniquement car l’expéditeur de test était fictif).
 - La page admin affiche « Instagram connecté — @fadimatatoure351 » ; le bouton Facebook Login incompatible a été retiré.
 - Test restant : envoyer un vrai DM ou commentaire depuis un autre compte Instagram à @fadimatatoure351 et vérifier `agence_conversations`/`agence_messages`.
+
+
+## 13. Kit Vérification Business & App Review (16/12/2026)
+
+- Kit complet : `docs/studio-agence/Kit-Verification-Business-App-Review-Studio-Agence.pdf` (source HTML à côté), checklist `checklist-aujourdhui.md`, script screencast `screencast-script.md`, réponses EN `reponses-app-review-en.md`.
+- Pages légales réécrites pour Studio Agence (agents IA, Instagram/Meta, suppressions, sous-traitants) : `/confidentialite`, `/cgv`, `/mentions-legales`, `/remboursement` ; build Flutter redéployé.
+- Callback de suppression testé avec un `signed_request` valide : `POST /meta/data-deletion` → 200 avec code de confirmation ; enregistrement de test supprimé ensuite.
+- Tenant de démo App Review créé : `demo-app-review` (agent `instagram_dm`) ; lien de connexion : `https://e-booklive.offboard-hub.com/meta/connect?mode=unified&tenant_slug=demo-app-review&agent_key=instagram_dm` (302 vérifié).
+- Permissions à demander : `instagram_basic`, `instagram_manage_messages`, `instagram_manage_comments` (retirer les permissions publicitaires de la config Unified Login). App Domains, privacy, CGV, data deletion, webhook et redirect URI sont prêts à être collés.
+- Reste côté utilisatrice : lancer la vérification Business (documents), ajouter App Domains/domaine, créer le compte Instagram test + tester, enregistrer le screencast et soumettre l’App Review.
