@@ -9,6 +9,7 @@
  */
 const http = require('http');
 const fs = require('fs');
+const crypto = require('crypto');
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -51,6 +52,20 @@ const AIDE_DIGITS = AIDE_RAW.replace(/\D/g, '');
 const AIDE_NUMBER = AIDE_DIGITS.length === 9 ? '212' + AIDE_DIGITS : AIDE_DIGITS;
 const AIDE_URL = 'https://wa.me/' + AIDE_NUMBER;
 const STUDIO_URL = 'https://e-booklive.offboard-hub.com/studio-agence';
+const META_APP_ID = ENV.META_APP_ID || process.env.META_APP_ID || '';
+const META_APP_SECRET = ENV.META_APP_SECRET || process.env.META_APP_SECRET || '';
+const META_VERIFY_TOKEN = process.env.META_VERIFY_TOKEN || process.env.WHATSAPP_VERIFY_TOKEN || ENV.WHATSAPP_VERIFY_TOKEN || '';
+const META_REDIRECT_URI = process.env.META_REDIRECT_URI || ENV.META_REDIRECT_URI || (STUDIO_URL.replace('/studio-agence', '') + '/meta/callback');
+const META_SCOPES = process.env.META_SCOPES || ENV.META_SCOPES || 'instagram_basic,instagram_manage_messages,instagram_manage_comments,pages_show_list,pages_read_engagement,pages_manage_metadata,business_management';
+const META_IG_APP_ID = ENV.META_INSTAGRAM_APP_ID || process.env.META_INSTAGRAM_APP_ID || '';
+const META_IG_APP_SECRET = ENV.META_INSTAGRAM_APP_SECRET || process.env.META_INSTAGRAM_APP_SECRET || '';
+const META_IG_SCOPES = process.env.META_IG_SCOPES || ENV.META_IG_SCOPES || 'instagram_business_basic,instagram_business_manage_messages,instagram_business_manage_comments,instagram_business_manage_insights';
+const META_SECRET = META_APP_SECRET || META_IG_APP_SECRET || '';
+const IG_GRAPH = 'https://graph.instagram.com/v21.0';
+const META_GRAPH = 'https://graph.facebook.com/v20.0';
+const AGENCE_SLUG = 'studio-agence';
+const META_BASE = STUDIO_URL.replace('/studio-agence', '');
+
 
 function systemeAwa() {
   return `Tu es Awa, l'assistante du Studio Agence d'e-booklive (agence d'agents IA et d'automatisation au Maroc et a l'international). Reponds en francais ou en darija, de facon breve, chaleureuse et concrete.
@@ -185,6 +200,192 @@ function readBody(req) {
   });
 }
 
+
+// ---------------------------------------------------------------------------
+// 6) META / INSTAGRAM — OAuth, token, webhooks, suppression de données
+// ---------------------------------------------------------------------------
+function metaB64(s) { return Buffer.from(s, 'utf8').toString('base64url'); }
+function metaUnb64(s) { return Buffer.from(s, 'base64url').toString('utf8'); }
+
+function signMetaState(obj) {
+  const payload = metaB64(JSON.stringify(obj));
+  const sig = crypto.createHmac('sha256', META_SECRET || 'studio-agence').update(payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function verifyMetaState(state) {
+  try {
+    const [payload, sig] = String(state || '').split('.');
+    if (!payload || !sig) return null;
+    const expected = crypto.createHmac('sha256', META_SECRET || 'studio-agence').update(payload).digest('base64url');
+    const a = Buffer.from(sig), b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const obj = JSON.parse(metaUnb64(payload));
+    if (!obj.ts || Date.now() - obj.ts > 30 * 60 * 1000) return null;
+    return obj;
+  } catch (_) { return null; }
+}
+function parseSignedRequest(sr) {
+  try {
+    const [sig, payload] = String(sr || '').split('.');
+    if (!sig || !payload || !META_SECRET) return null;
+    const expected = crypto.createHmac('sha256', META_SECRET).update(payload).digest('base64url');
+    const a = Buffer.from(sig), b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+  } catch (_) { return null; }
+}
+function metaHtml(title, body) {
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font-family:Arial,sans-serif;background:#fbf8f0;color:#142033;margin:0;padding:40px 18px}main{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e8dfcc;border-radius:18px;padding:28px}h1{font-family:Georgia,serif;font-size:28px;margin:0 0 12px;color:#0f5c44}p,li{font-size:14px;line-height:1.65;color:#435062}code{background:#f5efe1;border-radius:6px;padding:2px 6px;font-size:12px;word-break:break-all}pre{background:#f5efe1;border-radius:10px;padding:12px;overflow:auto;font-size:12px}a.btn{display:inline-block;background:#0f5c44;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:10px;margin:8px 8px 8px 0}.warn{background:#fff6e5;border:1px solid #e6c98b;border-radius:10px;padding:12px;font-size:13px}.ok{background:#e8f3ee;border:1px solid #b9dccd;border-radius:10px;padding:12px;font-size:13px}</style></head><body><main>${body}</main></body></html>`;
+}
+function metaSendHtml(res, code, html) {
+  res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(html);
+}
+function readRawBody(req) {
+  return new Promise((resolve) => {
+    let d = '';
+    req.on('data', (c) => { d += c; if (d.length > 2e6) req.destroy(); });
+    req.on('end', () => resolve(d));
+  });
+}
+async function metaGraph(path, token, opts) {
+  const method = (opts && opts.method) || 'GET';
+  let url = META_GRAPH + path;
+  const init = { method, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } };
+  if (method === 'GET') {
+    url += (url.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(token);
+  } else {
+    const body = new URLSearchParams(Object.assign({ access_token: token }, (opts && opts.body) || {}));
+    init.body = body.toString();
+  }
+  const r = await fetch(url, init);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Meta API ' + r.status + ' : ' + ((j.error && j.error.message) || JSON.stringify(j).slice(0, 200)));
+  return j;
+}
+async function igApi(path, token, opts) {
+  const method = (opts && opts.method) || 'GET';
+  let url = IG_GRAPH + path;
+  const init = { method, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } };
+  if (method === 'GET') {
+    url += (url.includes('?') ? '&' : '?') + 'access_token=' + encodeURIComponent(token);
+  } else {
+    init.body = new URLSearchParams(Object.assign({ access_token: token }, (opts && opts.body) || {})).toString();
+  }
+  const r = await fetch(url, init);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('Instagram API ' + r.status + ' : ' + ((j.error && j.error.message) || JSON.stringify(j).slice(0, 200)));
+  return j;
+}
+async function sbGetMeta(table, query) {
+  if (!SUPABASE_KEY) return null;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (_) { return null; }
+}
+async function sbWriteMeta(table, method, body, query, prefer) {
+  if (!SUPABASE_KEY) return { ok: false };
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${table}${query ? '?' + query : ''}`, {
+      method,
+      headers: {
+        apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json', Prefer: prefer || 'return=representation',
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const txt = await r.text();
+    let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+    return { ok: r.ok, status: r.status, data, text: txt.slice(0, 300) };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+async function ensureAgenceAgent(slug, agentKey, agentNom) {
+  const tenants = await sbGetMeta('agence_tenants', `slug=eq.${encodeURIComponent(slug)}&select=id,nom_entreprise&limit=1`);
+  if (!tenants || !tenants.length) throw new Error('Espace Studio Agence introuvable.');
+  const tenant = tenants[0];
+  let agents = await sbGetMeta('agence_agents', `tenant_id=eq.${tenant.id}&agent_key=eq.${encodeURIComponent(agentKey)}&select=id,agent_key&limit=1`);
+  let agent = agents && agents[0];
+  if (!agent) {
+    const c = await sbWriteMeta('agence_agents', 'POST', { tenant_id: tenant.id, agent_key: agentKey, nom: agentNom, statut: 'actif' }, 'on_conflict=tenant_id,agent_key', 'resolution=merge-duplicates,return=representation');
+    agent = Array.isArray(c.data) ? c.data[0] : c.data;
+  }
+  if (!agent || !agent.id) throw new Error('Impossible de préparer l’agent ' + agentKey);
+  return { tenant, agent };
+}
+async function revokeMetaUser(userId) {
+  if (!userId) return { removed: 0 };
+  // supprime les canaux/tokens liés à cet utilisateur Meta
+  const rows = await sbGetMeta('agence_channels', `canal=eq.instagram&select=id,config`);
+  const ids = (rows || []).filter((r) => r.config && String(r.config.meta_user_id || '') === String(userId)).map((r) => r.id);
+  for (const id of ids) await sbWriteMeta('agence_channels', 'DELETE', null, 'id=eq.' + id, 'return=minimal');
+  return { removed: ids.length };
+}
+async function metaConversation(tenantId, agentId, externalId, contactNom, text, role) {
+  let rows = await sbGetMeta('agence_conversations', `tenant_id=eq.${tenantId}&canal=eq.instagram&external_id=eq.${encodeURIComponent(externalId)}&select=id&limit=1`);
+  let conv = rows && rows[0];
+  if (!conv) {
+    const c = await sbWriteMeta('agence_conversations', 'POST', { tenant_id: tenantId, agent_id: agentId, canal: 'instagram', external_id: externalId, contact_nom: contactNom || 'Contact Instagram', statut: 'ouverte' }, null, 'return=representation');
+    conv = Array.isArray(c.data) ? c.data[0] : c.data;
+  }
+  if (!conv || !conv.id) return null;
+  await sbWriteMeta('agence_messages', 'POST', { conversation_id: conv.id, tenant_id: tenantId, role, contenu: String(text || '').slice(0, 4000) }, null, 'return=minimal');
+  await sbWriteMeta('agence_conversations', 'PATCH', { last_message_at: new Date().toISOString() }, 'id=eq.' + conv.id, 'return=minimal');
+  return conv.id;
+}
+async function traiterMetaWebhook(body) {
+  const entries = Array.isArray(body.entry) ? body.entry : [];
+  const channels = await sbGetMeta('agence_channels', 'canal=eq.instagram&select=*&limit=20');
+  for (const entry of entries) {
+    const igId = String(entry.id || '');
+    const ch = (channels || []).find((c) => c.config && (String(c.config.ig_user_id) === igId || String(c.config.page_id) === igId));
+    if (!ch || !ch.config || !ch.config.page_access_token) continue;
+    const cfg = ch.config;
+    const token = cfg.page_access_token;
+    const pageId = cfg.page_id;
+    const tenantName = (await sbGetMeta('agence_tenants', `id=eq.${ch.tenant_id}&select=nom_entreprise&limit=1`))?.[0]?.nom_entreprise || 'votre entreprise';
+    // Messages privés Instagram
+    for (const ev of (entry.messaging || [])) {
+      try {
+        if (ev.message && ev.message.is_echo) continue;
+        const text = (ev.message && ev.message.text || '').trim();
+        if (!text || !ev.sender || !ev.sender.id) continue;
+        const sender = String(ev.sender.id);
+        await metaConversation(ch.tenant_id, ch.agent_id, sender, 'Contact Instagram', text, 'user');
+        const systeme = systemeAwa() + `\nTu réponds pour le compte Instagram de ${tenantName}. Sois bref (2-4 phrases), chaleureux, et propose un humain si besoin.`;
+        const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: text }], text);
+        if (reply) {
+          const isIg = cfg.provider === 'instagram_login';
+          const opt = { method: 'POST', body: { recipient: JSON.stringify({ id: sender }), message: JSON.stringify({ text: reply }), messaging_type: 'RESPONSE' } };
+          if (isIg) await igApi(`/${cfg.ig_user_id}/messages`, token, opt);
+          else await metaGraph(`/${pageId}/messages`, token, opt);
+          await metaConversation(ch.tenant_id, ch.agent_id, sender, 'Contact Instagram', reply, 'assistant');
+        }
+      } catch (e) { console.error('[meta] DM Instagram :', e.message); }
+    }
+    // Commentaires Instagram
+    for (const change of (entry.changes || [])) {
+      if (change.field !== 'comments') continue;
+      try {
+        const v = change.value || {};
+        if (!v.id || !v.text || (v.from && String(v.from.id) === String(cfg.ig_user_id))) continue;
+        const sender = String((v.from && v.from.id) || 'comment');
+        const nom = (v.from && v.from.username) || 'Commentaire Instagram';
+        await metaConversation(ch.tenant_id, ch.agent_id, sender, nom, v.text, 'user');
+        const systeme = systemeAwa() + `\nTu réponds à un commentaire Instagram public de ${tenantName}. Réponse courte (1-2 phrases), utile, sans données personnelles ; invite à passer en DM pour les détails.`;
+        const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: v.text }], v.text);
+        if (reply) {
+          const isIg = cfg.provider === 'instagram_login';
+          if (isIg) await igApi(`/${v.id}/replies`, token, { method: 'POST', body: { message: reply } });
+          else await metaGraph(`/${v.id}/replies`, token, { method: 'POST', body: { message: reply } });
+          await metaConversation(ch.tenant_id, ch.agent_id, sender, nom, reply, 'assistant');
+        }
+      } catch (e) { console.error('[meta] commentaire Instagram :', e.message); }
+    }
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://' + (req.headers.host || 'localhost'));
   const p = url.pathname;
@@ -220,6 +421,253 @@ const server = http.createServer(async (req, res) => {
       return send(res, 502, { error: 'aucun fournisseur IA disponible', detail: error });
     }
     return send(res, 200, { reply, provider });
+  }
+
+
+  // ======================== META / INSTAGRAM ========================
+  if (method === 'GET' && (p === '/meta' || p === '/meta/')) {
+    const okConfig = !!(META_APP_ID && META_APP_SECRET);
+    const body = `<h1>Studio Agence · Connexion Meta</h1>
+      ${okConfig ? '<div class="ok">App Meta configurée : vous pouvez générer le token en cliquant ci-dessous.</div>' : '<div class="warn"><strong>Configuration incomplète.</strong> Ajoutez <code>META_APP_ID</code> et <code>META_APP_SECRET</code> dans <code>/opt/e-booklive/.env</code> puis redémarrez le relais.</div>'}
+      <p>Cette page sert à <strong>générer le token Instagram/Facebook</strong> via l’OAuth Meta et à l’enregistrer dans Supabase (chiffré côté serveur, jamais exposé).</p>
+      <p><a class="btn" href="/meta/connect?mode=instagram&tenant_slug=studio-agence&agent_key=instagram_dm">Générer le token — Instagram Login (recommandé)</a><a class="btn" style="background:#142033" href="/meta/connect?mode=facebook&tenant_slug=studio-agence&agent_key=instagram_dm">Facebook Login (Page + Instagram)</a><a class="btn" style="background:#5b6878" href="/meta/status">Voir l’état (JSON)</a></p>
+      <p><strong>Instagram Login</strong> : renseignez <code>META_INSTAGRAM_APP_ID</code> et <code>META_INSTAGRAM_APP_SECRET</code> (Meta for Developers → Instagram → API setup with Instagram login). <strong>Facebook Login</strong> : <code>META_APP_ID</code> + <code>META_APP_SECRET</code> et une Page Facebook avec un compte Instagram Professionnel lié.</p>
+      <h2 style="font-size:18px;color:#142033">URLs à coller dans Meta for Developers</h2>
+      <ul>
+        <li><strong>Valid OAuth Redirect URIs</strong> : <code>${META_BASE}/meta/callback</code></li>
+        <li><strong>Deauthorize Callback URL</strong> : <code>${META_BASE}/meta/deauthorize</code></li>
+        <li><strong>Data Deletion Callback URL</strong> : <code>${META_BASE}/meta/data-deletion</code></li>
+        <li><strong>Data Deletion Instructions URL</strong> : <code>${META_BASE}/meta/data-deletion-instructions</code></li>
+        <li><strong>Webhook Callback URL</strong> : <code>${META_BASE}/meta/webhook</code></li>
+        <li><strong>App Domains</strong> : <code>e-booklive.offboard-hub.com</code></li>
+        <li><strong>Privacy Policy URL</strong> : <code>${META_BASE}/confidentialite</code> · <strong>Terms</strong> : <code>${META_BASE}/cgv</code></li>
+      </ul>
+      <p>Le <strong>verify token</strong> du webhook est celui déjà utilisé par WhatsApp (variable <code>WHATSAPP_VERIFY_TOKEN</code> de <code>relay.service</code>).</p>
+      <p>Permissions demandées : <code>${META_SCOPES.replace(/,/g, '</code> <code>')}</code></p>
+      <p>Prérequis : compte Instagram <strong>Professionnel</strong> relié à une Page Facebook, et l’app Meta en mode Développement ou Live avec les permissions accordées.</p>`;
+    return metaSendHtml(res, 200, metaHtml('Studio Agence · Connexion Meta', body));
+  }
+
+  if (method === 'GET' && p === '/meta/status') {
+    return send(res, 200, {
+      meta: {
+        app_id_configured: !!META_APP_ID,
+        app_secret_configured: !!META_APP_SECRET,
+        verify_token_configured: !!META_VERIFY_TOKEN,
+        facebook_login_configured: !!(META_APP_ID && META_APP_SECRET),
+        instagram_login_configured: !!(META_IG_APP_ID && META_IG_APP_SECRET),
+        redirect_uri: META_REDIRECT_URI,
+        scopes_facebook: META_SCOPES.split(','),
+        scopes_instagram: META_IG_SCOPES.split(','),
+        urls: {
+          connect: META_BASE + '/meta/connect',
+          callback: META_BASE + '/meta/callback',
+          deauthorize: META_BASE + '/meta/deauthorize',
+          data_deletion: META_BASE + '/meta/data-deletion',
+          data_deletion_instructions: META_BASE + '/meta/data-deletion-instructions',
+          webhook: META_BASE + '/meta/webhook',
+        },
+      },
+    });
+  }
+
+  if (method === 'GET' && p === '/meta/connect') {
+    try {
+      const mode = url.searchParams.get('mode') || ((META_IG_APP_ID && META_IG_APP_SECRET) ? 'instagram' : 'facebook');
+      const slug = url.searchParams.get('tenant_slug') || AGENCE_SLUG;
+      const agentKey = url.searchParams.get('agent_key') || 'instagram_dm';
+      if (!['instagram_dm', 'whatsapp', 'chatbot_site'].includes(agentKey)) {
+        return metaSendHtml(res, 400, metaHtml('Agent invalide', '<h1>Agent invalide</h1><p>Agent attendu : instagram_dm.</p>'));
+      }
+      if (mode === 'instagram') {
+        if (!META_IG_APP_ID || !META_IG_APP_SECRET) {
+          return metaSendHtml(res, 503, metaHtml('Instagram Login incomplet', `<h1>Instagram Login incomplet</h1><div class="warn">Ajoutez <code>META_INSTAGRAM_APP_ID</code> et <code>META_INSTAGRAM_APP_SECRET</code> dans <code>/opt/e-booklive/.env</code>, puis <code>systemctl restart relay</code>. Ils se trouvent dans Meta for Developers → Instagram → API setup with Instagram login.</div><p><a class="btn" href="/meta/">Retour</a></p>`));
+        }
+        const { tenant, agent } = await ensureAgenceAgent(slug, agentKey, 'Instagram DM & commentaires');
+        const state = signMetaState({ t: tenant.id, a: agent.id, k: agentKey, s: slug, m: 'instagram', ts: Date.now() });
+        const auth = new URL('https://www.instagram.com/oauth/authorize');
+        auth.searchParams.set('client_id', META_IG_APP_ID);
+        auth.searchParams.set('redirect_uri', META_REDIRECT_URI);
+        auth.searchParams.set('response_type', 'code');
+        auth.searchParams.set('scope', META_IG_SCOPES);
+        auth.searchParams.set('state', state);
+        res.writeHead(302, { Location: auth.toString(), 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      if (!META_APP_ID || !META_APP_SECRET) {
+        return metaSendHtml(res, 503, metaHtml('Configuration Meta incomplète', `<h1>Configuration Meta incomplète</h1><div class="warn">Ajoutez <code>META_APP_ID</code> et <code>META_APP_SECRET</code> dans <code>/opt/e-booklive/.env</code>, puis <code>systemctl restart relay</code>.</div><p><a class="btn" href="/meta/">Retour</a></p>`));
+      }
+      const { tenant, agent } = await ensureAgenceAgent(slug, agentKey, agentKey === 'instagram_dm' ? 'Instagram DM & commentaires' : agentKey);
+      const state = signMetaState({ t: tenant.id, a: agent.id, k: agentKey, s: slug, m: 'facebook', ts: Date.now() });
+      const auth = new URL('https://www.facebook.com/v20.0/dialog/oauth');
+      auth.searchParams.set('client_id', META_APP_ID);
+      auth.searchParams.set('redirect_uri', META_REDIRECT_URI);
+      auth.searchParams.set('state', state);
+      auth.searchParams.set('scope', META_SCOPES);
+      auth.searchParams.set('response_type', 'code');
+      res.writeHead(302, { Location: auth.toString(), 'Cache-Control': 'no-store' });
+      return res.end();
+    } catch (e) {
+      console.error('[meta] connect :', e.message);
+      return metaSendHtml(res, 500, metaHtml('Erreur Meta', `<h1>Erreur de connexion</h1><div class="warn">${String(e.message).replace(/</g, '&lt;')}</div><p><a class="btn" href="/meta/">Retour</a></p>`));
+    }
+  }
+
+  if (method === 'GET' && p === '/meta/callback') {
+    const redirectError = (msg) => {
+      const u = META_BASE + '/studio-agence/meta.html?status=error&reason=' + encodeURIComponent(String(msg).slice(0, 300));
+      res.writeHead(302, { Location: u }); return res.end();
+    };
+    try {
+      const err = url.searchParams.get('error_description') || url.searchParams.get('error');
+      if (err) return redirectError(err);
+      const code = url.searchParams.get('code');
+      if (!code) return redirectError('code OAuth manquant');
+      const st = verifyMetaState(url.searchParams.get('state'));
+      if (!st) return redirectError('state OAuth invalide ou expiré');
+      const redirect = META_BASE + '/studio-agence/meta.html?status=success';
+      if (st.m === 'instagram') {
+        if (!META_IG_APP_ID || !META_IG_APP_SECRET) throw new Error('META_INSTAGRAM_APP_ID / META_INSTAGRAM_APP_SECRET manquants');
+        // 1) code -> token court (Instagram Login)
+        const tr = await fetch('https://api.instagram.com/oauth/access_token', {
+          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ client_id: META_IG_APP_ID, client_secret: META_IG_APP_SECRET, grant_type: 'authorization_code', redirect_uri: META_REDIRECT_URI, code }).toString(),
+        });
+        const tj = await tr.json().catch(() => ({}));
+        if (!tr.ok || !tj.access_token) throw new Error('échange code Instagram: ' + ((tj.error_message || (tj.error && tj.error.message)) || 'refusé par Meta'));
+        let token = tj.access_token;
+        let expiresAt = null;
+        // 2) token long (60 jours)
+        try {
+          const lr = await fetch('https://graph.instagram.com/access_token?' + new URLSearchParams({ grant_type: 'ig_exchange_token', client_secret: META_IG_APP_SECRET, access_token: token }).toString());
+          const lj = await lr.json().catch(() => ({}));
+          if (lj.access_token) { token = lj.access_token; if (lj.expires_in) expiresAt = new Date(Date.now() + Number(lj.expires_in) * 1000).toISOString(); }
+        } catch (e) { console.error('[meta] long token IG :', e.message); }
+        // 3) profil Instagram
+        const prof = await igApi('/me?fields=id,username,name,profile_picture_url,followers_count', token);
+        const igId = String(prof.id || tj.user_id || '');
+        if (!igId) throw new Error('identifiant Instagram introuvable');
+        const config = {
+          provider: 'instagram_login', meta_user_id: igId,
+          ig_user_id: igId, ig_username: prof.username || '', ig_name: prof.name || '',
+          access_token: token, token_expires_at: expiresAt,
+          scopes: META_IG_SCOPES.split(','), connected_at: new Date().toISOString(),
+        };
+        const row = { tenant_id: st.t, agent_id: st.a, canal: 'instagram', external_id: igId, config, statut: 'actif' };
+        const saved = await sbWriteMeta('agence_channels', 'POST', row, 'on_conflict=tenant_id,agent_id,canal', 'resolution=merge-duplicates,return=representation');
+        if (!saved.ok) throw new Error('enregistrement Supabase: ' + (saved.text || saved.error || 'échec'));
+        const u = redirect + '&ig=' + encodeURIComponent(prof.username || igId) + '&mode=instagram';
+        res.writeHead(302, { Location: u, 'Cache-Control': 'no-store' });
+        return res.end();
+      }
+      // 1) code -> token court
+      const shortRes = await fetch(`${META_GRAPH}/oauth/access_token?` + new URLSearchParams({ client_id: META_APP_ID, client_secret: META_APP_SECRET, redirect_uri: META_REDIRECT_URI, code }).toString());
+      const shortJson = await shortRes.json().catch(() => ({}));
+      if (!shortRes.ok || !shortJson.access_token) throw new Error('échange code: ' + (shortJson.error && shortJson.error.message || 'refusé par Meta'));
+      // 2) token long (60 jours)
+      const longRes = await fetch(`${META_GRAPH}/oauth/access_token?` + new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: META_APP_ID, client_secret: META_APP_SECRET, fb_exchange_token: shortJson.access_token }).toString());
+      const longJson = await longRes.json().catch(() => ({}));
+      const userToken = longJson.access_token || shortJson.access_token;
+      const expiresAt = longJson.expires_in ? new Date(Date.now() + Number(longJson.expires_in) * 1000).toISOString() : null;
+      // 3) pages + compte Instagram lié
+      const me = await metaGraph('/me?fields=id,name', userToken);
+      const accounts = await metaGraph('/me/accounts?fields=id,name,access_token,instagram_business_account{id,username,name}&limit=100', userToken);
+      const page = (accounts.data || []).find((x) => x.instagram_business_account && x.instagram_business_account.id);
+      if (!page) throw new Error('aucune Page Facebook avec un compte Instagram Professionnel lié');
+      const ig = page.instagram_business_account;
+      let igInfo = { id: ig.id, username: ig.username || '', name: ig.name || '' };
+      try { const d = await metaGraph(`/${ig.id}?fields=id,username,name,followers_count,profile_picture_url`, page.access_token || userToken); igInfo = Object.assign(igInfo, d); } catch (_) {}
+      // 4) abonner la Page au webhook (messages, commentaires, mentions)
+      let subscribed = false;
+      try {
+        await metaGraph(`/${page.id}/subscribed_apps`, page.access_token || userToken, { method: 'POST', body: { subscribed_fields: 'messages,messaging_postbacks,message_reactions,comments,mentions' } });
+        subscribed = true;
+      } catch (e) { console.error('[meta] subscribe page :', e.message); }
+      // 5) enregistrer le canal
+      const config = {
+        provider: 'meta', meta_user_id: String(me.id || ''), meta_user_name: me.name || '',
+        ig_user_id: String(ig.id), ig_username: igInfo.username || '', ig_name: igInfo.name || '',
+        page_id: String(page.id), page_name: page.name || '',
+        page_access_token: page.access_token || userToken,
+        user_access_token: userToken, token_expires_at: expiresAt,
+        scopes: META_SCOPES.split(','), subscribed, connected_at: new Date().toISOString(),
+      };
+      const row = { tenant_id: st.t, agent_id: st.a, canal: 'instagram', external_id: String(ig.id), config, statut: 'actif' };
+      const saved = await sbWriteMeta('agence_channels', 'POST', row, 'on_conflict=tenant_id,agent_id,canal', 'resolution=merge-duplicates,return=representation');
+      if (!saved.ok) throw new Error('enregistrement Supabase: ' + (saved.text || saved.error || 'échec'));
+      const u = redirect + '&ig=' + encodeURIComponent(igInfo.username || ig.id) + '&page=' + encodeURIComponent(page.name || '');
+      res.writeHead(302, { Location: u, 'Cache-Control': 'no-store' });
+      return res.end();
+    } catch (e) {
+      console.error('[meta] callback :', e.message);
+      return redirectError(e.message);
+    }
+  }
+
+  if (method === 'POST' && p === '/meta/deauthorize') {
+    try {
+      const raw = await readRawBody(req);
+      const params = new URLSearchParams(raw);
+      const payload = parseSignedRequest(params.get('signed_request'));
+      const removed = await revokeMetaUser(payload && payload.user_id);
+      return send(res, 200, { ok: true, removed: removed.removed });
+    } catch (e) { console.error('[meta] deauthorize :', e.message); return send(res, 200, { ok: true }); }
+  }
+
+  if (method === 'POST' && p === '/meta/data-deletion') {
+    try {
+      const raw = await readRawBody(req);
+      const params = new URLSearchParams(raw);
+      const payload = parseSignedRequest(params.get('signed_request'));
+      const userId = String((payload && payload.user_id) || '');
+      const code = 'SA-' + crypto.randomBytes(6).toString('hex').toUpperCase();
+      await sbWriteMeta('agence_meta_deletions', 'POST', { meta_user_id: userId, confirmation_code: code, statut: 'recu' }, null, 'return=minimal');
+      const removed = await revokeMetaUser(userId);
+      await sbWriteMeta('agence_meta_deletions', 'PATCH', { statut: 'traite', processed_at: new Date().toISOString() }, 'confirmation_code=eq.' + code, 'return=minimal');
+      return send(res, 200, { url: META_BASE + '/meta/data-deletion-status?code=' + code, confirmation_code: code });
+    } catch (e) { console.error('[meta] data-deletion :', e.message); return send(res, 500, { error: 'suppression impossible' }); }
+  }
+
+  if (method === 'GET' && p === '/meta/data-deletion-status') {
+    const code = url.searchParams.get('code') || '';
+    const rows = code ? await sbGetMeta('agence_meta_deletions', 'confirmation_code=eq.' + encodeURIComponent(code) + '&select=confirmation_code,statut,created_at,processed_at&limit=1') : null;
+    const row = rows && rows[0];
+    const body = `<h1>Suppression des données — Studio Agence</h1>${row ? `<div class="ok">Code de confirmation : <strong>${row.confirmation_code}</strong><br>Statut : <strong>${row.statut}</strong>${row.processed_at ? ' · traité le ' + row.processed_at : ''}<br>Les tokens et canaux associés à votre compte Meta ont été retirés de notre base.</div>` : '<div class="warn">Code de confirmation introuvable.</div>'}<p>Pour toute question : WhatsApp +212 691 601 509 ou bonjour@e-booklive.offboard-hub.com.</p><p><a class="btn" href="/meta/data-deletion-instructions">Comment demander la suppression</a></p>`;
+    return metaSendHtml(res, 200, metaHtml('Suppression des données — Studio Agence', body));
+  }
+
+  if (method === 'GET' && p === '/meta/data-deletion-instructions') {
+    const body = `<h1>Comment supprimer vos données</h1>
+      <p>Studio Agence (e-booklive) traite les données nécessaires aux agents IA : messages, contacts, tokens de canaux (Instagram, WhatsApp).</p>
+      <ol><li>Révoquez l’accès de l’application depuis <strong>Facebook → Paramètres → Applications et sites web</strong> (ou Instagram → Applications).</li><li>Ou écrivez-nous sur WhatsApp <strong>+212 691 601 509</strong> avec le nom de votre entreprise et le compte concerné.</li><li>Vous pouvez aussi nous écrire à <strong>bonjour@e-booklive.offboard-hub.com</strong>.</li></ol>
+      <p>Nous supprimons les tokens, canaux connectés et conversations associées sous 30 jours, et vous confirmons par e-mail. Les données de facturation sont conservées selon les obligations légales.</p>
+      <p>Callback technique Meta : <code>${META_BASE}/meta/data-deletion</code></p>`;
+    return metaSendHtml(res, 200, metaHtml('Suppression des données — Studio Agence', body));
+  }
+
+  if (method === 'GET' && p === '/meta/webhook') {
+    if (META_VERIFY_TOKEN && url.searchParams.get('hub.verify_token') === META_VERIFY_TOKEN) {
+      res.writeHead(200, { 'Content-Type': 'text/plain' });
+      return res.end(url.searchParams.get('hub.challenge') || '');
+    }
+    return send(res, 403, { error: 'verify_token invalide' });
+  }
+
+  if (method === 'POST' && p === '/meta/webhook') {
+    const raw = await readRawBody(req);
+    let body = {};
+    try { body = JSON.parse(raw || '{}'); } catch (_) {}
+    if (META_SECRET) {
+      const sig = req.headers['x-hub-signature-256'] || '';
+      const expected = 'sha256=' + crypto.createHmac('sha256', META_SECRET).update(raw).digest('hex');
+      const a = Buffer.from(String(sig)), b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+        return send(res, 401, { error: 'signature Meta invalide' });
+      }
+    }
+    send(res, 200, { status: 'received' });
+    traiterMetaWebhook(body).catch((e) => console.error('[meta] webhook :', e.message));
+    return;
   }
 
   // --- webhook WhatsApp : vérification (GET) ---

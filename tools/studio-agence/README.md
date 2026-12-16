@@ -124,3 +124,38 @@ Puis vérifier : `/me`, le numéro, le webhook et un message test.
 Ajouter dans `/opt/e-booklive/.env` :
 `WHATSAPP_APP_SECRET=...` (Meta for Developers → App → Paramètres de l'app → Basic → App Secret)
 et dans l'unité `relay.service`, puis redémarrer. La vérification `X-Hub-Signature-256` sera activée dans le relais.
+
+
+## 8. API Meta — OAuth, génération de token et webhook Instagram
+
+### Page de connexion (à ouvrir une fois les identifiants ajoutés)
+**https://e-booklive.offboard-hub.com/studio-agence/meta.html**
+
+Deux flux déployés dans le relais (`relay-server.js`) :
+- **Instagram Login (recommandé)** : `META_INSTAGRAM_APP_ID` + `META_INSTAGRAM_APP_SECRET` (Meta for Developers → Instagram → API setup with Instagram login).
+- **Facebook Login (Page + Instagram)** : `META_APP_ID` + `META_APP_SECRET` (Page Facebook avec compte Instagram Professionnel lié).
+
+Endpoints déployés (Caddy `/meta*` → relais 3001) :
+| Usage | URL |
+|---|---|
+| OAuth Redirect URI | `https://e-booklive.offboard-hub.com/meta/callback` |
+| Déconnexion (deauthorize) | `https://e-booklive.offboard-hub.com/meta/deauthorize` |
+| Suppression de données (callback) | `https://e-booklive.offboard-hub.com/meta/data-deletion` |
+| Instructions de suppression | `https://e-booklive.offboard-hub.com/meta/data-deletion-instructions` |
+| Webhook Instagram | `https://e-booklive.offboard-hub.com/meta/webhook` |
+| État de configuration | `https://e-booklive.offboard-hub.com/meta/status` |
+| Page de connexion | `https://e-booklive.offboard-hub.com/studio-agence/meta.html` |
+| App Domain | `e-booklive.offboard-hub.com` |
+| Privacy / Terms | `/confidentialite` · `/cgv` |
+
+Webhook : même **verify token** que WhatsApp (`WHATSAPP_VERIFY_TOKEN` de `relay.service`) ; champs `messages`, `comments`, `mentions`, `messaging_postbacks`, `message_reactions`.
+
+Après autorisation :
+- le token long-lived (~60 jours) est stocké dans `agence_channels` (`canal=instagram`, `config.provider=instagram_login`, `token_expires_at`) ;
+- les DM et commentaires arrivent sur `/meta/webhook`, sont journalisés dans `agence_conversations`/`agence_messages` et reçoivent une réponse IA (Awa) ;
+- la signature `X-Hub-Signature-256` est vérifiée dès que `META_APP_SECRET` ou `META_INSTAGRAM_APP_SECRET` est présent ;
+- les demandes de suppression Meta sont tracées dans `agence_meta_deletions` (migration 032) et révoquent les canaux/tokens.
+
+Prérequis : compte Instagram **Professionnel** (Business/Creator). En mode Développement, l’admin/testeur de l’app peut autoriser son compte ; pour des clients externes, Meta exige l’**App Review** de `instagram_business_manage_messages` et `instagram_business_manage_comments`.
+
+Vérifications faites : page `/meta/` **200**, page admin **200**, webhook GET **200**, `/meta/status` OK ; connexions renvoient **503** tant que les identifiants Meta ne sont pas ajoutés (comportement attendu).
