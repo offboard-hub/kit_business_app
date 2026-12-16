@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="60 60 480 480"  viewBox="60 60 480 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gold" x1="120" y1="90" x2="480" y2="520" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fbe9b6"/><stop offset="0.45" stop-color="#e3bd63"/><stop offset="1" stop-color="#b8860b"/>
+      </linearGradient>
+      <radialGradient id="nodeGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#fff5d6"/><stop offset="0.55" stop-color="#e9c56f"/><stop offset="1" stop-color="#b8860b"/>
+      </radialGradient>
+      <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <circle cx="300" cy="300" r="262" stroke="url(#gold)" stroke-opacity=".38" stroke-width="3.2"/>
+    <circle cx="300" cy="300" r="232" stroke="#f7f1e5" stroke-opacity=".10" stroke-width="1.6"/>
+    <circle cx="300" cy="300" r="198" stroke="url(#gold)" stroke-opacity=".28" stroke-width="2.2" stroke-dasharray="3 12"/>
+    <g filter="url(#soft)">
+      <path d="M300 150 L162 442" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+      <path d="M300 150 L438 442" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+      <path d="M216 330 L384 330" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" opacity=".95"/>
+      <path d="M300 150 L300 330" stroke="#f7f1e5" stroke-opacity=".22" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <circle cx="300" cy="150" r="32" fill="url(#nodeGlow)"/>
+    <circle cx="300" cy="150" r="54" stroke="#e9c56f" stroke-opacity=".35" stroke-width="2.2"/>
+    <circle cx="162" cy="442" r="27" fill="url(#nodeGlow)"/>
+    <circle cx="438" cy="442" r="27" fill="url(#nodeGlow)"/>
+    <circle cx="216" cy="330" r="20" fill="#f7f1e5"/>
+    <circle cx="384" cy="330" r="20" fill="#f7f1e5"/>
+    <circle cx="300" cy="300" r="10" fill="#0b3b2e"/>
+    <circle cx="300" cy="300" r="6" fill="#fbe9b6"/>
+    <circle cx="300" cy="86" r="4" fill="#e9c56f" opacity=".9"/>
+    <circle cx="104" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+    <circle cx="496" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+  </svg>

@@ -232,3 +232,12 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - Prompt WhatsApp complété : réponse uniquement aux messages entrants, pas de messages non sollicités, gestion STOP/opt-out, relais humain pour réclamations/remboursements/données personnelles.
 - Permissions : `whatsapp_business_messaging` + `whatsapp_business_management` (même review ; Meta peut les traiter séparément) ; `business_management` seulement si Embedded Signup/Tech Provider. Pas de templates au lancement (conversations initiées par le client uniquement).
 - Après approbation : statut Tech Provider + Embedded Signup ou BYOK pour les numéros clients ; modèles approuvés + opt-in si relances/campagnes.
+
+
+## 15. Identité visuelle Studio Agence (16/12/2026)
+
+- Logo : emblème « A » à **5 nœuds** (les 5 agents), or/émeraude, wordmark « Studio Agence » + « by e-booklive ».
+- Fichiers : `web/studio-agence/brand/` — `studio-agence-logo-1mo.png` (1240×1240, **1 000 664 octets ≈ 1 Mo**, demandé), `studio-agence-appicon-1024.png` (icône app Meta 1024×1024, ~681 Ko), `studio-agence-logo-2048.png` (master), `studio-agence-mark.svg` (vecteur), `studio-agence-icon-192.png` (site), sources HTML `logo-full.html` / `logo-icon.html`.
+- En ligne : `/studio-agence/brand/studio-agence-logo-1mo.png`, `/studio-agence/brand/studio-agence-appicon-1024.png` ; l’icône 192 remplace l’ancienne icône dans l’en-tête/pied du site Studio Agence et la page Meta.
+- Pour Meta : App Dashboard → Settings → Basic → **App icon** = `studio-agence-appicon-1024.png`.
+- Commit `logo`.

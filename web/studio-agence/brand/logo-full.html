@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  @font-face { font-family: 'GeorgiaLocal'; src: local('Georgia'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2048px; height: 2048px; overflow: hidden; background: #0b3b2e; }
+  .logo {
+    position: relative; width: 2048px; height: 2048px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 55% at 78% 8%, rgba(212,166,58,.30), transparent 62%),
+      radial-gradient(ellipse 60% 55% at 10% 95%, rgba(31,143,108,.28), transparent 65%),
+      linear-gradient(155deg, #0d4637 0%, #0b3b2e 45%, #082a22 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #f7f1e5;
+  }
+  .frame { position: absolute; inset: 72px; border: 2.5px solid rgba(212,166,58,.5); border-radius: 280px; pointer-events: none; }
+  .frame2 { position: absolute; inset: 92px; border: 1px solid rgba(247,241,229,.13); border-radius: 262px; pointer-events: none; }
+  .halo { position: absolute; width: 1100px; height: 1100px; top: 80px; border-radius: 50%; background: radial-gradient(circle, rgba(246,231,184,.14), transparent 66%); }
+  .mark { position: relative; width: 760px; height: 760px; margin-top: -10px; filter: drop-shadow(0 30px 70px rgba(0,0,0,.35)); }
+  .wordmark { position: relative; margin-top: 22px; font-family: Georgia, 'Times New Roman', serif; font-size: 196px; line-height: 1; letter-spacing: -4px; display: flex; gap: 28px; align-items: baseline; }
+  .studio { color: #f7f1e5; font-weight: 400; }
+  .agence { font-style: italic; font-weight: 700; background: linear-gradient(180deg, #fbe9b6 0%, #e3bd63 45%, #b8860b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 10px; }
+  .tagline { position: relative; margin-top: 34px; font-size: 27px; font-weight: 700; letter-spacing: 15px; color: #e7d7ae; text-transform: uppercase; padding-left: 15px; }
+  .rule { width: 380px; height: 1px; background: linear-gradient(90deg, transparent, rgba(212,166,58,.8), transparent); margin: 30px 0 26px; }
+  .by { position: relative; font-size: 27px; letter-spacing: 5px; color: #b9c9c1; text-transform: uppercase; }
+  .by b { color: #e9c56f; font-weight: 800; letter-spacing: 0; font-size: 31px; }
+  .by em { color: #f7f1e5; font-style: normal; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="logo">
+  <div class="halo"></div>
+  <div class="frame"></div><div class="frame2"></div>
+
+  <svg class="mark" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gold" x1="120" y1="90" x2="480" y2="520" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fbe9b6"/><stop offset="0.45" stop-color="#e3bd63"/><stop offset="1" stop-color="#b8860b"/>
+      </linearGradient>
+      <radialGradient id="nodeGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#fff5d6"/><stop offset="0.55" stop-color="#e9c56f"/><stop offset="1" stop-color="#b8860b"/>
+      </radialGradient>
+      <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="10" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <!-- anneau extérieur -->
+    <circle cx="300" cy="300" r="262" stroke="url(#gold)" stroke-opacity=".38" stroke-width="3"/>
+    <circle cx="300" cy="300" r="232" stroke="#f7f1e5" stroke-opacity=".10" stroke-width="1.5"/>
+    <!-- orbite pointillée -->
+    <circle cx="300" cy="300" r="198" stroke="url(#gold)" stroke-opacity=".28" stroke-width="2" stroke-dasharray="3 12"/>
+    <!-- A : 5 noeuds = 5 agents -->
+    <g filter="url(#soft)">
+      <path d="M300 150 L162 442" stroke="url(#gold)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M300 150 L438 442" stroke="url(#gold)" stroke-width="16" stroke-linecap="round"/>
+      <path d="M216 330 L384 330" stroke="url(#gold)" stroke-width="13" stroke-linecap="round" opacity=".95"/>
+      <path d="M300 150 L300 330" stroke="#f7f1e5" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <!-- noeuds -->
+    <g>
+      <circle cx="300" cy="150" r="31" fill="url(#nodeGlow)"/>
+      <circle cx="300" cy="150" r="52" stroke="#e9c56f" stroke-opacity=".35" stroke-width="2"/>
+      <circle cx="162" cy="442" r="26" fill="url(#nodeGlow)"/>
+      <circle cx="438" cy="442" r="26" fill="url(#nodeGlow)"/>
+      <circle cx="216" cy="330" r="19" fill="#f7f1e5"/>
+      <circle cx="384" cy="330" r="19" fill="#f7f1e5"/>
+      <circle cx="300" cy="300" r="10" fill="#0b3b2e"/>
+      <circle cx="300" cy="300" r="6" fill="#fbe9b6"/>
+    </g>
+    <!-- petits accents -->
+    <circle cx="300" cy="86" r="4" fill="#e9c56f" opacity=".9"/>
+    <circle cx="104" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+    <circle cx="496" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+  </svg>
+
+  <div class="wordmark"><span class="studio">Studio</span><span class="agence">Agence</span></div>
+  <div class="tagline">Agents IA · Automatisation</div>
+  <div class="rule"></div>
+  <div class="by">by <b>e</b>-<em>booklive</em></div>
+</div>
+</body>
+</html>

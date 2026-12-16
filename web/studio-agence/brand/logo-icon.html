@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1024px; height: 1024px; overflow: hidden; background: #0b3b2e; }
+  .logo {
+    position: relative; width: 1024px; height: 1024px; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 55% at 78% 8%, rgba(212,166,58,.32), transparent 62%),
+      radial-gradient(ellipse 60% 55% at 10% 95%, rgba(31,143,108,.30), transparent 65%),
+      linear-gradient(155deg, #0d4637 0%, #0b3b2e 45%, #082a22 100%);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #f7f1e5;
+  }
+  .frame { position: absolute; inset: 40px; border: 2px solid rgba(212,166,58,.48); border-radius: 150px; }
+  .frame2 { position: absolute; inset: 52px; border: 1px solid rgba(247,241,229,.12); border-radius: 138px; }
+  .halo { position: absolute; width: 720px; height: 720px; top: 20px; border-radius: 50%; background: radial-gradient(circle, rgba(246,231,184,.16), transparent 66%); }
+  .mark { position: relative; width: 520px; height: 520px; margin-top: 26px; filter: drop-shadow(0 18px 42px rgba(0,0,0,.35)); }
+  .name { position: relative; margin-top: 22px; font-family: Georgia, 'Times New Roman', serif; font-size: 76px; line-height: 1; letter-spacing: -1px; display: flex; gap: 13px; align-items: baseline; }
+  .studio { color: #f7f1e5; font-weight: 400; }
+  .agence { font-style: italic; font-weight: 700; background: linear-gradient(180deg, #fbe9b6 0%, #e3bd63 45%, #b8860b 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 5px; }
+  .tag { position: relative; margin-top: 15px; font-size: 15px; font-weight: 700; letter-spacing: 8px; color: #d9c79a; text-transform: uppercase; padding-left: 8px; }
+</style>
+</head>
+<body>
+<div class="logo">
+  <div class="halo"></div>
+  <div class="frame"></div><div class="frame2"></div>
+  <svg class="mark" viewBox="60 60 480 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="gold" x1="120" y1="90" x2="480" y2="520" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fbe9b6"/><stop offset="0.45" stop-color="#e3bd63"/><stop offset="1" stop-color="#b8860b"/>
+      </linearGradient>
+      <radialGradient id="nodeGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#fff5d6"/><stop offset="0.55" stop-color="#e9c56f"/><stop offset="1" stop-color="#b8860b"/>
+      </radialGradient>
+      <filter id="soft" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <circle cx="300" cy="300" r="262" stroke="url(#gold)" stroke-opacity=".38" stroke-width="3.2"/>
+    <circle cx="300" cy="300" r="232" stroke="#f7f1e5" stroke-opacity=".10" stroke-width="1.6"/>
+    <circle cx="300" cy="300" r="198" stroke="url(#gold)" stroke-opacity=".28" stroke-width="2.2" stroke-dasharray="3 12"/>
+    <g filter="url(#soft)">
+      <path d="M300 150 L162 442" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+      <path d="M300 150 L438 442" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
+      <path d="M216 330 L384 330" stroke="url(#gold)" stroke-width="14" stroke-linecap="round" opacity=".95"/>
+      <path d="M300 150 L300 330" stroke="#f7f1e5" stroke-opacity=".22" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <circle cx="300" cy="150" r="32" fill="url(#nodeGlow)"/>
+    <circle cx="300" cy="150" r="54" stroke="#e9c56f" stroke-opacity=".35" stroke-width="2.2"/>
+    <circle cx="162" cy="442" r="27" fill="url(#nodeGlow)"/>
+    <circle cx="438" cy="442" r="27" fill="url(#nodeGlow)"/>
+    <circle cx="216" cy="330" r="20" fill="#f7f1e5"/>
+    <circle cx="384" cy="330" r="20" fill="#f7f1e5"/>
+    <circle cx="300" cy="300" r="10" fill="#0b3b2e"/>
+    <circle cx="300" cy="300" r="6" fill="#fbe9b6"/>
+    <circle cx="300" cy="86" r="4" fill="#e9c56f" opacity=".9"/>
+    <circle cx="104" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+    <circle cx="496" cy="300" r="3" fill="#f7f1e5" opacity=".45"/>
+  </svg>
+  <div class="name"><span class="studio">Studio</span><span class="agence">Agence</span></div>
+  <div class="tag">Agents IA · Automatisation</div>
+</div>
+</body>
+</html>
