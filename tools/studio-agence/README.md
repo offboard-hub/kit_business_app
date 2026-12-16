@@ -93,3 +93,34 @@ Ajouter les clés dans `.env` serveur + secrets Supabase + `agence_channels` (ch
 - Les signatures webhook Meta (`X-Hub-Signature-256`) ne sont pas encore imposées faute de `WHATSAPP_APP_SECRET` ; à activer dès que le secret est fourni.
 - Paiement des packs non branché : l'onboarding crée un essai 7 jours ; brancher YouCan/SasPay sur `agence_subscriptions` ensuite.
 - L'ancienne salle `bouk` reste archivée ; ne plus l'utiliser.
+
+
+## 7. Meta / WhatsApp — état et génération de token
+
+### État vérifié le 16/12/2026
+- Token actuel : **AWA-SYSTEM** (System User), longueur 204, actif.
+- Numéro : **+212 691-601509** (`1605348609317425`), `verified_name=e-booklive`, `quality_rating=GREEN`, `code_verification_status=VERIFIED`, `platform_type=CLOUD_API`, `account_mode=LIVE`.
+- Webhook Meta : `GET https://relay.e-booklive.offboard-hub.com/webhook/whatsapp` → **200** avec le verify token actuel.
+- Envoi réel testé (200) et réception testée (question journalisée dans `agence_leads`).
+- `META_APP_ID` / `WHATSAPP_APP_SECRET` absents du `.env` serveur : impossible de lire `debug_token` (expiration/type) côté serveur ; à vérifier dans Meta Business Suite.
+
+### Vérifier le token dans Meta
+1. **Business Settings → Utilisateurs → Utilisateurs système** → `AWA-SYSTEM` → **Générer un token**.
+2. Choisir l'app e-booklive, cocher `whatsapp_business_messaging` et `whatsapp_business_management`.
+3. Vérifier **Expiration = Jamais** (sinon le token est temporaire : 24 h ou 60 jours).
+4. Pour un token permanent : générer depuis l'utilisateur système avec « Jamais », pas depuis l'écran « API Setup » (token temporaire 24 h).
+5. Vérifier que le compte WhatsApp Business `1605348609317425` est bien assigné à `AWA-SYSTEM`.
+
+### Mettre à jour le token (sans le coller dans le chat)
+```bash
+# sur le serveur
+nano /opt/e-booklive/.env     # remplacer API_TOKEN_WHATSAPP=EAA...
+systemctl restart relay
+python3 /tmp/meta_token_check.py   # ou tools/qa/meta_token_check.py
+```
+Puis vérifier : `/me`, le numéro, le webhook et un message test.
+
+### App Secret (signature Meta)
+Ajouter dans `/opt/e-booklive/.env` :
+`WHATSAPP_APP_SECRET=...` (Meta for Developers → App → Paramètres de l'app → Basic → App Secret)
+et dans l'unité `relay.service`, puis redémarrer. La vérification `X-Hub-Signature-256` sera activée dans le relais.
