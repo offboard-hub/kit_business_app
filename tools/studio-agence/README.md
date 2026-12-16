@@ -241,3 +241,11 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - En ligne : `/studio-agence/brand/studio-agence-logo-1mo.png`, `/studio-agence/brand/studio-agence-appicon-1024.png` ; l’icône 192 remplace l’ancienne icône dans l’en-tête/pied du site Studio Agence et la page Meta.
 - Pour Meta : App Dashboard → Settings → Basic → **App icon** = `studio-agence-appicon-1024.png`.
 - Commit `logo`.
+
+
+## 16. Accès n8n (16/12/2026)
+
+- **URL unique : https://live.e-booklive.offboard-hub.com/** (l’ancienne URL `/n8n/` redirige désormais automatiquement en 302 vers cette page).
+- Compte owner : `admin@e-booklive.offboard-hub.com` — mot de passe dans `/opt/n8n/OWNER.txt` sur le serveur.
+- Vérifié : `POST /rest/login` → 200, cookie de session valide, `GET /rest/workflows` → 200 (workflow Studio Agence présent).
+- En cas d’échec navigateur : ouvrir en navigation privée, saisir l’URL exacte `https://live.e-booklive.offboard-hub.com/` (sans `/n8n`), ou demander une réinitialisation du mot de passe owner.
