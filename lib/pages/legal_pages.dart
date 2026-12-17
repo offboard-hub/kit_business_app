@@ -75,7 +75,7 @@ Les kits sont proposés à prix fixes : 3 000 / 5 000 / 7 000 FCFA (Prompts IA +
 
 Les livres et CV Africa suivent la même logique de prix fixes : Ebook Africa 1 000 FCFA (19 DH au Maroc, 2,90 € en zone euro, 2,90 USD ailleurs) ; CV Africa 2 000 / 3 000 / 4 549 FCFA (39 / 59 / 89 DH au Maroc, 3,90 / 5,90 / 8,90 € ou USD) ; Ebook Maroc 39 DH (3,90 € en zone euro, 3,90 USD ailleurs hors SasPay).
 
-Les packs Studio Agence sont proposés à titre indicatif en MAD par mois : Essentiel 990 MAD, Pro 1 990 MAD, Agence 3 900 MAD, avec essai 7 jours. Le paiement est mensuel, sans reconduction automatique : le client choisit librement de renouveler. Les frais des fournisseurs tiers (Meta/Instagram, WhatsApp, modèles d'IA, e-mail, Google Places, Twilio, hébergement dédié le cas échéant) sont payés directement par le client sur ses propres comptes et ne sont pas inclus dans l'abonnement. Une mise en service ou un développement sur mesure peut être facturé sur devis.
+Les packs Studio Agence sont proposés à titre indicatif en MAD par mois : Starter 390 MAD, Business 890 MAD, Scale 1 790 MAD (annuel −20 %), avec essai 7 jours. Le paiement est mensuel, sans reconduction automatique : le client choisit librement de renouveler. Les frais des fournisseurs tiers (Meta/Instagram, WhatsApp, modèles d'IA, e-mail, Google Places, Twilio, hébergement dédié le cas échéant) sont payés directement par le client sur ses propres comptes et ne sont pas inclus dans l'abonnement. Une mise en service ou un développement sur mesure peut être facturé sur devis.
 
 Le paiement est exigible immédiatement. Selon le pays, il s'effectue via SasPay (mobile money ou carte) ou via YouCan Pay (carte bancaire et moyens internationaux). Aucune donnée bancaire ne transite par nos serveurs.
 
@@ -348,7 +348,7 @@ class FAQPage extends StatelessWidget {
             reponse:
                 'e-booklive réunit deux univers. Dans La Boutique, vous choisissez votre métier (7 secteurs ou « Autre métier »), '
                 'votre kit et votre pays : l\'IA rédige un livre stratégique et des prompts, envoyés immédiatement après paiement. '
-                'Dans le Studio Agence, vous déployez des agents IA (chatbot site, cerveau d’entreprise, prospection B2B) pour automatiser vos ventes et votre support. Les agents Instagram et WhatsApp seront activés sous 7 jours après validation Meta.',
+                'Dans le Studio Agence, vous déployez des agents IA (chatbot site, cerveau d’entreprise, prospection B2B) pour automatiser vos ventes et votre support. Instagram et WhatsApp sont en liste d’attente VIP (validation Meta en cours, sans date promise).',
           ),
           FAQItem(
             question: 'Quels sont les prix des kits ?',
@@ -360,7 +360,7 @@ class FAQPage extends StatelessWidget {
           FAQItem(
             question: 'Combien coûte le Studio Agence ?',
             reponse:
-                'Les packs Studio Agence sont proposés à partir de 990 DH/mois (Essentiel), 1 990 DH/mois (Pro) et 3 900 DH/mois (Agence), avec un essai de 7 jours et sans reconduction automatique. '
+                'Les forfaits Studio Agence sont Starter 390 MAD/mois, Business 890 MAD/mois et Scale 1 790 MAD/mois (annuel −20 %), avec un essai de 7 jours et sans reconduction automatique. '
                 'Les frais des fournisseurs tiers (Meta, IA, e-mail, Google) sont payés directement par le client sur ses comptes.',
           ),
           FAQItem(
@@ -392,7 +392,7 @@ class FAQPage extends StatelessWidget {
             question: 'Quels agents sont ouverts aujourd\'hui ?',
             reponse:
                 'Trois agents sont ouverts immédiatement : le chatbot site web, le cerveau d\'entreprise (RAG + bot Telegram) et la prospection B2B (Google Places, Agent Reach, e-mails). '
-                'Les agents Instagram et WhatsApp sont prêts côté serveur et seront activés sous 7 jours après validation Meta — inclus dans votre pack, sans nouveau paiement.',
+                'Instagram et WhatsApp sont en liste d’attente VIP : validation Meta en cours, aucune date promise. Les 3 agents ouverts sont le chatbot site, le cerveau d’entreprise et la prospection B2B.',
           ),
           FAQItem(
             question: 'Comment fonctionne le chatbot site ?',

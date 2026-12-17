@@ -264,7 +264,7 @@ class _BlocTexteHero extends StatelessWidget {
                 const SizedBox(width: 7),
                 Flexible(
                   child: Text(
-                    'Kits dès ${kit.principal}  ·  Studio Agence : 3 agents IA ouverts, 2 sous 7 jours',
+                    'Kits dès ${kit.principal}  ·  Studio Agence : 3 agents IA ouverts ; Instagram/WhatsApp en liste d’attente VIP',
                     style: const TextStyle(
                       color: K.faint,
                       fontSize: 12,
@@ -1878,7 +1878,7 @@ class _PrixStudio extends StatelessWidget {
       spacing: 7,
       children: <Widget>[
         Text(
-          'dès 990 DH',
+          'dès 390 DH',
           style: TextStyle(
             color: K.emeraudeSoft,
             fontSize: 23,
@@ -2017,7 +2017,7 @@ class _Parcours extends StatelessWidget {
       ),
       (
         'Recevez ou lancez',
-        'Kit livré par email, ou agent IA configuré et mis en ligne sous 48h.',
+        'Kit livré par email, ou agent IA configuré et mis en ligne après validation.',
         Icons.rocket_launch_rounded,
       ),
     ];
@@ -2188,8 +2188,8 @@ class _SectionPays extends StatelessWidget {
                         ),
                         _ApercuPrix(
                           label: 'Studio Agence — 3 agents ouverts',
-                          valeur: 'dès 990 DH / mois',
-                          detail: 'Instagram & WhatsApp sous 7 jours',
+                          valeur: 'dès 390 DH / mois',
+                          detail: 'Starter / Business / Scale · Instagram/WhatsApp en liste d’attente',
                           couleur: K.emeraude,
                         ),
                       ];

@@ -38,15 +38,15 @@ class _GuidePageState extends State<GuidePage> {
     _EtapeGuide(
       surtitre: 'ÉTAPE 02',
       titre: 'Choisir mon agent Studio Agence',
-      resume: 'Trois agents ouverts aujourd’hui, deux agents Meta activés sous 7 jours : choisissez le résultat que vous voulez obtenir.',
+      resume: 'Trois agents ouverts aujourd’hui ; Instagram et WhatsApp en liste d’attente VIP (validation Meta en cours, sans date) : choisissez le résultat que vous voulez obtenir.',
       icone: Icons.sensors_rounded,
       couleur: Color(0xFF34D399),
       points: <String>[
-        'Packs : Essentiel 990 DH/mois, Pro 1 990 DH/mois, Agence 3 900 DH/mois — essai 7 jours, sans engagement.',
+        'Forfaits : Starter 390 MAD/mois, Business 890 MAD/mois, Scale 1 790 MAD/mois — annuel −20 %, essai 7 jours, sans engagement.',
         'Agents ouverts : chatbot site web, cerveau d’entreprise (RAG + Telegram), prospection B2B (Google Places + Agent Reach + e-mails).',
-        'Agents Instagram et WhatsApp : déjà câblés côté serveur, activés sous 7 jours après validation Meta.',
+        'Agents Instagram et WhatsApp : liste d’attente VIP, validation Meta en cours, sans date promise.',
         'Renseignez votre activité, vos produits et vos procédures : l’agent est configuré sur votre métier.',
-        'Mise en service d’un premier agent sur un canal : 48h ouvrées.',
+        'Mise en service après validation et configuration de votre agent.',
       ],
       astuce: 'Vous pouvez commencer par un seul agent (chatbot site par exemple) puis activer les autres agents ouverts sans changer de pack.',
       action: 'Découvrir Studio Agence',
@@ -354,11 +354,11 @@ class _GuidePageState extends State<GuidePage> {
       ),
       (
         'Combien coûte Studio Agence ?',
-        'Les packs démarrent à 990 DH/mois (Essentiel), 1 990 DH/mois (Pro) et 3 900 DH/mois (Agence), avec un essai de 7 jours et sans reconduction automatique. Les frais fournisseurs (Meta, IA, e-mail, Google) sont payés par le client sur ses comptes.',
+        'Les forfaits sont Starter 390 MAD/mois, Business 890 MAD/mois et Scale 1 790 MAD/mois (annuel −20 %), avec un essai de 7 jours et sans reconduction automatique. Les frais fournisseurs (IA, e-mail, Google) sont payés par le client sur ses comptes ; BYOK possible dans /app.',
       ),
       (
         'Quels agents sont ouverts aujourd’hui ?',
-        'Le chatbot site, le cerveau d’entreprise (RAG + Telegram) et la prospection B2B sont ouverts immédiatement. Instagram et WhatsApp sont prêts et s’activent sous 7 jours après validation Meta.',
+        'Le chatbot site, le cerveau d’entreprise (RAG + Telegram) et la prospection B2B sont ouverts immédiatement. Instagram et WhatsApp sont en liste d’attente VIP (validation Meta en cours, sans date promise).',
       ),
       (
         'Comment fonctionne le chatbot site ?',

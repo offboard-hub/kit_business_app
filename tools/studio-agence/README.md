@@ -477,3 +477,8 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - **Résiduel** : Edge admin acceptent encore un Bearer JWT direct (token inaccessible en JS ; à supprimer/remplacer par en-tête signé du proxy) ; CORS Edge public en `*` (pas de cookies sur les Edge, JWT en Authorization) ; rate-limit login/MFA en mémoire (reset au redémarrage) ; suppression manuelle ; Meta en attente ; paiement réel non encaissé ; `applicationId` `com.example.kit_business_app` et signature debug pour l'artefact de test → keystore release/Play à faire manuellement.
 - **Paiements** : Paddle est legacy/hors périmètre ; les webhooks actifs YouCan Pay et SasPay vérifient les signatures et activent les abonnements (testés précédemment) ; SasPay succès réel à valider au premier paiement.
 - **Flux** : admin web inscription/connexion → TOTP → code → admin → déconnexion testé ; achat self-service `/app` → `checkout_url` testé (Starter 390 MAD pending) ; encaissement réel + accès contenu final = test cliente.
+
+
+### 24.7 Contenus alignés (tarifs / offres)
+- Anciens tarifs et promesses retirés de l'app Flutter : `assistant_page` (dès 390 DH), `app_header` (menu Studio Agence → `_fermerEtAller`, plus de 990 DH), `guide_page`, `home_page`, `legal_pages` (CGV/FAQ) — forfaits **Starter 390 / Business 890 / Scale 1 790 MAD/mois (annuel −20 %)**, **3 agents ouverts**, Instagram/WhatsApp **liste d'attente VIP sans date**, plus de « 5 agents », « 990/1 990/3 900 », « sous 7 jours » ni « 48h ».
+- `flutter analyze` : **No issues** ; `flutter test` : **60/60**.
