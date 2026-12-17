@@ -64,6 +64,13 @@ serve(async (req) => {
     }
     // Le trigger waitlist_creer_lead a créé le lead ; on met à jour byok + source si besoin.
     if (row?.lead_id && byok) await admin.from("leads").update({ byok: true }).eq("id", row.lead_id);
+    // Alerte admin immédiate (l'outbox + le timer servent de file de secours/retry).
+    const cronKey = (Deno.env.get("RESEARCH_API_KEY") ?? Deno.env.get("CRON_SECRET") ?? "").trim();
+    if (cronKey) {
+      try {
+        await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/notify-admin`, { method: "POST", headers: { "Content-Type": "application/json", "x-cron-key": cronKey }, body: "{}", signal: AbortSignal.timeout(12_000) });
+      } catch (e) { console.error("waitlist-submit notify:", e); }
+    }
     return json({ success: true, reference: String(row?.id || "").slice(0, 8).toUpperCase(), message: "Votre demande est enregistrée. Nous vous contactons pour qualifier votre besoin — aucune date n'est promise." });
   } catch (e) {
     console.error("waitlist-submit:", e);

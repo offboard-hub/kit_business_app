@@ -124,3 +124,126 @@ export async function lireClesClient(admin: any, tenantId: string): Promise<Reco
   } catch (e) { console.error("byok lireClesClient:", e); }
   return out;
 }
+
+
+// ---------------------------------------------------------------------------
+//  BYOK universel — endpoints IA personnalisés (OpenAI-compatible / Anthropic)
+// ---------------------------------------------------------------------------
+export interface EndpointIA {
+  id?: string;
+  nom: string;
+  format: "openai" | "anthropic";
+  base_url: string;
+  modele: string;
+  cle: string;
+  est_defaut?: boolean;
+}
+
+/** Valide une URL d'endpoint : HTTPS public uniquement (anti-SSRF). */
+export function normaliserBaseUrl(brut: string): string | null {
+  try {
+    let u = String(brut || "").trim();
+    if (!u) return null;
+    if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+    const parsed = new URL(u);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) return null;
+    const host = parsed.hostname.toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0" || host.endsWith(".local") || host.endsWith(".internal") || /^10\./.test(host) || /^192\.168\./.test(host) || /^169\.254\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host) || /^\[?::1\]?$/.test(host)) return null;
+    if (parsed.pathname.length > 200) return null;
+    return parsed.toString().replace(/\/+$/, "");
+  } catch { return null; }
+}
+
+function urlChat(ep: EndpointIA): string {
+  const base = normaliserBaseUrl(ep.base_url) || "";
+  if (ep.format === "anthropic") {
+    if (/\/messages$/.test(base)) return base;
+    if (/\/v1$/.test(base)) return base + "/messages";
+    return base + "/v1/messages";
+  }
+  if (/\/chat\/completions$/.test(base)) return base;
+  return base + "/chat/completions";
+}
+
+function lireTexteReponse(ep: EndpointIA, data: any): string {
+  if (ep.format === "anthropic") {
+    const parts = data?.content || [];
+    return Array.isArray(parts) ? parts.map((p: any) => p?.text || "").join("") : "";
+  }
+  return String(data?.choices?.[0]?.message?.content || "");
+}
+
+/** Teste un endpoint IA personnalisé (une requête minimale). */
+export async function testerEndpointIA(format: string, baseUrl: string, modele: string, cle: string): Promise<{ ok: boolean; message: string }> {
+  const base = normaliserBaseUrl(baseUrl);
+  if (!base) return { ok: false, message: "URL invalide : HTTPS public requis (pas de localhost/IP privée)." };
+  if (format !== "openai" && format !== "anthropic") return { ok: false, message: "Format non supporté (openai ou anthropic)." };
+  const modeleNet = String(modele || "").trim().slice(0, 120);
+  if (modeleNet.length < 2) return { ok: false, message: "Indiquez le nom du modèle (ex. gpt-4o-mini, llama-3.1-70b, qwen…)." };
+  if (!String(cle || "").trim()) return { ok: false, message: "Clé API requise." };
+  const ep: EndpointIA = { nom: "test", format: format as "openai" | "anthropic", base_url: base, modele: modeleNet, cle: cle.trim() };
+  try {
+    const url = urlChat(ep);
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    let body: Record<string, unknown>;
+    if (ep.format === "anthropic") {
+      headers["x-api-key"] = ep.cle;
+      headers["anthropic-version"] = "2023-06-01";
+      body = { model: ep.modele, max_tokens: 8, messages: [{ role: "user", content: "Réponds uniquement par: OK" }] };
+    } else {
+      headers["Authorization"] = "Bearer " + ep.cle;
+      body = { model: ep.modele, messages: [{ role: "user", content: "Réponds uniquement par: OK" }], max_tokens: 8, temperature: 0 };
+    }
+    const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(35_000) });
+    const txt = await r.text();
+    let data: any = null; try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+    if (!r.ok) {
+      const msg = data?.error?.message || data?.message || txt || "";
+      return { ok: false, message: `Refusé (${r.status}) : ${String(msg).slice(0, 160)}` };
+    }
+    const contenu = lireTexteReponse(ep, data).trim();
+    if (!contenu) return { ok: false, message: "Réponse vide du modèle — vérifiez le nom du modèle et l'URL." };
+    return { ok: true, message: `Modèle « ${ep.modele} » opérationnel.` };
+  } catch (e) {
+    return { ok: false, message: "Endpoint injoignable : " + String(e instanceof Error ? e.message : e).slice(0, 160) };
+  }
+}
+
+/** Appelle un endpoint IA personnalisé (chat simple system + user). */
+export async function appelEndpointIA(ep: EndpointIA, systeme: string, texte: string, maxTokens = 800): Promise<string> {
+  const base = normaliserBaseUrl(ep.base_url);
+  if (!base) throw new Error("URL d'endpoint invalide.");
+  const e: EndpointIA = { ...ep, base_url: base };
+  const url = urlChat(e);
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  let body: Record<string, unknown>;
+  if (e.format === "anthropic") {
+    headers["x-api-key"] = e.cle;
+    headers["anthropic-version"] = "2023-06-01";
+    body = { model: e.modele, max_tokens: maxTokens, system: systeme, messages: [{ role: "user", content: texte }] };
+  } else {
+    headers["Authorization"] = "Bearer " + e.cle;
+    body = { model: e.modele, temperature: 0.6, max_tokens: maxTokens, messages: [{ role: "system", content: systeme }, { role: "user", content: texte }] };
+  }
+  const r = await fetch(url, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(90_000) });
+  const txt = await r.text();
+  let data: any = null; try { data = txt ? JSON.parse(txt) : null; } catch (_) {}
+  if (!r.ok) throw new Error(`Endpoint IA ${r.status} : ${String(data?.error?.message || data?.message || txt).slice(0, 200)}`);
+  const contenu = lireTexteReponse(e, data).trim();
+  if (!contenu) throw new Error("Réponse vide de l'endpoint IA.");
+  return contenu;
+}
+
+/** Lit et déchiffre les endpoints IA valides d'un client (défaut en premier). */
+export async function lireEndpointsIA(admin: any, tenantId: string): Promise<EndpointIA[]> {
+  const out: EndpointIA[] = [];
+  try {
+    const { data } = await admin.from("client_ai_endpoints").select("id,nom,format,base_url,modele,cle_chiffree,est_defaut").eq("client_id", tenantId).eq("statut", "valide").order("est_defaut", { ascending: false }).order("created_at", { ascending: true });
+    for (const row of (data || [])) {
+      try {
+        out.push({ id: row.id, nom: row.nom, format: row.format, base_url: row.base_url, modele: row.modele, cle: await dechiffrer(row.cle_chiffree), est_defaut: !!row.est_defaut });
+      } catch (e) { console.error("byok endpoint decrypt:", e); }
+    }
+  } catch (e) { console.error("byok lireEndpointsIA:", e); }
+  return out;
+}

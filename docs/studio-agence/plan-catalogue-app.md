@@ -597,3 +597,28 @@ create table telegram_outbox (
 
 ### 9.4 Prochaine étape (en attente de validation)
 - Étape 3 : alertes Telegram (nouvelle demande instantanée + résumé quotidien 18h Maroc + outbox/retry) ; besoin de **`ADMIN_TELEGRAM_CHAT_ID`** (ou envoyer `/start` au bot `@StudiaAgentIAMaroc_bot` pour que je le récupère).
+
+
+## 10. Étape 3 (alertes Telegram) + BYOK universel — RÉSULTAT (17/12/2026)
+
+### 10.1 BYOK universel — n'importe quelle clé IA, ajout self-service
+- **Tous fournisseurs IA** : en plus de DeepSeek/Gemini/OpenRouter, le client ajoute dans `/app` **n'importe quel modèle** via :
+  - **OpenAI-compatible** : OpenAI, Groq, NVIDIA NIM, Qwen/Alibaba (compatible), Mistral, Together, OpenRouter, Ollama/LM Studio, etc. (URL de base + modèle + clé) ;
+  - **Anthropic** (Claude) : URL de base + modèle + clé.
+- **Plusieurs modèles par client**, un **modèle par défaut** ; l'agent l'utilise automatiquement en priorité. Test automatique à l'enregistrement et bouton Tester ; refus si le fournisseur rejette ; statut valide/invalide.
+- **Sécurité** : chiffrement AES-256-GCM (`client_ai_endpoints.cle_chiffree`), clé jamais renvoyée ni loggée ; table RLS sans policy client (service_role/Edge uniquement) ; **anti-SSRF** : HTTPS public obligatoire, localhost/IP privées/`.local`/`.internal` refusés ; audit `byok_endpoint_save/test/delete/default` ; secrets `BYOK_ENC_KEY` côté Edge.
+- **Utilisation automatique** : Chatbot (`agence-chat`) → endpoint personnalisé prioritaire (testé : `moteur = custom:OpenRouter éco`, `usage.byok = true`) ; Prospection (`agence-prospection`) → génération d'e-mail via l'endpoint ; Telegram/Cerveau → relais lit et déchiffre les endpoints du tenant lié. Repli sur DeepSeek/Gemini de la plateforme en cas d'échec.
+- **Tarifs BYOK inchangés** : Chatbot 1 200 / Prospection 2 000 / Cerveau 1 500 MAD ; options +200/+150/+150 ; Sur mesure 3 500 (liste d'attente). Un modèle personnalisé compte comme BYOK (switch sur le catalogue / mention au devis).
+- **Tests** : ajout OpenRouter (`openai/gpt-oss-20b`) via UI `/app` → testé, défaut, 1 endpoint ; chat → `custom:OpenRouter éco`, `byok: true` ; SSRF `http://localhost:5432` → 400 ; clé invalide → 400 ; suppression → OK ; audit ; nettoyage. `/app` : formulaire + 6 fournisseurs + endpoints, 0 erreur console.
+- **Coûts OpenRouter** : modèles NVIDIA/Qwen gratuits testés ont renvoyé une réponse vide ; Gemini a répondu trop court ; `openai/gpt-oss-20b` (économique) a été retenu pour la revue et le test d'endpoint.
+
+### 10.2 Alertes Telegram (étape 3) — avec les clés du `.env`
+- **Configuration** : bot admin **@mon_agent_don_bot** (`TOKEN_BOT_TELEGRAM_ADMIN`) et chat admin `ID_BOT_TELEGRAM` = `8217773178` ; secrets Edge `ADMIN_TELEGRAM_BOT_TOKEN` / `ADMIN_TELEGRAM_CHAT_ID` ; ajoutés au `.env` serveur. Le token n'est jamais affiché/committé.
+- **Alerte instantanée** : trigger `waitlist_vers_outbox` → `telegram_outbox` (dédupliqué) ; `waitlist-submit` appelle `notify-admin` immédiatement ; timer `agence-telegram.timer` toutes les 5 min en secours/retry (backoff 1 min → 2 h, max 5 essais → `failed`) ; alerte ticket support via trigger `ticket_vers_outbox`.
+- **Message** : option, entreprise, nom, budget, e-mail, BYOK oui/non, heure Maroc, lien admin.
+- **Résumé quotidien 18h Maroc** : Edge `admin-daily-summary` (vérifie l'heure Maroc, idempotent via `admin_settings.daily_summary_last_date`), nouvelles demandes du jour, total par option, seuil d'intérêt (10) : `x/10`, seuil atteint / proche ; envoi direct + outbox de secours ; timer toutes les 5 min.
+- **Tests réels** : test Telegram admin OK (message reçu) ; demande `qa-tg2` → outbox `waitlist_new` **sent** dès l'appel (attempts 1, 0 pending), lead créé ; `notify-admin` sans clé → **401** ; idempotent → 0 traité ; `admin-daily-summary force` → **sent: true** (message reçu) ; hors 18h → `skipped` ; date non marquée en mode force ; base nettoyée (0 waitlist/leads/outbox/audit/QA).
+- **Fichiers** : `_shared/telegram.ts`, `notify-admin`, `admin-daily-summary`, trigger outbox, `client_ai_endpoints`, `/opt/e-booklive/telegram-cron.sh`, `agence-telegram.timer` (toutes les 5 min).
+
+### 10.3 Prochaine étape (en attente de validation)
+- **Étape 4 — Admin `/admin`** : vue **Demandes** (liste + filtres + fiche lead), **Intérêt par option** (compteurs, seuil configurable 10, déclenchement), **Realtime**, **export CSV**, actions statut (nouveau/contacté/converti), et accès aux alertes Telegram / test. Puis étape 5 (refonte site), étape 6 (RDV → devis → paiement unique), étape 7 (`/app` Phase 1 complète).

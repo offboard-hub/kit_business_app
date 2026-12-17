@@ -18,6 +18,9 @@
   .provider{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:#fff}.provider h3{margin:0 0 2px;font-size:14px}.provider p{margin:0 0 8px;font-size:11.5px;color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:9.5px;font-weight:900;letter-spacing:.4px}.pill.ok{background:#e8f3ee;color:#0b3b2e}.pill.bad{background:#fdecec;color:#7a1c1c}.pill.none{background:#f4f0e4;color:#6b5a2d}.hint{font-size:10.5px;color:var(--muted)}
   .banner{background:#fff8e8;border:1px solid #ecd7a4;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#5b4a1f;margin:10px 0}.banner strong{color:#3a2a06}
   .foot{font-size:10.5px;color:#7c8794;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+  .ep-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ep-grid label{margin-top:0}.ep-form-row{display:flex;gap:8px;flex-wrap:wrap}
+  .pill.default{background:#e8f3ee;color:#0b3b2e}.ep-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  @media(max-width:640px){.ep-grid{grid-template-columns:1fr}}
   @media(max-width:560px){h1{font-size:26px}.card{padding:16px}}
 </style>
 </head>
@@ -42,11 +45,28 @@
       <button class="btn ghost" id="btn-logout" type="button">Se déconnecter</button>
     </div>
 
-    <div class="banner"><strong>BYOK — vos propres clés API.</strong> Si vous utilisez vos clés (DeepSeek, Gemini, OpenRouter, Resend, Google Places ou compte de service Google), vos agents les utilisent automatiquement et vous bénéficiez des <strong>prix BYOK</strong> (Chatbot 1 200 MAD, Prospection 2 000 MAD, Cerveau 1 500 MAD ; options Connecté +200 / +150 / +150). Vos clés sont chiffrées (AES-256-GCM) côté serveur, testées automatiquement à l'enregistrement, jamais renvoyées au navigateur ni écrites dans les journaux.</div>
+    <div class="banner"><strong>BYOK — vos propres clés API, tous fournisseurs.</strong> Si vous utilisez vos clés (DeepSeek, Gemini, OpenRouter, Resend, Google Places, compte de service Google <strong>ou n’importe quel modèle IA compatible OpenAI / Anthropic</strong>), vos agents les utilisent automatiquement et vous bénéficiez des <strong>prix BYOK</strong> (Chatbot 1 200 MAD, Prospection 2 000 MAD, Cerveau 1 500 MAD ; options Connecté +200 / +150 / +150). Vos clés sont chiffrées (AES-256-GCM) côté serveur, testées automatiquement à l'enregistrement, jamais renvoyées au navigateur ni écrites dans les journaux.</div>
 
     <h2>Mes clés API</h2>
     <p class="sub">Enregistrez une clé : elle est testée immédiatement chez le fournisseur. Si elle est valide, elle est activée pour vos agents (chatbot, prospection, cerveau Telegram). Supprimez-la pour revenir aux clés de la plateforme.</p>
     <div id="providers"><div class="card">Chargement…</div></div>
+
+    <h2>Modèles IA personnalisés — tous fournisseurs</h2>
+    <p class="sub">Vous n’avez pas de clé DeepSeek ou Gemini ? Ajoutez <strong>n’importe quel modèle IA</strong> : OpenAI, Anthropic, OpenRouter, NVIDIA, Qwen (Alibaba), Groq, Mistral, Together, etc. — ou un endpoint compatible OpenAI. Dès qu’il est testé et défini par défaut, vos agents l’utilisent automatiquement, sans intervention de notre équipe.</p>
+    <div class="card">
+      <form id="endpoint-form" novalidate>
+        <div class="ep-grid">
+          <label>Nom du modèle<input name="nom" type="text" maxlength="80" placeholder="Ex. Mon OpenAI, Groq Llama, Qwen…" required></label>
+          <label>Format<select name="format"><option value="openai">OpenAI-compatible (OpenAI, Groq, NVIDIA, Qwen, Mistral, OpenRouter, Ollama…)</option><option value="anthropic">Anthropic (Claude)</option></select></label>
+          <label>URL de base (HTTPS)<input name="base_url" type="url" maxlength="300" placeholder="https://api.openai.com/v1" required></label>
+          <label>Modèle<input name="modele" type="text" maxlength="120" placeholder="gpt-4o-mini, llama-3.1-70b, qwen-plus…" required></label>
+        </div>
+        <label>Clé API<input name="cle" type="password" autocomplete="off" maxlength="20000" placeholder="Collez la clé de ce fournisseur" required></label>
+        <div class="row" style="margin-top:10px"><button type="submit" class="btn primary" id="ep-save">Enregistrer et tester</button><span class="hint">Test automatique chez le fournisseur. Clé chiffrée, jamais renvoyée.</span></div>
+        <div id="endpoint-msg" class="msg hidden" role="status"></div>
+      </form>
+    </div>
+    <div id="endpoints"><div class="card" style="font-size:12px;color:#556274">Chargement des modèles personnalisés…</div></div>
     <div id="app-msg" class="msg hidden" role="status"></div>
 
     <div class="foot">Espace client Studio Agence — BYOK. Les autres modules (accueil, agents, sources, équipe, facturation, aide) arrivent dans les prochaines étapes, avec la même connexion. Besoin d'aide ? <a href="https://wa.me/212691601509">WhatsApp +212 691 601 509</a> · <a href="/studio-agence">Retour au site</a></div>
@@ -85,12 +105,29 @@
     }catch(e){msg(out,(e&&e.message)?e.message:'Envoi impossible.','err');}
     finally{btn.disabled=false;btn.textContent='Recevoir mon lien magique';}
   }
+  function renderEndpoints(list){
+    const box=$('#endpoints'); if(!box) return;
+    if(!list||!list.length){box.innerHTML='<div class="card" style="font-size:12px;color:#556274">Aucun modèle personnalisé pour l’instant. Ajoutez-en un ci-dessus : il sera testé puis utilisé automatiquement par vos agents (s’il est par défaut).</div>';return;}
+    box.innerHTML=list.map((ep)=>`<div class="provider" data-ep="${esc(ep.id)}" data-ep-nom="${esc(ep.nom)}">
+      <div class="row" style="justify-content:space-between"><h3>${esc(ep.nom)} ${ep.est_defaut?'<span class="pill default">Par défaut</span>':''}</h3><span class="pill ${ep.statut==='valide'?'ok':(ep.statut==='invalide'?'bad':'none')}">${ep.statut==='valide'?'Valide':(ep.statut==='invalide'?'Invalide':'Non testé')}</span></div>
+      <p>${esc(ep.format==='anthropic'?'Anthropic':'OpenAI-compatible')} · <strong>${esc(ep.modele)}</strong> · ${esc(ep.base_url)}${ep.cle_indice?' · clé '+esc(ep.cle_indice):''}${ep.last_error?' · <span style="color:#b42318">'+esc(ep.last_error)+'</span>':''}</p>
+      <div class="ep-actions">${ep.est_defaut?'':'<button class="btn ghost" data-ep-default>Définir par défaut</button>'}<button class="btn ghost" data-ep-test>Tester</button><button class="btn danger" data-ep-del>Supprimer</button></div>
+      <div class="msg hidden" data-ep-result></div></div>`).join('');
+    box.querySelectorAll('[data-ep]').forEach((card)=>{
+      const id=card.getAttribute('data-ep'), nom=card.getAttribute('data-ep-nom'), res=card.querySelector('[data-ep-result]');
+      const run=async(fn,btn)=>{btn.disabled=true;const old=btn.textContent;btn.textContent='…';try{const r=await fn();msg(res,r.message||'OK','ok');await loadProviders();}catch(e){msg(res,(e&&e.message)?e.message:'Erreur','err');btn.disabled=false;btn.textContent=old;}};
+      const t=card.querySelector('[data-ep-test]'); if(t) t.addEventListener('click',()=>run(()=>api('test_endpoint',{action:'test_endpoint',id}),t));
+      const d=card.querySelector('[data-ep-del]'); if(d) d.addEventListener('click',()=>{if(confirm('Supprimer le modèle « '+nom+' » ?'))run(()=>api('delete_endpoint',{action:'delete_endpoint',id}),d);});
+      const def=card.querySelector('[data-ep-default]'); if(def) def.addEventListener('click',()=>run(()=>api('default_endpoint',{action:'default_endpoint',id}),def));
+    });
+  }
   async function loadProviders(){
     const box=$('#providers');const out=$('#app-msg');
     try{
       const j=await api(null);
       const s=session(); const u=await fetch(SUPA+'/auth/v1/user',{headers:{'apikey':PUB,'Authorization':'Bearer '+s.access_token}}).then(r=>r.json()).catch(()=>({}));
       $('#who').textContent=(u&&u.email)?('Connecté : '+u.email):'';
+      renderEndpoints(j.ai_endpoints||[]);
       box.innerHTML=(j.providers||[]).map((p)=>{
         const st=p.statut; const cls=st==='valide'?'ok':(st==='invalide'?'bad':'none');
         const label=st==='valide'?'Valide':(st==='invalide'?'Invalide':(st==='absent'?'Non configurée':st));
@@ -130,6 +167,18 @@
   $('#btn-login')?.addEventListener('click',sendMagic);
   $('#email')?.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();sendMagic();}});
   $('#btn-logout')?.addEventListener('click',()=>{setSession(null);showLogin();const m=$('#login-msg');if(m)m.classList.add('hidden');});
+  const epForm=$('#endpoint-form');
+  if(epForm) epForm.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const out=$('#endpoint-msg'); out.classList.add('hidden');
+    const d=Object.fromEntries(new FormData(epForm).entries());
+    const btn=$('#ep-save'); btn.disabled=true; const old=btn.textContent; btn.textContent='Test en cours…';
+    try{
+      const r=await api('save_endpoint',{action:'save_endpoint',nom:d.nom,format:d.format,base_url:d.base_url,modele:d.modele,cle:d.cle});
+      msg(out,(r.message||'Modèle enregistré.')+' ✅','ok'); epForm.reset(); await loadProviders();
+    }catch(err){msg(out,(err&&err.message)?err.message:'Enregistrement impossible.','err');}
+    finally{btn.disabled=false;btn.textContent=old;}
+  });
   start();
 })();
 </script>

@@ -5,7 +5,7 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { importPKCS8, SignJWT } from "npm:jose@5.9.6";
 import { lireSite, extraireEmails, texteDeHtml } from "../_shared/agence-auto.ts";
-import { lireClesClient } from "../_shared/byok.ts";
+import { lireClesClient, lireEndpointsIA, appelEndpointIA } from "../_shared/byok.ts";
 
 const ADMIN_EMAIL = "fadimatatoure351@gmail.com";
 const FROM = Deno.env.get("RESEND_FROM_EMAIL") ?? "e-booklive <bonjour@e-booklive.offboard-hub.com>";
@@ -61,12 +61,21 @@ async function rechercheAgentReach(query: string) {
   } catch (e) { console.error("agent-reach:", e); return []; }
 }
 
-async function genererEmail(tenant: Record<string, any>, prospect: Record<string, any>, cleDeep?: string): Promise<{ objet: string; corps: string }> {
+async function genererEmail(tenant: Record<string, any>, prospect: Record<string, any>, cleDeep?: string, endpoint?: any): Promise<{ objet: string; corps: string }> {
   const cle = (cleDeep || Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
   const secours = {
     objet: `${prospect.entreprise} — une idée pour développer votre activité`,
     corps: `Bonjour,\n\nJe me permets de vous contacter au sujet de ${prospect.entreprise}. Je suis ${tenant.nom_entreprise}${tenant.secteur ? " (" + tenant.secteur + ")" : ""}${tenant.ville ? " à " + tenant.ville : ""}. ${tenant.objectif ? tenant.objectif : "Nous aidons les entreprises de votre secteur à gagner du temps et à mieux convertir leurs prospects."}\n\nSeriez-vous disponible pour un échange de 10 minutes cette semaine ?\n\nBien cordialement,\n${tenant.nom_entreprise}\n${tenant.email || ""} ${tenant.telephone || ""}`,
   };
+  // BYOK universel : endpoint IA personnalisé prioritaire.
+  if (endpoint) {
+    try {
+      const txt = await appelEndpointIA(endpoint, "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes).", `Émetteur : ${tenant.nom_entreprise} (${tenant.secteur || "PME"}${tenant.ville ? ", " + tenant.ville : ""}). Offre / objectif : ${tenant.objectif || "solutions pour PME"}. Contact : ${tenant.email || ""} ${tenant.telephone || ""}.\nDestinataire : ${prospect.entreprise}, ${prospect.adresse || ""}, ${prospect.telephone || ""}.\nÉcris l'e-mail personnalisé.`, 700);
+      const propre = txt.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+      const o = JSON.parse(propre);
+      if (o && o.objet && o.corps) return { objet: String(o.objet).slice(0, 160), corps: String(o.corps).slice(0, 2500) };
+    } catch (e) { console.error("Custom email:", e); }
+  }
   if (!cle) return secours;
   try {
     const r = await fetch("https://api.deepseek.com/chat/completions", {
@@ -145,6 +154,7 @@ serve(async (req) => {
 
       // BYOK : clés propres du client (Places, compte de service, DeepSeek, Resend).
       const cles = await lireClesClient(admin, String(tenant.id));
+      const endpointsByok = await lireEndpointsIA(admin, String(tenant.id));
       let placesToken = token;
       if (cles.google_service_account && !cles.places) {
         const tClient = await saToken("https://www.googleapis.com/auth/cloud-platform", cles.google_service_account);
@@ -194,7 +204,7 @@ serve(async (req) => {
         nouveaux++;
         if (!email) { sansEmail++; continue; }
 
-        const mail = await genererEmail(tenant, { entreprise, adresse, telephone: tel }, cles.deepseek);
+        const mail = await genererEmail(tenant, { entreprise, adresse, telephone: tel }, cles.deepseek, endpointsByok[0]);
         let statut = "brouillon", sentAt: string | null = null, erreurTxt: string | null = null;
         if (send && envoyes < maxEnvoi) {
           const envoi = await envoyerResend(email, tenant, mail.objet, mail.corps, cles.resend);
@@ -203,7 +213,7 @@ serve(async (req) => {
         } else { brouillons++; }
         await admin.from("agence_prospects").update({ email_objet: mail.objet, email_corps: mail.corps, statut, sent_at: sentAt, erreur: erreurTxt }).eq("id", inserted.id);
       }
-      resultats.push({ tenant: tenant.slug, entreprise: tenant.nom_entreprise, actif, mode: send ? "envoi" : "brouillons", query, places: places.length, agent_reach: reach.length, nouveaux, brouillons, envoyes, sans_email: sansEmail, echecs, byok: Object.keys(cles) });
+      resultats.push({ tenant: tenant.slug, entreprise: tenant.nom_entreprise, actif, mode: send ? "envoi" : "brouillons", query, places: places.length, agent_reach: reach.length, nouveaux, brouillons, envoyes, sans_email: sansEmail, echecs, byok: Object.keys(cles).concat(endpointsByok.map((e) => "custom:" + e.nom)) });
     }
     return json({ success: true, at: new Date().toISOString(), tenants: resultats.length, details: resultats });
   } catch (e) {

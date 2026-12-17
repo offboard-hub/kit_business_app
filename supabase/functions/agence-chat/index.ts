@@ -15,7 +15,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { appelDeepSeek, appelGemini } from "../_shared/ia.ts";
-import { lireClesClient } from "../_shared/byok.ts";
+import { lireClesClient, lireEndpointsIA, appelEndpointIA } from "../_shared/byok.ts";
 import { SITE_URL } from "../_shared/config.ts";
 import { ADMIN_EMAIL } from "../_shared/agence-subscriptions.ts";
 
@@ -240,9 +240,19 @@ Réponds uniquement par le message à envoyer au client, sans préambule techniq
     const clesByok = await lireClesClient(admin, String(tenant.id));
     const byokDeep = !!clesByok.deepseek;
     const byokGem = !!clesByok.gemini;
+    // BYOK universel : si le client a un endpoint IA personnalisé valide (OpenAI-compatible/Anthropic), il est prioritaire.
+    const endpointsByok = await lireEndpointsIA(admin, String(tenant.id));
+    const epByok = endpointsByok[0] || null;
+    let byokCustom = false;
     let reply = "";
     let moteur = "deepseek";
-    try {
+    if (epByok) {
+      try {
+        reply = (await appelEndpointIA(epByok, systeme, `Question du client : ${message}`, 500)).trim();
+        moteur = "custom:" + epByok.nom; byokCustom = true;
+      } catch (e) { console.error("agence-chat custom:", e); }
+    }
+    if (!reply) try {
       reply = (await appelDeepSeek(`${systeme}\n\nQuestion du client : ${message}`, { maxTokens: 500, temperature: 0.65, cle: clesByok.deepseek })).trim();
     } catch (e) {
       console.error("agence-chat DeepSeek :", e);
@@ -260,7 +270,7 @@ Réponds uniquement par le message à envoyer au client, sans préambule techniq
     if (conversationId) {
       await admin.from("agence_messages").insert({ conversation_id: conversationId, tenant_id: tenant.id, role: "assistant", contenu: reply.slice(0, 4000) });
     }
-    await admin.from("agence_usage").insert({ tenant_id: tenant.id, agent_id: agent.id, type: "message", quantite: 1, metadata: { canal, moteur, byok: moteur === "deepseek" ? byokDeep : (moteur === "gemini" ? byokGem : false) } });
+    await admin.from("agence_usage").insert({ tenant_id: tenant.id, agent_id: agent.id, type: "message", quantite: 1, metadata: { canal, moteur, byok: byokCustom || (moteur === "deepseek" ? byokDeep : (moteur === "gemini" ? byokGem : false)) } });
 
     return json({ success: true, reply, moteur, agent: agent.agent_key, agent_nom: agent.nom, conversation_id: conversationId, tenant: tenant.nom_entreprise });
   } catch (e) {

@@ -154,11 +154,17 @@ async function geminiChat(text, keyOverride) {
 
 
 
-async function answerAI(messages, userText, keys) {
+async function answerAI(messages, userText, keys, endpoints) {
   let reply = null, provider = null, error = null;
   const kDeep = (keys && keys.deepseek) || DEEPSEEK_KEY;
   const kGem = (keys && keys.gemini) || GEMINI_KEY;
-  if (kDeep) {
+  if (endpoints && endpoints.length) {
+    const ep = endpoints[0];
+    const sys = (messages.find((m) => m.role === 'system') || {}).content || '';
+    try { reply = await customChat(ep, sys, userText); provider = 'custom:' + ep.nom; }
+    catch (e) { error = e.message; }
+  }
+  if (!reply && kDeep) {
     try { reply = await deepseekChat(messages, kDeep); provider = (keys && keys.deepseek) ? 'deepseek-byok' : 'deepseek'; }
     catch (e) { error = e.message; }
   }
@@ -195,6 +201,42 @@ async function clesByokTelegram(tenantId) {
     }
   } catch (e) { console.error('[byok] telegram :', e.message); }
   return out;
+}
+
+async function endpointsByokTelegram(tenantId) {
+  const out = [];
+  try {
+    const rows = await sbGetMeta('client_ai_endpoints', `client_id=eq.${tenantId}&statut=eq.valide&select=nom,format,base_url,modele,cle_chiffree,est_defaut&order=est_defaut.desc,created_at.asc`);
+    for (const row of (rows || [])) {
+      const cle = dechiffrerByok(row.cle_chiffree);
+      if (cle) out.push({ nom: row.nom, format: row.format, base_url: row.base_url, modele: row.modele, cle });
+    }
+  } catch (e) { console.error('[byok] telegram endpoints :', e.message); }
+  return out;
+}
+
+async function customChat(ep, systeme, texte) {
+  let base = String(ep.base_url || '').replace(/\/+$/, '');
+  const headers = { 'Content-Type': 'application/json' };
+  let url, body;
+  if (ep.format === 'anthropic') {
+    url = /\/messages$/.test(base) ? base : (/\/v1$/.test(base) ? base + '/messages' : base + '/v1/messages');
+    headers['x-api-key'] = ep.cle; headers['anthropic-version'] = '2023-06-01';
+    body = { model: ep.modele, max_tokens: 700, system: systeme, messages: [{ role: 'user', content: texte }] };
+  } else {
+    url = /\/chat\/completions$/.test(base) ? base : base + '/chat/completions';
+    headers['Authorization'] = 'Bearer ' + ep.cle;
+    body = { model: ep.modele, temperature: 0.6, max_tokens: 700, messages: [{ role: 'system', content: systeme }, { role: 'user', content: texte }] };
+  }
+  const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+  const txt = await res.text();
+  if (!res.ok) throw new Error('custom IA HTTP ' + res.status + ' ' + txt.slice(0, 160));
+  let data = {}; try { data = JSON.parse(txt); } catch (_) {}
+  const out = ep.format === 'anthropic'
+    ? ((data.content || []).map((x) => x.text || '').join(''))
+    : String((data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '');
+  if (!out.trim()) throw new Error('custom IA réponse vide');
+  return out.trim();
 }
 
 // ---------------------------------------------------------------------------
@@ -540,10 +582,11 @@ async function handleTelegramUpdate(update) {
         }
         const systeme = `Tu es l'assistant privé de l'entreprise « ${tenant.nom_entreprise} »${tenant.secteur ? ' (' + tenant.secteur + ')' : ''}${tenant.ville ? ' à ' + tenant.ville : ''}. Tu réponds aux questions de l'équipe ou du dirigeant UNIQUEMENT à partir des connaissances ci-dessous. Si l'information n'y est pas, dis-le clairement et propose de l'ajouter dans l'espace client. Réponds en français ou en darija, en texte simple (pas de Markdown), en 2 à 5 phrases, avec les montants et délais exacts quand ils existent.\n\nCONNAISSANCES DE L'ENTREPRISE :\n${contexte}`;
         const clesByok = await clesByokTelegram(String(tenant.id || tenantId));
+        const endpointsByok = await endpointsByokTelegram(String(tenant.id || tenantId));
         const { reply: aiReply } = await answerAI([
           { role: 'system', content: systeme },
           { role: 'user', content: text },
-        ], text, clesByok);
+        ], text, clesByok, endpointsByok);
         await telegramSend(msg.chat.id, aiReply || "Je n'ai pas trouvé l'information dans vos connaissances. Ajoutez-la dans votre espace client : https://e-booklive.offboard-hub.com/studio-agence/espace");
         return;
       }

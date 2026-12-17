@@ -2,7 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient, utilisateurCourant } from "../_shared/supabase.ts";
-import { PROVIDERS, chiffrer, dechiffrer, indiceCle, testerCle } from "../_shared/byok.ts";
+import { PROVIDERS, chiffrer, dechiffrer, indiceCle, testerCle, normaliserBaseUrl, testerEndpointIA } from "../_shared/byok.ts";
 
 async function contexte(req: Request) {
   const user = await utilisateurCourant(req);
@@ -24,6 +24,11 @@ async function contexte(req: Request) {
   if (!member) return { error: "Aucun espace client associé à cet e-mail. Utilisez l'e-mail de votre espace Studio Agence.", status: 404 } as const;
   if (!["owner", "admin"].includes(String(member.role))) return { error: "Réservé au propriétaire ou administrateur du compte.", status: 403 } as const;
   return { user, admin, clientId: String(member.client_id), role: String(member.role) } as const;
+}
+
+async function endpoints(admin: any, clientId: string) {
+  const { data } = await admin.from("client_ai_endpoints").select("id,nom,format,base_url,modele,cle_indice,statut,last_error,last_tested_at,est_defaut,updated_at").eq("client_id", clientId).order("est_defaut", { ascending: false }).order("created_at", { ascending: true });
+  return data || [];
 }
 
 async function liste(admin: any, clientId: string) {
@@ -51,7 +56,7 @@ serve(async (req) => {
     const b = req.method === "POST" ? ((await req.json().catch(() => ({}))) as Record<string, unknown>) : {};
     const action = String(b.action ?? url.searchParams.get("action") ?? "list").toLowerCase();
     if (action === "list") {
-      return json({ success: true, client_id: clientId, byok_enabled: true, providers: await liste(admin, clientId), note: "Vos clés sont chiffrées (AES-256-GCM) et ne sont jamais renvoyées au navigateur ni affichées dans les journaux." });
+      return json({ success: true, client_id: clientId, byok_enabled: true, providers: await liste(admin, clientId), ai_endpoints: await endpoints(admin, clientId), note: "Vos clés sont chiffrées (AES-256-GCM) et ne sont jamais renvoyées au navigateur ni affichées dans les journaux." });
     }
     if (action === "save") {
       const provider = String(b.provider ?? "").trim();
@@ -87,6 +92,62 @@ serve(async (req) => {
       await admin.from("client_api_keys").update({ statut: test.ok ? "valide" : "invalide", last_error: test.ok ? null : test.message, last_tested_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("client_id", clientId).eq("provider", provider);
       await admin.from("audit_log").insert({ client_id: clientId, user_id: user.id, action: "byok_test", cible: provider, details: { statut: test.ok ? "valide" : "invalide" } });
       return json({ success: true, ok: test.ok, provider, statut: test.ok ? "valide" : "invalide", message: test.message });
+    }
+    if (action === "save_endpoint") {
+      const nom = String(b.nom ?? "").trim().slice(0, 80);
+      const format = String(b.format ?? "openai").trim().toLowerCase();
+      const base = normaliserBaseUrl(String(b.base_url ?? ""));
+      const modele = String(b.modele ?? "").trim().slice(0, 120);
+      const cle = String(b.cle ?? "").trim();
+      if (nom.length < 2) return erreur("Donnez un nom à ce modèle (ex. « Mon OpenAI », « Groq Llama », « Qwen »).", 400);
+      if (format !== "openai" && format !== "anthropic") return erreur("Format non supporté (openai ou anthropic).", 400);
+      if (!base) return erreur("URL de base invalide : HTTPS public requis, sans localhost/IP privée.", 400);
+      if (modele.length < 2) return erreur("Indiquez le nom du modèle (ex. gpt-4o-mini, llama-3.1-70b, qwen-plus…).", 400);
+      if (!cle) return erreur("Collez la clé API de ce fournisseur.", 400);
+      const test = await testerEndpointIA(format, base, modele, cle);
+      if (!test.ok) return erreur("Test du modèle échoué : " + test.message, 400);
+      const encrypted = await chiffrer(cle);
+      const hint = indiceCle("custom", cle);
+      const { data: all } = await admin.from("client_ai_endpoints").select("id,est_defaut").eq("client_id", clientId);
+      const existing = (all || []).find((x: any) => x.nom === nom);
+      const aucunDefaut = !(all || []).some((x: any) => x.est_defaut);
+      const row = {
+        client_id: clientId, nom, format, base_url: base, modele, cle_chiffree: encrypted, cle_indice: hint,
+        statut: "valide", last_error: null, last_tested_at: new Date().toISOString(),
+        est_defaut: existing ? undefined : aucunDefaut, created_by: user.id, updated_at: new Date().toISOString(),
+      };
+      if (existing) delete (row as any).est_defaut;
+      const { error } = await admin.from("client_ai_endpoints").upsert(row, { onConflict: "client_id,nom" });
+      if (error) { console.error("client-byok endpoint save:", error.message); return erreur("Enregistrement du modèle impossible.", 500); }
+      await admin.from("audit_log").insert({ client_id: clientId, user_id: user.id, action: "byok_endpoint_save", cible: nom, details: { format, modele, statut: "valide" } });
+      return json({ success: true, nom, modele, statut: "valide", message: "Modèle testé et enregistré. Vos agents l'utiliseront automatiquement (s'il est par défaut)." });
+    }
+    if (action === "test_endpoint" || action === "delete_endpoint" || action === "default_endpoint") {
+      const id = String(b.id ?? "").trim();
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return erreur("Modèle introuvable.", 400);
+      const { data: ep } = await admin.from("client_ai_endpoints").select("id,nom,format,base_url,modele,cle_chiffree,est_defaut").eq("client_id", clientId).eq("id", id).maybeSingle();
+      if (!ep) return erreur("Modèle introuvable.", 404);
+      if (action === "test_endpoint") {
+        let cle = ""; try { cle = await dechiffrer(ep.cle_chiffree); } catch (_) {}
+        const test = await testerEndpointIA(ep.format, ep.base_url, ep.modele, cle);
+        await admin.from("client_ai_endpoints").update({ statut: test.ok ? "valide" : "invalide", last_error: test.ok ? null : test.message, last_tested_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", id);
+        await admin.from("audit_log").insert({ client_id: clientId, user_id: user.id, action: "byok_endpoint_test", cible: ep.nom, details: { statut: test.ok ? "valide" : "invalide" } });
+        return json({ success: true, ok: test.ok, statut: test.ok ? "valide" : "invalide", message: test.message });
+      }
+      if (action === "delete_endpoint") {
+        await admin.from("client_ai_endpoints").delete().eq("id", id).eq("client_id", clientId);
+        if (ep.est_defaut) {
+          const { data: rest } = await admin.from("client_ai_endpoints").select("id").eq("client_id", clientId).order("created_at", { ascending: true }).limit(1);
+          if (rest && rest[0]) await admin.from("client_ai_endpoints").update({ est_defaut: true, updated_at: new Date().toISOString() }).eq("id", rest[0].id);
+        }
+        await admin.from("audit_log").insert({ client_id: clientId, user_id: user.id, action: "byok_endpoint_delete", cible: ep.nom, details: {} });
+        return json({ success: true, message: "Modèle supprimé. Vos agents repassent sur les autres modèles / la plateforme." });
+      }
+      // default_endpoint
+      await admin.from("client_ai_endpoints").update({ est_defaut: false, updated_at: new Date().toISOString() }).eq("client_id", clientId);
+      await admin.from("client_ai_endpoints").update({ est_defaut: true, updated_at: new Date().toISOString() }).eq("id", id).eq("client_id", clientId);
+      await admin.from("audit_log").insert({ client_id: clientId, user_id: user.id, action: "byok_endpoint_default", cible: ep.nom, details: {} });
+      return json({ success: true, message: "Modèle défini par défaut : vos agents l'utiliseront en priorité." });
     }
     if (action === "delete") {
       const provider = String(b.provider ?? "").trim();
