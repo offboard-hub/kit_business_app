@@ -356,25 +356,3 @@ class _Ligne extends StatelessWidget {
   }
 }
 
-class _PuceStatut extends StatelessWidget {
-  const _PuceStatut({required this.abonnement});
-
-  final AbonnementStudio abonnement;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        const Icon(Icons.verified_user_rounded, size: 14, color: K.emeraude),
-        const SizedBox(width: 6),
-        Flexible(
-          child: Text(
-            abonnement.libelleStatut,
-            style: const TextStyle(color: K.emeraude, fontSize: 11.5),
-          ),
-        ),
-      ],
-    );
-  }
-}

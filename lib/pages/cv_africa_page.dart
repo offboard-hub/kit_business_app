@@ -11,7 +11,6 @@ import '../core/pricing.dart';
 import '../core/theme.dart';
 import '../widgets/app_header.dart';
 import '../widgets/country_picker.dart';
-import '../widgets/vitrine_photo.dart';
 
 /// ============================================================================
 ///  CV AFRICA — générateur de CV pour les jeunes francophones.
