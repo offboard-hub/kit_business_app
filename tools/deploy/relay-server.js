@@ -203,6 +203,14 @@ async function clesByokTelegram(tenantId) {
   return out;
 }
 
+async function configAgentTelegram(tenantId, agentKey) {
+  try {
+    const rows = await sbGetMeta('agent_configs', `client_id=eq.${tenantId}&agent=eq.${agentKey}&select=config`);
+    const c = rows && rows[0] && rows[0].config ? rows[0].config : {};
+    return [c.objectif ? 'Objectif : ' + c.objectif : '', c.ton ? 'Ton : ' + c.ton : '', c.instructions ? 'Instructions : ' + c.instructions : ''].filter(Boolean).join(' | ');
+  } catch (e) { return ''; }
+}
+
 async function endpointsByokTelegram(tenantId) {
   const out = [];
   try {
@@ -545,7 +553,7 @@ async function handleTelegramUpdate(update) {
             await sbWriteMeta('agence_channels', 'POST', { tenant_id: tenant.id, canal: 'telegram', external_id: chatId, config: cfg, statut: 'actif' }, '', 'return=representation');
           }
           await sbWriteMeta('agence_tenants', 'PATCH', { telegram_chat_id: chatId, updated_at: new Date().toISOString() }, 'id=eq.' + tenant.id, 'return=minimal');
-          await telegramSend(msg.chat.id, `✅ Telegram connecté à l'espace « ${tenant.nom_entreprise} ».\n\nPosez vos questions : je réponds à partir de vos informations, tarifs, FAQ et documents. Pour ajouter des connaissances : https://e-booklive.offboard-hub.com/studio-agence/espace`);
+          await telegramSend(msg.chat.id, `✅ Telegram connecté à l'espace « ${tenant.nom_entreprise} ».\n\nPosez vos questions : je réponds à partir de vos informations, tarifs, FAQ et documents. Pour ajouter des connaissances : https://e-booklive.offboard-hub.com/app`);
           return;
         }
         await telegramSend(msg.chat.id, "Code de connexion introuvable ou expiré. Vérifiez le code dans votre e-mail de bienvenue / votre espace client, ou écrivez-nous : https://wa.me/212691601509");
@@ -577,17 +585,19 @@ async function handleTelegramUpdate(update) {
           contexte += bloc; total += bloc.length;
         }
         if (!contexte.trim()) {
-          await telegramSend(msg.chat.id, `Votre espace « ${tenant.nom_entreprise} » est bien connecté, mais aucune connaissance n'est encore enregistrée. Ajoutez vos tarifs, votre FAQ ou une page de votre site ici : https://e-booklive.offboard-hub.com/studio-agence/espace — puis reposez votre question.`);
+          await telegramSend(msg.chat.id, `Votre espace « ${tenant.nom_entreprise} » est bien connecté, mais aucune connaissance n'est encore enregistrée. Ajoutez vos tarifs, votre FAQ ou une page de votre site ici : https://e-booklive.offboard-hub.com/app — puis reposez votre question.`);
           return;
         }
         const systeme = `Tu es l'assistant privé de l'entreprise « ${tenant.nom_entreprise} »${tenant.secteur ? ' (' + tenant.secteur + ')' : ''}${tenant.ville ? ' à ' + tenant.ville : ''}. Tu réponds aux questions de l'équipe ou du dirigeant UNIQUEMENT à partir des connaissances ci-dessous. Si l'information n'y est pas, dis-le clairement et propose de l'ajouter dans l'espace client. Réponds en français ou en darija, en texte simple (pas de Markdown), en 2 à 5 phrases, avec les montants et délais exacts quand ils existent.\n\nCONNAISSANCES DE L'ENTREPRISE :\n${contexte}`;
+        const configCerveau = await configAgentTelegram(String(tenant.id || tenantId), 'cerveau_entreprise');
+        if (configCerveau) systeme += '\n\nCONSIGNES PERSONNALISEES DU CLIENT : ' + configCerveau;
         const clesByok = await clesByokTelegram(String(tenant.id || tenantId));
         const endpointsByok = await endpointsByokTelegram(String(tenant.id || tenantId));
         const { reply: aiReply } = await answerAI([
           { role: 'system', content: systeme },
           { role: 'user', content: text },
         ], text, clesByok, endpointsByok);
-        await telegramSend(msg.chat.id, aiReply || "Je n'ai pas trouvé l'information dans vos connaissances. Ajoutez-la dans votre espace client : https://e-booklive.offboard-hub.com/studio-agence/espace");
+        await telegramSend(msg.chat.id, aiReply || "Je n'ai pas trouvé l'information dans vos connaissances. Ajoutez-la dans votre espace client : https://e-booklive.offboard-hub.com/app");
         return;
       }
     }

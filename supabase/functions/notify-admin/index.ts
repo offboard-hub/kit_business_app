@@ -15,6 +15,9 @@ function formater(kind: string, p: Record<string, any>): string {
   if (kind === "ticket_new") {
     return ["🎫 Nouveau ticket support", "", `Client : ${p.entreprise || "—"}`, `Sujet : ${p.sujet || "—"}`, `Priorité : ${p.priorite || "normale"}`, `Message : ${String(p.message || "").slice(0, 280)}`, "", "👉 Admin : https://e-booklive.offboard-hub.com/admin"].join("\n");
   }
+  if (kind === "deletion_request") {
+    return ["🗑️ Demande de suppression d’espace client", "", `Client : ${p.entreprise || "—"}`, `E-mail : ${p.email || "—"}`, `Client ID : ${p.client_id || "—"}`, `Demande : ${p.request_id || "—"}`, "", "À traiter dans l’admin (vérifier identité, exporter si besoin, supprimer).", "👉 Admin : https://e-booklive.offboard-hub.com/admin"].join("\n");
+  }
   if (kind === "quote_paid") {
     const t = p.type === "acompte" ? "Acompte" : (p.type === "solde" ? "Solde" : "Paiement unique");
     return ["💳 Paiement reçu — devis " + (p.quote_numero || ""), "", `Client : ${p.entreprise || "—"} (${p.nom || "—"})`, `Type : ${t}`, `Montant : ${Number(p.montant || 0).toLocaleString("fr-FR")} ${p.devise || ""}`, p.full ? "✅ Devis intégralement payé" : "⏳ Acompte reçu — solde restant dû", "", "👉 Admin : https://e-booklive.offboard-hub.com/admin/devis"].join("\n");

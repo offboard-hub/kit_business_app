@@ -213,6 +213,9 @@ serve(async (req) => {
       await admin.from("agence_conversations").update({ last_message_at: new Date().toISOString() }).eq("id", conversationId);
     }
 
+    const { data: configsRows } = await admin.from("agent_configs").select("agent,config").eq("client_id", tenant.id);
+    const cfgAgent = ((configsRows || []) as Array<{ agent: string; config: Record<string, any> }>).find((c) => c.agent === agent.agent_key)?.config || {};
+    const contexteConfig = [cfgAgent.objectif ? `Objectif : ${cfgAgent.objectif}` : "", cfgAgent.ton ? `Ton : ${cfgAgent.ton}` : "", cfgAgent.instructions ? `Instructions : ${cfgAgent.instructions}` : ""].filter(Boolean).join("\n");
     const contexteAgents = (catalogue ?? []).map((a) => `- ${a.nom} (${a.canal}) : ${a.promesse} ${a.description}`).join("\n");
     const contextePlans = contexteForfaits((plans ?? []) as ForfaitChat[]);
     const contexteSavoir = (knowledge ?? []).map((k) => `### ${k.titre}\n${k.contenu}`).join("\n\n");
@@ -237,6 +240,8 @@ CATALOGUE DES AGENTS OUVERTS :
 ${contexteAgents || "- Chatbot site web ; Cerveau d'entreprise (RAG web/Telegram) ; Prospection B2B (e-mail)."}
 
 ${contexteSavoir ? "BASE DE CONNAISSANCES DU CLIENT :\n" + contexteSavoir : ""}
+
+${contexteConfig ? "CONSIGNES PERSONNALISÉES DU CLIENT (à respecter pour cet agent) :\n" + contexteConfig : ""}
 
 Client : ${tenant.nom_entreprise}. Agent : ${agent.nom}. Canal : ${canal}.
 Réponds uniquement par le message à envoyer au client, sans préambule technique.`;

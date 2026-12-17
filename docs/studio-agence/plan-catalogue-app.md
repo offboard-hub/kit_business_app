@@ -708,3 +708,32 @@ create table telegram_outbox (
 - Tant qu’aucun lien Cal.com n’est configuré, `/studio-agence/rendez-vous` affiche un **formulaire de demande de créneau** (nom, e-mail, entreprise, téléphone, date/heure souhaitée, message, consentement) → Edge **`rdv-request`** (honeypot, rate-limit 5/h/IP hachée) → crée le lead (`rdv_planifie`), l’`appointment` (source `manuel`, notes « Demande de créneau — à confirmer »), alerte Telegram `appointment_new` (libellé « Demande de créneau (à confirmer) ») et audit.
 - Dès qu’un lien Cal.com est collé dans `/admin/devis`, le bouton Cal.com remplace le formulaire ; le webhook Cal.com reste la voie automatique.
 - Testé : formulaire → « Demande envoyée · 922921E1 », rendez-vous + lead + outbox `sent`, 0 erreur console ; nettoyé.
+
+
+## 14. Étape 7 — `/app` Phase 1 (espace client multi-tenant) — RÉSULTAT (17/12/2026)
+
+### 14.1 Livré
+- **`/app`** : espace client complet, même session magic link que le BYOK, onglets **Accueil, Agents, Sources, Équipe, Facturation, Aide, Paramètres, Clés API (BYOK)** (BYOK visible owner/admin), responsive mobile.
+- **Onboarding 3 questions** : outils, documents, canaux + langue → `client_profiles` (`completed_at`), modifiable depuis Accueil / Paramètres.
+- **Agents** : les 3 agents ; réglages `objectif`, `ton`, `instructions` → `agent_configs` ; **réellement appliqués** : `agence-chat` (chatbot), `agence-prospection` (e-mails), relais Telegram (cerveau) ; testé : instruction « Réponds toujours en commençant par [QA-CONFIG] » → réponse DeepSeek commence par `[QA-CONFIG]`. Lecture seule pour les membres.
+- **Sources** : ajout de texte (ou fichier `.txt/.md/.csv` lu localement), import d’URL HTTPS (via `lireSite`), liste, suppression (nettoie connaissances + collection) ; limite 60 connaissances ; collection par source.
+- **Équipe** : liste, invitation par e-mail (lien magique Resend), activation automatique à la première connexion avec le bon e-mail, rôles owner/admin/membre, protection du dernier propriétaire, retrait ; un utilisateur = un espace en Phase 1.
+- **Facturation** : lecture de l’abonnement (`subscriptions`), plan, statut, échéance, montant/devise, passerelle, usage cumulé, compteurs BYOK, liens vers les forfaits/WhatsApp ; **paiement existant inchangé**.
+- **Aide** : création et liste de tickets (priorité, statut), alerte Telegram `ticket_new`, liens FAQ/RDV/WhatsApp/confidentialité.
+- **Paramètres** : profil (prénom), entreprise (nom, téléphone, ville, secteur, site web), refaire l’onboarding, **export JSON** (bucket privé `exports`, URL signée 1 h, `data_exports`), **demande de suppression** (owner, `deletion_requests`, alerte admin `deletion_request`), **journal d’audit** (owner/admin, 150 dernières actions).
+- **BYOK** : onglet conservé (fournisseurs + modèles IA personnalisés, test/chiffrement/suppression) ; réservé owner/admin ; clés jamais exposées.
+- **Multi-tenant strict** : l’Edge `app-api` résout toujours le client via le membre JWT (jamais un `client_id` client) ; toutes les requêtes filtrées ; rôles contrôlés côté serveur ; audit de chaque action.
+
+### 14.2 Tests réels
+- **Isolation A/B** : A et B auto-owners de leurs espaces ; B ne voit ni les sources, ni l’équipe, ni les tickets, ni l’audit de A ; `source_delete` d’un ID de A par B → **404** ; C (avant invitation) → **me 404** ; C invité → me **200**, rôle membre, puis **403** sur `team_invite`, `agent_config_save` ; B ne voit pas C dans son équipe.
+- **Onboarding** : enregistré (UI + API) ; agents : configuration enregistrée puis **appliquée au chat** ; sources texte + URL ; suppression ; tickets (outbox `ticket_new`) ; dernier owner : rétrogradation/retrait → **400** ; rôles C admin puis membre ; export JSON (URL signée) ; demande de suppression (outbox + audit) ; audit A = 10 actions, audit B = 0.
+- **UI (Playwright)** : shell + 8 onglets, onboarding coché/envoyé, agent enregistré, source ajoutée, invitation envoyée (e-mail `delivered@resend.dev`), ticket créé, paramètres enregistrés, audit affiché, BYOK 6 fournisseurs + formulaire de modèle, **0 erreur console**, mobile 390 px sans débordement.
+- **Nettoyage** : 0 compte QA, 0 tenant QA, 0 ticket/source/export/outbox/audit de test ; base d’origine : 3 tenants, 1 membre admin, 5 connaissances, 7 agents, catalogue 15.
+
+### 14.3 Limites / Phase 2
+- **Connexion Google (openid email profile)** : pas encore branchée — le lien magique Resend fonctionne ; le client OAuth Google doit être autorisé côté Supabase/Google (redirect URI) avant d’ajouter le bouton.
+- **Sources** : PDF/DOCX non extraits automatiquement (texte, `.txt/.md/.csv`, URL) — prévu Phase 2.
+- **Facturation** : lecture seule (pas de changement d’offre ni paiement dans `/app`) ; les paiements/forfaits existants restent intacts ; les reçus de devis ne sont pas rattachés à l’espace client (Lead/Devis).
+- **Support** : tickets visibles côté client + alerte admin ; la réponse admin dans le fil du ticket reste à ajouter (Phase 2).
+- **Cal.com** : lien toujours optionnel ; formulaire de demande de créneau actif ; webhook Cal.com prêt.
+- Meta : liste d’attente VIP, validation en cours, sans date.

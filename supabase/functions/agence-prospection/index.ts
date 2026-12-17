@@ -61,7 +61,7 @@ async function rechercheAgentReach(query: string) {
   } catch (e) { console.error("agent-reach:", e); return []; }
 }
 
-async function genererEmail(tenant: Record<string, any>, prospect: Record<string, any>, cleDeep?: string, endpoint?: any): Promise<{ objet: string; corps: string }> {
+async function genererEmail(tenant: Record<string, any>, prospect: Record<string, any>, cleDeep?: string, endpoint?: any, consignes?: string): Promise<{ objet: string; corps: string }> {
   const cle = (cleDeep || Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
   const secours = {
     objet: `${prospect.entreprise} — une idée pour développer votre activité`,
@@ -70,7 +70,7 @@ async function genererEmail(tenant: Record<string, any>, prospect: Record<string
   // BYOK universel : endpoint IA personnalisé prioritaire.
   if (endpoint) {
     try {
-      const txt = await appelEndpointIA(endpoint, "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes).", `Émetteur : ${tenant.nom_entreprise} (${tenant.secteur || "PME"}${tenant.ville ? ", " + tenant.ville : ""}). Offre / objectif : ${tenant.objectif || "solutions pour PME"}. Contact : ${tenant.email || ""} ${tenant.telephone || ""}.\nDestinataire : ${prospect.entreprise}, ${prospect.adresse || ""}, ${prospect.telephone || ""}.\nÉcris l'e-mail personnalisé.`, 700);
+      const txt = await appelEndpointIA(endpoint, "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes)." + (consignes ? "\nConsignes du client : " + consignes : ""), `Émetteur : ${tenant.nom_entreprise} (${tenant.secteur || "PME"}${tenant.ville ? ", " + tenant.ville : ""}). Offre / objectif : ${tenant.objectif || "solutions pour PME"}. Contact : ${tenant.email || ""} ${tenant.telephone || ""}.\nDestinataire : ${prospect.entreprise}, ${prospect.adresse || ""}, ${prospect.telephone || ""}.\nÉcris l'e-mail personnalisé.`, 700);
       const propre = txt.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
       const o = JSON.parse(propre);
       if (o && o.objet && o.corps) return { objet: String(o.objet).slice(0, 160), corps: String(o.corps).slice(0, 2500) };
@@ -85,7 +85,7 @@ async function genererEmail(tenant: Record<string, any>, prospect: Record<string
         temperature: 0.6, max_tokens: 700,
         response_format: { type: "json_object" },
         messages: [
-          { role: "system", content: "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes)." },
+          { role: "system", content: "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes)." + (consignes ? "\nConsignes du client : " + consignes : "") },
           { role: "user", content: `Émetteur : ${tenant.nom_entreprise} (${tenant.secteur || "PME"}${tenant.ville ? ", " + tenant.ville : ""}). Offre / objectif : ${tenant.objectif || "solutions pour PME"}. Contact : ${tenant.email || ""} ${tenant.telephone || ""}.\nDestinataire : ${prospect.entreprise}, ${prospect.adresse || ""}, ${prospect.telephone || ""}.\nÉcris l'e-mail personnalisé.` },
         ],
       }),
@@ -155,6 +155,8 @@ serve(async (req) => {
       // BYOK : clés propres du client (Places, compte de service, DeepSeek, Resend).
       const cles = await lireClesClient(admin, String(tenant.id));
       const endpointsByok = await lireEndpointsIA(admin, String(tenant.id));
+      const { data: cfgProspection } = await admin.from("agent_configs").select("config").eq("client_id", tenant.id).eq("agent", "prospection_b2b").maybeSingle();
+      const consignesProspection = cfgProspection?.config ? [cfgProspection.config.objectif ? `Objectif : ${cfgProspection.config.objectif}` : "", cfgProspection.config.ton ? `Ton : ${cfgProspection.config.ton}` : "", cfgProspection.config.instructions ? `Instructions : ${cfgProspection.config.instructions}` : ""].filter(Boolean).join(" | ") : "";
       let placesToken = token;
       if (cles.google_service_account && !cles.places) {
         const tClient = await saToken("https://www.googleapis.com/auth/cloud-platform", cles.google_service_account);
@@ -204,7 +206,7 @@ serve(async (req) => {
         nouveaux++;
         if (!email) { sansEmail++; continue; }
 
-        const mail = await genererEmail(tenant, { entreprise, adresse, telephone: tel }, cles.deepseek, endpointsByok[0]);
+        const mail = await genererEmail(tenant, { entreprise, adresse, telephone: tel }, cles.deepseek, endpointsByok[0], consignesProspection);
         let statut = "brouillon", sentAt: string | null = null, erreurTxt: string | null = null;
         if (send && envoyes < maxEnvoi) {
           const envoi = await envoyerResend(email, tenant, mail.objet, mail.corps, cles.resend);
