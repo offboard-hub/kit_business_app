@@ -220,9 +220,13 @@ function serve(req, res) {
     return;
   }
   // OAuth Google : le redirect URI enregistré est la page d'accueil ; on relaie vers le callback.
+  // Le préfixe de state "ga." identifie la connexion /app (Google login) ; sinon intégrations (relay).
   if (reqPath === '/' && /[?&]code=/.test(req.url || '') && /[?&]state=/.test(req.url || '')) {
     const qs = String(req.url).slice(String(req.url).indexOf('?'));
-    res.writeHead(302, { Location: '/google/callback' + qs, 'Cache-Control': 'no-store' });
+    let etat = '';
+    try { etat = new URLSearchParams(qs).get('state') || ''; } catch (_) {}
+    const cible = etat.startsWith('ga.') ? '/app/google-callback.html' : '/google/callback';
+    res.writeHead(302, { Location: cible + qs, 'Cache-Control': 'no-store' });
     res.end();
     return;
   }

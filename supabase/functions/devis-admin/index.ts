@@ -4,7 +4,7 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient, utilisateurCourant, estAdminUtilisateur } from "../_shared/supabase.ts";
 import {
   BASE_URL, DEVISES, PASSERELLES, echeancesDevis, prochainNumeroDevis, preparerPaiementDevis,
-  envoyerEmailDevis, confirmerPaiementDevis, urlSigneeFacture, fmtMontant, genererPdfRecu,
+  envoyerEmailDevis, confirmerPaiementDevis, urlSigneeFacture, fmtMontant, genererPdfRecu, envoyerEmailResend,
 } from "../_shared/devis.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -103,6 +103,37 @@ serve(async (req) => {
       const { data, error } = await admin.from("appointments").select("id,lead_id,date,statut,source,external_event_id,notes,created_at,lead:leads(id,nom,entreprise,email,telephone,statut)").order("date", { ascending: false }).limit(200);
       if (error) return erreur("Lecture des rendez-vous impossible.", 500);
       return json({ success: true, appointments: data || [] });
+    }
+
+    if (action === "appointment_update") {
+      const id = String(params.id ?? "").trim();
+      if (!UUID.test(id)) return erreur("Rendez-vous introuvable.", 400);
+      const statut = String(params.statut ?? "").trim();
+      if (!["planifie", "effectue", "annule"].includes(statut)) return erreur("Statut de rendez-vous invalide.", 400);
+      const { data: appt } = await admin.from("appointments").select("id,lead_id,date,statut,source,notes,lead:leads(id,nom,entreprise,email,statut)").eq("id", id).maybeSingle();
+      if (!appt) return erreur("Rendez-vous introuvable.", 404);
+      const patchRdv: Record<string, any> = { statut, updated_at: new Date().toISOString() };
+      if (statut === "planifie" && String(appt.notes || "").startsWith("Demande de créneau — à confirmer")) {
+        patchRdv.notes = String(appt.notes || "").replace("Demande de créneau — à confirmer", "Rendez-vous confirmé");
+      }
+      await admin.from("appointments").update(patchRdv).eq("id", id);
+      let dateFr = appt.date;
+      try { dateFr = new Date(appt.date).toLocaleString("fr-FR", { timeZone: "Africa/Casablanca", dateStyle: "full", timeStyle: "short" }); } catch (_) {}
+      const lead = (appt as any).lead || null;
+      if (lead?.id) {
+        if (statut === "annule" && lead.statut === "rdv_planifie") await admin.from("leads").update({ statut: "contacte" }).eq("id", lead.id);
+        if (statut === "planifie" && lead.statut === "contacte") await admin.from("leads").update({ statut: "rdv_planifie" }).eq("id", lead.id);
+      }
+      let email: { ok: boolean; error?: string } = { ok: false, error: "pas d'e-mail" };
+      if (lead?.email) {
+        const sujet = statut === "planifie" ? `Votre rendez-vous Studio Agence est confirmé — ${dateFr}` : statut === "annule" ? `Votre rendez-vous Studio Agence est annulé` : `Merci pour votre rendez-vous Studio Agence`;
+        const intro = statut === "planifie" ? "Votre rendez-vous est <strong>confirmé</strong>." : statut === "annule" ? "Votre rendez-vous a été <strong>annulé</strong>." : "Merci d’avoir échangé avec nous.";
+        const html = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#0e1a2b;line-height:1.6"><div style="background:#0b3b2e;color:#fff;padding:14px 18px;border-radius:12px 12px 0 0"><strong>e-book<span style="color:#6ee7b7">live</span> · Studio Agence</strong></div><div style="border:1px solid #e8dfcc;border-top:0;border-radius:0 0 12px 12px;padding:20px"><h2 style="color:#0b3b2e">${statut === "planifie" ? "Rendez-vous confirmé ✅" : statut === "annule" ? "Rendez-vous annulé" : "Merci !"}</h2><p>Bonjour ${String(lead.nom || "").replace(/[<>&]/g, "")},</p><p>${intro}</p><p style="background:#faf8f2;border:1px solid #e8dfcc;border-radius:10px;padding:11px 13px"><strong>Créneau :</strong> ${String(dateFr).replace(/[<>&]/g, "")}<br><strong>Objet :</strong> ${String(appt.notes || "Rendez-vous Studio Agence").replace(/[<>&]/g, "").slice(0, 160)}</p><p>${statut === "planifie" ? "Nous vous appelons ou vous envoyons le lien de visio à ce créneau. Une question ? WhatsApp +212 691 601 509." : statut === "annule" ? "Vous pouvez proposer un nouveau créneau ici : https://e-booklive.offboard-hub.com/studio-agence/rendez-vous" : "Nous restons à votre disposition : WhatsApp +212 691 601 509."}</p><p style="font-size:11px;color:#7c8794">— Studio Agence</p></div></div>`;
+        email = await envoyerEmailResend(lead.email, sujet, html);
+      }
+      await audit("admin_rdv_" + statut, id, { email: lead?.email || null, email_ok: email.ok });
+      const labels: Record<string, string> = { planifie: "Rendez-vous confirmé", annule: "Rendez-vous annulé", effectue: "Rendez-vous marqué effectué" };
+      return json({ success: true, statut, email_sent: email.ok, email_error: email.ok ? null : email.error, message: labels[statut] + (email.ok ? " — e-mail envoyé au client." : " — e-mail non envoyé.") });
     }
 
     if (action === "list") {

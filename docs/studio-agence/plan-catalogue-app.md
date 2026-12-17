@@ -737,3 +737,21 @@ create table telegram_outbox (
 - **Support** : tickets visibles côté client + alerte admin ; la réponse admin dans le fil du ticket reste à ajouter (Phase 2).
 - **Cal.com** : lien toujours optionnel ; formulaire de demande de créneau actif ; webhook Cal.com prêt.
 - Meta : liste d’attente VIP, validation en cours, sans date.
+
+
+## 15. Simplification RDV (sans Cal.com) + connexion Google — RÉSULTAT (17/12/2026)
+
+### 15.1 RDV interne simplifié (Cal.com abandonné)
+- **`/studio-agence/rendez-vous`** : plus de Cal.com, plus de compte externe. Formulaire simple (nom, e-mail, entreprise, téléphone, créneau souhaité, message, consentement) → Edge `rdv-request` (honeypot, rate-limit 5/h/IP hachée) → lead `rdv_planifie` + `appointment` source `manuel`, notes « Demande de créneau — à confirmer », alerte Telegram `appointment_new` (`Demande de créneau (à confirmer)`).
+- **Admin `/admin/devis`** : plus de champ/webhook Cal.com ; réglages devis (acompte, validité, conditions) ; section « Rendez-vous » avec boutons **Confirmer**, **Effectué**, **Annuler** → Edge `appointment_update` : mise à jour, lead synchronisé, **e-mail Resend** de confirmation/annulation au client, audit ; après confirmation, notes « Rendez-vous confirmé » et libellé « Planifié ».
+- **Sans Cal.com** : coût zéro, aucune configuration externe. `calcom-webhook` reste déployé (legacy, inutilisé) et les intégrations Google OAuth du relay (`/google/callback`) ne sont pas touchées.
+- **Tests** : formulaire public → demande `909180D3` (aucune mention Cal.com) ; admin confirme → `email_sent: true`, lead `rdv_planifie` ; annule → `email_sent: true`, RDV `annule`, lead `contacte` ; UI admin : 1 RDV, boutons Confirmer/Effectué/Annuler, 0 erreur ; `appointment_update` confirmé → notes « Rendez-vous confirmé » ; base nettoyée.
+
+### 15.2 Connexion Google (openid email profile uniquement)
+- **Bouton « Continuer avec Google »** sur la page de connexion `/app`. Flux **sans provider Supabase Google** et **sans modifier le client OAuth existant** : le **redirect URI déjà autorisé** `https://e-booklive.offboard-hub.com` (racine, présent dans le client Google) est utilisé.
+- **Edge `app-google-auth`** : `action=start` → URL Google (`scope=openid email profile`, `state` signé HMAC + expiration 10 min) ; le serveur distingue `state` préfixé `ga.` (→ `/app/google-callback.html`) des intégrations Google existantes (`/google/callback`) ; `callback` → échange du code (client_secret côté Edge), vérification `tokeninfo` (aud, iss, exp, email_verified), création/retrouvaille de l’utilisateur Supabase Auth par e-mail vérifié, puis **lien magique à usage unique** → session Supabase → `/app/`.
+- **Secrets** : `GOOGLE_LOGIN_CLIENT_ID`, `GOOGLE_LOGIN_CLIENT_SECRET`, `GOOGLE_LOGIN_STATE_SECRET`, `GOOGLE_LOGIN_REDIRECT_URI=https://e-booklive.offboard-hub.com` (client ID/secret du client Google existant, identiques au JSON local ; aucune clé dans le code).
+- **Sécurité** : state HMAC anti-CSRF, redirection uniquement interne (`/app/google-callback.html`, `/app/`), scopes minimaux, e-mail Google vérifié obligatoire, aucun accès Gmail/Drive/Agenda, aucune modification du flux OAuth des intégrations.
+- **Tests** : `start` → URL Google correcte (redirect_uri = racine, scope = `openid email profile`, client existant, state `ga.…`) ; callback state invalide → **400** ; faux code → refus Google **400** ; racine `/?code&state=ga.…` → **302 `/app/google-callback.html`** ; autre state → `/google/callback` (intégration préservée) ; bouton présent et clic → redirection `accounts.google.com`. **Connexion Google réelle à valider par l’utilisatrice** (nécessite son compte Google) ; si erreur, vérifier que `https://e-booklive.offboard-hub.com` (sans slash) reste bien dans les « Authorized redirect URIs » du client Google.
+- **Confidentialité** : §2.1 complété (Google login : e-mail, nom, photo ; scopes openid email profile uniquement) ; §6 : prise de rendez-vous interne, Cal.com/Calendly retirés.
+- **Coûts** : OpenRouter `openai/gpt-oss-20b` (modèle économique) utilisé pour la revue sécurité du flux Google/RDV ; aucun abonnement calendrier.
