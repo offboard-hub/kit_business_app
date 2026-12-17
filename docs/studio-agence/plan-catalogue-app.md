@@ -1,0 +1,568 @@
+# Studio Agence — Catalogue 3 niveaux, RDV/Devis, Espace client `/app` — Plan & schéma (À VALIDER)
+
+> Statut : **proposition, aucun code ni migration exécutés**. Ce document répond à la demande « montre-moi le plan des écrans et le schéma, puis attends ma validation ».
+> Aide demandée à OpenRouter (`openai/gpt-oss-20b`) pour la revue d'architecture ; ses erreurs SQL (INHERITS sur table existante, enums accentués, doublons clients) ont été corrigées ci-dessous.
+
+## 0. Ce qui existe et reste intact
+
+- **Paiement existant des 3 agents** : `pricing_plans` (Starter/Business/Scale), `agence-checkout`, `youcanpay-webhook`, `saspay-webhook`, `agence-subscription-cron`, `agence-chat`, `agence-prospection`, `agence-portal`. **Non modifié.**
+- **Tenants** : `agence_tenants` (id, slug, nom_entreprise, email, telephone, ville, pays, secteur, site_web, plan, statut, widget_key, telegram_link_code, telegram_chat_id…), `agence_agents`, `agence_knowledge`, `agence_channels`, `agence_leads`, `agence_conversations`, `agence_messages`, `agence_prospects`, `agence_subscriptions`.
+- **Admin** : `/admin` (`web/admin-dashboard.html` + Edge `admin-stats`), `profiles.is_admin`, login magique/mot de passe.
+- **Auth Supabase** : magic link OTP opérationnel (Resend), redirect URLs configurées. L'ancien `/google/oauth` demande Gmail/Drive/Calendar/Sheets/Search Console : **il reste réservé aux intégrations**, pas à la connexion.
+- **Espace client léger** actuel : `/studio-agence/espace?key=widget_key` (snippet, Telegram, leads, connaissances).
+
+## 1. Décisions d'architecture proposées
+
+| Sujet | Proposition | Pourquoi |
+|---|---|---|
+| Clients multi-tenant | **`agence_tenants` = clients** ; `client_id = agence_tenants.id` partout (`members`, `tickets`, `usage_counters`, `audit_log`, `client_sources`, `agent_configs`…) | Une seule source de vérité, pas de duplication ni de migration des abonnements/agents existants |
+| Admin plateforme | `profiles.is_admin` (existant) + helper `est_admin_plateforme()` ; `/admin` | Déjà vérifié côté serveur et en RLS |
+| Leads | Nouvelle table **`leads`** (unifiée) : liste d'attente, démo, contact ; `waitlist_options.lead_id`, `appointments.lead_id`, `quotes.lead_id` | Permet la fiche lead 360° et l'entonnoir demandés, sans casser `agence_leads` |
+| Catalogue | `catalog_items` : 1 ligne « base » par agent (`niveau='essentiel'`, `prix_base`) + options (`connecte` = supplément `prix_mensuel`, `sur_mesure` = liste d'attente) | Total = base + suppléments cochés ; prix 100 % éditables admin |
+| Paiement devis | **Parcours séparé** : `quotes` + `quote_payments` ; mêmes passerelles (YouCan/SasPay) et mêmes webhooks, branches dédiées par `metadata.quote_payment_id` | Ne touche pas au checkout des agents |
+| Espace client | `/app` (nouveau, Auth magic link / Google basique) ; `/studio-agence/espace?key=` conservé comme raccourci « snippet + Telegram » ou redirigé | Migration progressive, aucun client actuel cassé |
+| Alertes | Edge `notify-admin` + table `telegram_outbox` (retry) ; déclencheurs DB webhooks **ou** n8n ; résumé 18h Maroc via timer/n8n | Fiable, journalisé, rejouable |
+| Multi-langue | Colonnes `lang` + libellés FR d'abord ; structure prête EN/AR (Phase 2) | Répond au principe « structure prête » |
+
+## 2. Schéma SQL (brouillon à valider — non exécuté)
+
+### 2.1 Catalogue & liste d'attente
+
+```sql
+-- catalog_items : prix éditables admin, aucun prix codé en dur
+create table catalog_items (
+  id uuid primary key default gen_random_uuid(),
+  agent text not null check (agent in ('chatbot_site','prospection_b2b','cerveau_entreprise')),
+  niveau text not null check (niveau in ('essentiel','connecte','sur_mesure')),
+  nom text not null,
+  description text,
+  prix_base numeric(12,2),          -- prix de base (ligne niveau='essentiel')
+  prix_mensuel numeric(12,2),       -- supplément mensuel (options connecte)
+  devise text not null default 'MAD' check (devise in ('MAD','EUR','USD','FCFA','XAF')),
+  statut text not null default 'liste_attente' check (statut in ('disponible','liste_attente')),
+  ordre int not null default 0,
+  actif boolean not null default true,
+  metadata jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (agent, niveau, nom)
+);
+-- Contrainte métier : une option 'disponible' doit avoir un prix ; base disponible => prix_base > 0.
+-- Un prix NULL = « sur devis » (affiché tel quel, jamais inventé).
+
+create table leads (
+  id uuid primary key default gen_random_uuid(),
+  source text not null check (source in ('waitlist','demo','contact','appointment')),
+  email text not null,
+  nom text, entreprise text, telephone text,
+  consentement boolean not null default false,
+  message text,
+  statut text not null default 'nouveau'
+    check (statut in ('nouveau','contacte','rdv_planifie','devis_envoye','paye','perdu')),
+  lang text not null default 'fr',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index on leads (lower(email));
+create index on leads (statut, created_at desc);
+
+create table waitlist_options (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  lead_id uuid references leads(id) on delete set null,
+  email text not null,
+  nom text, entreprise text, telephone text,
+  option_id uuid not null references catalog_items(id) on delete restrict,
+  budget_mensuel text not null
+    check (budget_mensuel in ('<500','500-1500','1500-3000','>3000')),
+  message text,
+  consentement boolean not null check (consentement = true),
+  statut text not null default 'nouveau' check (statut in ('nouveau','contacte','converti')),
+  ip_hash text,                     -- SHA-256(IP + sel), jamais l'IP en clair
+  source text not null default 'site',
+  updated_at timestamptz not null default now()
+);
+create unique index waitlist_unique_email_option on waitlist_options (lower(email), option_id);
+create index waitlist_rate_idx on waitlist_options (ip_hash, created_at desc);
+create index waitlist_option_idx on waitlist_options (option_id, created_at desc);
+
+-- Réglages admin (seuil, lien agenda, conditions par défaut…)
+create table admin_settings (
+  cle text primary key,
+  valeur jsonb not null,
+  updated_at timestamptz not null default now()
+);
+-- seed : ('seuil_interet', '10'), ('lien_agenda', '""') — le reste à valider
+```
+
+RLS :
+- `catalog_items` : `select` public (anon + authenticated) uniquement `actif = true` ; `all` admin.
+- `waitlist_options` : `insert` anon/authenticated **uniquement** avec `consentement = true` ; **aucun select anon** ; select/update/delete admin. Anti-spam : Edge `waitlist-submit` (honeypot, rate-limit par IP hash, doublon) + index unique ; la policy d'insert reste testable en direct (test « insertion publique OK, lecture publique refusée »).
+- `leads`, `admin_settings` : admin uniquement (webhooks/Edge en service_role).
+
+### 2.2 Rendez-vous, devis, paiements (parcours séparé)
+
+```sql
+create table appointments (
+  id uuid primary key default gen_random_uuid(),
+  lead_id uuid references leads(id) on delete set null,
+  date timestamptz not null,
+  statut text not null default 'planifie' check (statut in ('planifie','effectue','annule')),
+  source text not null default 'calcom' check (source in ('calcom','calendly','manuel')),
+  external_event_id text unique,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table quotes (
+  id uuid primary key default gen_random_uuid(),
+  numero text unique not null,
+  lead_id uuid not null references leads(id) on delete restrict,
+  description text not null,
+  montant numeric(12,2) not null check (montant > 0),
+  devise text not null check (devise in ('MAD','EUR','USD','FCFA','XAF')),
+  zone text,                                  -- MA / FCFA / EUR / USD
+  passerelle text not null check (passerelle in ('youcan','saspay')),
+  option_ids uuid[] not null default '{}',
+  acompte_pourcentage int not null default 0 check (acompte_pourcentage between 0 and 100),
+  conditions text,                            -- périmètre, délai, inclus, remboursement
+  lien_paiement text,
+  token uuid unique not null default gen_random_uuid(),
+  validite timestamptz,
+  statut text not null default 'brouillon' check (statut in ('brouillon','envoye','paye','expire')),
+  envoye_at timestamptz, paye_at timestamptz,
+  reminder_j3_sent boolean not null default false,
+  reminder_j7_sent boolean not null default false,
+  created_by uuid references profiles(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index quotes_lead_idx on quotes (lead_id, created_at desc);
+
+create table quote_payments (
+  id uuid primary key default gen_random_uuid(),
+  quote_id uuid not null references quotes(id) on delete cascade,
+  type text not null check (type in ('acompte','solde','unique')),
+  montant numeric(12,2) not null check (montant > 0),
+  devise text not null,
+  passerelle text not null check (passerelle in ('youcan','saspay')),
+  statut text not null default 'pending' check (statut in ('pending','paid','failed','expired')),
+  provider_ref text,                          -- session/token/transaction id
+  checkout_url text,
+  paid_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (quote_id, type),                    -- 1 acompte + 1 solde max
+  unique (passerelle, provider_ref)
+);
+
+create table invoices (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid references agence_tenants(id) on delete set null,
+  quote_id uuid references quotes(id) on delete set null,
+  numero text unique not null,
+  montant numeric(12,2) not null, devise text not null,
+  pdf_path text, emis_at timestamptz not null default now()
+);
+```
+
+- Statuts devis : les 4 demandés (`brouillon|envoye|paye|expire`) ; en cas d'acompte, le devis reste `envoye` et `quote_payments` porte `acompte paid` / `solde pending` ; un champ dérivé `paye` passe quand solde payé. **(À valider : ajouter `acompte_paye` ou garder 4 statuts + paiements ?)**
+- Webhooks signés existants (`youcanpay-webhook`, `saspay-webhook`) : branche ajoutée pour `quote_payments` (idempotence via `provider_ref` + `statut`), vérification montant/devise, reçu PDF + Resend + Telegram.
+- Devis public : `/devis?token=<uuid>` → Edge `quote-public` (retourne description, montant, conditions, lien de paiement, acompte/solde ; **jamais** les données internes/lead).
+- Relances : Edge `quote-reminders` (timer/n8n) J+3 et J+7 ; expiration à `validite` → `expire` + Telegram.
+- RLS : admin plateforme seulement pour `appointments`, `quotes`, `quote_payments`, `invoices` ; webhooks/paiement en service_role ; lecture publique via Edge par token.
+
+### 2.3 Espace client `/app` (Phase 1)
+
+Tables (toutes avec **`client_id uuid references agence_tenants(id)`**, RLS activée) :
+
+```sql
+create table members (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references agence_tenants(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'membre' check (role in ('owner','admin','membre')),
+  statut text not null default 'actif' check (statut in ('invite','actif','retire')),
+  invited_email text,
+  created_at timestamptz not null default now(),
+  unique (client_id, user_id)
+);
+
+create table client_profiles (
+  client_id uuid primary key references agence_tenants(id) on delete cascade,
+  outils text[] not null default '{}',       -- Q1 : quels outils ?
+  documents text[] not null default '{}',    -- Q2 : où sont vos documents ?
+  canaux text[] not null default '{}',       -- Q3 : comment contactez-vous vos clients ?
+  lang text not null default 'fr' check (lang in ('fr','en','ar')),
+  completed_at timestamptz
+);
+
+create table agent_configs (
+  client_id uuid not null references agence_tenants(id) on delete cascade,
+  agent text not null check (agent in ('chatbot_site','prospection_b2b','cerveau_entreprise')),
+  config jsonb not null default '{}'::jsonb,
+  -- chatbot: couleurs, nom, message_accueil, whatsapp_transfert, actif
+  -- prospection: secteurs[], villes[], quota_mensuel, modeles{}, signatures
+  -- cerveau: collections_ids[], invitation_active
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now(),
+  primary key (client_id, agent)
+);
+
+create table knowledge_collections (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references agence_tenants(id) on delete cascade,
+  nom text not null, description text, created_at timestamptz not null default now()
+);
+alter table agence_knowledge add column if not exists collection_id uuid references knowledge_collections(id) on delete set null;
+create table collection_access (
+  collection_id uuid references knowledge_collections(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete cascade,
+  primary key (collection_id, user_id)
+);
+
+create table client_sources (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references agence_tenants(id) on delete cascade,
+  type text not null check (type in ('pdf','docx','xlsx','txt','url','drive')),
+  nom text not null, url text, storage_path text, taille int, statut text not null default 'en_cours' check (statut in ('en_cours','indexe','echec')),
+  erreur text, collection_id uuid references knowledge_collections(id) on delete set null,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+
+create table telegram_invites (
+  id uuid primary key default gen_random_uuid(),
+  client_id uuid not null references agence_tenants(id) on delete cascade,
+  code text unique not null,
+  expire_at timestamptz, used_at timestamptz, used_by_chat_id text,
+  created_by uuid references auth.users(id), created_at timestamptz not null default now()
+);
+-- les chats liés restent dans agence_channels (canal='telegram', tenant_id, external_id=chat_id)
+-- + invalider l'ancien code agence_tenants.telegram_link_code pour les nouveaux liens à usage unique
+
+create table prospect_replies (
+  id uuid primary key default gen_random_uuid(), client_id uuid not null references agence_tenants(id) on delete cascade,
+  prospect_id uuid references agence_prospects(id) on delete set null,
+  contenu text, recu_at timestamptz default now()
+);
+create table unsubscribes (
+  id uuid primary key default gen_random_uuid(), client_id uuid not null references agence_tenants(id) on delete cascade,
+  email text not null, created_at timestamptz default now(), unique (client_id, lower(email))
+);
+
+create table tickets (
+  id uuid primary key default gen_random_uuid(), client_id uuid not null references agence_tenants(id) on delete cascade,
+  user_id uuid references auth.users(id) on delete set null,
+  sujet text not null, message text not null, statut text not null default 'ouvert' check (statut in ('ouvert','en_cours','ferme')),
+  priorite text not null default 'normale' check (priorite in ('basse','normale','haute')),
+  created_at timestamptz default now(), updated_at timestamptz default now()
+);
+
+create table usage_counters (
+  client_id uuid not null references agence_tenants(id) on delete cascade,
+  periode date not null,               -- 1er du mois
+  agent text not null check (agent in ('chatbot_site','prospection_b2b','cerveau_entreprise')),
+  messages int not null default 0, documents int not null default 0, places_requests int not null default 0, emails int not null default 0,
+  primary key (client_id, periode, agent)
+);
+
+create table audit_log (
+  id bigint generated always as identity primary key,
+  client_id uuid references agence_tenants(id) on delete set null,
+  user_id uuid references auth.users(id) on delete set null,
+  action text not null, cible text, details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+create index audit_client_idx on audit_log (client_id, created_at desc);
+
+create table data_exports (
+  id uuid primary key default gen_random_uuid(), client_id uuid not null references agence_tenants(id) on delete cascade,
+  statut text not null default 'en_cours' check (statut in ('en_cours','pret','echec')), fichier_path text, created_at timestamptz default now()
+);
+create table deletion_requests (
+  id uuid primary key default gen_random_uuid(), client_id uuid not null references agence_tenants(id) on delete cascade,
+  demande_par uuid references auth.users(id), statut text not null default 'en_attente' check (statut in ('en_attente','traite','annule')), created_at timestamptz default now(), traite_at timestamptz
+);
+```
+
+Helpers RLS (security definer, search_path fixé) :
+```sql
+create or replace function public.est_admin_plateforme() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select is_admin from profiles where id = auth.uid()), false);
+$$;
+create or replace function public.est_membre(p_client uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m where m.client_id = p_client and m.user_id = auth.uid() and m.statut = 'actif');
+$$;
+create or replace function public.est_admin_client(p_client uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from members m where m.client_id = p_client and m.user_id = auth.uid() and m.statut = 'actif' and m.role in ('owner','admin'));
+$$;
+```
+Politiques types :
+- `members` : select si `est_membre(client_id) or est_admin_plateforme()` ; insert/update/delete si `est_admin_client(client_id) or est_admin_plateforme()` ; **trigger** : impossible de retirer/randre le dernier `owner` ; un `owner` ne peut pas se retirer lui-même sans nommer un autre owner.
+- `agent_configs`, `client_sources`, `knowledge_collections`, `collection_access`, `telegram_invites`, `prospect_replies`, `unsubscribes`, `data_exports`, `deletion_requests` : **lecture** membres ; **écriture** `owner/admin` (ou platform admin) ; `usage_counters`, `tickets`, `audit_log` : lecture membres (audit : owner/admin uniquement), insert tickets par membre, audit en service_role/append-only.
+- `agence_knowledge` : lecture/écriture selon `est_membre(client_id)` ou `est_admin_client` ; l'accès par collection filtré via `collection_access` (owner/admin voient tout ; membre voit collections autorisées + documents sans collection ? **à préciser**).
+- `client_profiles` : lecture membres ; écriture owner/admin ou premier onboarding par tout membre (Edge `client-profile`).
+- Toutes les tables : `enable row level security` ; **aucune policy anon** sauf `catalog_items` (select actif) et `waitlist_options` (insert). Tests d'isolation client A/B obligatoires.
+
+### 2.4 Alertes Telegram
+
+```sql
+create table telegram_outbox (
+  id bigint generated always as identity primary key,
+  kind text not null,                 -- waitlist_new | quote_sent | quote_paid | quote_expired | ticket_new | daily_summary
+  payload jsonb not null,             -- ids + champs utiles (option, entreprise, budget, email, lien admin)
+  statut text not null default 'pending' check (statut in ('pending','sent','failed')),
+  attempts int not null default 0, last_error text,
+  next_retry_at timestamptz, created_at timestamptz default now(), sent_at timestamptz
+);
+```
+- Edge `notify-admin` : lit l'outbox, envoie via Telegram Bot API (`TELEGRAM_BOT_TOKEN`, `ADMIN_TELEGRAM_CHAT_ID`), 3 tentatives exponentielles (1 min, 5 min, 30 min), journal d'erreurs sans PII inutile.
+- Déclencheurs : **Database Webhooks Supabase** sur `waitlist_options` (INSERT), `tickets` (INSERT), `quotes` (UPDATE statut), `appointments` (INSERT) → Edge `notify-admin` ; **ou** workflow n8n équivalent (fourni en JSON). Recommandation : DB webhooks → Edge + outbox (plus simple, idempotent).
+- Résumé quotidien 18h Maroc : Edge `admin-daily-summary` appelée par timer/n8n ; nouvelles demandes du jour, total par option, options proches du seuil (>= 80 % du seuil) ; réutilise `telegram_outbox`.
+- **`ADMIN_TELEGRAM_CHAT_ID` à fournir** (ou : envoyer `/start` au bot `@StudiaAgentIAMaroc_bot` depuis ton compte, puis je récupère le chat_id via `getUpdates` ; à faire à l'étape 3).
+
+### 2.5 Edge Functions / webhooks / crons
+
+| Function | Rôle | Auth |
+|---|---|---|
+| `waitlist-submit` | honeypot, rate-limit IP (hash), doublon email/option, crée lead + waitlist, alerte | public, CORS |
+| `appointment-webhook` | Cal.com/Calendly (signature), upsert appointment, lead → `rdv_planifie`, alerte | signature agenda |
+| `quote-create` / `quote-send` | admin : créer/prévisualiser/envoyer devis, lien unique, Resend, statut `envoye`, alerte | JWT admin |
+| `quote-pay` | public par token : acompte/solde, crée `quote_payments` + session YouCan/SasPay | token devis |
+| webhooks YouCan/SasPay | branche `quote_payments` signée, idempotente, reçu PDF + email + alerte | signature |
+| `quote-reminders` | J+3/J+7 + expiration | cron key |
+| `receipt-pdf` | génère le reçu PDF (pdf-lib) et l'envoie | interne |
+| `notify-admin` / `admin-daily-summary` | Telegram + retry / résumé 18h | cron/DB webhook |
+| `client-*` (app) | onboarding, invitation membre, sources, export/suppression, tickets | JWT + RLS |
+| `admin-catalog` | CRUD `catalog_items`, seuil, devis, statuts | JWT admin |
+
+## 3. Plan des écrans (maquettes simples)
+
+### 3.1 Site public — `/studio-agence` (refonte hiérarchie)
+```
+┌──────────────────────────────────────────────────────────────┐
+│ e-booklive · Studio Agence        Agents  Tarifs  Démo  FAQ  │
+├──────────────────────────────────────────────────────────────┤
+│  [eyebrow] Agents IA pour PME au Maroc & à l'international   │
+│  H1 : Votre équipe IA, prête à travailler.                  │
+│  Bénéfice 1 phrase : répondez 24h/24, prospectez et         │
+│  centralisez vos connaissances — sans recruter.               │
+│  [ Demander une démo ]  [ Réserver un rendez-vous ]          │
+│  (pas de chiffre/avis/logo inventé)                          │
+├──────────────────────────────────────────────────────────────┤
+│  NOS 3 AGENTS                                               │
+│  ┌────────────┐ ┌────────────┐ ┌────────────┐               │
+│  │ Chatbot    │ │ Prospection│ │ Cerveau    │               │
+│  │ site web   │ │ B2B        │ │ d'entreprise│              │
+│  │ 1 phrase   │ │ 1 phrase   │ │ 1 phrase   │               │
+│  │ [Voir]     │ │ [Voir]     │ │ [Voir]     │               │
+│  └────────────┘ └────────────┘ └────────────┘               │
+├──────────────────────────────────────────────────────────────┤
+│  NIVEAUX & PRIX (par agent, onglets ou accordéon)            │
+│  ┌ Chatbot site ──────────────────────────────────────────┐  │
+│  │ ● Essentiel : [prix base admin]                        │  │
+│  │   ☐ Connecté — Drive/Agenda compte de service  +[prix]│  │
+│  │   ☐ Connecté — Notion                            +[prix]│  │
+│  │   ☐ Connecté — Microsoft 365 (consentement admin) +[prix]│ │
+│  │   ○ Sur mesure — Gmail/Drive complet/agenda bidir.     │  │
+│  │        [ Bientôt disponible — Rejoindre la liste VIP ] │  │
+│  │   TOTAL estimé : [base + options cochées] / mois      │  │
+│  │   [ Demander une démo ]                                │  │
+│  └────────────────────────────────────────────────────────┘  │
+│  (idem Prospection B2B / Cerveau d'entreprise)               │
+├──────────────────────────────────────────────────────────────┤
+│  COMMENT ÇA MARCHE — 3 étapes                                │
+│  1. Vous réservez un créneau (lien Cal.com/Calendly)         │
+│  2. On cadre votre besoin et on vous envoie un devis         │
+│  3. Vous payez en ligne (YouCan/SasPay) et votre agent démarre│
+├──────────────────────────────────────────────────────────────┤
+│  DÉMO AWA (chat en direct)                                   │
+├──────────────────────────────────────────────────────────────┤
+│  FAQ : sécurité des données · hébergement · langues ·        │
+│  intégrations · résiliation · loi 09-08                      │
+├──────────────────────────────────────────────────────────────┤
+│  CONTACT / WhatsApp · mentions légales · confidentialité     │
+│  CGV · sitemap · copyright                                   │
+└──────────────────────────────────────────────────────────────┘
+```
+- **Mobile d'abord** : hero condensé, agents en carrousel vertical, niveau en accordéon, total sticky en bas, CTA plein écran.
+- **Liste d'attente** : modale depuis une option `sur_mesure` (ou `connecte` non dispo) :
+  ```
+  ┌ Liste d'attente — [option] ────────────────────────┐
+  │ Bientôt disponible (aucune date promise)             │
+  │ Nom* · E-mail* · Entreprise* · Téléphone (optionnel)│
+  │ Budget mensuel* : ○ <500 ○ 500-1500 ○ 1500-3000 ○ >3000 MAD │
+  │ Message (optionnel)                                  │
+  │ ☐ J'accepte d'être contacté au sujet de cette option │
+  │   (politique de confidentialité)                     │
+  │ [ Rejoindre la liste d'attente ]   [Réserver un RDV] │
+  └──────────────────────────────────────────────────────┘
+  ```
+  Succès : « Demande enregistrée — nous vous contactons pour qualifier votre besoin. » (pas de date promise).
+- **Rendez-vous** : `/studio-agence/rendez-vous` (Cal.com inline/Calendly + fallback lien), message clair « aucune connexion Google requise ».
+- **Devis public** : `/devis?token=…` :
+  ```
+  Devis n° … · [entreprise] · valable jusqu'au …
+  Description / périmètre / délai / inclus / remboursement
+  Montant : … · Acompte : X % (… ) · Solde : …
+  [ Payer l'acompte ] ou [ Payer le devis ]  (YouCan/SasPay selon pays)
+  ```
+- Pages légales : `/confidentialite` (déjà statique, à compléter), `/cgv`/conditions d'utilisation, mentions légales.
+
+### 3.2 Admin `/admin` (extension de l'existant)
+```
+┌ Sidebar ───────┬──────────────────────────────────────────────┐
+│ Vue d'ensemble │ [Onglet] Demandes · Intérêt · RDV · Devis ·   │
+│ Demandes  (3)  │ Encaissements · Leads · Catalogue · Réglages  │
+│ Intérêt        │ ┌ Filtres : option ▾ budget ▾ statut ▾ date ▾ │
+│ RDV            │ │ Recherche …            [Exporter CSV]       │
+│ Devis          │ ├ Tableau (temps réel, nouvelle ligne en vert)│
+│ Encaissements  │ │ Date | Email | Entreprise | Option | Budget │
+│ Leads          │ │ Statut ▾ (inline) | Actions (RDV, devis)    │
+│ Catalogue      │ └─────────────────────────────────────────────┘
+│ Réglages       │ Répartition des budgets par option (barres)   │
+│                │ Progress → seuil 10 : ████████░░ 8/10        │
+└────────────────┴──────────────────────────────────────────────┘
+```
+- **Demandes** : filtres option/budget/statut/date, recherche, CSV, changement de statut, Realtime.
+- **Intérêt par option** : nombre de demandes, répartition budgets, barre seuil configurable (défaut 10), bouton « seuil atteint → lancer vérification Google » (manuel, pas de promesse).
+- **RDV** : liste planifié/effectué/annulé, lien fiche lead.
+- **Devis** : liste + builder (lead, description, montant, devise, zone/passerelle auto, options, acompte %, validité, conditions, prévisualisation, envoyer) ; statuts, relances, lien.
+- **Encaissements / Entonnoir** : `waitlist → RDV planifié → devis envoyé → payé`, montants par devise ; acompte/solde.
+- **Fiche lead** : coordonnées, demandes, RDV, devis, paiements, historique (audit).
+- **Catalogue** : CRUD `catalog_items` (agent, niveau, nom, description, base, supplément, devise, statut, ordre, actif).
+- **Réglages** : seuil, lien agenda, conditions par défaut du devis, chat Telegram (test), devise par défaut.
+
+### 3.3 Espace client `/app` (Phase 1, mobile d'abord)
+```
+[/app] Connexion : [Lien magique]  [Continuer avec Google]   (scopes openid email profile uniquement)
+  └ Après 1re connexion → Onboarding 3 questions :
+     1) Quels outils utilisez-vous ? (cases)  2) Où sont vos documents ?  3) Comment contactez-vous vos clients ?
+     → enregistre clients.profile → Accueil personnalisé
+┌ Accueil ────────────────────────────────────────────────┐
+│ Bonjour [entreprise] · abonnement : actif / essai / …   │
+│ Prochaine échéance : …                                  │
+│ ┌ Chatbot site ─┐ ┌ Prospection ─┐ ┌ Cerveau ────────┐  │
+│ │ ● actif       │ │ ● actif      │ │ ● en config.    │  │
+│ │ 1 240/1 500 msg│ │ 6/20 recherches│ │ 12 docs indexés│  │
+│ │ [Configurer]  │ │ [Voir]       │ │ [Inviter]       │  │
+│ └───────────────┘ └──────────────┘ └─────────────────┘  │
+│ Alertes : quota à 80 %, clé invalide, impayé à venir    │
+├ Mes agents ──────────────────────────────────────────────┤
+│ Chatbot : [Copier le widget] · couleurs/nom · message    │
+│   d'accueil · n° transfert WhatsApp · base (FAQ/produits)│
+│ Prospection : secteurs/villes · quota Places restant ·   │
+│   modèles de messages · prospects · réponses · STOP      │
+│ Cerveau : collections · droits · code Telegram 1 usage   │
+│   · chats liés ([Déconnecter])                            │
+├ Sources ─────────────────────────────────────────────────┤
+│ [Déposer PDF/DOCX/XLSX/TXT] [Lien site] [Drive]          │
+│   statut : en cours / indexé / échec · [Re-synchroniser]  │
+│   Drive : e-mail du compte de service + guide pas à pas  │
+├ Équipe ──────────────────────────────────────────────────┤
+│ Membres (owner/admin/membre) · [Inviter par e-mail]      │
+│ changer rôle · retirer · accès par collection            │
+├ Facturation ─────────────────────────────────────────────┤
+│ Statut du mois · [Régler maintenant] (YouCan/SasPay)     │
+│ Historique + reçus PDF · devis reçus + lien de paiement  │
+│ Options : [M'inscrire en liste d'attente]                │
+├ Aide ────────────────────────────────────────────────────┤
+│ [Réserver un rendez-vous] · message au support (ticket)  │
+│ FAQ · guides                                               │
+└ Paramètres ──────────────────────────────────────────────┘
+  entreprise · langue (FR/EN/AR) · guide SPF/DKIM · export · suppression (09-08)
+```
+- Navigation mobile : barre basse `Accueil · Agents · Sources · Équipe · Plus` (Facturation/Aide/Paramètres).
+- Rôles : `owner` (tout + facturation + suppression) ; `admin` (config/équipe) ; `membre` (usage, tickets, sources selon droits).
+- **Phase 2** (après validation) : Activité (conversations/leads/commandes CSV + questions sans réponse), BYOK, Notion/M365, notifications client, multilingue complet.
+
+## 4. Sécurité & tests
+
+- Aucune clé dans le code ; secrets : Supabase Edge secrets, `.env` serveur, jamais côté navigateur. Clés BYOK chiffrées (Phase 2) ou stockées côté serveur uniquement.
+- Logs : ids/statuts uniquement ; **jamais** le contenu des documents, messages, tokens, clés.
+- `audit_log` : actions sensibles (changement de rôle, suppression, clé API, envoi devis, changement catalogue) ; append-only (insert service_role, aucun update/delete).
+- Tests RLS obligatoires :
+  1. `catalog_items` : lecture anon des actifs OK.
+  2. `waitlist_options` : insert anon avec consentement OK, sans consentement refusé ; select anon = 0 ligne ; admin lit.
+  3. `leads/appointments/quotes/quote_payments` : anon 0 ; admin OK.
+  4. `/app` : client A ne voit jamais client B (members, tickets, usage, sources, agent_configs, knowledge) ; membre non autorisé ne modifie pas ; owner/admin OK ; dernier owner protégé.
+  5. Webhooks : signature invalide → 401 ; rejeu → idempotent ; montant/devise incohérents → 400 ; devis payé une seule fois.
+  6. Anti-spam waitlist : honeypot, > N requêtes/IP/10 min, doublon email+option.
+  7. Devis public : token inconnu/expiré → 404/410 ; pas de fuite de données internes.
+- RLS + Realtime : activer Realtime uniquement sur les tables admin nécessaires (`waitlist_options`, `appointments`, `quotes`) avec policies admin ; pas de diffusion anon.
+
+## 5. Découpage proposé (validation après chaque étape)
+
+| Étape | Contenu | Livrable |
+|---|---|---|
+| **0. Plan + schéma** (ce document) | Écrans + schéma + questions | validation |
+| 1. Schéma & RLS | migrations `catalog_items`, `waitlist_options`, `leads`, `appointments`, `quotes`, `quote_payments`, `invoices`, `admin_settings`, `telegram_outbox`, `members`, `client_profiles`, `agent_configs`, `knowledge_collections`, `collection_access`, `client_sources`, `telegram_invites`, `prospect_replies`, `unsubscribes`, `tickets`, `usage_counters`, `audit_log`, `data_exports`, `deletion_requests` + helpers + tests | migrations + tests RLS |
+| 2. Catalogue + liste d'attente | Edge `waitlist-submit`, formulaire + modale, total dynamique, honeypot/rate-limit | site + Edge |
+| 3. Alertes Telegram | `notify-admin`, `telegram_outbox`, DB webhooks/n8n, résumé 18h, chat id | alertes testées |
+| 4. Admin | onglets Demandes/Intérêt/RDV/Devis/Encaissements/Leads/Catalogue/Réglages + Realtime + CSV | `/admin` étendu |
+| 5. Site pro | hiérarchie, sections, FAQ, SEO, mobile | `/studio-agence` |
+| 6. RDV + devis + paiement unique | Cal webhook, devis, acompte/solde, webhooks, reçu PDF, relances, funnel | parcours testé |
+| 7. `/app` Phase 1 | 7a auth/onboarding/accueil/équipe ; 7b agents/sources ; 7c facturation/aide/paramètres | app + tests isolation |
+| 8. Phase 2 `/app` | activité, BYOK, connecteurs, notifications, multilingue | après validation |
+
+## 6. Points à valider avant de coder
+
+1. **Budgets** : `<500 / 500-1500 / 1500-3000 / >3000 MAD` — OK ?
+2. **Prix** : je n'invente rien. Donne-moi les **prix de base par agent** et les **suppléments Connecté**, ou choisis : (a) je crée le catalogue avec prix `NULL` = « Sur devis » et tu les saisis dans `/admin` avant publication ; (b) tu me donnes la grille maintenant. Les options « Sur mesure » restent sans prix, en liste d'attente.
+3. **Clients** : réutiliser `agence_tenants` comme table `clients` (`client_id = agence_tenants.id`) — OK ? Et créer `leads` unifiée (waitlist/démo/contact) — OK ?
+4. **Catalogue** : valider la matrice par agent :
+   - Chatbot site : Essentiel (widget + espace/Telegram + e-mails Resend + agenda par lien) ; Connecté (Drive/Agenda compte de service, Notion, Microsoft 365) ; Sur mesure (Gmail lecture, Drive complet, agenda bidirectionnel).
+   - Prospection B2B : idem + options liées aux données (Places, e-mails, agenda).
+   - Cerveau d'entreprise : idem + collections/droits.
+   - Les options « Connecté » sont-elles disponibles pour **les 3 agents** ou seulement certains ?
+5. **Devis** : garder 4 statuts (`brouillon|envoyé|payé|expiré`) + suivi acompte/solde dans `quote_payments`, ou ajouter `acompte_payé` ? Conditions par défaut (périmètre/délai/inclus/remboursement) à rédiger ensemble ; validité par défaut (7/14/30 jours) ?
+6. **Agenda** : Cal.com ou Calendly ? Lien/event type + secret de webhook. **Telegram** : fournis `ADMIN_TELEGRAM_CHAT_ID` (ou envoie `/start` au bot depuis ton compte pour que je le récupère).
+7. **Google login** : utiliser le fournisseur Google de Supabase Auth (scopes `openid email profile` uniquement, pas d'offline) — même client OAuth ou nouveau ? L'ancien `/google/oauth` (Gmail/Drive) reste séparé pour les intégrations.
+8. **`/app`** : remplace `/studio-agence/espace?key=…` (redirection) ou coexiste ? (Je recommande `/app` = espace complet, et `/studio-agence/espace` = raccourci snippet/Telegram conservé.)
+9. **Périmètre Phase 1 `/app`** : je propose de livrer 7a (auth/onboarding/accueil/équipe) d'abord, puis 7b (agents/sources), puis 7c (facturation/aide/paramètres), avec validation entre chaque.
+10. **WhatsApp/Meta** : hors périmètre (Phase 2 / après validation Meta), comme demandé.
+
+
+---
+
+## 7. Tarifs Google vérifiés (17/12/2026) & grille retenue — HYPOTHÈSES
+
+### 7.1 Ce que Google facture réellement (vérifié)
+- **Google Workspace (Maroc, via revendeur local)** : Business Starter **649 DH/utilisateur/an** (~54 DH/mois), Business Standard **1 349 DH/utilisateur/an** (~112 DH/mois), facturation annuelle en MAD — [Clouder Maroc](https://www.clouder.ma/en/google-workspace). C'est l'abonnement nécessaire pour un Drive/Agenda professionnel partagé avec un compte de service.
+- **Google Places API (New)** : un **compte de facturation Google Cloud est obligatoire** — [Google Maps Platform](https://developers.google.com/maps/documentation/places/web-service/get-api-key). Chaque SKU a un **quota mensuel gratuit** : 10 000 événements « Essentials », 5 000 « Pro », 1 000 « Enterprise » ; au-delà, tarifs par 1 000 (Text Search Pro ~32 $, Enterprise ~40 $ selon palier) — [usage & billing](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing), [pricing](https://developers.google.com/maps/billing-and-pricing/pricing). Pour notre volume (8 recherches × 3 passages/jour ≈ 720/mois), on reste **dans le quota gratuit** Enterprise (1 000) ou Pro (5 000) : coût Places ≈ **0 MAD** tant qu'on ne dépasse pas, puis ~320–400 MAD par 1 000 recherches supplémentaires.
+- **Google OAuth / vérification** : la vérification Google est gratuite, mais les **scopes restreints** (Gmail lecture, Drive complet, agenda bidirectionnelle) exigent une **évaluation CASA annuelle par un tiers agréé**, de l'ordre de **5 000 à 75 000 $+/an** selon le périmètre — [guide de vérification OAuth](https://github.com/legioncodeinc/vibe-coding-tools/blob/c1e05d022d865e32f4cb93d313d5f51ad0175a0b/plugins/platform-and-release-tools/skills/auth-stinger/guides/07-google-oauth-verification.md). Uniquement pour le niveau **Sur mesure** ; c'est la raison de la liste d'attente.
+- **Gemini 3.5 Flash (Vertex / Model Garden)** : tarification à l'usage ; ordre de grandeur public ~2,70 $/1M tokens en entrée et ~16,20 $/1M en sortie (selon SKU/cache) — [Google Cloud Model Garden](https://cloud.google.com/model-garden/pricing). Hypothèse de calcul : 1 500 messages/mois ≈ 2–3 M tokens entrée + 0,5 M sortie → **~30 à 140 MAD/mois/client** (DeepSeek/Gemini, avec cache).
+- **Notion Plus** : ~10 $/membre/mois annuel (~12 $ mensuel) — [Plaky](https://plaky.com/learn/plaky/notion-pricing/). **Microsoft 365 Business Basic** : ~6,00 $/membre/mois annuel (~7,20 $ mensuel) — [LeanOps](https://leanopstech.com/blog/annual-vs-monthly-saas-billing/).
+- **Resend** : hypothèse 0–20 $/mois (quota gratuit puis offre Pro) ; **infra/support** : hypothèse 200–400 MAD/mois/client.
+
+### 7.2 Grille retenue (MAD/mois, hors taxes, éditable admin)
+
+| Agent | Essentiel (base) | Connecté — Drive/Agenda compte de service | Connecté — Notion | Connecté — Microsoft 365 | Total avec toutes les options Connecté | Sur mesure (liste d'attente, à partir de) |
+|---|---|---|---|---|---|---|
+| **Chatbot site web** | **1 500** | +600 | +300 | +500 | **2 900** | **3 500** (sur devis) |
+| **Prospection B2B** | **2 500** | +600 | +300 | +500 | **3 900** | **3 500** (sur devis) |
+| **Cerveau d'entreprise** | **1 900** | +600 | +300 | +500 | **3 300** | **3 500** (sur devis) |
+
+- **Fourchette 1 500 → 3 900 MAD/mois** (et « plus de 3 000 » atteint avec les options Connecté et le Sur mesure) — conforme à la demande « entre 1 500 et plus de 3 000 ».
+- **Légitimité des suppléments Google/Notion/M365** : ils couvrent l'abonnement (Workspace 54–112 DH, Notion 100–120 DH, M365 60–72 DH), la configuration, la gestion des droits et la marge ; le prix de base reste dans la fourchette demandée.
+- **Sur mesure ≥ 3 500 MAD** : uniquement en liste d'attente ; le seuil de 10 demandes qualifiées déclenche la décision de lancer la vérification Google (CASA). À 3 500 MAD, viable si CASA bas (~5 000 $/an) et ≥ 10 clients ; sinon devis plus élevé (5 000–6 500 MAD) ou report. Aucune date promise.
+- **Hypothèses** : prix en MAD, hors taxes ; les devis peuvent être émis en EUR/USD/FCFA/XAF selon la zone ; prix éditables dans `/admin` ; le catalogue initial est un point de départ, pas un engagement.
+- **Coût/marge estimés** : Chatbot ~250–500 MAD/mois de coûts directs → marge ~65–80 % ; Prospection ~500–900 → ~65–75 % ; Cerveau ~300–650 → ~65 % ; Connecté : coûts 60–120 + ops, marge >60 % ; Sur mesure : CASA amorti + Workspace + IA/infra ≈ 850–1 700 MAD → marge 50–60 % à 3 500 si lancement à 10+ clients et CASA bas.
+
+## 8. Étape 1 — RÉSULTAT (appliquée le 17/12/2026)
+
+- Migration **`20260101003700_catalogue_app_schema.sql`** appliquée et enregistrée (`catalogue_app_schema`).
+- **23 nouvelles tables**, **23/23 avec RLS activée** : `catalog_items`, `leads`, `waitlist_options`, `admin_settings`, `appointments`, `quotes`, `quote_payments`, `invoices`, `members`, `client_profiles`, `agent_configs`, `knowledge_collections`, `collection_access`, `client_sources`, `telegram_invites`, `prospect_replies`, `unsubscribes`, `tickets`, `usage_counters`, `audit_log`, `data_exports`, `deletion_requests`, `telegram_outbox`.
+- Helpers : `est_admin_plateforme()`, `est_membre(client_id)`, `est_admin_client(client_id)` ; trigger `waitlist_creer_lead` ; trigger `members_proteger_owner` ; colonne `agence_knowledge.collection_id`.
+- **Catalogue initial : 15 lignes** (3 bases + 9 options Connecté + 3 Sur mesure) + `admin_settings` (seuil 10, validité 14 j, budgets).
+- **Tests réels** :
+  - Catalogue anon : 200, 15 lignes ; base 1 500 / 2 500 / 1 900 ; Sur mesure 3 500.
+  - `waitlist_options` : insertion anon **201**, lecture anon **[]** (200), lecture admin/service **OK**, lead auto-créé, consentement=false → **401**, doublon email/option → **409**.
+  - `leads` / `quotes` anon : **[]**.
+  - **Isolation A/B** : A (owner studio-agence) ne voit que ses tickets/usage/membres ; B (membre demo-app-review) ne voit que les siens ; B ne peut pas modifier `agent_configs` (0 ligne) ; A (owner) peut ; A ne peut pas modifier le ticket de B ; l'admin plateforme voit les deux clients + la waitlist.
+  - **Dernier owner** : tentative de rétrogradation → **400 « Impossible de retirer le dernier propriétaire du client. »**
+  - Nettoyage : 0 compte `qa-rls-*`, 0 waitlist, 0 membre, 0 ticket, 0 devis, 0 RDV ; catalogue 15 conservé.
+- **Prochaine étape (en attente de ta validation)** : étape 2 — Edge `waitlist-submit` (honeypot + rate-limit IP + doublon), formulaire/modale publique, total dynamique base + options, puis validation avant étape 3 (Telegram).
