@@ -12,6 +12,9 @@ function formater(kind: string, p: Record<string, any>): string {
   if (kind === "waitlist_new") {
     return ["🆕 Nouvelle demande — liste d'attente Sur mesure", "", `Option : ${p.option || "Sur mesure"}`, `Entreprise : ${p.entreprise || "—"}`, `Nom : ${p.nom || "—"}`, `Budget : ${p.budget || "—"} MAD/mois`, `E-mail : ${p.email || "—"}`, `BYOK : ${p.byok ? "oui (clés du client)" : "non"}`, `Reçue : ${fmtDate(p.created_at)}`, "", "👉 Admin : https://e-booklive.offboard-hub.com/admin"].join("\n");
   }
+  if (kind === "ticket_reply_admin") {
+    return ["💬 Nouvelle réponse client sur un ticket", "", `Client : ${p.entreprise || "—"}`, `Sujet : ${p.sujet || "—"}`, `Réponse : ${String(p.message || "").slice(0, 300)}`, "", "👉 Répondre dans l’admin : https://e-booklive.offboard-hub.com/admin/tickets"].join("\n");
+  }
   if (kind === "ticket_new") {
     return ["🎫 Nouveau ticket support", "", `Client : ${p.entreprise || "—"}`, `Sujet : ${p.sujet || "—"}`, `Priorité : ${p.priorite || "normale"}`, `Message : ${String(p.message || "").slice(0, 280)}`, "", "👉 Admin : https://e-booklive.offboard-hub.com/admin"].join("\n");
   }

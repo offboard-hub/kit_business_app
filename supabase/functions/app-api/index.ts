@@ -287,7 +287,28 @@ serve(async (req) => {
     if (action === "tickets_list") {
       const { data, error } = await admin.from("tickets").select("id,sujet,message,statut,priorite,created_at,updated_at,user_id").eq("client_id", clientId).order("created_at", { ascending: false }).limit(100);
       if (error) return erreur("Lecture des tickets impossible.", 500);
-      return json({ success: true, tickets: data || [] });
+      const ids = (data || []).map((x: any) => x.id);
+      let replies: any[] = [];
+      if (ids.length) { const { data: r } = await admin.from("ticket_replies").select("id,ticket_id,auteur,message,created_at,user_id").in("ticket_id", ids).order("created_at", { ascending: true }); replies = r || []; }
+      return json({ success: true, tickets: (data || []).map((x: any) => ({ ...x, replies: replies.filter((r: any) => r.ticket_id === x.id) })) });
+    }
+
+    if (action === "ticket_reply") {
+      const ticketId = String(p.ticket_id ?? "").trim();
+      const message = String(p.message ?? "").trim().slice(0, 3000);
+      if (!/^[0-9a-f-]{36}$/i.test(ticketId)) return erreur("Ticket introuvable.", 400);
+      if (message.length < 2) return erreur("Écrivez un message.", 400);
+      const { data: ticket } = await admin.from("tickets").select("id,client_id,sujet,statut,user_id").eq("id", ticketId).maybeSingle();
+      if (!ticket || ticket.client_id !== clientId) return erreur("Ticket introuvable.", 404);
+      const { data: reply, error } = await admin.from("ticket_replies").insert({ ticket_id: ticketId, client_id: clientId, user_id: user.id, auteur: "client", message }).select("id,ticket_id,auteur,message,created_at,user_id").single();
+      if (error) { console.error("app-api ticket_reply:", error.message); return erreur("Envoi de la réponse impossible.", 500); }
+      if (ticket.statut === "ferme") await admin.from("tickets").update({ statut: "en_cours", updated_at: new Date().toISOString() }).eq("id", ticketId);
+      else await admin.from("tickets").update({ updated_at: new Date().toISOString() }).eq("id", ticketId);
+      await admin.from("telegram_outbox").upsert({ kind: "ticket_reply_admin", payload: { ticket_id: ticketId, sujet: ticket.sujet, entreprise: tenant.nom_entreprise, email: user.email, message: message.slice(0, 300) }, dedupe_key: "ticket_reply:" + reply.id }, { onConflict: "dedupe_key", ignoreDuplicates: true }).select("id").maybeSingle();
+      const cronKey = (Deno.env.get("RESEARCH_API_KEY") ?? Deno.env.get("CRON_SECRET") ?? "").trim();
+      if (cronKey) { try { await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/notify-admin`, { method: "POST", headers: { "Content-Type": "application/json", "x-cron-key": cronKey }, body: "{}", signal: AbortSignal.timeout(10_000) }); } catch (_) {} }
+      await audit("ticket_reply_client", ticketId, {});
+      return json({ success: true, reply, message: "Réponse envoyée à l’équipe." });
     }
 
     if (action === "ticket_create") {

@@ -755,3 +755,37 @@ create table telegram_outbox (
 - **Tests** : `start` → URL Google correcte (redirect_uri = racine, scope = `openid email profile`, client existant, state `ga.…`) ; callback state invalide → **400** ; faux code → refus Google **400** ; racine `/?code&state=ga.…` → **302 `/app/google-callback.html`** ; autre state → `/google/callback` (intégration préservée) ; bouton présent et clic → redirection `accounts.google.com`. **Connexion Google réelle à valider par l’utilisatrice** (nécessite son compte Google) ; si erreur, vérifier que `https://e-booklive.offboard-hub.com` (sans slash) reste bien dans les « Authorized redirect URIs » du client Google.
 - **Confidentialité** : §2.1 complété (Google login : e-mail, nom, photo ; scopes openid email profile uniquement) ; §6 : prise de rendez-vous interne, Cal.com/Calendly retirés.
 - **Coûts** : OpenRouter `openai/gpt-oss-20b` (modèle économique) utilisé pour la revue sécurité du flux Google/RDV ; aucun abonnement calendrier.
+
+
+## 16. Reste Phase 1 + audit A→Z + revue OpenRouter — RÉSULTAT (17/12/2026)
+
+### 16.1 Réponses aux tickets (client ↔ admin)
+- **Table `ticket_replies`** (migration 045) : fil de messages `client`/`admin`, RLS lecture membre/admin ; **insert direct client retiré** (migration 046) après audit → toutes les écritures passent par les Edge (service_role).
+- **`/app` → Aide** : fil complet (messages client + réponses équipe), formulaire « Répondre à l’équipe » ; une réponse client rouvre un ticket fermé (`en_cours`) ; alerte Telegram `ticket_reply_admin` (outbox + notify).
+- **Admin `/admin/tickets`** (nouvelle page, lien depuis `/admin`, `/admin/demandes`, `/admin/devis`) : liste des tickets (client, demandeur, priorité, statut), fil, réponse **enregistrée + e-mail Resend au client**, statut Fermer / Reprendre / Rouvrir, actualisation auto 20 s, 0 erreur console.
+- **Testé** : ticket client → réponse admin (`email_sent: true` avec `delivered@resend.dev`) → visible côté client (1 réponse) → réponse client → outbox `ticket_reply_admin: sent` → clôture ; UI `/app` Aide : 2 réponses, 0 erreur ; UI `/admin/tickets` : carte + fil + formulaire, 0 erreur, aucune mention Cal.com.
+
+### 16.2 Import fichiers PDF / DOCX / TXT / MD / CSV
+- **`app-source-upload`** (Edge) : owner/admin, 12 Mo max, extraction **PDF (unpdf)**, **DOCX (JSZip + XML)**, TXT/MD/CSV ; découpage en morceaux de 7 500 caractères, limite 60 connaissances, collection + `client_sources` + `agence_knowledge` + stockage privé **`client-sources`** ; suppression de source = connaissances + collection + fichier.
+- **`/app` → Sources** : carte « Importer un fichier » (titre optionnel, formats, 12 Mo), note PDF scanné, liste et suppression ; l’ancien import `.txt` reste disponible.
+- **Testé** : `recu-acompte.pdf` → 1 connaissance ; `qa-source-test.docx` → 1 connaissance (texte « Politique de retour QA ») ; liste 2 sources ; suppression → 0 connaissance, stockage `client-sources` vide. UI : input accept `.pdf,.docx,.txt,.md,.csv`, 0 erreur.
+
+### 16.3 Audit A→Z (mesuré)
+- **Routes** : `/`, `/studio-agence`, `/studio-agence/rendez-vous`, `/app`, `/app/google-callback.html`, `/admin`, `/admin/demandes`, `/admin/devis`, `/admin/tickets`, `/confidentialite`, `/devis-paiement.html`, `/youcanpay.html`, `/robots.txt`, `/sitemap.xml` → 200 ; `/studio-agence/espace` → **301 `/app`** ; `/app`, `/admin*`, `/devis-paiement`, `/youcanpay` → **noindex** ; CSP présente partout ; robots désactive `/admin` et `/app` ; sitemap 18 URLs ; `/studio-agence` : pas de mention Cal.com, pas de « 5 agents », pas de « sous 7 jours », packs Starter/Business/Scale présents.
+- **RLS** : 15/15 tables client sans fuite en anon (réponses `[]`) ; RLS activée sur 15 tables ; politiques vérifiées ; buckets `factures`, `exports`, `client-sources` **privés** ; realtime = appointments, invoices, leads, quote_payments, quotes, tickets, waitlist_options.
+- **Edge non authentifiées** : `app-api`, `admin-tickets`, `devis-admin`, `client-byok`, `app-source-upload` → **401** ; `quote-public` faux token → 404 ; `calcom-webhook` non signé → 401 ; `app-google-auth` start → 200 (Google, state `ga.`).
+- **Secrets** : 65 secrets Edge ; Google login (4), BYOK_ENC_KEY, Resend, Telegram admin, DeepSeek, OpenRouter présents ; `TOKEN_BOT_TELEGRAM_ADMIN`/`ID_BOT_TELEGRAM` restent dans l’env VPS du relais/cron (pas nécessaires côté Edge).
+- **VPS** : `e-booklive`, `relay`, timers `agence-telegram.timer` et `agence-automation.timer` actifs ; ports 3000/3001 ; aucune page publique ne mentionne Cal.com (hors confidentialité qui précise qu’il n’est plus utilisé).
+- **Base** : migrations 037→046 ; catalogue 15 (3 essentiel / 9 connecté / 3 sur-mesure) ; pricing 3 ; 3 tenants, 1 membre admin, 2 profils réels, 5 connaissances, 7 agents ; **0 ticket/réponse/source/RDV/devis/lead/outbox/audit** ; aucun compte QA.
+- **Correctifs issus de l’audit** : (1) `ticket_replies` insert direct supprimé (migration 046) ; (2) ancien `/studio-agence/espace` → 301 `/app` ; (3) lien « espace client » des nouveaux clients (`agence-lead`) pointe désormais vers `/app` (connexion e-mail/Google) ; (4) confidentialité complétée (fichiers sources, support, audit) ; (5) lien Tickets dans la nav admin.
+
+### 16.4 Revue OpenRouter (modèles économiques)
+- **`openai/gpt-oss-20b`** utilisé pour deux revues : sécurité/multi-tenant et produit/cohérence (fichiers `pub/qa/openrouter_audit_*.txt`, non versionnés).
+- **Retenu** : (a) session admin dans `localStorage` sans MFA = risque résiduel à traiter (Phase 2 : cookies HttpOnly + MFA/TOTP) ; (b) absence de rate-limit sur `app-api`/`admin-tickets` = risque résiduel (Phase 2) ; (c) accessibilité (landmarks/skip-link) à renforcer.
+- **Écarté après vérification** : « ajouter une ETA aux listes d’attente / Sur mesure » → **interdit par la consigne** (aucune date promise) ; « synchronisation calendrier / double réservation » → le RDV interne est une **demande** confirmée par l’admin, pas un calendrier temps réel ; « endpoint contact admin sans MFA » → **n’existe pas** ; résumé paiement → le devis/public affiche déjà le détail, acompte et montant.
+- Coûts : revues sur un petit modèle OpenRouter (quelques milliers de tokens), **aucun abonnement Cal.com**.
+
+### 16.5 Risques résiduels / Phase 2
+- **Sécurité** : MFA admin + cookies HttpOnly, rate-limit Edge, journalisation centralisée, scan antivirus des uploads (les fichiers sont privés, 12 Mo, extraction texte uniquement).
+- **Produit** : suppression = demande traitée manuellement (pas de purge automatique) ; un utilisateur = un espace en Phase 1 ; facturation en lecture seule ; Meta = liste d’attente sans date ; sur mesure = liste d’attente/sur devis sans date ; PDF scannés non OCR ; pas de calendrier externe (choix assumé).
+- **Legacy** : `calcom-webhook` reste déployé mais inutilisé ; `web/studio-agence/espace.html` reste sur disque mais redirigé.

@@ -108,7 +108,7 @@ serve(async (req) => {
     const widgetKey = String((tenant as { widget_key?: string }).widget_key ?? "");
     const telegramCode = String((tenant as { telegram_link_code?: string }).telegram_link_code ?? "");
     const telegramUrl = `https://t.me/StudiaAgentIAMaroc_bot?start=${telegramCode}`;
-    const espaceUrl = `https://e-booklive.offboard-hub.com/studio-agence/espace?key=${widgetKey}`;
+    const espaceUrl = `https://e-booklive.offboard-hub.com/app`;
     const snippet = `<script src="https://e-booklive.offboard-hub.com/studio-agence/widget.js" data-key="${widgetKey}" defer></script>`;
 
     const agents = choisis.map((a) => ({
@@ -165,7 +165,7 @@ serve(async (req) => {
           <p><strong>Votre chatbot site est prêt :</strong> copiez ce code juste avant <code>&lt;/body&gt;</code> sur votre site :</p>
           <pre style="background:#0b3b2e;color:#f6e7b8;padding:10px;border-radius:8px;font-size:11px;white-space:pre-wrap;word-break:break-all">${snippet}</pre>
           <p><strong>Cerveau d'entreprise (Telegram) :</strong> <a href="${telegramUrl}">connecter mon Telegram</a> — ou envoyez <code>/start ${telegramCode}</code> à @StudiaAgentIAMaroc_bot. Ensuite posez vos questions : l'agent répond à partir de vos informations.</p>
-          <p><strong>Votre espace client :</strong> <a href="${espaceUrl}">${espaceUrl}</a> — ajoutez vos documents, suivez vos leads et copiez votre snippet. Gardez ce lien privé.</p>
+          <p><strong>Votre espace client :</strong> <a href="${espaceUrl}">${espaceUrl}</a> — connectez-vous avec votre e-mail (lien magique ou Google) pour ajouter vos documents, suivre vos leads et copier votre snippet. Aucun mot de passe à retenir.</p>
           <p>Notre équipe vous contacte sous 24h ouvrées pour la prospection B2B et les accès e-mail (BYOK). Une question ? <a href="https://wa.me/212691601509">WhatsApp +212 691 601 509</a></p>
           <p style="color:#7c8794;font-size:12px">Vous recevez ce message car vous avez demandé à être recontacté depuis studio-agence.</p></div>`;
         const htmlAdmin = `<div style="font-family:Arial,sans-serif"><h2>Nouveau lead Studio Agence</h2><p><strong>${entreprise}</strong> — ${nom} · ${email} · ${telephone} · ${pays}</p><p>Pack : ${plan} · Agent demandé : ${agentChoisi || "à définir"}</p><p>Besoin : ${besoin || "(non précisé)"}</p><p>Référence : ${tenantId.slice(0, 8).toUpperCase()}</p></div>`;
