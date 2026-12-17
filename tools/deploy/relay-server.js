@@ -71,6 +71,34 @@ const META_BASE = STUDIO_URL.replace('/studio-agence', '');
 const RESEARCH_KEY = ENV.RESEARCH_API_KEY || process.env.RESEARCH_API_KEY || '';
 const TELEGRAM_TOKEN = ENV.TELEGRAM_BOT_TOKEN || ENV.TOKEN_BOT_TELEGRAM || process.env.TELEGRAM_BOT_TOKEN || '';
 const TELEGRAM_SECRET = ENV.TELEGRAM_WEBHOOK_SECRET || process.env.TELEGRAM_WEBHOOK_SECRET || '';
+
+// Google OAuth (Gmail / Calendar / Sheets / Drive / Search Console)
+const GOOGLE_CLIENT_ID = ENV.GOOGLE_OAUTH_CLIENT_ID || ENV.ID_CLIENT_GOOGLE || '';
+const GOOGLE_CLIENT_SECRET = ENV.GOOGLE_OAUTH_CLIENT_SECRET || ENV.ID_SECRET_CLIENT_GOOGLE || '';
+const GOOGLE_REDIRECT_HOME = 'https://e-booklive.offboard-hub.com';
+const GOOGLE_REDIRECT_CALLBACK = ENV.GOOGLE_OAUTH_REDIRECT_URI || 'https://e-booklive.offboard-hub.com/google/callback';
+const GOOGLE_STATE_SECRET = ENV.META_APP_SECRET || GOOGLE_CLIENT_SECRET || 'studio-agence';
+const GOOGLE_SCOPES = [
+  'openid', 'email', 'profile',
+  'https://www.googleapis.com/auth/gmail.readonly',
+  'https://www.googleapis.com/auth/gmail.send',
+  'https://www.googleapis.com/auth/calendar.events',
+  'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/drive.readonly',
+  'https://www.googleapis.com/auth/webmasters',
+].join(' ');
+
+function escapeHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function googleSend(res, code, html) {
+  res.writeHead(code, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(html);
+}
+
+const GOOGLE_SITE = 'https://e-booklive.offboard-hub.com/';
+const GOOGLE_SITEMAP = 'https://e-booklive.offboard-hub.com/sitemap.xml';
+
 const TELEGRAM_API = 'https://api.telegram.org/bot' + TELEGRAM_TOKEN;
 const AGENT_REACH_BIN = process.env.AGENT_REACH_BIN || '/opt/agent-reach/.local/bin/agent-reach';
 const AGENT_REACH_HOME = process.env.AGENT_REACH_HOME || '/opt/agent-reach';
@@ -463,6 +491,68 @@ function runAgentReach(args, timeoutMs) {
       resolve({ ok: false, error: String(e.message || e) });
     }
   });
+}
+
+
+// ---------------------------------------------------------------------------
+//  GOOGLE — OAuth (Gmail / Calendar / Sheets / Drive / Search Console)
+// ---------------------------------------------------------------------------
+function googleSignState(obj) {
+  const payload = Buffer.from(JSON.stringify(obj), 'utf8').toString('base64url');
+  const sig = crypto.createHmac('sha256', GOOGLE_STATE_SECRET).update(payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function googleVerifyState(state) {
+  try {
+    const [payload, sig] = String(state || '').split('.');
+    if (!payload || !sig) return null;
+    const expected = crypto.createHmac('sha256', GOOGLE_STATE_SECRET).update(payload).digest('base64url');
+    const a = Buffer.from(sig), b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const obj = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!obj.ts || Date.now() - obj.ts > 30 * 60 * 1000) return null;
+    return obj;
+  } catch (_) { return null; }
+}
+function googleHtml(title, body) {
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{font-family:Arial,sans-serif;background:#fbf8f0;color:#142033;margin:0;padding:40px 18px}main{max-width:780px;margin:0 auto;background:#fff;border:1px solid #e8dfcc;border-radius:18px;padding:28px}h1{font-family:Georgia,serif;font-size:28px;margin:0 0 12px;color:#0f5c44}p,li{font-size:14px;line-height:1.65;color:#435062}code{background:#f5efe1;border-radius:6px;padding:2px 6px;font-size:12px;word-break:break-all}a.btn{display:inline-block;background:#0f5c44;color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:10px;margin:8px 8px 8px 0}.warn{background:#fff6e5;border:1px solid #e6c98b;border-radius:10px;padding:12px;font-size:13px}.ok{background:#e8f3ee;border:1px solid #b9dccd;border-radius:10px;padding:12px;font-size:13px}.err{background:#fdecec;border:1px solid #e9b5b5;border-radius:10px;padding:12px;font-size:13px}</style></head><body><main>${body}</main></body></html>`;
+}
+async function googleChannel() {
+  const rows = await sbGetMeta('agence_channels', 'canal=eq.google&select=*&limit=1');
+  return rows && rows[0] ? rows[0] : null;
+}
+async function googleAccessToken() {
+  const row = await googleChannel();
+  if (!row) throw new Error('Compte Google non connecté. Ouvrez /google/oauth.');
+  let cfg = row.config || {};
+  if (cfg.access_token && cfg.expires_at && Date.parse(cfg.expires_at) > Date.now() + 60000) {
+    return { token: cfg.access_token, cfg, row };
+  }
+  if (!cfg.refresh_token) throw new Error('Aucun refresh_token Google. Reconnectez le compte.');
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) throw new Error('GOOGLE_OAUTH_CLIENT_ID / SECRET manquants.');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID, client_secret: GOOGLE_CLIENT_SECRET,
+      refresh_token: cfg.refresh_token, grant_type: 'refresh_token',
+    }).toString(),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('Rafraîchissement Google échoué : ' + (j.error_description || j.error || r.status));
+  cfg = { ...cfg, access_token: j.access_token, expires_at: new Date(Date.now() + (Number(j.expires_in) || 3600) * 1000).toISOString() };
+  await sbWriteMeta('agence_channels', 'PATCH', { config: cfg, updated_at: new Date().toISOString() }, 'id=eq.' + row.id, 'return=minimal');
+  return { token: cfg.access_token, cfg, row };
+}
+async function googleApi(method, url, token, body) {
+  const r = await fetch(url, {
+    method,
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await r.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch (_) { data = { raw: text.slice(0, 200) }; }
+  return { ok: r.ok, status: r.status, data };
 }
 
 const server = http.createServer(async (req, res) => {
@@ -926,6 +1016,141 @@ const server = http.createServer(async (req, res) => {
       }
     } catch (e) { console.error('[relay] erreur webhook WhatsApp:', e.message); }
     return;
+  }
+
+
+  // -------------------------------------------------------------------------
+  //  GOOGLE — OAuth + API + Search Console
+  // -------------------------------------------------------------------------
+  if (method === 'GET' && (p === '/google' || p === '/google/oauth' || p === '/google/connect')) {
+    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+      return googleSend(res, 503, googleHtml('Google OAuth non configuré', '<h1>Google OAuth non configuré</h1><div class="warn">Ajoutez <code>GOOGLE_OAUTH_CLIENT_ID</code> et <code>GOOGLE_OAUTH_CLIENT_SECRET</code> dans <code>/opt/e-booklive/.env</code>.</div>'));
+    }
+    const mode = (url.searchParams.get('mode') || 'home').toLowerCase() === 'callback' ? 'callback' : 'home';
+    const redirectUri = mode === 'callback' ? GOOGLE_REDIRECT_CALLBACK : GOOGLE_REDIRECT_HOME;
+    const tenant = (url.searchParams.get('tenant') || 'studio-agence').trim();
+    const state = googleSignState({ ts: Date.now(), tenant, redirect_uri: redirectUri, mode });
+    const auth = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    auth.searchParams.set('client_id', GOOGLE_CLIENT_ID);
+    auth.searchParams.set('redirect_uri', redirectUri);
+    auth.searchParams.set('response_type', 'code');
+    auth.searchParams.set('scope', GOOGLE_SCOPES);
+    auth.searchParams.set('access_type', 'offline');
+    auth.searchParams.set('prompt', 'consent');
+    auth.searchParams.set('include_granted_scopes', 'true');
+    auth.searchParams.set('state', state);
+    res.writeHead(302, { Location: auth.toString(), 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
+  if (method === 'GET' && p === '/google/callback') {
+    const err = url.searchParams.get('error');
+    if (err) {
+      return googleSend(res, 400, googleHtml('Connexion Google refusée', `<h1>Connexion Google refusée</h1><div class="err">${escapeHtml(err)} : ${escapeHtml(url.searchParams.get('error_description') || '')}</div><p><a class="btn" href="/google/oauth">Réessayer</a></p>`));
+    }
+    const st = googleVerifyState(url.searchParams.get('state'));
+    if (!st) return googleSend(res, 400, googleHtml('État OAuth invalide', '<h1>État OAuth invalide ou expiré</h1><p>Recommencez la connexion depuis <a href="/google/oauth">/google/oauth</a>.</p>'));
+    const code = url.searchParams.get('code') || '';
+    if (!code) return googleSend(res, 400, googleHtml('Code manquant', '<h1>Code OAuth manquant</h1>'));
+    try {
+      const tr = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code, client_id: GOOGLE_CLIENT_ID, client_secret: GOOGLE_CLIENT_SECRET,
+          redirect_uri: st.redirect_uri, grant_type: 'authorization_code',
+        }).toString(),
+      });
+      const tj = await tr.json().catch(() => ({}));
+      if (!tr.ok || !tj.access_token) throw new Error(tj.error_description || tj.error || ('HTTP ' + tr.status));
+      let email = '', sub = '';
+      try {
+        const ui = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + tj.access_token } });
+        const uj = await ui.json();
+        email = String(uj.email || ''); sub = String(uj.sub || '');
+      } catch (_) {}
+      const tenants = await sbGetMeta('agence_tenants', `slug=eq.${encodeURIComponent(st.tenant || 'studio-agence')}&select=id,nom_entreprise&limit=1`);
+      const tenant = tenants && tenants[0];
+      if (!tenant) throw new Error('Espace Studio Agence introuvable : ' + st.tenant);
+      const config = {
+        provider: 'google',
+        email, sub,
+        scopes: GOOGLE_SCOPES,
+        access_token: tj.access_token,
+        refresh_token: tj.refresh_token || '',
+        token_type: tj.token_type || 'Bearer',
+        expires_at: new Date(Date.now() + (Number(tj.expires_in) || 3600) * 1000).toISOString(),
+        connected_at: new Date().toISOString(),
+        redirect_uri: st.redirect_uri,
+      };
+      const existing = await sbGetMeta('agence_channels', `tenant_id=eq.${tenant.id}&canal=eq.google&select=id&limit=1`);
+      if (existing && existing[0]) {
+        await sbWriteMeta('agence_channels', 'PATCH', { external_id: email || sub, config, statut: 'active', updated_at: new Date().toISOString() }, 'id=eq.' + existing[0].id, 'return=minimal');
+      } else {
+        await sbWriteMeta('agence_channels', 'POST', { tenant_id: tenant.id, canal: 'google', external_id: email || sub, config, statut: 'active' }, '', 'return=representation');
+      }
+      return googleSend(res, 200, googleHtml('Google connecté ✅', `<h1>Google connecté ✅</h1><div class="ok"><strong>${escapeHtml(email || st.tenant)}</strong> est connecté à Studio Agence.<br>Gmail, Calendar, Sheets, Drive et Search Console sont autorisés.</div>
+        <p><a class="btn" href="/google/verify">Tester les API Google</a><a class="btn" href="/google/search-console">Indexer le sitemap (Search Console)</a><a class="btn" href="/studio-agence/meta.html" style="background:#0b3b2e">Retour Studio Agence</a></p>
+        <p style="font-size:12px;color:#7c8794">Les jetons sont stockés côté serveur (chiffrés par accès restreint) et ne sont jamais exposés au navigateur. Vous pouvez révoquer l’accès depuis <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener">myaccount.google.com/permissions</a>.</p>`));
+    } catch (e) {
+      return googleSend(res, 500, googleHtml('Échec connexion Google', `<h1>Échec de la connexion Google</h1><div class="err">${escapeHtml(e.message)}</div><p><a class="btn" href="/google/oauth">Réessayer</a></p><p style="font-size:12px">Vérifiez que le redirect URI <code>${escapeHtml(st.redirect_uri)}</code> est autorisé dans Google Cloud (ou utilisez <code>/google/oauth?mode=callback</code>).</p>`));
+    }
+  }
+  if (method === 'GET' && p === '/google/status') {
+    const row = await googleChannel();
+    const cfg = (row && row.config) || {};
+    return send(res, 200, {
+      configured: !!(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
+      connected: !!(row && row.statut === 'active' && cfg.refresh_token),
+      email: cfg.email || null,
+      scopes: cfg.scopes || null,
+      connected_at: cfg.connected_at || null,
+      expires_at: cfg.expires_at || null,
+      redirect_uri_registered: GOOGLE_REDIRECT_HOME,
+      redirect_uri_callback: GOOGLE_REDIRECT_CALLBACK,
+      privacy_policy: 'https://e-booklive.offboard-hub.com/confidentialite',
+      oauth_url: '/google/oauth',
+      search_console_url: '/google/search-console',
+    });
+  }
+  if ((method === 'GET' || method === 'POST') && (p === '/google/verify' || p === '/google/test')) {
+    try {
+      const { token, cfg } = await googleAccessToken();
+      const checks = {};
+      const run = async (name, url) => {
+        try { const r = await googleApi('GET', url, token); checks[name] = r.ok ? { ok: true, data: r.data } : { ok: false, status: r.status, error: (r.data && (r.data.error && (r.data.error.message || r.data.error.status))) || ('HTTP ' + r.status) }; }
+        catch (e) { checks[name] = { ok: false, error: e.message }; }
+      };
+      await Promise.all([
+        run('gmail', 'https://gmail.googleapis.com/gmail/v1/users/me/profile'),
+        run('calendar', 'https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=1'),
+        run('drive', 'https://www.googleapis.com/drive/v3/about?fields=user'),
+        run('search_console_sites', 'https://www.googleapis.com/webmasters/v3/sites'),
+      ]);
+      return send(res, 200, { ok: true, email: cfg.email, checks });
+    } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+  }
+  if ((method === 'GET' || method === 'POST') && (p === '/google/search-console' || p === '/google/index')) {
+    try {
+      const { token, cfg } = await googleAccessToken();
+      const sitesRes = await googleApi('GET', 'https://www.googleapis.com/webmasters/v3/sites', token);
+      if (!sitesRes.ok) {
+        return send(res, 400, { ok: false, step: 'sites', status: sitesRes.status, error: (sitesRes.data && sitesRes.data.error && sitesRes.data.error.message) || 'Search Console API refusée', hint: 'Vérifiez que la Search Console API est activée et que le domaine est vérifié dans Search Console avec ce compte Google.' });
+      }
+      const sites = (sitesRes.data && sitesRes.data.siteEntry ? sitesRes.data.siteEntry : []).map((s) => s.siteUrl);
+      const wanted = ['https://e-booklive.offboard-hub.com/', 'sc-domain:e-booklive.offboard-hub.com'];
+      const targets = sites.filter((s) => wanted.includes(s) || String(s).includes('e-booklive.offboard-hub.com'));
+      const results = [];
+      for (const site of targets) {
+        const sm = await googleApi('PUT', `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps/${encodeURIComponent(GOOGLE_SITEMAP)}`, token);
+        results.push({ site, submitted: sm.ok, status: sm.status, error: sm.ok ? null : ((sm.data && sm.data.error && sm.data.error.message) || 'échec') });
+      }
+      return send(res, 200, {
+        ok: true, email: cfg.email || null, sites, matched_sites: targets, sitemap: GOOGLE_SITEMAP,
+        submitted: results, needs_verification: targets.length === 0,
+        hint: targets.length === 0 ? 'Aucune propriété e-booklive vérifiée dans Search Console. Ajoutez et vérifiez https://e-booklive.offboard-hub.com/ (ou sc-domain:e-booklive.offboard-hub.com) dans Google Search Console avec ce compte Google, puis relancez.' : null,
+      });
+    } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
   }
 
   return send(res, 404, { error: 'route inconnue' });

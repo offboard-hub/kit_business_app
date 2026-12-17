@@ -309,9 +309,15 @@ class PaysMonde {
   /// après validation du compte Paddle).
   String get devisePaddle => 'USD';
 
-  /// Devise réellement facturée par YouCan Pay :
-  /// MAD au Maroc, USD partout ailleurs (la devise locale reste indicative).
+  /// Devise historique de YouCan Pay (Studio Live) :
+  /// MAD au Maroc, USD partout ailleurs.
   String get deviseYoucan => code == 'MA' ? 'MAD' : 'USD';
+
+  /// Devise de facturation YouCan Pay des produits à prix fixes :
+  /// MAD au Maroc, EUR dans la zone euro, USD pour le reste du monde.
+  String get deviseYoucanProduit => code == 'MA'
+      ? 'MAD'
+      : (devise == 'EUR' ? 'EUR' : 'USD');
 
   /// Devise réellement facturée pour ce pays (SasPay ou YouCan Pay).
   String get deviseFacturation => sasPay ? devise : deviseYoucan;

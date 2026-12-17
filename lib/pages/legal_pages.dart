@@ -68,9 +68,12 @@ e-booklive propose deux univers distincts :
 • Studio Agence : une agence d'agents IA et d'automatisation. Les agents (chatbot site web, Instagram DM & commentaires, WhatsApp commercial & support, prospection B2B par e-mail, cerveau d'entreprise RAG) sont configurés pour le compte du client, connectés à ses outils et à sa base de connaissances. Les clés API des fournisseurs restent la propriété du client (BYOK) et sont stockées côté serveur, jamais exposées au navigateur.
 
 3. Prix et moyens de paiement
-Les kits sont affichés à partir de 3 000 FCFA (tarif de référence XOF). Le prix est automatiquement converti dans la devise du pays sélectionné :
-• dans les pays couverts par SasPay, le débit est effectué dans la devise locale ;
-• dans les autres pays, YouCan Pay facture en MAD au Maroc et en USD ailleurs ; la conversion locale est affichée à titre indicatif.
+Les kits sont proposés à prix fixes : 3 000 / 5 000 / 7 000 FCFA (Prompts IA + scripts, Livre Stratégique, Pack Complet). Selon le pays :
+• dans les pays couverts par SasPay, le débit est effectué dans la devise locale (montant FCFA inchangé) ;
+• au Maroc, YouCan Pay facture en dirham entier : 49 / 79 / 119 DH ;
+• en zone euro, YouCan Pay facture 4,90 / 7,90 / 11,90 € ; dans le reste du monde, 4,90 / 7,90 / 11,90 USD. La conversion locale est affichée à titre indicatif.
+
+Les livres et CV Africa suivent la même logique de prix fixes : Ebook Africa 1 000 FCFA (19 DH au Maroc, 2,90 € en zone euro, 2,90 USD ailleurs) ; CV Africa 2 000 / 3 000 / 4 549 FCFA (39 / 59 / 89 DH au Maroc, 3,90 / 5,90 / 8,90 € ou USD) ; Ebook Maroc 39 DH (3,90 € en zone euro, 3,90 USD ailleurs hors SasPay).
 
 Les packs Studio Agence sont proposés à titre indicatif en MAD par mois : Essentiel 990 MAD, Pro 1 990 MAD, Agence 3 900 MAD, avec essai 7 jours. Le paiement est mensuel, sans reconduction automatique : le client choisit librement de renouveler. Les frais des fournisseurs tiers (Meta/Instagram, WhatsApp, modèles d'IA, e-mail, Google Places, Twilio, hébergement dédié le cas échéant) sont payés directement par le client sur ses propres comptes et ne sont pas inclus dans l'abonnement. Une mise en service ou un développement sur mesure peut être facturé sur devis.
 
@@ -351,7 +354,8 @@ class FAQPage extends StatelessWidget {
             question: 'Quels sont les prix des kits ?',
             reponse:
                 'Prompts IA + scripts WhatsApp : 3 000 FCFA. Livre Stratégique 22 pages : 5 000 FCFA. '
-                'Pack Complet : 7 000 FCFA (livre + prompts + scripts). Paiement unique, sans abonnement. Les prix sont convertis automatiquement dans la devise de votre pays.',
+                'Pack Complet : 7 000 FCFA (livre + prompts + scripts). Paiement unique, sans abonnement. '
+                'Prix fixes : 49 / 79 / 119 DH au Maroc, 4,90 / 7,90 / 11,90 € en zone euro, 4,90 / 7,90 / 11,90 USD ailleurs ; FCFA inchangé dans les pays SasPay.',
           ),
           FAQItem(
             question: 'Combien coûte le Studio Agence ?',

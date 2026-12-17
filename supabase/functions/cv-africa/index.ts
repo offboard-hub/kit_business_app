@@ -287,75 +287,90 @@ function envelopper(
 async function construirePdf(corps: CorpsCv, contenu: ContenuCv): Promise<Uint8Array> {
   const template = MODELES[corps.template ?? "moderne"] ?? MODELES.moderne;
   const pdf = await PDFDocument.create();
-  const page = pdf.addPage([595.28, 841.89]);
   const largeur = 595.28;
+  const hauteur = 841.89;
   const marge = 46;
+  const bas = 62; // zone reservee au pied de page
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const accent = rgb(template.accent[0], template.accent[1], template.accent[2]);
   const encre = rgb(0.10, 0.13, 0.17);
   const gris = rgb(0.38, 0.42, 0.48);
-  let y = 841.89 - 46;
+  let page = pdf.addPage([largeur, hauteur]);
+  let y = hauteur - 46;
+  let numeroPage = 1;
+  const nomComplet = `${corps.prenom ?? ""} ${corps.nom ?? ""}`.trim().toUpperCase() || "VOTRE NOM";
+  const nomLisible = `${corps.prenom ?? ""} ${corps.nom ?? ""}`.trim();
 
-  page.drawRectangle({
-    x: 0, y: y - 94, width: largeur, height: 140,
-    color: accent,
-  });
-  const nomComplet = `${corps.prenom ?? ""} ${corps.nom ?? ""}`.trim().toUpperCase();
-  page.drawText(nomComplet || "VOTRE NOM", {
-    x: marge, y: y - 22, size: 25, font: bold, color: rgb(1, 1, 1),
-  });
-  page.drawText((corps.poste ?? "Candidat(e)").slice(0, 90), {
-    x: marge, y: y - 47, size: 11.5, font, color: rgb(0.94, 0.97, 0.96),
-  });
+  const pied = (p: typeof page) => {
+    p.drawText("CV AFRICA · e-booklive · ebooklive.offboard-hub.com/ebook-africa/cv", {
+      x: marge, y: 28, size: 7.2, font, color: gris,
+    });
+    p.drawText(`${numeroPage}`, { x: largeur - marge - 6, y: 28, size: 7.2, font, color: gris });
+  };
+  const nouvellePage = () => {
+    pied(page);
+    page = pdf.addPage([largeur, hauteur]);
+    numeroPage += 1;
+    y = hauteur - 50;
+    page.drawText(nomLisible || "CV", { x: marge, y: y - 6, size: 8.8, font: bold, color: accent });
+    page.drawLine({ start: { x: marge, y: y - 13 }, end: { x: largeur - marge, y: y - 13 }, thickness: 0.6, color: accent, opacity: 0.32 });
+    y -= 32;
+  };
+  const ensure = (h: number) => { if (y - h < bas) nouvellePage(); };
+
+  // Bandeau d'en-tete
+  page.drawRectangle({ x: 0, y: y - 94, width: largeur, height: 140, color: accent });
+  const aPhoto = String(corps.photo_base64 ?? "").replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "").length > 100;
+  let tailleNom = 25;
+  const largeurNom = largeur - 2 * marge - (aPhoto ? 86 : 0);
+  while (tailleNom > 15 && bold.widthOfTextAtSize(nomComplet, tailleNom) > largeurNom) tailleNom -= 1;
+  while (bold.widthOfTextAtSize(nomComplet, tailleNom) > largeurNom && nomComplet.length > 8) {
+    // securite : reduit encore si le nom est tres long
+    tailleNom = Math.max(13, tailleNom - 1);
+    if (tailleNom <= 13) break;
+  }
+  page.drawText(nomComplet, { x: marge, y: y - 24, size: tailleNom, font: bold, color: rgb(1, 1, 1) });
+  const posteTxt = nettoyer(corps.poste, 100) || "Candidat(e)";
+  let taillePoste = 11.5;
+  while (taillePoste > 8 && font.widthOfTextAtSize(posteTxt, taillePoste) > largeur - 2 * marge - (aPhoto ? 86 : 0)) taillePoste -= 0.5;
+  page.drawText(posteTxt, { x: marge, y: y - 48, size: taillePoste, font, color: rgb(0.94, 0.97, 0.96) });
   const contact = [corps.email, corps.telephone, corps.ville].filter(Boolean).join("  ·  ");
-  page.drawText(contact.slice(0, 100), {
-    x: marge, y: y - 68, size: 8.5, font, color: rgb(0.90, 0.94, 0.93),
+  const lignesContact = envelopper(contact, font, 8.5, largeur - 2 * marge - (aPhoto ? 86 : 0)).slice(0, 2);
+  lignesContact.forEach((ligne, i) => {
+    page.drawText(ligne, { x: marge, y: y - 68 - i * 11, size: 8.5, font, color: rgb(0.90, 0.94, 0.93) });
   });
 
-  // Photo optionnelle, cadrée en haut à droite.
+  // Photo optionnelle en haut a droite
   const photoBrute = String(corps.photo_base64 ?? "").replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, "");
-  if (photoBrute.length > 100 && photoBrute.length < 4_000_000) {
+  if (aPhoto) {
     try {
       const binaire = atob(photoBrute);
       const octets = Uint8Array.from(binaire, (c) => c.charCodeAt(0));
-      const image = octets[0] === 0x89 && octets[1] === 0x50
-        ? await pdf.embedPng(octets)
-        : await pdf.embedJpg(octets);
-      const taillePhoto = 72;
+      const image = octets[0] === 0x89 && octets[1] === 0x50 ? await pdf.embedPng(octets) : await pdf.embedJpg(octets);
+      const taillePhoto = 70;
       const xPhoto = largeur - marge - taillePhoto;
-      const yPhoto = y - 82;
-      page.drawRectangle({
-        x: xPhoto - 3, y: yPhoto - 3,
-        width: taillePhoto + 6, height: taillePhoto + 6,
-        color: rgb(1, 1, 1), opacity: 0.92,
-      });
-      page.drawImage(image, {
-        x: xPhoto, y: yPhoto,
-        width: taillePhoto, height: taillePhoto,
-      });
+      const yPhoto = y - 88;
+      page.drawRectangle({ x: xPhoto - 3, y: yPhoto - 3, width: taillePhoto + 6, height: taillePhoto + 6, color: rgb(1, 1, 1), opacity: 0.94 });
+      page.drawImage(image, { x: xPhoto, y: yPhoto, width: taillePhoto, height: taillePhoto });
     } catch (e) {
       console.error("photo CV ignorée :", e);
     }
   }
-  y -= 130;
+  y -= 128;
 
   const section = (titre: string) => {
-    y -= 16;
+    ensure(42);
+    y -= 14;
     page.drawText(titre.toUpperCase(), { x: marge, y, size: 9.5, font: bold, color: accent });
-    page.drawLine({
-      start: { x: marge, y: y - 5 },
-      end: { x: largeur - marge, y: y - 5 },
-      thickness: 0.8,
-      color: accent,
-      opacity: 0.35,
-    });
-    y -= 16;
+    page.drawLine({ start: { x: marge, y: y - 5 }, end: { x: largeur - marge, y: y - 5 }, thickness: 0.8, color: accent, opacity: 0.35 });
+    y -= 17;
   };
   const paragraphe = (texte: string, taille = 9.2) => {
     for (const ligne of envelopper(texte, font, taille, largeur - 2 * marge)) {
+      ensure(taille + 6);
       page.drawText(ligne, { x: marge, y, size: taille, font, color: encre });
-      y -= taille + 3.2;
+      y -= taille + 3.4;
     }
   };
 
@@ -371,12 +386,14 @@ async function construirePdf(corps: CorpsCv, contenu: ContenuCv): Promise<Uint8A
 
   section("Expériences & projets");
   for (const experience of contenu.experiences) {
-    page.drawText("•", { x: marge, y, size: 10, font: bold, color: accent });
-    for (const ligne of envelopper(experience, font, 9.0, largeur - 2 * marge - 12)) {
-      page.drawText(ligne, { x: marge + 12, y, size: 9.0, font, color: encre });
-      y -= 13;
+    const lignes = envelopper(experience, font, 9.0, largeur - 2 * marge - 12);
+    for (let i = 0; i < lignes.length; i++) {
+      ensure(16);
+      if (i === 0) page.drawText("•", { x: marge, y, size: 10, font: bold, color: accent });
+      page.drawText(lignes[i], { x: marge + 12, y, size: 9.0, font, color: encre });
+      y -= 13.2;
     }
-    y -= 2;
+    y -= 2.5;
   }
 
   section("Formation");
@@ -390,31 +407,22 @@ async function construirePdf(corps: CorpsCv, contenu: ContenuCv): Promise<Uint8A
   const largeurColonne = (largeur - 2 * marge) / colonnes;
   for (let i = 0; i < competences.length; i++) {
     const colonne = i % colonnes;
-    if (colonne === 0 && i > 0) y -= 14;
-    page.drawText(`• ${competences[i]}`.slice(0, 48), {
-      x: marge + colonne * largeurColonne,
-      y,
-      size: 8.8,
-      font,
-      color: encre,
-    });
+    if (colonne === 0 && i > 0) y -= 15;
+    ensure(15);
+    const competence = envelopper(competences[i], font, 8.8, largeurColonne - 14)[0] ?? "";
+    if (competence) {
+      page.drawText(`• ${competence}`, { x: marge + colonne * largeurColonne, y, size: 8.8, font, color: encre });
+    }
   }
-  y -= 20;
+  y -= 22;
 
   section("Langues & qualités");
   const langues = nettoyer(corps.langues, 300);
-  const qualites = contenu.qualites.length
-    ? contenu.qualites.join(" · ")
-    : nettoyer(corps.qualites, 300);
+  const qualites = contenu.qualites.length ? contenu.qualites.join("  ·  ") : nettoyer(corps.qualites, 300);
   paragraphe([langues, qualites].filter(Boolean).join("  ·  ") || "À compléter.", 9.0);
 
-  page.drawText("CV AFRICA · e-booklive · ebooklive.offboard-hub.com/ebook-africa/cv", {
-    x: marge,
-    y: 28,
-    size: 7.2,
-    font,
-    color: gris,
-  });
+  // Les competences peuvent etre nombreuses : on s'assure que le pied est pose sur la derniere page.
+  pied(page);
 
   const offre = corps.offre === "pack" ? "pack" : corps.offre === "cv_lettre" ? "cv_lettre" : "cv";
   const nomCompletLisible = `${corps.prenom ?? ""} ${corps.nom ?? ""}`.trim();

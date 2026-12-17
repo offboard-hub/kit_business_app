@@ -59,32 +59,20 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
     }
   }
 
-  String get _prixCvAffiche {
-    final pays = CountryStore.pays.value;
-    final majoration = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(2000 * pays.taux * majoration, pays.devise);
-    return Prix.formater(montant, pays.devise);
-  }
+  String get _prixCvAffiche =>
+      Prix.devisCv('cv', CountryStore.pays.value).principal;
 
   String _prixAfficheLivre(LivreEbook livre) {
     final pays = CountryStore.pays.value;
-    if (pays.code == 'MA' && livre.prixMad != null) {
-      return Prix.formater(livre.prixMad!, 'MAD');
+    // Livre Maroc (39 DH) : 39 DH au Maroc, 3,90 EUR en zone euro, 3,90 USD
+    // ailleurs hors SasPay ; affichage FCFA existant conservé pour SasPay.
+    if (livre.prixMad != null) return Prix.devisEbookMaroc(pays).principal;
+    // Livre Africa (1 000 FCFA) : 19 DH au Maroc, 2,90 EUR/USD ailleurs,
+    // FCFA inchangé en SasPay.
+    if (livre.prixFcfa != null) {
+      return Prix.devisEbookEntretien(pays).principal;
     }
-    if (livre.prixMad != null) {
-      final tauxMad = tauxXof['MAD'] ?? 0.0166;
-      final xof = livre.prixMad! / tauxMad;
-      final majoration = pays.sasPay ? 1.0 : 1.2;
-      final montant = Prix.arrondir(xof * pays.taux * majoration, pays.devise);
-      return Prix.formater(montant, pays.devise);
-    }
-    // La remise Mode Live est réservée au Pack Complet (La Boutique) :
-    // les livres Ebook Africa gardent leur prix unique partout.
-    final base = livre.prixFcfa;
-    if (base == null) return livre.prixAffiche;
-    final majoration = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(base * pays.taux * majoration, pays.devise);
-    return Prix.formater(montant, pays.devise);
+    return livre.prixAffiche;
   }
 
   @override
@@ -946,10 +934,7 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
   Future<void> _payerSasPayLivre(LivreEbook livre) async {
     final infos = await showDialog<Map<String, String>>(
       context: context,
-      builder: (context) => _SasPayBookDialog(
-        livre: livre,
-        prixAffiche: _prixAfficheLivre(livre),
-      ),
+      builder: (context) => _SasPayBookDialog(livre: livre),
     );
     if (infos == null || !mounted) return;
     try {
@@ -979,10 +964,7 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
   Future<void> _payerYoucan(LivreEbook livre) async {
     final infos = await showDialog<Map<String, String>>(
       context: context,
-      builder: (context) => _YoucanFormDialog(
-        livre: livre,
-        prixAffiche: _prixAfficheLivre(livre),
-      ),
+      builder: (context) => _YoucanFormDialog(livre: livre),
     );
     if (infos == null || !mounted) return;
     try {
@@ -992,6 +974,7 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
           'email': infos['email'],
           'prenom': infos['prenom'],
           'nom': infos['nom'] ?? '',
+          'pays_code': infos['pays_code'] ?? 'MA',
         },
       );
       final donnees = reponse.data is Map
@@ -1044,10 +1027,9 @@ class _EbookBoutiquePageState extends State<EbookBoutiquePage> {
 }
 
 class _SasPayBookDialog extends StatefulWidget {
-  const _SasPayBookDialog({required this.livre, required this.prixAffiche});
+  const _SasPayBookDialog({required this.livre});
 
   final LivreEbook livre;
-  final String prixAffiche;
 
   @override
   State<_SasPayBookDialog> createState() => _SasPayBookDialogState();
@@ -1060,14 +1042,13 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
   final TextEditingController _telephone = TextEditingController();
   String? _erreur;
 
-  String _prixLocal() {
-    final pays = CountryStore.pays.value;
-    final base = widget.livre.prixFcfa ?? 1000;
-    final majoration = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(base * pays.taux * majoration, pays.devise);
-    final local = Prix.formater(montant, pays.devise);
-    if (pays.sasPay) return 'Prix local : $local';
-    return 'Prix local : $local · débit en ${pays.deviseYoucan}';
+  String _lignePrix(PaysMonde pays) {
+    final devis = Prix.devisEbookEntretien(pays);
+    if (pays.sasPay) return 'Prix local : ${devis.principal}';
+    final indicatif = devis.indicatif;
+    return 'Prix local : ${devis.principal}'
+        '${indicatif == null ? '' : ' · $indicatif'}'
+        ' · débit en ${devis.devise}';
   }
 
   @override
@@ -1100,7 +1081,11 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
+    return ValueListenableBuilder<PaysMonde>(
+      valueListenable: CountryStore.pays,
+      builder: (context, pays, _) {
+        final devis = Prix.devisEbookEntretien(pays);
+        return Dialog(
       backgroundColor: K.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
@@ -1128,12 +1113,12 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${widget.prixAffiche} · SasPay en Afrique, YouCan Pay au Maroc et pour le reste du monde.',
+                '${devis.principal} · SasPay en Afrique, YouCan Pay au Maroc (MAD), en zone euro (EUR) et ailleurs (USD).',
                 style: const TextStyle(color: K.muted, fontSize: 11),
               ),
               const SizedBox(height: 4),
               Text(
-                _prixLocal(),
+                _lignePrix(pays),
                 style: const TextStyle(
                   color: K.orSoft,
                   fontSize: 10.5,
@@ -1191,15 +1176,16 @@ class _SasPayBookDialogState extends State<_SasPayBookDialog> {
           ),
         ),
       ),
+        );
+      },
     );
   }
 }
 
 class _YoucanFormDialog extends StatefulWidget {
-  const _YoucanFormDialog({required this.livre, required this.prixAffiche});
+  const _YoucanFormDialog({required this.livre});
 
   final LivreEbook livre;
-  final String prixAffiche;
 
   @override
   State<_YoucanFormDialog> createState() => _YoucanFormDialogState();
@@ -1230,12 +1216,17 @@ class _YoucanFormDialogState extends State<_YoucanFormDialog> {
       'prenom': _prenom.text.trim(),
       'nom': _nom.text.trim(),
       'email': _email.text.trim(),
+      'pays_code': CountryStore.pays.value.code,
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
+    return ValueListenableBuilder<PaysMonde>(
+      valueListenable: CountryStore.pays,
+      builder: (context, pays, _) {
+        final devis = Prix.devisEbookMaroc(pays);
+        return Dialog(
       backgroundColor: K.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
@@ -1259,10 +1250,15 @@ class _YoucanFormDialogState extends State<_YoucanFormDialog> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${widget.prixAffiche} · SasPay en Afrique, YouCan Pay au Maroc et pour le reste du monde.',
+              '${devis.principal} · YouCan Pay : MAD au Maroc, EUR en zone euro, USD ailleurs.',
               style: const TextStyle(color: K.muted, fontSize: 11),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: PaysSelector(compact: true),
+            ),
+            const SizedBox(height: 10),
             TextField(
               controller: _prenom,
               decoration: const InputDecoration(labelText: 'Prénom'),
@@ -1299,6 +1295,8 @@ class _YoucanFormDialogState extends State<_YoucanFormDialog> {
           ],
         ),
       ),
+        );
+      },
     );
   }
 }

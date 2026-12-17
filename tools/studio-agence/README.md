@@ -306,3 +306,50 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - Vérifié en ligne : `GET /confidentialite` → 200, 16 996 o, « Google API Services User Data Policy » ×5, « Limited Use » ×3.
 - Dans Google Cloud → OAuth consent screen : **Privacy policy URL = https://e-booklive.offboard-hub.com/confidentialite** (remplacer `/faq`), homepage `/studio-agence`, App domain/Authorized domain `e-booklive.offboard-hub.com`, Terms `/cgv`, redirect URI `https://e-booklive.offboard-hub.com/google/callback` (route OAuth Google à déployer).
 - Prochaine étape technique : route `/google/callback` + échange de tokens + stockage dans `agence_channels`.
+
+
+## 20. Tarification 2026, paiements, abonnements, admin, Google, prix fixes (17/12/2026)
+
+### Google (JSON trouvé + OAuth + Search Console)
+- JSON trouvé : `C:\Users\USER\Downloads\client_secret_438386671039-...apps.googleusercontent.com.json` (projet `kit-business-perso`, client = `ID_CLIENT_GOOGLE`, secret = `ID_SECRET_CLIENT_GOOGLE`). Redirect URIs enregistrés : `https://e-booklive.offboard-hub.com` et `https://offboardind-hub.com` (pas de `/google/callback`).
+- Flux OAuth ajouté au relais : `GET /google/oauth` (démarre, mode `home` par défaut = redirect URI enregistré ; `?mode=callback` pour `/google/callback`), `GET /google/callback` (échange code → jetons stockés dans `agence_channels` canal `google`, jamais exposés), `GET /google/status`, `GET /google/verify` (Gmail/Calendar/Drive/Search Console), `GET/POST /google/search-console` (liste les propriétés, soumet `sitemap.xml`).
+- Caddy `/google*` → relais 3001 ; `server.js` intercepte `/?code=&state=` → `/google/callback`.
+- Privacy : `/confidentialite` = page statique complète (`web/confidentialite-static.html`, 17 Ko, section Google API Services / Limited Use FR+EN, tableau Gmail/Calendar/Sheets/Drive/Places). Dans Google Cloud : Privacy policy URL = `https://e-booklive.offboard-hub.com/confidentialite` (remplacer `/faq`), homepage `/studio-agence`, domaine `e-booklive.offboard-hub.com`, redirect `https://e-booklive.offboard-hub.com` (déjà enregistré) ou ajouter `/google/callback`.
+- Search Console : le domaine n'a pas de TXT Google (`seul tiktok-developers-site-verification` trouvé) → vérifier `e-booklive.offboard-hub.com` dans Search Console (DNS TXT ou balise meta) puis lancer `/google/search-console`. Sitemap : `https://e-booklive.offboard-hub.com/sitemap.xml` (studio-agence, cv-africa, confidentialite ajoutés) ; `robots.txt` contient `Sitemap:`.
+- Scopes demandés : openid, email, profile, gmail.readonly, gmail.send, calendar.events, spreadsheets, drive.readonly, webmasters. Gmail = scopes restreints → vérification Google/vidéo possible ; en mode Testing, utiliser un test user.
+
+### Tarification Studio Agence (table `pricing_plans`)
+- Starter : 390 MAD / 25 000 FCFA / 39 EUR / 39 USD — 1 agent (Chatbot site ou Cerveau d'entreprise RAG), 1 500 messages/mois.
+- Business : 890 MAD / 55 000 FCFA / 89 EUR / 89 USD — 3 agents Phase 1 (Web + RAG + Prospection B2B), 5 000 messages + 1 000 e-mails/mois.
+- Scale : 1 790 MAD / 115 000 FCFA / 179 EUR / 179 USD — 3 agents multi-sites/équipes, 20 000 messages + 5 000 e-mails/mois.
+- Annuel = 12 × mensuel × 0,80 : 3 744 / 8 544 / 17 184 MAD ; 240 000 / 528 000 / 1 104 000 FCFA ; 374,40 / 854,40 / 1 718,40 EUR-USD. Aucun agent Instagram/WhatsApp dans les forfaits.
+- Site : switch Mensuel/Annuel (−20 %) + devises MAD/FCFA/EUR/USD, prix fixes sans conversion ; `FALLBACK_PLANS` = nouveaux forfaits. Liste d'attente VIP Meta (`waitlist_meta`, Edge `agence-waitlist`) sous la grille.
+- `agence-checkout` (v4) : calcule côté serveur, admin bypass sécurisé (tenant.email admin + email, OU JWT is_admin), sinon YouCan (MAD/EUR/USD) ou SasPay (FCFA/XOF) + fallback ; abonnement pending ; retour `?paiement=ok&sub=`. YouCan hosted payment-form inutilisable pour ce compte → page embarquée `web/youcanpay.html` (yp.js) avec `retour`/`retour_ko` same-origin.
+- Webhooks : YouCan signé testé (paid → active, +30/+365 j, montant/devise vérifiés, rejeu idempotent, failed) ; SasPay : 401 signatures vérifiés, chemin succès signé non testé (secret webhook indisponible en clair). Table `subscriptions` (RLS owner/admin), `waitlist_meta` (insert anon, lecture admin), `pricing_plans` (lecture anon active).
+- Cron `agence-subscription-cron` (x-cron-key = RESEARCH_API_KEY/CRON_SECRET) : expire, met agents en pause (`abonnement_expire`), rappels Resend J-3 et J0 avec lien `?renouveler=` ; idempotent ; testé (2 expirations, 1 pause, 4 e-mails acceptés Resend, 2e passage = 0).
+- `agence-chat` (v8) : prompt sur `pricing_plans`, retrait Instagram/WhatsApp des forfaits, blocage doux si abonnement expiré (admin/demo/essai autorisés), base et messages conservés.
+
+### Admin
+- Email admin `fadimatatoure351@gmail.com` (profiles.is_admin=true). `/admin` = `web/admin-dashboard.html` (cockpit pro, crème/émeraude/or) ; Edge `admin-stats` (JWT + is_admin OU email admin) : CA encaissé par devise, acheteurs uniques, commandes, abonnements, essais, leads, tenants, conversations, messages, waitlist, produits, pays, providers, derniers acheteurs/tenants/leads, filtres/recherche.
+- Connexion : mot de passe Supabase OU **lien magique** (OTP `create_user:false`, bouton « Recevoir un lien magique », retour `#access_token` géré). Redirect URLs Auth ajoutées : `/admin`, `/studio-agence`, `/studio-agence/**`, `/mon-espace`, `/`, `http://localhost:3000/**`.
+- Testé avec admin QA temporaire (supprimé) : login, KPI (715,88 MAD = 467,40 MAD + 25 USD, 5 acheteurs, 0 erreur), mobile 390 ; admin réel via action_link magique OK ; non-admin → 403 « Accès réservé ».
+- Admin bypass agents : `besty` (email admin) + email admin ; formulaire avec email admin crée un tenant admin → checkout admin gratuit (vérifié lead→checkout admin:true, 0 MAD, +30 j) ; un tenant non-admin + email admin fourni → paiement normal (vérifié).
+
+### Prix psychologiques fixes (Livre 48h, kits, CV)
+- Table de correspondance dans `lib/core/pricing.dart` / `_shared/pricing.ts` : MA entier sans décimales, EUR/USD 2 décimales, FCFA inchangé ; YouCan reçoit exactement ces montants.
+- Livre 48h : 19 DH / 2,90 € / 2,90 $ (1 000 FCFA). Ebook Maroc : 39 DH / 3,90 € / 3,90 $ (tunnel YouCan-only conservé ; FCFA affiché 2 378). Kits : 49/79/119 DH ; 4,90/7,90/11,90 EUR-USD. CV : 39/59/89 DH ; 3,90/5,90/8,90 EUR-USD.
+- Vérifié en ligne : CV 39 DH, Ebook 48h 19 DH, plus de 39,36/19,68 DH ; tests Flutter 62/62 ; 65 assertions Node pricing.ts ; 76/76 tests unitaires forfaits ; appels YouCan réels (tokens non payés) MA/FR/US pour kits, CV, ebook 48h.
+- Fallback YouCan ajouté à `ebook-africa-verify` et `cv-africa-verify` (livraison YouCan non payée refusée ; transaction payée simulée testée). Ebook Maroc SasPay conserve le comportement existant (39 MAD encaissé, 2 378 FCFA affiché).
+- Flutter rebuild/déployé (main.dart.js 4 527 528 o) ; cache/preload serveur : HTML no-cache + `Link: preload main.dart.js`, main/boot 600 s, CanvasKit/assets 86400 immutable, studio-agence 3600 s.
+
+### Photos, CV, chargement
+- Section « En images — ne vous perdez pas » sur `/studio-agence` : 4 photos (Awa, packs, démo, liste d'attente VIP) dans `web/studio-agence/photos/`.
+- CV : PDF multi-pages (pagination, en-tête compact, pied + numéro de page, contact sur 2 lignes, noms longs ajustés, compétences sur 2 colonnes), aperçu Flutter agrandi ; génération testée 200 avec contenu court et long (`cv-africa`).
+- Chargement : landing statique instantanée, preload main.dart.js, cache assets ; le build Flutter reste ~4,5 Mo (première visite 10-25 s selon réseau).
+
+### Limites / à finir
+- Google : consentement utilisateur à donner via `/google/oauth` ; privacy URL à corriger dans Google Cloud ; domaine à vérifier dans Search Console ; scopes Gmail restreints → vérification Google possible.
+- Search Console : vérification du domaine non faite (pas de TXT Google) ; après vérification, `/google/search-console` soumet le sitemap.
+- SasPay : secret webhook (`SASPAY_WEBHOOK_SECRET`) absent → succès signé non testé ; tunnel YouCan non testé avec vrai paiement carte (page embarquée yp.js).
+- Ancien Studio Live : fonctions legacy (create-youcan-checkout mode studio, paddle-webhook, verify-payment…) non fiables ; hors périmètre.
+- Import builders YouCan hosted : si le compte YouCan configure success/error URLs, on pourra revenir au hosted ; actuellement page embarquée.

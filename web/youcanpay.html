@@ -45,11 +45,26 @@
       var token = params.get('token') || '';
       var key = params.get('key') || '';
       var order = params.get('order') || '';
+      // Retours personnalisés (Studio Agence) : uniquement des URL same-origin.
+      var retour = params.get('retour') || '';
+      var retourKo = params.get('retour_ko') || '';
+      function retourValide(url) {
+        if (!url) return false;
+        try {
+          return new URL(url, window.location.origin).origin === window.location.origin;
+        } catch (_) { return false; }
+      }
+      if (!retourValide(retour)) retour = '';
+      if (!retourValide(retourKo)) retourKo = '';
       var bouton = document.getElementById('payer');
       var zoneErreur = document.getElementById('erreur');
       var lienEspace = document.getElementById('espace');
       if (lienEspace && order) {
-        lienEspace.href = '/mon-espace?commande=' + encodeURIComponent(order);
+        lienEspace.href = retour || ('/mon-espace?commande=' + encodeURIComponent(order));
+      }
+      function retournerKo() {
+        if (retourKo) { window.location.replace(retourKo); return true; }
+        return false;
       }
 
       function afficherErreur(message) {
@@ -63,6 +78,10 @@
       // (schéma ebooklive://) ; sinon on revient sur l'espace web de la commande.
       // Dans tous les cas, le client ne retourne jamais sur l'accueil.
       function retournerEspace() {
+        if (retour) {
+          window.location.replace(retour);
+          return;
+        }
         var web = '/mon-espace?commande=' + encodeURIComponent(order) + '&youcan=1';
         var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
         if (!mobile) {
@@ -143,10 +162,12 @@
             retournerEspace();
             return;
           }
+          if (retournerKo()) return;
           afficherErreur(result && result.error && result.error.message
             ? result.error.message
             : 'Le paiement n’a pas abouti. Vous pouvez réessayer.');
         } catch (error) {
+          if (retournerKo()) return;
           afficherErreur(error && error.message ? error.message : 'Paiement interrompu.');
         }
       });

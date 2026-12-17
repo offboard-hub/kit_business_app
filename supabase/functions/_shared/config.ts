@@ -497,9 +497,11 @@ export function paysSasPayTexte(): string {
 /** Le reste du monde : YouCan Pay en MAD (Maroc) ou USD. */
 export function paysYoucanTexte(): string {
   return (
-    "Tous les autres pays passent par YouCan Pay : MAD au Maroc, USD partout ailleurs " +
-    "(Europe, Canada, États-Unis, Émirats arabes unis, Royaume-Uni, etc.). " +
-    "Le montant local affiché est indicatif."
+    "Tous les autres pays passent par YouCan Pay : MAD au Maroc, EUR en zone euro, USD ailleurs " +
+    "(Canada, États-Unis, Émirats arabes unis, Royaume-Uni, etc.). Prix fixes sans conversion : " +
+    "kits 49 / 79 / 119 MAD ou 4,90 / 7,90 / 11,90 EUR-USD ; ebook 48h 19 DH ou 2,90 EUR-USD ; " +
+    "CV 39 / 59 / 89 DH ou 3,90 / 5,90 / 8,90 EUR-USD. Studio Agence : Starter 390 MAD / 25 000 FCFA / 39 EUR-USD, " +
+    "Business 890 / 55 000 / 89, Scale 1 790 / 115 000 / 179 (mensuel, annuel -20 %)."
   );
 }
 

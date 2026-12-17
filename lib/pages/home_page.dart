@@ -18,7 +18,7 @@ import '../widgets/logo_ebooklive.dart';
 /// ============================================================================
 ///  ACCUEIL — deux univers, zéro surcharge.
 ///  L'utilisateur voit immédiatement « La Boutique » et « Studio Agence »,
-///  avec les prix convertis dans la devise de son pays.
+///  avec les prix fixes affichés dans la devise de son pays.
 /// ============================================================================
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -192,7 +192,8 @@ class _BlocTexteHero extends StatelessWidget {
     return ValueListenableBuilder<PaysMonde>(
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
-        final kit = Prix.devisKit(3000, pays);
+        final kit = Prix.devisKit(3000, pays, apiType: 'prompt');
+        final devise = Prix.deviseYoucanProduit(pays);
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -208,9 +209,9 @@ class _BlocTexteHero extends StatelessWidget {
                 Puce(
                   texte: pays.viaSasPay
                       ? 'Prix en ${pays.devise}'
-                      : (pays.deviseYoucan == pays.devise
-                            ? 'Prix en ${pays.deviseYoucan}'
-                            : 'Prix en ${pays.deviseYoucan} (≈ ${pays.devise})'),
+                      : (devise == pays.devise
+                            ? 'Prix en $devise'
+                            : 'Prix en $devise (≈ ${pays.devise})'),
                   icone: Icons.payments_rounded,
                   couleur: K.emeraude,
                 ),
@@ -1040,15 +1041,11 @@ class _ProduitVitrine extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 3),
-        ValueListenableBuilder<PaysMonde>(
-          valueListenable: CountryStore.pays,
-          builder: (context, pays, _) {
-            final prix = Prix.devisKit(9000, pays);
-            return Text(
-              '${prix.principal} · stock M : 4',
-              style: const TextStyle(color: K.orSoft, fontSize: 11),
-            );
-          },
+        // Démo visuelle : produit fictif hors catalogue, prix FCFA fixe
+        // (aucune conversion automatique affichée).
+        Text(
+          '${Prix.formaterFcfa(9000)} · stock M : 4',
+          style: const TextStyle(color: K.orSoft, fontSize: 11),
         ),
         const SizedBox(height: 14),
         Center(
@@ -1471,20 +1468,12 @@ class _SectionLibrairies extends StatelessWidget {
   final VoidCallback onAfrique;
   final VoidCallback onCv;
 
-  String _prixMaroc(PaysMonde pays) {
-    if (pays.code == 'MA') return '39 DH';
-    final tauxMad = tauxXof['MAD'] ?? 0.0166;
-    return _prixPays((39 / tauxMad).round(), pays);
-  }
+  String _prixMaroc(PaysMonde pays) => Prix.devisEbookMaroc(pays).principal;
 
-  String _prixPays(int xof, PaysMonde pays) {
-    if (pays.devise == 'XOF' || pays.devise == 'XAF') {
-      return Prix.formater(xof, pays.devise);
-    }
-    final majoration = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(xof * pays.taux * majoration, pays.devise);
-    return Prix.formater(montant, pays.devise);
-  }
+  String _prixEbookAfrique(PaysMonde pays) =>
+      Prix.devisEbookEntretien(pays).principal;
+
+  String _prixCv(PaysMonde pays) => Prix.devisCv('pack', pays).principal;
 
   @override
   Widget build(BuildContext context) {
@@ -1506,7 +1495,7 @@ class _SectionLibrairies extends StatelessWidget {
         surtitre: 'EBOOK AFRICA',
         titre: 'Objectif Entretien — 48 h',
         description: 'Le guide intensif pour convaincre, gérer son stress et décrocher le poste.',
-        prix: _prixPays(1000, pays),
+        prix: _prixEbookAfrique(pays),
         couleur: K.emeraude,
         image: 'assets/bibliotheque/afrique/objectif-entretien-48h.webp',
         onTap: onAfrique,
@@ -1516,7 +1505,7 @@ class _SectionLibrairies extends StatelessWidget {
         surtitre: 'CV AFRICA',
         titre: 'Ton CV professionnel',
         description: 'Formulaire guidé, rédaction IA et PDF envoyé par email via Resend.',
-        prix: 'Pack Africa ${_prixPays(4549, pays)}',
+        prix: 'Pack Africa ${_prixCv(pays)}',
         couleur: const Color(0xFF93C5FD),
         onTap: onCv,
       ),
@@ -2020,7 +2009,7 @@ class _PrixBoutique extends StatelessWidget {
     return ValueListenableBuilder<PaysMonde>(
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
-        final devis = Prix.devisKit(3000, pays);
+        final devis = Prix.devisKit(3000, pays, apiType: 'prompt');
         return Wrap(
           crossAxisAlignment: WrapCrossAlignment.end,
           spacing: 7,
@@ -2193,7 +2182,7 @@ class _Parcours extends StatelessWidget {
       ),
       (
         'Sélectionnez votre offre',
-        'Votre secteur, votre kit, votre pays. Les prix se convertissent instantanément.',
+        'Votre secteur, votre kit, votre pays. Les prix fixes s’affichent dans votre devise.',
         Icons.tune_rounded,
       ),
       (
@@ -2303,8 +2292,9 @@ class _SectionPays extends StatelessWidget {
           surtitre: 'Partout dans le monde',
           titre: 'Votre pays, votre devise',
           sousTitre:
-              'Sélectionnez votre pays : tous les prix se convertissent automatiquement. '
-              'SasPay encaisse en devise locale dans 23 pays, YouCan Pay couvre le reste du monde.',
+              'Sélectionnez votre pays : les prix fixes s’affichent dans votre devise. '
+              'SasPay encaisse en devise locale dans 23 pays, YouCan Pay couvre le reste du monde '
+              '(MAD au Maroc, EUR en zone euro, USD ailleurs).',
           centre: true,
         ),
         const SizedBox(height: 24),
@@ -2315,8 +2305,10 @@ class _SectionPays extends StatelessWidget {
             builder: (context, pays, _) {
               final live = BoutiqueLiveStore.etat.value;
               final kit = Prix.devisKit(
-                live.prixEffectif(7000, apiType: 'pack'),
+                7000,
                 pays,
+                apiType: 'pack',
+                remisePct: live.actifMaintenant ? live.remisePct : 0,
               );
               return Column(
                 children: <Widget>[

@@ -84,7 +84,8 @@ class LivreEbook {
   /// Prix de référence en FCFA, utilisé pour la remise du mode live.
   final int? prixFcfa;
 
-  /// Prix de référence en dirhams (livres Maroc), converti pour les autres pays.
+  /// Prix de référence en dirhams (livre Maroc) : 39 DH au Maroc,
+  /// 3,90 EUR en zone euro et 3,90 USD ailleurs hors SasPay (prix fixes).
   final int? prixMad;
 }
 

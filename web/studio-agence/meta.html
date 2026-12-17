@@ -127,6 +127,21 @@
     <p class="note">Côté token : le long-lived token Instagram dure ~60 jours ; il est stocké dans <code>agence_channels</code> avec sa date d’expiration. Pour un accès client externe, Meta exigera l’App Review des permissions <code>instagram_business_manage_messages</code> et <code>instagram_business_manage_comments</code>.</p>
     <p style="margin-top:14px"><a href="/studio-agence">← Retour à Studio Agence</a></p>
   </div>
+
+  <div class="card" id="google">
+    <h2>Google — Gmail, Calendar, Sheets, Drive &amp; Search Console</h2>
+    <p class="lead">Connecte ton compte Google une seule fois : Awa peut ensuite lire/répondre aux e-mails, créer des rendez-vous, exporter les leads dans Sheets, lire tes documents Drive pour le RAG et soumettre ton sitemap à Search Console. Les jetons restent côté serveur, jamais dans le navigateur.</p>
+    <div id="gstates" style="margin:8px 0 4px"></div>
+    <div class="btns">
+      <a class="btn p" href="/google/oauth">Connecter Google</a>
+      <a class="btn d" href="/google/verify" target="_blank" rel="noopener">Tester les API</a>
+      <a class="btn d" href="/google/search-console" target="_blank" rel="noopener">Indexer le sitemap</a>
+      <a class="btn d" href="/admin">Dashboard admin</a>
+    </div>
+    <p class="note">Google Cloud → OAuth consent screen : <strong>Privacy policy URL = <code>https://e-booklive.offboard-hub.com/confidentialite</code></strong> (et non <code>/faq</code>), homepage <code>https://e-booklive.offboard-hub.com/studio-agence</code>, domaine autorisé <code>e-booklive.offboard-hub.com</code>. Le redirect URI enregistré <code>https://e-booklive.offboard-hub.com</code> est géré automatiquement (ou ajoute <code>/google/callback</code> et utilise <code>/google/oauth?mode=callback</code>).</p>
+    <p class="note">Search Console : le domaine doit être vérifié dans Search Console avec ce compte Google ; la route <code>/google/search-console</code> soumet alors <code>https://e-booklive.offboard-hub.com/sitemap.xml</code>.</p>
+  </div>
+
 </main>
 
 <script>
@@ -150,6 +165,15 @@
     parts.push('<span class="state ' + (m.instagram_login_configured ? 'on' : 'off') + '">' + (m.instagram_login_configured ? '● Instagram Login configuré' : '○ Instagram Login : identifiants manquants') + '</span>');
     parts.push('<span class="state ' + (m.facebook_login_configured ? 'on' : 'off') + '">' + (m.facebook_login_configured ? '● Facebook Login configuré' : '○ Facebook Login : identifiants manquants') + '</span>');
     parts.push('<span class="state ' + (m.verify_token_configured ? 'on' : 'off') + '">' + (m.verify_token_configured ? '● Webhook verify token prêt' : '○ Verify token manquant') + '</span>');
+    el.innerHTML = parts.join('');
+  }).catch(function () {});
+
+  fetch('/google/status').then(function (r) { return r.json(); }).then(function (j) {
+    var el = document.getElementById('gstates');
+    if (!el) return;
+    var parts = [];
+    parts.push('<span class="state ' + (j.connected ? 'on' : 'off') + '">' + (j.connected ? '● Google connecté' + (j.email ? ' — ' + j.email : '') : '○ Google non connecté') + '</span>');
+    parts.push('<span class="state ' + (j.configured ? 'on' : 'off') + '">' + (j.configured ? '● Client OAuth configuré' : '○ Client OAuth manquant') + '</span>');
     el.innerHTML = parts.join('');
   }).catch(function () {});
 })();

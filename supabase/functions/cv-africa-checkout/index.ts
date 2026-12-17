@@ -7,11 +7,12 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { SITE_URL, paysParCode, telephoneE164 } from "../_shared/config.ts";
-import { arrondirPrix } from "../_shared/pricing.ts";
-import { convertirDepuisXof } from "../_shared/countries.ts";
+import {
+  montantFixeYoucan,
+  montantSasPayCv,
+} from "../_shared/pricing.ts";
 import { creerSessionCheckout } from "../_shared/saspay.ts";
 import { clePubliqueYoucan, tokeniserYoucan } from "../_shared/youcan.ts";
-import { deviseYoucan } from "../_shared/countries.ts";
 import { lireEtatBoutiqueLive } from "../_shared/boutique-live.ts";
 import { adminClient, estAdminUtilisateur, utilisateurCourant } from "../_shared/supabase.ts";
 
@@ -86,12 +87,18 @@ serve(async (req) => {
       });
     }
 
+    // Maroc et reste du monde : YouCan Pay à prix fixe — 39/59/89 MAD au
+    // Maroc, 3,90/5,90/8,90 EUR en zone euro, même nombre en USD ailleurs.
     if (pays.route !== "saspay") {
-      const devise = deviseYoucan(pays.code);
-      const montant = arrondirPrix(convertirDepuisXof(prixXof, devise) * 1.2, devise);
+      const produitFixe = offre === "pack"
+        ? "cv_pack"
+        : offre === "cv_lettre"
+        ? "cv_lettre"
+        : "cv";
+      const tarif = montantFixeYoucan(produitFixe, pays.code);
       const tokenPaiement = await tokeniserYoucan({
-        montant,
-        devise,
+        montant: tarif.montant,
+        devise: tarif.devise,
         orderId,
         successUrl: retour,
         errorUrl: `${base}/ebook-africa/cv?paiement=erreur`,
@@ -102,16 +109,19 @@ serve(async (req) => {
         order_id: orderId,
         checkout_url: `${base}/youcanpay.html?token=${encodeURIComponent(tokenPaiement.tokenId)}` +
           `&key=${encodeURIComponent(clePubliqueYoucan())}&order=${encodeURIComponent(orderId)}`,
-        montant,
-        devise,
+        montant: tarif.montant,
+        devise: tarif.devise,
+        montant_indicatif: tarif.montantIndicatif,
+        devise_indicative: tarif.deviseIndicative,
         offre,
         fournisseur: "youcan",
       });
     }
 
-    const montant = ["XOF", "XAF"].includes(pays.devise)
-      ? prixXof
-      : arrondirPrix(convertirDepuisXof(prixXof, pays.devise), pays.devise);
+    // Pays SasPay : 2 000 / 3 000 / 4 549 FCFA exacts en XOF/XAF, conversion
+    // locale sinon (montants FCFA inchangés).
+    const tarifSasPay = montantSasPayCv(offre, pays.code);
+    const montant = tarifSasPay.montant;
     const session = await creerSessionCheckout({
       montant,
       devise: pays.devise,

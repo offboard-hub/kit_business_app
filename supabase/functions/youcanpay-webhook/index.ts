@@ -9,8 +9,17 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { chargerCommande, livrerCommande } from "../_shared/fulfillment.ts";
 import { chargerBookOrderParOrder, livrerBookOrder } from "../_shared/book-delivery.ts";
-import { activerAbonnementStudio, chargerAbonnement } from "../_shared/studio.ts";
+import {
+  activerAbonnementStudio,
+  chargerAbonnement,
+  type StudioAbonnement,
+} from "../_shared/studio.ts";
 import { clePriveeYoucan, environnementYoucan } from "../_shared/youcan.ts";
+import {
+  activerSubscriptionAgence,
+  chargerSubscriptionAgence,
+  verifierMontantYoucan,
+} from "../_shared/agence-subscriptions.ts";
 import { DEVISES_ENTIERES } from "../_shared/countries.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -76,10 +85,19 @@ serve(async (req) => {
     const commande = await chargerCommande(orderId);
     if (!commande) {
       // Le même webhook confirme aussi les Pass Studio Live (abonnement).
-      const abonnement = await chargerAbonnement(orderId);
-      if (!abonnement || abonnement.provider !== "youcan") {
-        return erreur("Commande introuvable.", 404);
+      // `studio_subscriptions` a été archivée (legacy_studio_subscriptions) par
+      // la migration 03100 : on tolère son absence pour ne pas bloquer les
+      // abonnements Studio Agence ni les commandes.
+      let abonnement: StudioAbonnement | null = null;
+      try {
+        abonnement = await chargerAbonnement(orderId);
+      } catch (e) {
+        console.warn(
+          "youcanpay-webhook : Studio Live (studio_subscriptions) indisponible :",
+          e instanceof Error ? e.message : e,
+        );
       }
+      if (abonnement && abonnement.provider === "youcan") {
       if (echec) {
         await admin
           .from("studio_subscriptions")
@@ -129,6 +147,79 @@ serve(async (req) => {
         subscription_id: abonnement.id,
         status: activation.abonnement.status,
       });
+      }
+
+      // ------------------------------------------------------------------
+      //  Abonnement Studio Agence (table `subscriptions`) — même webhook.
+      //  Reconnu quand la commande kit n'existe pas ; montant/devise vérifiés.
+      // ------------------------------------------------------------------
+      const abonnementAgence = await chargerSubscriptionAgence(admin, orderId);
+      if (abonnementAgence) {
+        if (abonnementAgence.provider !== "youcan") {
+          return erreur("Cet abonnement n'a pas été payé via YouCan Pay.", 409);
+        }
+        if (echec) {
+          // Ne jamais écraser un abonnement déjà actif.
+          await admin
+            .from("subscriptions")
+            .update({ status: "failed" })
+            .eq("id", abonnementAgence.id)
+            .eq("status", "pending");
+          return json({
+            received: true,
+            statut: "ECHEC",
+            agence: true,
+            subscription_id: abonnementAgence.id,
+          });
+        }
+        if (
+          abonnementAgence.status === "active" && abonnementAgence.expires_at &&
+          new Date(abonnementAgence.expires_at).getTime() > Date.now()
+        ) {
+          return json({
+            received: true,
+            paid: true,
+            already_active: true,
+            agence: true,
+            subscription_id: abonnementAgence.id,
+            expires_at: abonnementAgence.expires_at,
+          });
+        }
+        const controle = verifierMontantYoucan(
+          transaction,
+          Number(abonnementAgence.montant ?? 0),
+          String(abonnementAgence.devise ?? ""),
+        );
+        if (!controle.ok) {
+          console.error("youcanpay-webhook : montant abonnement Studio Agence incohérent", {
+            subscription: orderId,
+            attendu: abonnementAgence.montant,
+            deviseAttendue: abonnementAgence.devise,
+            recu: controle.montant,
+            deviseRecue: controle.devise,
+            raison: controle.raison,
+          });
+          return erreur("Montant YouCan Pay incohérent avec l'abonnement Studio Agence.", 400);
+        }
+        const transactionId = String(transaction.id ?? "");
+        const activationAgence = await activerSubscriptionAgence(admin, abonnementAgence, {
+          paymentRef: transactionId || null,
+        });
+        if (!activationAgence.ok) {
+          return erreur("Activation de l'abonnement Studio Agence impossible.", 500);
+        }
+        return json({
+          received: true,
+          paid: true,
+          agence: true,
+          subscription_id: abonnementAgence.id,
+          status: "active",
+          expires_at: activationAgence.expiresAt,
+          already_active: activationAgence.dejaActive === true,
+        });
+      }
+
+      return erreur("Commande introuvable.", 404);
     }
     if (commande.provider !== "youcan") {
       return erreur("Cette commande n'a pas été payée via YouCan Pay.", 409);

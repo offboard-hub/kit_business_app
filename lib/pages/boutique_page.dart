@@ -1043,9 +1043,15 @@ class _BoutiquePageState extends State<BoutiquePage> {
       builder: (context, pays, _) {
         final prixEffectif = _prixOffre(_offre);
         final remiseActive = prixEffectif < _offre.prix;
-        final devis = Prix.devisKit(prixEffectif, pays);
+        final remisePct = remiseActive ? _live.remisePct : 0;
+        final devis = Prix.devisKit(
+          _offre.prix,
+          pays,
+          apiType: _offre.apiType,
+          remisePct: remisePct,
+        );
         final devisPlein = remiseActive
-            ? Prix.devisKit(_offre.prix, pays)
+            ? Prix.devisKit(_offre.prix, pays, apiType: _offre.apiType)
             : null;
         final fournisseur = Prix.fournisseur(pays);
 
@@ -1393,8 +1399,16 @@ class _CarteKit extends StatelessWidget {
   Widget build(BuildContext context) {
     final prixEffectif = live.prixEffectif(offre.prix, apiType: offre.apiType);
     final remiseActive = prixEffectif < offre.prix;
-    final devis = Prix.devisKit(prixEffectif, pays);
-    final devisPlein = remiseActive ? Prix.devisKit(offre.prix, pays) : null;
+    final remisePct = remiseActive ? live.remisePct : 0;
+    final devis = Prix.devisKit(
+      offre.prix,
+      pays,
+      apiType: offre.apiType,
+      remisePct: remisePct,
+    );
+    final devisPlein = remiseActive
+        ? Prix.devisKit(offre.prix, pays, apiType: offre.apiType)
+        : null;
 
     return Semantics(
       button: true,

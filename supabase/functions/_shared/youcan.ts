@@ -140,6 +140,40 @@ export function transactionYoucanEchouee(statut: string): boolean {
   );
 }
 
+export interface VerificationYoucan {
+  /** Vrai uniquement si une transaction payée existe pour cette commande. */
+  paid: boolean;
+  /** Statut brut de la transaction (ex. « paid », « canceled », « pending »). */
+  statut?: string;
+  /** Message prêt à afficher au client en cas de refus. */
+  message?: string;
+}
+
+/**
+ * Vérifie côté serveur qu'une commande YouCan Pay est bien payée.
+ * Utilisé par les livraisons ebooks/CV (fallback YouCan des pays non-SasPay).
+ */
+export async function verifierPaiementYoucan(
+  orderId: string,
+): Promise<VerificationYoucan> {
+  const transaction = await transactionYoucanPourCommande(orderId);
+  if (!transaction) {
+    return {
+      paid: false,
+      message:
+        "Paiement introuvable. Si vous venez de payer, réessayez dans une minute.",
+    };
+  }
+  if (!transactionYoucanPayee(transaction.statut)) {
+    return {
+      paid: false,
+      statut: transaction.statut,
+      message: "Le paiement n’est pas encore confirmé.",
+    };
+  }
+  return { paid: true, statut: transaction.statut };
+}
+
 /** Liste les transactions YouCan Pay et retrouve celle d'une commande. */
 export async function transactionYoucanPourCommande(
   orderId: string,

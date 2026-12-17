@@ -21,6 +21,13 @@ import {
   chargerAbonnementParSession,
   type StudioAbonnement,
 } from "../_shared/studio.ts";
+import {
+  activerSubscriptionAgence,
+  chargerSubscriptionAgence,
+  chargerSubscriptionAgenceParRef,
+  verifierMontantSaspay,
+  type SubscriptionAgence,
+} from "../_shared/agence-subscriptions.ts";
 
 interface WebhookSaspay {
   event?: string;
@@ -67,10 +74,29 @@ serve(async (req) => {
     const subscriptionId = typeof subscriptionIdBrut === "string" ? subscriptionIdBrut : undefined;
     let abonnement: StudioAbonnement | null = null;
 
+    // `studio_subscriptions` est archivée (legacy_studio_subscriptions, migration
+    // 03100) : on tolère son absence pour ne pas bloquer les abonnements Studio
+    // Agence (`subscriptions`) ni les commandes kits.
     if (subscriptionId && UUID.test(subscriptionId)) {
-      abonnement = await chargerAbonnement(subscriptionId);
+      try {
+        abonnement = await chargerAbonnement(subscriptionId);
+      } catch (e) {
+        console.warn(
+          "saspay-webhook : Studio Live (studio_subscriptions) indisponible :",
+          e instanceof Error ? e.message : e,
+        );
+      }
     }
-    if (!abonnement && sessionId) abonnement = await chargerAbonnementParSession(sessionId);
+    if (!abonnement && sessionId) {
+      try {
+        abonnement = await chargerAbonnementParSession(sessionId);
+      } catch (e) {
+        console.warn(
+          "saspay-webhook : Studio Live (studio_subscriptions) indisponible :",
+          e instanceof Error ? e.message : e,
+        );
+      }
+    }
 
     if (abonnement) {
       if (evenement === "transaction.failed" || evenement === "transaction.cancelled") {
@@ -111,6 +137,96 @@ serve(async (req) => {
         { received: true, subscription_id: abonnement.id, statut: "ACTIF" },
         202,
       );
+    }
+
+    // ------------------------------------------------------------------
+    // 1 bis. STUDIO AGENCE (table `subscriptions`) — reconnu par
+    // `metadata.subscription_id` (ou par la session SasPay en `payment_ref`).
+    // ------------------------------------------------------------------
+    let abonnementAgence: SubscriptionAgence | null = null;
+    if (subscriptionId && UUID.test(subscriptionId)) {
+      abonnementAgence = await chargerSubscriptionAgence(admin, subscriptionId);
+    }
+    if (!abonnementAgence && sessionId) {
+      abonnementAgence = await chargerSubscriptionAgenceParRef(admin, sessionId);
+    }
+
+    if (abonnementAgence) {
+      if (abonnementAgence.provider && abonnementAgence.provider !== "saspay") {
+        return erreur("Cet abonnement n'a pas été payé via SasPay.", 409);
+      }
+      const echecAgence = evenement === "transaction.failed" ||
+        evenement === "transaction.cancelled" || evenement === "transaction.canceled";
+      if (echecAgence) {
+        await admin
+          .from("subscriptions")
+          .update({ status: "failed" })
+          .eq("id", abonnementAgence.id)
+          .eq("status", "pending");
+        return json({
+          received: true,
+          statut: "ECHEC",
+          agence: true,
+          subscription_id: abonnementAgence.id,
+        });
+      }
+      if (evenement !== "transaction.success") {
+        return json({
+          received: true,
+          ignored: evenement,
+          agence: true,
+          subscription_id: abonnementAgence.id,
+        });
+      }
+      if (
+        abonnementAgence.status === "active" && abonnementAgence.expires_at &&
+        new Date(abonnementAgence.expires_at).getTime() > Date.now()
+      ) {
+        return json({
+          received: true,
+          paid: true,
+          already_active: true,
+          agence: true,
+          subscription_id: abonnementAgence.id,
+          expires_at: abonnementAgence.expires_at,
+        });
+      }
+
+      const controle = verifierMontantSaspay(
+        data,
+        Number(abonnementAgence.montant ?? 0),
+        String(abonnementAgence.devise ?? ""),
+      );
+      if (!controle.ok) {
+        console.error("saspay-webhook : montant abonnement Studio Agence incohérent", {
+          subscription: abonnementAgence.id,
+          attendu: abonnementAgence.montant,
+          deviseAttendue: abonnementAgence.devise,
+          recu: controle.montant,
+          deviseRecue: controle.devise,
+          raison: controle.raison,
+        });
+        return erreur("Montant SasPay incohérent avec l'abonnement Studio Agence.", 400);
+      }
+
+      const paymentIdAgence = (data.payment_id ?? data.id ?? data.transaction_id) as
+        | string
+        | undefined;
+      const activationAgence = await activerSubscriptionAgence(admin, abonnementAgence, {
+        paymentRef: paymentIdAgence ?? abonnementAgence.payment_ref ?? null,
+      });
+      if (!activationAgence.ok) {
+        return erreur("Activation de l'abonnement Studio Agence impossible.", 500);
+      }
+      return json({
+        received: true,
+        paid: true,
+        agence: true,
+        subscription_id: abonnementAgence.id,
+        status: "active",
+        expires_at: activationAgence.expiresAt,
+        already_active: activationAgence.dejaActive === true,
+      });
     }
 
     // ------------------------------------------------------------------

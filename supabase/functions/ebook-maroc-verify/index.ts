@@ -6,7 +6,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
-import { transactionYoucanPayee, transactionYoucanPourCommande } from "../_shared/youcan.ts";
+import { formaterMontant } from "../_shared/pricing.ts";
+import { verifierPaiementYoucan } from "../_shared/youcan.ts";
 
 const SECRET = Deno.env.get("EBOOK_MAROC_SECRET") ?? "";
 const BUCKET = "ebooks";
@@ -80,7 +81,7 @@ function emailHtml(payload: Payload): string {
     </p>
     <div style="background:#111827;border:1px solid #2b3a4f;border-radius:14px;padding:16px;margin:20px 0">
       <p style="margin:0 0 6px;color:#e7b84b;font-size:11px;font-weight:700">VOTRE COMMANDE</p>
-      <p style="margin:0;color:#e8edf5;font-size:13px">${payload.orderId}<br>39 DH · PDF · 30 pages</p>
+      <p style="margin:0;color:#e8edf5;font-size:13px">${payload.orderId}<br>${formaterMontant(payload.montant, payload.devise)} · PDF · 30 pages</p>
     </div>
     <p style="font-size:12px;line-height:1.6;color:#8ea0b8">
       Conservez cet email : le PDF est votre exemplaire personnel.
@@ -109,20 +110,13 @@ serve(async (req) => {
     if (!token) return erreur("Lien de livraison manquant.");
 
     const payload = await verifierToken(token);
-    const transaction = await transactionYoucanPourCommande(payload.orderId);
-    if (!transaction) {
+    const verification = await verifierPaiementYoucan(payload.orderId);
+    if (!verification.paid) {
       return json({
         success: false,
         paid: false,
-        message: "Paiement introuvable. Si vous venez de payer, réessayez dans une minute.",
-      });
-    }
-    if (!transactionYoucanPayee(transaction.statut)) {
-      return json({
-        success: false,
-        paid: false,
-        statut: transaction.statut,
-        message: "Le paiement n’est pas encore confirmé.",
+        ...(verification.statut ? { statut: verification.statut } : {}),
+        message: verification.message,
       });
     }
 

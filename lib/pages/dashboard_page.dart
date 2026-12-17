@@ -631,7 +631,7 @@ class _DashboardPageState extends State<DashboardPage> {
                       DropdownMenuItem(
                         value: offre,
                         child: Text(
-                          '${offre.titre} — ${Prix.devisKit(offre.prix, pays).principal} (${offre.credits} crédit)',
+                          '${offre.titre} — ${Prix.devisKit(offre.prix, pays, apiType: offre.apiType).principal} (${offre.credits} crédit)',
                         ),
                       ),
                   ],

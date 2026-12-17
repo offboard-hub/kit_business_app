@@ -22,7 +22,7 @@ interface Corps {
   consent?: boolean;
 }
 
-const PLANS: Record<string, number> = { essentiel: 1, pro: 3, agence: 5 };
+const PLANS: Record<string, number> = { starter: 1, business: 3, scale: 3, essentiel: 1, pro: 3, agence: 5, sur_mesure: 3 };
 
 function slugifier(valeur: string): string {
   return valeur

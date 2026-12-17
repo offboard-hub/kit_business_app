@@ -21,13 +21,13 @@ class _GuidePageState extends State<GuidePage> {
     _EtapeGuide(
       surtitre: 'ÉTAPE 01',
       titre: 'Commander dans La Boutique',
-      resume: 'Deux écrans suffisent : votre métier, puis votre kit et votre pays. Les prix se convertissent automatiquement.',
+      resume: 'Deux écrans suffisent : votre métier, puis votre kit et votre pays. Les prix fixes s’affichent dans votre devise.',
       icone: Icons.storefront_rounded,
       couleur: Color(0xFFE7B84B),
       points: <String>[
         'Choisissez votre secteur parmi les 7 métiers, ou « Autre métier » et décrivez votre activité.',
         'Sélectionnez votre kit : Prompts IA, Livre Stratégique ou Pack Complet.',
-        'Choisissez votre pays : le prix s\'affiche dans votre devise locale (SasPay) ou en MAD au Maroc / USD ailleurs (YouCan Pay).',
+        'Choisissez votre pays : le prix fixe s\'affiche dans votre devise (SasPay en FCFA/devise locale) ou en MAD au Maroc, EUR en zone euro, USD ailleurs (YouCan Pay).',
         'Renseignez le nom de votre projet, votre WhatsApp et votre email.',
         'Payez en mobile money ou par carte : le kit est généré et envoyé immédiatement par email.',
       ],
@@ -347,10 +347,10 @@ class _GuidePageState extends State<GuidePage> {
             'vos achats et à accéder à votre espace Studio Agence.',
       ),
       (
-        'Comment les prix sont-ils convertis ?',
-        'Vous choisissez votre pays. Dans les 23 pays SasPay, le prix est calculé dans votre devise '
-            'locale et débité en local. Ailleurs, YouCan Pay facture en MAD au Maroc et en USD ailleurs, la conversion locale '
-            'est affichée à titre indicatif.',
+        'Comment les prix sont-ils calculés ?',
+        'Vous choisissez votre pays. Les prix sont fixes : en FCFA/devise locale dans les 23 pays SasPay, '
+            'en MAD entier au Maroc (49, 79, 119 DH pour les kits), en EUR en zone euro et en USD ailleurs. '
+            'La conversion locale reste indicative pour les devises hors EUR/USD.',
       ),
       (
         'Combien coûte Studio Agence ?',
@@ -622,7 +622,9 @@ class _Illustration extends StatelessWidget {
         const SizedBox(height: 10),
         _lignePrix('Pack Complet', '7 000 FCFA', K.or),
         const SizedBox(height: 6),
-        _lignePrix('En USD (YouCan Pay)', '11,55 \$', K.emeraude),
+        _lignePrix('Zone euro (YouCan Pay)', '11,90 €', K.emeraude),
+        const SizedBox(height: 6),
+        _lignePrix('Reste du monde (YouCan Pay)', '11,90 \$', K.emeraude),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -640,7 +642,7 @@ class _Illustration extends StatelessWidget {
                 style: TextStyle(color: K.text, fontSize: 10),
               ),
               Spacer(),
-              Text('114,80 DH', style: TextStyle(color: K.faint, fontSize: 9)),
+              Text('119 DH', style: TextStyle(color: K.faint, fontSize: 9)),
             ],
           ),
         ),

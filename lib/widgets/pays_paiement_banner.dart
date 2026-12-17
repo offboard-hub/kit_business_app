@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
+import '../core/pricing.dart';
 import '../core/theme.dart';
 
 /// Bandeau permanent : pays détecté/choisi + devise + moyen de paiement.
@@ -14,7 +15,7 @@ class PaysPaiementBanner extends StatelessWidget {
       valueListenable: CountryStore.pays,
       builder: (context, pays, _) {
         final fournisseur = pays.sasPay ? 'SasPay' : 'YouCan Pay';
-        final devise = pays.sasPay ? pays.devise : pays.deviseYoucan;
+        final devise = pays.sasPay ? pays.devise : Prix.deviseYoucanProduit(pays);
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -57,9 +58,9 @@ class PaysPaiementBanner extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              if (!pays.sasPay)
+              if (!pays.sasPay && devise != pays.devise)
                 Text(
-                  '(débit ${pays.deviseYoucan})',
+                  '(débit $devise)',
                   style: const TextStyle(color: K.faint, fontSize: 9),
                 ),
             ],

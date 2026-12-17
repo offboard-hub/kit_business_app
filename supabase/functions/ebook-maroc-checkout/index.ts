@@ -5,16 +5,17 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
-import { SITE_URL } from "../_shared/config.ts";
+import { SITE_URL, paysParCode } from "../_shared/config.ts";
+import { tarifEbookMaroc } from "../_shared/pricing.ts";
 import { clePubliqueYoucan, tokeniserYoucan } from "../_shared/youcan.ts";
 
 interface Corps {
   email?: string;
   prenom?: string;
   nom?: string;
+  pays_code?: string;
 }
 
-const PRIX_MAD = 39;
 const SECRET = Deno.env.get("EBOOK_MAROC_SECRET") ?? "";
 const LIVRE = "anglais-daridja";
 
@@ -53,6 +54,12 @@ serve(async (req) => {
     }
     if (prenom.length < 2) return erreur("Renseignez votre prénom.");
 
+    // Tunnel YouCan-only existant : 39 MAD au Maroc (et pays SasPay),
+    // 3,90 EUR en zone euro, 3,90 USD ailleurs. Pays absent/inconnu → Maroc.
+    const paysCode = String(corps.pays_code ?? "").trim().toUpperCase();
+    const pays = paysCode ? paysParCode(paysCode) : undefined;
+    const tarif = tarifEbookMaroc(pays?.code ?? "MA");
+
     const orderId = `ebook-${crypto.randomUUID()}`;
     const base = SITE_URL.replace(/\/$/, "");
     const token = await signer({
@@ -61,16 +68,16 @@ serve(async (req) => {
       email,
       prenom,
       nom,
-      montant: PRIX_MAD,
-      devise: "MAD",
+      montant: tarif.montant,
+      devise: tarif.devise,
       ts: Date.now(),
     });
     const successUrl = `${base}/ebook-maroc/merci?ebook=${encodeURIComponent(token)}`;
     const errorUrl = `${base}/ebook-maroc?ebook_error=1`;
 
     const tokenPaiement = await tokeniserYoucan({
-      montant: PRIX_MAD,
-      devise: "MAD",
+      montant: tarif.montant,
+      devise: tarif.devise,
       orderId,
       successUrl,
       errorUrl,
@@ -82,8 +89,8 @@ serve(async (req) => {
       success: true,
       order_id: orderId,
       checkout_url: checkoutUrl,
-      montant: PRIX_MAD,
-      devise: "MAD",
+      montant: tarif.montant,
+      devise: tarif.devise,
       livre: LIVRE,
     });
   } catch (e) {

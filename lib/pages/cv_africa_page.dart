@@ -49,17 +49,12 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
   String? _message;
   Map<String, dynamic>? _contenu;
 
-  String _formatPrix(int xof) {
-    final pays = CountryStore.pays.value;
-    if (pays.devise == 'XOF' || pays.devise == 'XAF') {
-      return Prix.formater(xof, pays.devise);
-    }
-    final majore = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(xof * pays.taux * majore, pays.devise);
-    return Prix.formater(montant, pays.devise);
-  }
+  /// Prix fixe de l'offre CV pour le pays courant (FCFA inchangé en SasPay,
+  /// MAD entier au Maroc, EUR en zone euro, USD ailleurs).
+  String _formatPrix(String offre) =>
+      Prix.devisCv(offre, CountryStore.pays.value).principal;
 
-  String get _prix => _formatPrix(_prixXof);
+  String get _prix => _formatPrix(_offre);
 
   String get _offreCourte => switch (_offre) {
     'cv_lettre' => 'CV + lettre',
@@ -67,21 +62,12 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
     _ => 'CV seul',
   };
 
-  int get _prixXof => switch (_offre) {
-    'cv_lettre' => 3000,
-    'pack' => 4549,
-    _ => 2000,
-  };
-
   String get _prixLocal {
-    final pays = CountryStore.pays.value;
-    if (pays.devise == 'XOF' || pays.devise == 'XAF') {
-      return Prix.formater(_prixXof, pays.devise);
-    }
-    final majore = pays.sasPay ? 1.0 : 1.2;
-    final montant = Prix.arrondir(_prixXof * pays.taux * majore, pays.devise);
-    final local = Prix.formater(montant, pays.devise);
-    return pays.sasPay ? local : '$local · débit ${pays.deviseYoucan}';
+    final devis = Prix.devisCv(_offre, CountryStore.pays.value);
+    final indicatif = devis.indicatif;
+    return indicatif == null
+        ? devis.principal
+        : '${devis.principal} · $indicatif';
   }
 
   @override
@@ -248,7 +234,7 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
                       ),
                       const Spacer(),
                       Text(
-                        _formatPrix(2000),
+                        _formatPrix('cv'),
                         style: TextStyle(
                           color: K.orSoft,
                           fontSize: 14,
@@ -530,21 +516,21 @@ class _CvAfricaPageState extends State<CvAfricaPage> {
               _offreCarte(
                 'cv',
                 'CV seul',
-                _formatPrix(2000),
+                _formatPrix('cv'),
                 'CV PDF professionnel livré par email.',
               ),
               const SizedBox(height: 8),
               _offreCarte(
                 'cv_lettre',
                 'CV + lettre',
-                _formatPrix(3000),
+                _formatPrix('cv_lettre'),
                 'CV PDF + lettre de motivation personnalisée.',
               ),
               const SizedBox(height: 8),
               _offreCarte(
                 'pack',
                 'Pack Africa',
-                _formatPrix(4549),
+                _formatPrix('pack'),
                 'CV + lettre + 5 questions d’entretien avec conseils.',
               ),
             ],
@@ -1284,7 +1270,7 @@ class _CvPreview extends StatelessWidget {
                         '$prenom $nom'.toUpperCase(),
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 18,
+                          fontSize: 21,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -1293,7 +1279,7 @@ class _CvPreview extends StatelessWidget {
                         poste,
                         style: const TextStyle(
                           color: Colors.white70,
-                          fontSize: 10.5,
+                          fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 5),
@@ -1305,7 +1291,7 @@ class _CvPreview extends StatelessWidget {
                         ].where((e) => e.isNotEmpty).join('  ·  '),
                         style: const TextStyle(
                           color: Colors.white60,
-                          fontSize: 8,
+                          fontSize: 9.5,
                         ),
                       ),
                     ],
@@ -1339,7 +1325,7 @@ class _CvPreview extends StatelessWidget {
                         '•  $e',
                         style: const TextStyle(
                           color: Color(0xFF334155),
-                          fontSize: 9,
+                          fontSize: 10.8,
                           height: 1.4,
                         ),
                       ),
@@ -1368,7 +1354,7 @@ class _CvPreview extends StatelessWidget {
                         e,
                         style: TextStyle(
                           color: _accent,
-                          fontSize: 7.5,
+                          fontSize: 9.2,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1386,7 +1372,7 @@ class _CvPreview extends StatelessWidget {
               ].where((e) => e.isNotEmpty).join('  ·  '),
               style: const TextStyle(
                 color: Color(0xFF334155),
-                fontSize: 9,
+                fontSize: 10.8,
                 height: 1.5,
               ),
             ),
@@ -1398,7 +1384,7 @@ class _CvPreview extends StatelessWidget {
 
   Widget _section(String titre, Widget enfant) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -1406,7 +1392,7 @@ class _CvPreview extends StatelessWidget {
             titre,
             style: TextStyle(
               color: _accent,
-              fontSize: 8,
+              fontSize: 9.5,
               fontWeight: FontWeight.w900,
               letterSpacing: 1,
             ),

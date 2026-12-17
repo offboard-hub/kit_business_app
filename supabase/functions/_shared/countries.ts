@@ -611,10 +611,24 @@ export function devisePaddle(_code: string | null | undefined): "USD" {
   return "USD";
 }
 
-/** Devise facturée par YouCan Pay : MAD au Maroc, USD partout ailleurs
+/** Devise YouCan Pay historique (Studio Live) : MAD au Maroc, USD ailleurs
  *  (la devise locale reste indicative). */
 export function deviseYoucan(code: string | null | undefined): "MAD" | "USD" {
   return (code ?? "").trim().toUpperCase() === "MA" ? "MAD" : "USD";
+}
+
+/**
+ * Devise YouCan Pay des produits à prix fixes : MAD au Maroc, EUR dans la
+ * zone euro, USD pour le reste du monde. Miroir de
+ * `PaysMonde.deviseYoucanProduit` (lib/core/countries.dart).
+ */
+export function deviseYoucanProduit(
+  code: string | null | undefined,
+): "MAD" | "EUR" | "USD" {
+  const propre = (code ?? "").trim().toUpperCase();
+  if (propre === "MA") return "MAD";
+  if (deviseLocale(propre) === "EUR") return "EUR";
+  return "USD";
 }
 
 /** Nom français du pays, ou le code brut si le pays est inconnu. */
@@ -627,7 +641,7 @@ export function indicatifPays(code: string | null | undefined): string {
   return paysMonde(code)?.indicatif ?? "";
 }
 
-/** Devise réellement facturée : locale (SasPay) ou MAD/USD (YouCan Pay). */
+/** Devise réellement facturée : locale (SasPay) ou MAD/EUR/USD (YouCan Pay). */
 export function deviseFacturation(code: string | null | undefined): string {
-  return estPaysSasPay(code) ? deviseLocale(code) : deviseYoucan(code);
+  return estPaysSasPay(code) ? deviseLocale(code) : deviseYoucanProduit(code);
 }

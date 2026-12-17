@@ -17,10 +17,15 @@
   ];
 
   const FALLBACK_PLANS = [
-    { code: 'essentiel', nom: 'Essentiel', prix_mad: 990, prix_usd: 99, nb_agents: 1, nb_canaux: 1, conversations: 500, features: ['1 agent IA au choix', '1 canal (web, WhatsApp ou Instagram)', '500 conversations / mois', 'Base de connaissances : 20 documents', 'Mise en ligne en 48h ouvrées', 'Support WhatsApp'], populaire: false },
-    { code: 'pro', nom: 'Pro', prix_mad: 1990, prix_usd: 199, nb_agents: 3, nb_canaux: 3, conversations: 2000, features: ['3 agents IA au choix', '3 canaux connectés', '2 000 conversations / mois', 'Base RAG : 100 documents', 'CRM leads et statistiques', 'Relances automatiques', 'Support prioritaire'], populaire: true },
-    { code: 'agence', nom: 'Agence', prix_mad: 3900, prix_usd: 390, nb_agents: 5, nb_canaux: 5, conversations: 6000, features: ['Les 5 agents IA', 'Tous les canaux disponibles', '6 000 conversations / mois', 'Base RAG étendue', 'Multi-clients / multi-équipes', 'Accompagnement mensuel', 'Support dédié'], populaire: false }
+    { code: 'starter', nom: 'Starter', prix_mad: 390, prix_fcfa: 25000, prix_eur: 39, prix_usd: 39, nb_agents: 1, messages_inclus: 1500, emails_inclus: 0, populaire: false, features: ['1 agent IA au choix : Chatbot site web ou Cerveau d’entreprise (RAG)', '1 500 messages / mois', 'Base de connaissances privée', 'Mise en ligne en 48h ouvrées', 'Support par e-mail'] },
+    { code: 'business', nom: 'Business', prix_mad: 890, prix_fcfa: 55000, prix_eur: 89, prix_usd: 89, nb_agents: 3, messages_inclus: 5000, emails_inclus: 1000, populaire: true, features: ['3 agents Phase 1 : Chatbot site web + Cerveau d’entreprise (RAG) + Prospection B2B', '5 000 messages + 1 000 e-mails / mois', 'Base RAG : 100 documents', 'CRM leads et statistiques', 'Relances automatiques', 'Support prioritaire'] },
+    { code: 'scale', nom: 'Scale', prix_mad: 1790, prix_fcfa: 115000, prix_eur: 179, prix_usd: 179, nb_agents: 3, messages_inclus: 20000, emails_inclus: 5000, populaire: false, features: ['3 agents Phase 1 multi-sites / multi-équipes', '20 000 messages + 5 000 e-mails / mois', 'Base RAG étendue', 'Multi-clients / multi-équipes', 'Accompagnement mensuel', 'Support dédié'] }
   ];
+  const CURRENCY_PAYS = { MAD: 'MA', FCFA: 'SN', EUR: 'FR', USD: 'US' };
+  const PAYS_CURRENCY = { MA: 'MAD', SN: 'FCFA', CI: 'FCFA', CM: 'FCFA', FR: 'EUR', AE: 'USD', US: 'USD' };
+  let PLANS = [];
+  let currentBilling = 'mensuel';
+  let currentCurrency = 'MAD';
 
   const EXAMPLES = {
     chatbot_site: { client: 'Vous livrez à Casablanca ? Et la robe est dispo en M ?', agent: 'Oui, livraison à Casablanca en 24-48h, paiement à la livraison. La robe wax est disponible en M. Je vous réserve la dernière ?' },
@@ -120,20 +125,38 @@
   }
 
   /* ---------- plans ---------- */
+  function fmtPrice(n, cur) {
+    const v = Number(n);
+    if (cur === 'MAD') return v.toLocaleString('fr-FR') + ' DH';
+    if (cur === 'FCFA') return v.toLocaleString('fr-FR') + ' FCFA';
+    if (cur === 'EUR') return v.toFixed(2).replace('.', ',') + ' €';
+    return v.toFixed(2).replace('.', ',') + ' $';
+  }
+  function planPrice(p) {
+    const key = 'prix_' + currentCurrency.toLowerCase();
+    const monthly = Number(p[key] || 0);
+    const eq = currentBilling === 'annuel' ? monthly * 0.8 : monthly;
+    const total = currentBilling === 'annuel' ? monthly * 12 * 0.8 : monthly;
+    return { monthly, eq, total };
+  }
   function renderPlans(plans) {
+    PLANS = Array.isArray(plans) ? plans : [];
     const grid = $('#plans-grid');
     if (!grid) return;
-    grid.innerHTML = plans.map((p) => {
-      const motCanal = p.nb_canaux > 1 ? 'canaux' : 'canal';
-      const cap = `${p.nb_agents} agent${p.nb_agents > 1 ? 's' : ''} · ${p.nb_canaux} ${motCanal} · ${p.conversations ? Number(p.conversations).toLocaleString('fr-FR') + ' conversations/mois' : 'conversations sur mesure'}`;
+    grid.innerHTML = PLANS.map((p) => {
+      const { eq, total } = planPrice(p);
+      const nb = Number(p.nb_agents || 1);
+      const msg = Number(p.messages_inclus || 0).toLocaleString('fr-FR');
+      const mail = Number(p.emails_inclus || 0);
+      const cap = `${nb} agent${nb > 1 ? 's' : ''} · ${msg} messages/mois${mail ? ' · ' + mail.toLocaleString('fr-FR') + ' e-mails/mois' : ''}`;
       return `<article class="plan${p.populaire ? ' pop' : ''}">
         ${p.populaire ? '<span class="plan-badge">Le plus choisi</span>' : ''}
         <span class="plan-name">${esc(p.nom)}</span>
-        <div class="plan-price"><strong>${Number(p.prix_mad).toLocaleString('fr-FR')} DH</strong><span>/ mois</span></div>
-        <div class="plan-usd">≈ ${p.prix_usd} USD / mois · ${esc(cap)}</div>
+        <div class="plan-price"><strong>${fmtPrice(eq, currentCurrency)}</strong><span>${currentBilling === 'annuel' ? '/ mois · annuel' : '/ mois'}</span></div>
+        <div class="plan-usd">${currentBilling === 'annuel' ? `soit <strong>${fmtPrice(total, currentCurrency)}</strong> / an (−20 %)` : 'sans engagement'} · ${esc(cap)}</div>
         <ul class="plan-features">${(p.features || []).map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
         <button type="button" class="btn ${p.populaire ? 'primary' : 'ghost'}" data-plan="${esc(p.code)}">Choisir ${esc(p.nom)} <span>→</span></button>
-        <div class="plan-cap">Essai 7 jours · sans engagement</div>
+        <div class="plan-cap">${currentBilling === 'annuel' ? 'Annuel −20 %' : 'Mensuel'} · essai 7 jours · sans engagement</div>
       </article>`;
     }).join('');
     grid.querySelectorAll('[data-plan]').forEach((btn) => {
@@ -145,20 +168,47 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         const besoin = $('#lead-form [name="besoin"]');
         if (besoin && !besoin.value) besoin.focus({ preventScroll: true });
-        toast('Pack ' + (plans.find((x) => x.code === code)?.nom || code) + ' sélectionné. Complétez le formulaire.');
+        toast('Pack ' + (PLANS.find((x) => x.code === code)?.nom || code) + ' sélectionné. Complétez le formulaire.');
       });
     });
   }
+
+  function renderPlansIfLoaded() { if (PLANS.length) renderPlans(PLANS); }
+  function syncCurrencyFromCountry(code) {
+    const c = PAYS_CURRENCY[String(code || '').toUpperCase()] || 'MAD';
+    currentCurrency = c;
+    $$('[data-currency]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-currency') === c));
+    renderPlansIfLoaded();
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-billing]');
+    if (b) {
+      currentBilling = b.getAttribute('data-billing') === 'annuel' ? 'annuel' : 'mensuel';
+      $$('[data-billing]').forEach((x) => x.classList.toggle('active', x === b));
+      renderPlansIfLoaded();
+      return;
+    }
+    const c = e.target.closest('[data-currency]');
+    if (c) {
+      currentCurrency = c.getAttribute('data-currency') || 'MAD';
+      $$('[data-currency]').forEach((x) => x.classList.toggle('active', x === c));
+      const pays = $('#lead-form [name="pays"]');
+      if (pays && CURRENCY_PAYS[currentCurrency]) pays.value = CURRENCY_PAYS[currentCurrency];
+      renderPlansIfLoaded();
+    }
+  });
 
   async function loadCatalog() {
     try {
       const headers = { apikey: SUPA_KEY, Authorization: 'Bearer ' + SUPA_KEY };
       const [ra, rp] = await Promise.all([
         fetch(SUPA_URL + '/rest/v1/agence_catalog?select=*&actif=eq.true&order=ordre.asc', { headers }),
-        fetch(SUPA_URL + '/rest/v1/agence_plans?select=*&actif=eq.true&order=ordre.asc', { headers })
+        fetch(SUPA_URL + '/rest/v1/pricing_plans?select=*&actif=eq.true&order=ordre.asc', { headers })
       ]);
       const agents = ra.ok ? await ra.json() : null;
-      const plans = rp.ok ? await rp.json() : null;
+      let plans = rp.ok ? await rp.json() : null;
+      // Tant que pricing_plans n'est pas disponible, on utilise les forfaits Phase 1 de secours.
+      if (!Array.isArray(plans) || !plans.length || plans[0].prix_fcfa === undefined) plans = null;
       renderAgents(Array.isArray(agents) && agents.length ? agents : FALLBACK_AGENTS);
       renderPlans(Array.isArray(plans) && plans.length ? plans : FALLBACK_PLANS);
     } catch (e) {
@@ -267,12 +317,45 @@
         const r = await fetch(EDGE + '/agence-lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         const j = await r.json();
         if (!r.ok || !j.success) throw new Error(j.error || 'Demande impossible');
+        // Paiement / activation : Starter, Business, Scale
+        let checkout = null;
+        if (['starter', 'business', 'scale'].includes(String(data.plan))) {
+          try {
+            const cr = await fetch(EDGE + '/agence-checkout', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                tenant_id: j.tenant_id, email: data.email, nom: data.nom,
+                plan_code: data.plan, billing: currentBilling,
+                pays_code: data.pays === 'autre' ? 'US' : data.pays,
+              }),
+            });
+            const cj = await cr.json().catch(() => ({}));
+            if (cr.ok && cj.success) checkout = cj;
+          } catch (_) { checkout = null; }
+        }
         result.className = 'form-result ok';
-        result.innerHTML = `<strong>Bienvenue${data.nom ? ' ' + esc(String(data.nom).split(' ')[0]) : ''} 🎉</strong><br>Votre espace Studio Agence <strong>${esc(j.reference || '')}</strong> est créé en essai (${esc(String(j.plan || data.plan))}). Agents prévus : ${esc((j.agents || []).join(', '))}.<br>On vous contacte sous 24h ouvrées pour connecter vos comptes. Une question ? <a href="${WHATSAPP}?text=${encodeURIComponent('Bonjour, je viens de créer mon espace Studio Agence ' + (j.reference || ''))}" target="_blank" rel="noopener">WhatsApp +212 691 601 509</a>.${j.snippet ? `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #b9dccd"><strong>Votre widget Chatbot site est prêt.</strong><br><span style="font-size:10px;color:#5b6878">Copiez ce code et collez-le juste avant &lt;/body&gt; sur votre site (Shopify, YouCan, WordPress…) :</span><pre style="margin:7px 0;padding:9px;background:#0b3b2e;color:#f6e7b8;border-radius:9px;font-size:9.5px;white-space:pre-wrap;word-break:break-all;user-select:all">${esc(j.snippet)}</pre><span style="font-size:10px;color:#5b6878">Clé widget : <code>${esc(j.widget_key || '')}</code> — ne la partagez pas publiquement en dehors de votre site.</span></div>` : ''}`;
+        const planLabel = (PLANS.find((x) => x.code === data.plan)?.nom || data.plan || '');
+        const billingLabel = currentBilling === 'annuel' ? 'annuel (−20 %)' : 'mensuel';
+        let html = `<strong>Bienvenue${data.nom ? ' ' + esc(String(data.nom).split(' ')[0]) : ''} 🎉</strong><br>Votre espace Studio Agence <strong>${esc(j.reference || '')}</strong> est créé${checkout && checkout.admin ? ' — <strong>accès administrateur activé gratuitement</strong>' : ` (essai / pack ${esc(planLabel)} ${billingLabel})`}.`;
+        if (checkout && checkout.admin) {
+          html += `<br>Votre compte administrateur contourne le paiement : tous les agents peuvent être testés.`;
+        } else if (checkout && checkout.checkout_url) {
+          html += `<br><strong>Paiement sécurisé ${esc(checkout.provider === 'saspay' ? 'SasPay' : 'YouCan Pay')}</strong> : ${esc(fmtPrice(checkout.montant, checkout.devise))} (${billingLabel}). Redirection vers la page de paiement…`;
+          setTimeout(() => { window.location.href = checkout.checkout_url; }, 1200);
+        } else {
+          html += `<br>On vous contacte sous 24h ouvrées pour connecter vos comptes. Une question ? <a href="${WHATSAPP}?text=${encodeURIComponent('Bonjour, je viens de créer mon espace Studio Agence ' + (j.reference || ''))}" target="_blank" rel="noopener">WhatsApp +212 691 601 509</a>.`;
+        }
+        if (j.snippet) {
+          html += `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #b9dccd"><strong>Votre widget Chatbot site est prêt.</strong><br><span style="font-size:10px;color:#5b6878">Copiez ce code et collez-le juste avant &lt;/body&gt; sur votre site (Shopify, YouCan, WordPress…) :</span><pre style="margin:7px 0;padding:9px;background:#0b3b2e;color:#f6e7b8;border-radius:9px;font-size:9.5px;white-space:pre-wrap;word-break:break-all;user-select:all">${esc(j.snippet)}</pre><span style="font-size:10px;color:#5b6878">Clé widget : <code>${esc(j.widget_key || '')}</code> — ne la partagez pas publiquement en dehors de votre site.</span></div>`;
+        }
+        result.innerHTML = html;
         result.hidden = false;
         leadForm.reset();
         const sel = $('#plan-select');
-        if (sel) sel.value = 'pro';
+        if (sel) sel.value = 'starter';
+        const paysSel = $('#lead-form [name="pays"]');
+        if (paysSel) paysSel.value = 'MA';
+        syncCurrencyFromCountry('MA');
         result.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (err) {
         showFormError((err && err.message ? err.message : 'Demande impossible') + " — réessayez ou écrivez-nous sur WhatsApp.");
@@ -288,6 +371,48 @@
     result.textContent = msg;
     result.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+
+  /* ---------- pays -> devise ---------- */
+  const paysSelect = leadForm ? leadForm.querySelector('[name="pays"]') : null;
+  if (paysSelect) paysSelect.addEventListener('change', () => syncCurrencyFromCountry(paysSelect.value));
+
+  /* ---------- liste d'attente VIP Meta ---------- */
+  const waitlistForm = $('#waitlist-form');
+  if (waitlistForm) {
+    waitlistForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = $('#waitlist-result');
+      const d = Object.fromEntries(new FormData(waitlistForm).entries());
+      if (out) { out.hidden = true; out.className = 'form-result'; }
+      if (!d.email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email))) { if (out) { out.hidden = false; out.className = 'form-result err'; out.textContent = 'Renseignez un e-mail valide.'; } return; }
+      const btn = waitlistForm.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = 'Inscription…'; }
+      try {
+        const r = await fetch(EDGE + '/agence-waitlist', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.success) throw new Error(j.error || 'Inscription impossible');
+        if (out) { out.hidden = false; out.className = 'form-result ok'; out.innerHTML = `<strong>Vous êtes sur la liste VIP ✅</strong><br>Nous vous prévenons dès l’ouverture des agents Instagram &amp; WhatsApp (sous 7 jours). Aucun paiement, aucun engagement.`; }
+        waitlistForm.reset();
+      } catch (err) {
+        if (out) { out.hidden = false; out.className = 'form-result err'; out.textContent = (err && err.message ? err.message : 'Inscription impossible') + ' — réessayez ou écrivez-nous sur WhatsApp.'; }
+      } finally { if (btn) { btn.disabled = false; btn.textContent = 'Rejoindre la liste d’attente →'; } }
+    });
+  }
+
+  /* ---------- retours paiement / renouvellement ---------- */
+  try {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('paiement') === 'ok') {
+      toast('Paiement reçu — activation de votre abonnement en cours.');
+    } else if (q.get('paiement') === 'ko') {
+      toast('Paiement interrompu. Vous pouvez réessayer depuis le formulaire.');
+    }
+    if (q.get('renouveler')) {
+      const target = $('#configurer');
+      if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+    }
+  } catch (_) {}
 
   loadCatalog();
 })();

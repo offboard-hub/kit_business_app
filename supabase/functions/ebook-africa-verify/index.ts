@@ -6,7 +6,9 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
+import { estPaysSasPay } from "../_shared/countries.ts";
 import { sessionDepuisRequete, statutSession } from "../_shared/saspay.ts";
+import { verifierPaiementYoucan } from "../_shared/youcan.ts";
 
 function base64(bytes: Uint8Array): string {
   let t = "";
@@ -32,10 +34,26 @@ serve(async (req) => {
     if (payload.adminGratuit !== true) {
       const sessionId = String(corps.session_id ?? "").trim() ||
         sessionDepuisRequete(new URL(req.url), corps as Record<string, unknown>) || "";
-      if (!sessionId) return json({ success: false, paid: false, message: "Session de paiement introuvable." });
-      const session = await statutSession(sessionId);
-      if (!["SUCCESS", "PAID", "COMPLETED"].includes(session.statut.toUpperCase())) {
-        return json({ success: false, paid: false, statut: session.statut, message: "Paiement non confirmé." });
+      const pays = String(payload.pays ?? "");
+      if (sessionId) {
+        // Pays SasPay : session de paiement SasPay.
+        const session = await statutSession(sessionId);
+        if (!["SUCCESS", "PAID", "COMPLETED"].includes(session.statut.toUpperCase())) {
+          return json({ success: false, paid: false, statut: session.statut, message: "Paiement non confirmé." });
+        }
+      } else if (estPaysSasPay(pays)) {
+        return json({ success: false, paid: false, message: "Session de paiement introuvable." });
+      } else {
+        // Pays YouCan (Maroc, zone euro, reste du monde) : transaction YouCan.
+        const verification = await verifierPaiementYoucan(orderId);
+        if (!verification.paid) {
+          return json({
+            success: false,
+            paid: false,
+            ...(verification.statut ? { statut: verification.statut } : {}),
+            message: verification.message,
+          });
+        }
       }
     }
 

@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b3b2e">
+  <title>Cockpit administrateur — e-booklive</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    /* ======================================================================
+       e-booklive — Cockpit administrateur
+       Direction artistique : éditorial premium, crème / émeraude / or.
+       Aucune dépendance externe, aucune police distante, aucun asset lourd.
+       ====================================================================== */
+    :root {
+      --cream: #fbf8f0;
+      --cream-2: #f4efe2;
+      --cream-3: #ece4d2;
+      --paper: #ffffff;
+      --paper-warm: #fffdf8;
+      --ink: #0e1a2b;
+      --ink-2: #1a2b3d;
+      --muted: #4f5c6d;
+      --faint: #677384;
+      --em: #0f5c44;
+      --em-2: #157a59;
+      --em-bright: #1f8f6c;
+      --em-deep: #0b3b2e;
+      --em-night: #081f1a;
+      --em-soft: #e8f3ee;
+      --em-line: #c7e2d6;
+      --gold: #a9790c;
+      --gold-2: #d4a63a;
+      --gold-3: #e9c56f;
+      --gold-soft: #f6e7b8;
+      --gold-ink: #77570f;
+      --gold-bg: #fbf0d2;
+      --navy: #0b1826;
+      --line: #e7decc;
+      --line-2: #f0e9dc;
+      --danger: #7a1c1c;
+      --danger-bg: #fdecec;
+      --danger-line: #f3c9c9;
+      --shadow-xs: 0 1px 2px rgba(14, 26, 43, 0.04);
+      --shadow-sm: 0 8px 24px rgba(14, 26, 43, 0.06);
+      --shadow: 0 24px 60px rgba(14, 26, 43, 0.12);
+      --radius: 20px;
+      --serif: Georgia, "Times New Roman", "Noto Serif", serif;
+      --sans: "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      background: var(--cream);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    [hidden] { display: none !important; }
+    a { color: var(--em); }
+    button, input, select { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    svg { display: block; }
+    :focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+    ::selection { background: var(--gold-soft); color: var(--ink); }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ------------------------------ Boutons ------------------------------ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease), background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.65; cursor: progress; transform: none; }
+    .btn--primaire {
+      background: linear-gradient(135deg, var(--em), var(--em-2));
+      color: #fff;
+      box-shadow: 0 12px 26px rgba(15, 92, 68, 0.22);
+    }
+    .btn--primaire:hover { box-shadow: 0 16px 32px rgba(15, 92, 68, 0.28); }
+    .btn--ghost {
+      background: #fff;
+      border-color: var(--line);
+      color: var(--ink-2);
+    }
+    .btn--ghost:hover { border-color: var(--gold-2); color: var(--em-deep); }
+    .btn--ghost-clair {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(246, 231, 184, 0.24);
+      color: var(--cream);
+    }
+    .btn--ghost-clair:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(246, 231, 184, 0.5); }
+    .btn--secondaire {
+      background: var(--gold-bg);
+      border-color: #eedeb4;
+      color: var(--gold-ink);
+    }
+    .btn--secondaire:hover { background: #f7e8c4; border-color: var(--gold-2); color: var(--gold-ink); }
+    .btn--large { width: 100%; padding: 13px 18px; font-size: 13.5px; border-radius: 12px; }
+    .btn--petit { padding: 7px 11px; font-size: 11px; border-radius: 9px; }
+    .btn--charge { opacity: 0.8; }
+
+    .spinner {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 3px solid var(--cream-3);
+      border-top-color: var(--em);
+      animation: tour 0.8s linear infinite;
+      flex: 0 0 auto;
+    }
+    .spinner--petit { width: 13px; height: 13px; border-width: 2px; border-color: rgba(255, 255, 255, 0.35); border-top-color: #fff; }
+    @keyframes tour { to { transform: rotate(360deg); } }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+      color: var(--em);
+    }
+    .eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: var(--gold-2); }
+    .eyebrow--or { color: var(--gold-soft); }
+    .eyebrow--or::before { background: var(--gold-3); }
+
+    .bandeau {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .bandeau--erreur { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-line); }
+    .bandeau--succes { background: var(--em-soft); color: var(--em-deep); border: 1px solid var(--em-line); }
+    .bandeau--bord { margin-bottom: 16px; }
+
+    /* ============================== CONNEXION ============================= */
+    .connexion {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    }
+    .connexion-marque {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 34px;
+      padding: 46px 54px 38px;
+      color: #f7f1e5;
+      background:
+        radial-gradient(700px 440px at 88% 8%, rgba(212, 166, 58, 0.26), transparent 62%),
+        radial-gradient(620px 520px at 4% 98%, rgba(31, 143, 108, 0.36), transparent 66%),
+        linear-gradient(152deg, #0f5c44 0%, #0b3b2e 46%, #081f1a 100%);
+    }
+    .connexion-marque::before {
+      content: "";
+      position: absolute;
+      right: -150px; top: -150px;
+      width: 430px; height: 430px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 231, 184, 0.18);
+      pointer-events: none;
+    }
+    .connexion-marque::after {
+      content: "";
+      position: absolute;
+      right: -40px; top: -40px;
+      width: 240px; height: 240px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 231, 184, 0.12);
+      pointer-events: none;
+    }
+    .connexion-marque > * { position: relative; z-index: 1; }
+
+    .marque { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+    .marque-logo { flex: 0 0 auto; border-radius: 12px; }
+    .marque-nom { font-size: 19px; font-weight: 800; letter-spacing: -0.5px; color: inherit; }
+    .marque-nom b { color: var(--gold-2); font-weight: 900; }
+    .marque--clair .marque-nom { color: #fbf8f0; }
+    .marque--clair .marque-nom b { color: var(--gold-3); }
+    .marque-tag {
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--gold-soft);
+      border: 1px solid rgba(233, 197, 111, 0.45);
+    }
+    .marque-ligne { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .marque-titre {
+      font-family: var(--serif);
+      font-size: clamp(34px, 4.1vw, 54px);
+      line-height: 1.06;
+      letter-spacing: -1.4px;
+      font-weight: 700;
+      color: #fbf8f0;
+      max-width: 580px;
+      margin: 18px 0 16px;
+    }
+    .marque-titre em { color: var(--gold-3); font-style: italic; }
+    .marque-texte {
+      max-width: 480px;
+      margin: 0 0 24px;
+      font-size: 14px;
+      line-height: 1.68;
+      color: rgba(247, 241, 229, 0.74);
+    }
+    .marque-args { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 470px; }
+    .marque-args li { display: flex; align-items: flex-start; gap: 11px; font-size: 12.5px; line-height: 1.5; color: rgba(247, 241, 229, 0.84); }
+    .arg-puce {
+      flex: 0 0 auto;
+      width: 6px; height: 6px;
+      margin-top: 6px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, var(--gold-3), var(--gold-2));
+    }
+    .marque-pied {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(247, 241, 229, 0.14);
+    }
+    .marque-pied a { color: rgba(247, 241, 229, 0.86); text-decoration: none; font-size: 12px; font-weight: 700; }
+    .marque-pied a:hover { color: var(--gold-3); }
+    .marque-pied span { margin-left: 3px; opacity: 0.75; }
+
+    .connexion-form {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 26px;
+      background:
+        radial-gradient(620px 380px at 100% 0%, rgba(212, 166, 58, 0.09), transparent 65%),
+        var(--cream);
+    }
+    .carte-connexion {
+      width: 100%;
+      max-width: 420px;
+      padding: 32px 30px 26px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 28px 70px rgba(14, 26, 43, 0.10), 0 2px 4px rgba(14, 26, 43, 0.04);
+    }
+    .connexion-titre {
+      font-family: var(--serif);
+      font-size: 31px;
+      line-height: 1.1;
+      letter-spacing: -0.6px;
+      margin: 10px 0 6px;
+      color: var(--ink);
+    }
+    .connexion-sous { margin: 0 0 20px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+    .champ { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .champ-label { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .champ input, .champ select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--paper-warm);
+      color: var(--ink);
+      font-size: 13px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .champ input::placeholder { color: #98a2ae; }
+    .champ input:focus, .champ select:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--em-2);
+      box-shadow: 0 0 0 3px rgba(21, 122, 89, 0.12);
+    }
+    .champ-mdp { position: relative; display: flex; }
+    .champ-mdp input { padding-right: 82px; }
+    .btn-voir {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--em);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-voir:hover { background: var(--em-soft); }
+    #btn-connexion { margin-top: 6px; }
+    .connexion-note { margin: 14px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--faint); }
+    .connexion-liens {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-2);
+    }
+    .connexion-liens a { color: var(--em); font-size: 11.5px; font-weight: 700; text-decoration: none; }
+    .connexion-liens a:hover { text-decoration: underline; }
+    #erreur-connexion { margin: 2px 0 12px; }
+
+    /* ============================== TABLEAU ============================== */
+    .tableau {
+      display: flex;
+      align-items: stretch;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 420px at 100% 0%, rgba(212, 166, 58, 0.07), transparent 60%),
+        var(--cream);
+    }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex: 0 0 258px;
+      width: 258px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px 16px;
+      color: #f7f1e5;
+      overflow-y: auto;
+      background:
+        radial-gradient(420px 300px at 100% 0%, rgba(212, 166, 58, 0.16), transparent 65%),
+        linear-gradient(180deg, #0f5640 0%, #0b3b2e 42%, #081f1a 100%);
+    }
+    .sidebar-marque { display: flex; align-items: center; gap: 10px; padding: 0 8px; flex-wrap: wrap; }
+    .sidebar-marque .marque-nom { font-size: 18px; }
+    .nav { display: flex; flex-direction: column; gap: 3px; margin-top: 30px; }
+    .nav-titre { margin: 0 10px 8px; font-size: 9px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(247, 241, 229, 0.42); }
+    .nav-lien {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-left: 2px solid transparent;
+      border-radius: 10px;
+      color: rgba(247, 241, 229, 0.78);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .nav-lien::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 2px;
+      transform: rotate(45deg);
+      background: rgba(246, 231, 184, 0.35);
+      transition: background 0.2s;
+    }
+    .nav-lien:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+    .nav-lien.actif { background: rgba(255, 255, 255, 0.09); color: #fff; border-left-color: var(--gold-3); }
+    .nav-lien.actif::before { background: var(--gold-3); }
+    .sidebar-liens { display: flex; flex-direction: column; gap: 3px; margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(247, 241, 229, 0.12); }
+    .lien-side {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: rgba(247, 241, 229, 0.78);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .lien-side:hover { background: rgba(255, 255, 255, 0.06); color: var(--gold-3); }
+    .lien-side span { opacity: 0.65; font-size: 11px; }
+    .sidebar-pied { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 18px; border-top: 1px solid rgba(247, 241, 229, 0.12); }
+    .session { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .avatar {
+      flex: 0 0 auto;
+      width: 32px; height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold-3));
+      color: var(--em-deep);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .session-txt { display: flex; flex-direction: column; min-width: 0; }
+    .session-txt strong { font-size: 11px; font-weight: 700; color: #f7f1e5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .session-txt small { font-size: 9.5px; color: rgba(247, 241, 229, 0.55); }
+
+    .contenu { flex: 1 1 auto; min-width: 0; width: 100%; max-width: 1520px; margin: 0 auto; padding: 30px 34px 36px; }
+    .entete { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 8px; }
+    .titre-page {
+      font-family: var(--serif);
+      font-size: clamp(30px, 3.1vw, 40px);
+      line-height: 1.08;
+      letter-spacing: -0.9px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 8px 0 4px;
+    }
+    .sous-page { margin: 0; font-size: 11.5px; color: var(--muted); }
+    .entete-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-mobile { display: none; }
+
+    .section { margin-top: 32px; scroll-margin-top: 18px; }
+    .section-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-titre {
+      font-family: var(--serif);
+      font-size: 24px;
+      line-height: 1.15;
+      letter-spacing: -0.4px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 6px 0 0;
+    }
+    .section-note { margin: 0; max-width: 440px; font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
+    .grille-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .grille-2:first-of-type { margin-top: 0; }
+
+    .carte {
+      position: relative;
+      padding: 19px 21px;
+      background: linear-gradient(180deg, #fff 0%, var(--paper-warm) 100%);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-xs);
+    }
+    .carte-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 13px; }
+    .carte-titre { font-family: var(--serif); font-size: 19px; line-height: 1.2; letter-spacing: -0.2px; font-weight: 700; color: var(--ink); margin: 0 0 3px; }
+    .carte-sous { margin: 0; font-size: 11px; color: var(--muted); }
+    .carte--tableau { padding-bottom: 10px; }
+
+    /* ------------------------------- KPIs ------------------------------- */
+    .kpi {
+      display: flex;
+      flex-direction: column;
+      min-height: 132px;
+      transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(14, 26, 43, 0.08); }
+    .kpi-tete { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .kpi-label { font-size: 9.5px; font-weight: 800; letter-spacing: 1.35px; text-transform: uppercase; color: var(--muted); }
+    .puce { width: 7px; height: 7px; border-radius: 2px; transform: rotate(45deg); background: linear-gradient(135deg, var(--gold-2), var(--gold-3)); flex: 0 0 auto; }
+    .kpi-valeur {
+      font-family: var(--serif);
+      font-size: 33px;
+      line-height: 1.05;
+      letter-spacing: -0.7px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 9px 0 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-valeur small { margin-left: 3px; font-family: var(--sans); font-size: 11px; font-weight: 800; letter-spacing: 0.5px; color: var(--muted); }
+    .kpi-sous { margin: 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+    .kpi--hero {
+      grid-column: span 2;
+      overflow: hidden;
+      color: #f7f1e5;
+      border-color: rgba(212, 166, 58, 0.38);
+      background:
+        radial-gradient(430px 230px at 100% 0%, rgba(233, 197, 111, 0.24), transparent 66%),
+        linear-gradient(150deg, #0f5c44 0%, #0b3b2e 58%, #081f1a 100%);
+      box-shadow: 0 18px 44px rgba(8, 31, 26, 0.22);
+    }
+    .kpi--hero::after {
+      content: "";
+      position: absolute;
+      right: -70px; bottom: -110px;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      border: 1px solid rgba(246, 231, 184, 0.16);
+      pointer-events: none;
+    }
+    .kpi--hero:hover { box-shadow: 0 24px 54px rgba(8, 31, 26, 0.28); }
+    .kpi--hero .kpi-label { color: var(--gold-soft); }
+    .kpi--hero .puce { background: linear-gradient(135deg, var(--gold-3), var(--gold-2)); }
+    .kpi-valeur--hero { font-size: clamp(38px, 4vw, 50px); color: #fffdf8; margin: 13px 0 6px; }
+    .kpi-valeur--hero small { color: var(--gold-soft); font-size: 12px; }
+    .kpi--hero .kpi-sous { max-width: 540px; color: rgba(247, 241, 229, 0.72); }
+    .devises { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: auto; padding-top: 16px; position: relative; z-index: 1; }
+    .devise {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(246, 231, 184, 0.16);
+    }
+    .devise span { font-size: 8.5px; font-weight: 800; letter-spacing: 1px; color: var(--gold-soft); }
+    .devise strong { font-size: 13.5px; font-weight: 800; color: #fffdf8; font-variant-numeric: tabular-nums; }
+    .devise em { margin-left: auto; font-style: normal; font-size: 8.5px; color: rgba(247, 241, 229, 0.55); }
+
+    /* ------------------------------ Graphique --------------------------- */
+    .segments { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--cream-2); }
+    .segment {
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .segment:hover { color: var(--em-deep); }
+    .segment[aria-pressed="true"] { background: #fff; color: var(--em-deep); box-shadow: 0 1px 4px rgba(14, 26, 43, 0.12); }
+    .graphique { position: relative; height: 280px; margin-top: 2px; }
+    .graphique canvas { display: block; width: 100%; height: 280px; }
+    .carte-legende { margin: 8px 0 0; font-size: 10px; line-height: 1.5; color: var(--faint); }
+
+    .barres-produits { display: flex; flex-direction: column; }
+    .barre-produit { padding: 9px 0; border-bottom: 1px solid var(--line-2); }
+    .barre-produit:first-child { padding-top: 2px; }
+    .barre-produit:last-child { border-bottom: 0; padding-bottom: 0; }
+    .barre-produit-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .barre-produit-nom { font-size: 12px; font-weight: 700; color: var(--ink); }
+    .barre-produit-val { font-size: 11.5px; font-weight: 800; color: var(--em-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .barre-produit-piste { height: 7px; margin-top: 6px; border-radius: 99px; background: var(--cream-2); overflow: hidden; }
+    .barre-produit-piste i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--gold-2), var(--gold-3) 55%, var(--em-bright)); transition: width 0.7s var(--ease); }
+    .barre-produit-sous { margin-top: 5px; font-size: 10px; color: var(--faint); }
+
+    .chip-devise {
+      display: inline-block;
+      margin: 1px 3px 1px 0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--cream-2);
+      border: 1px solid var(--line-2);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .muted { color: var(--faint); }
+
+    /* ------------------------------- Listes ----------------------------- */
+    .rep { padding: 9px 0; border-bottom: 1px solid var(--line-2); }
+    .rep:first-child { padding-top: 0; }
+    .rep:last-child { border-bottom: 0; padding-bottom: 0; }
+    .rep-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .rep-nom { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .rep-val { font-size: 11px; font-weight: 800; color: var(--em-deep); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rep-piste { height: 6px; margin-top: 6px; border-radius: 99px; background: var(--cream-2); overflow: hidden; }
+    .rep-piste i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--em-2), var(--em-bright)); transition: width 0.7s var(--ease); }
+    .rep-piste--or i { background: linear-gradient(90deg, var(--gold-2), var(--gold-3)); }
+    .rep-sous { margin-top: 4px; font-size: 10px; color: var(--faint); }
+    .point { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+    .point--saspay { background: #3b6ea8; }
+    .point--youcan { background: var(--gold-2); }
+    .point--paddle { background: var(--em-bright); }
+    .point--admin { background: #9aa5b1; }
+    .point--autres { background: #b08c5a; }
+
+    .vide { padding: 22px 8px; text-align: center; font-size: 11.5px; color: var(--faint); }
+    .vide-cell { padding: 20px 10px !important; text-align: center !important; color: var(--faint) !important; font-size: 11.5px !important; }
+
+    /* ---------------------------- Abonnements --------------------------- */
+    .abonn-groupe { padding: 11px 0; border-bottom: 1px solid var(--line-2); }
+    .abonn-groupe:first-child { padding-top: 0; }
+    .abonn-groupe:last-child { border-bottom: 0; padding-bottom: 0; }
+    .abonn-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .abonn-nom { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
+    .abonn-sous { margin: 0 0 8px; font-size: 10.5px; color: var(--faint); }
+    .puces { display: flex; flex-wrap: wrap; gap: 5px; }
+    .puces--plans { margin-top: 6px; }
+    .puce-stat {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--cream-2);
+      border: 1px solid var(--line-2);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .puce-stat b { font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .puce-stat--zero { opacity: 0.55; }
+    .puce-stat--plan { background: #fff; }
+
+    /* ------------------------------- Tables ----------------------------- */
+    .tableau-wrap { overflow-x: auto; margin: 0 -4px; padding: 0 4px 2px; }
+    .tableau-donnees { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tableau-donnees th {
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--faint);
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .tableau-donnees td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line-2);
+      vertical-align: middle;
+      color: var(--ink-2);
+    }
+    .tableau-donnees tbody tr:last-child td { border-bottom: 0; }
+    .tableau-donnees tbody tr { transition: background 0.15s; }
+    .tableau-donnees tbody tr:hover td { background: #fcf9f2; }
+    .tableau-donnees .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .tableau-donnees td small { font-size: 9px; font-weight: 700; color: var(--faint); letter-spacing: 0.3px; }
+    .cell-date { white-space: nowrap; color: var(--muted); font-size: 10.5px; }
+    .cell-email { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+    .cell-produit { font-weight: 600; color: var(--ink-2); }
+    .cell-sous { display: block; margin-top: 1px; font-size: 9.5px; color: var(--faint); }
+    .tableau-donnees td .badge + .badge { margin-left: 3px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .badge--ok { background: var(--em-soft); color: var(--em-deep); border-color: var(--em-line); }
+    .badge--wait { background: var(--gold-bg); color: var(--gold-ink); border-color: #eedeb4; }
+    .badge--ko { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-line); }
+    .badge--neutre { background: var(--cream-2); color: var(--muted); border-color: var(--line); }
+    .badge--provider { text-transform: none; letter-spacing: 0.2px; }
+    .badge--saspay { background: #e8eef7; color: #244a74; border-color: #cfdcec; }
+    .badge--youcan { background: var(--gold-bg); color: var(--gold-ink); border-color: #eedeb4; }
+    .badge--paddle { background: var(--em-soft); color: var(--em-deep); border-color: var(--em-line); }
+    .badge--admin { background: #f1ede4; color: #5b6470; border-color: var(--line); }
+    .badge--autres { background: #f6efe6; color: #7a5a2e; border-color: #ead9c2; }
+
+    /* ------------------------------ Filtres ----------------------------- */
+    .filtres { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .champ--recherche { flex: 1 1 230px; margin: 0; }
+    .champ--compact { flex: 0 1 180px; margin: 0; }
+    .champ--select { margin: 0; flex: 0 1 160px; }
+    .filtres .champ input, .filtres .champ select, .champ--compact input { padding: 8px 10px; font-size: 11.5px; border-radius: 9px; }
+    .filtres .champ select { cursor: pointer; }
+    .compteur { margin-left: auto; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+
+    /* ------------------------- Chargement / erreurs --------------------- */
+    .chargement { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 90px 20px; color: var(--muted); font-size: 12.5px; }
+    .chargement p { margin: 0; }
+
+    /* ------------------------------- Pied ------------------------------- */
+    .pied {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 10.5px;
+      color: var(--faint);
+    }
+    .pied-marque { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--muted); }
+    .pied-marque b { color: var(--em); }
+    .pied-infos p { margin: 0 0 2px; }
+    .methodo { width: 100%; margin-top: 2px; }
+    .methodo summary { cursor: pointer; font-size: 11px; font-weight: 800; color: var(--em); padding: 4px 0; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+    .methodo summary::-webkit-details-marker { display: none; }
+    .methodo summary::before { content: "+"; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 5px; background: var(--em-soft); color: var(--em-deep); font-size: 11px; font-weight: 900; }
+    .methodo[open] summary::before { content: "−"; }
+    .methodo-liste { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+    .methodo-liste strong { color: var(--ink-2); }
+    .methodo-notes { color: var(--faint); }
+    .methodo-alerte { margin: 8px 0 0; font-size: 10.5px; color: var(--gold-ink); }
+    .methodo-ok { margin: 8px 0 0; font-size: 10.5px; color: var(--em); }
+    .methodo-meta { margin: 8px 0 0; font-size: 10px; color: var(--faint); }
+    .methodo code { padding: 1px 5px; border-radius: 5px; background: var(--cream-2); border: 1px solid var(--line-2); font-size: 9.5px; color: var(--ink-2); }
+
+    /* ----------------------------- Responsive --------------------------- */
+    @media (max-width: 1240px) {
+      .grille-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi--hero { grid-column: span 2; }
+      .contenu { padding: 26px 24px 32px; }
+    }
+    @media (max-width: 1060px) {
+      .tableau { display: block; }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        width: auto;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        overflow: visible;
+      }
+      .sidebar-marque { padding: 0; }
+      .sidebar .nav, .sidebar .sidebar-liens { display: none; }
+      .sidebar-pied { margin: 0 0 0 auto; padding: 0; border: 0; flex-direction: row; align-items: center; gap: 8px; }
+      .sidebar-pied .session-txt small { display: none; }
+      .sidebar-pied .session-txt strong { max-width: 130px; }
+      .contenu { padding: 18px 16px 30px; }
+      .nav-mobile {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding: 10px 0 8px;
+        margin-bottom: 8px;
+        scrollbar-width: none;
+      }
+      .nav-mobile::-webkit-scrollbar { display: none; }
+      .nav-mobile a {
+        flex: 0 0 auto;
+        padding: 7px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink-2);
+        font-size: 11px;
+        font-weight: 800;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .nav-mobile a:hover { border-color: var(--gold-2); color: var(--em-deep); }
+      .section { scroll-margin-top: 112px; }
+      .grille-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 920px) {
+      .connexion { grid-template-columns: 1fr; }
+      .connexion-marque { min-height: auto; padding: 24px 22px 22px; gap: 18px; }
+      .connexion-marque::before, .connexion-marque::after { display: none; }
+      .marque-titre { font-size: 31px; margin: 12px 0 10px; }
+      .marque-texte { margin-bottom: 0; font-size: 12.5px; }
+      .marque-args, .marque-pied { display: none; }
+      .connexion-form { padding: 26px 16px 40px; align-items: flex-start; }
+    }
+    @media (max-width: 720px) {
+      .entete { align-items: flex-start; }
+      .titre-page { font-size: 29px; }
+      .entete-actions { gap: 6px; }
+      .entete-actions .btn { padding: 8px 11px; font-size: 11px; }
+      .section-titre { font-size: 21px; }
+      .grille-kpis { gap: 10px; }
+      .kpi { min-height: 118px; padding: 16px 16px; }
+      .kpi-valeur { font-size: 29px; }
+      .kpi-valeur--hero { font-size: 38px; }
+      .carte { padding: 16px 16px; }
+      .carte-titre { font-size: 17px; }
+      .graphique { height: 240px; }
+      .graphique canvas { height: 240px; }
+      .compteur { margin-left: 0; width: 100%; }
+    }
+    @media (max-width: 560px) {
+      .grille-kpis { grid-template-columns: 1fr; }
+      .kpi--hero { grid-column: auto; }
+      .sidebar .marque-tag { display: none; }
+      .sidebar-pied .session-txt { display: none; }
+      .sidebar-pied #btn-deconnexion { padding: 7px 9px; font-size: 10.5px; }
+      .entete-actions .btn--primaire { padding: 8px 11px; }
+      .contenu { padding: 14px 12px 26px; }
+      .marque-titre { font-size: 27px; }
+      .carte-connexion { padding: 24px 20px 20px; border-radius: 20px; }
+      .devises { grid-template-columns: 1fr 1fr; }
+      .filtres .champ--select { flex: 1 1 130px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+      .spinner { animation: tour 1.4s linear infinite; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================ VUE CONNEXION ============================ -->
+  <div id="vue-connexion" class="connexion">
+    <section class="connexion-marque" aria-label="e-booklive — cockpit administrateur">
+      <div class="marque-ligne">
+        <a class="marque marque--clair" href="/" aria-label="e-booklive — retour à l'accueil">
+          <svg class="marque-logo" viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+            <defs>
+              <linearGradient id="lgMarqueConnexion" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#1f8f6c"/><stop offset="1" stop-color="#0b3b2e"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lgMarqueConnexion)" stroke="rgba(246,231,184,.55)" stroke-width="1"/>
+            <path d="M13 28 L20 11 L27 28 M15.6 23.2 H24.4" fill="none" stroke="#f6e7b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="11" r="2.2" fill="#f6e7b8"/>
+          </svg>
+          <span class="marque-nom">e-<b>book</b>live</span>
+        </a>
+        <span class="marque-tag">Espace privé</span>
+      </div>
+
+      <div class="marque-copy">
+        <span class="eyebrow eyebrow--or">Cockpit administrateur</span>
+        <h1 class="marque-titre">Toute l'activité de la plateforme, <em>en un regard.</em></h1>
+        <p class="marque-texte">Ventes, acheteurs, abonnements Studio Agence, leads et sources : suivez l'essentiel depuis un seul tableau de bord, sans quitter votre navigateur.</p>
+        <ul class="marque-args">
+          <li><span class="arg-puce" aria-hidden="true"></span>CA encaissé par devise, par produit et par pays</li>
+          <li><span class="arg-puce" aria-hidden="true"></span>Acheteurs, commandes et abonnements consolidés</li>
+          <li><span class="arg-puce" aria-hidden="true"></span>Tenants, leads et sources Studio Agence</li>
+          <li><span class="arg-puce" aria-hidden="true"></span>Accès protégé par Supabase Auth</li>
+        </ul>
+      </div>
+
+      <div class="marque-pied">
+        <a href="/studio-agence">Studio Agence <span aria-hidden="true">↗</span></a>
+        <a href="/">Retour au site <span aria-hidden="true">←</span></a>
+      </div>
+    </section>
+
+    <section class="connexion-form" aria-label="Connexion administrateur">
+      <div class="carte-connexion">
+        <span class="eyebrow">Accès réservé</span>
+        <h2 class="connexion-titre">Connexion</h2>
+        <p class="connexion-sous">Identifiez-vous avec votre compte administrateur e-booklive.</p>
+
+        <form id="form-connexion" novalidate>
+          <div class="champ">
+            <label class="champ-label" for="champ-email">Adresse e-mail</label>
+            <input id="champ-email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="vous@e-booklive.com" required>
+          </div>
+          <div class="champ">
+            <label class="champ-label" for="champ-mdp">Mot de passe</label>
+            <span class="champ-mdp">
+              <input id="champ-mdp" name="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+              <button id="btn-voir-mdp" class="btn-voir" type="button" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button>
+            </span>
+          </div>
+          <div id="erreur-connexion" class="bandeau bandeau--erreur" role="alert" aria-live="assertive" hidden></div>
+          <button id="btn-connexion" class="btn btn--primaire btn--large" type="submit">Se connecter</button>
+        </form>
+        <button id="btn-magic" class="btn btn--secondaire btn--large" type="button" style="margin-top:10px;width:100%">Recevoir un lien magique par e-mail</button>
+        <div id="magic-info" class="bandeau" role="status" aria-live="polite" hidden style="margin-top:10px"></div>
+
+        <p class="connexion-note">Votre session reste sur cet appareil. Aucun mot de passe n'est enregistré.</p>
+        <div class="connexion-liens">
+          <a href="/studio-agence">Studio Agence <span aria-hidden="true">↗</span></a>
+          <a href="/">Retour au site <span aria-hidden="true">←</span></a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================= VUE TABLEAU ============================= -->
+  <div id="vue-tableau" class="tableau" hidden>
+    <aside class="sidebar" aria-label="Navigation du cockpit">
+      <div class="sidebar-marque">
+        <a class="marque marque--clair" href="/" aria-label="e-booklive — retour à l'accueil">
+          <svg class="marque-logo" viewBox="0 0 40 40" width="32" height="32" aria-hidden="true">
+            <defs>
+              <linearGradient id="lgMarqueSidebar" x1="0" y1="0" x2="40" y2="40">
+                <stop stop-color="#1f8f6c"/><stop offset="1" stop-color="#0b3b2e"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lgMarqueSidebar)" stroke="rgba(246,231,184,.55)" stroke-width="1"/>
+            <path d="M13 28 L20 11 L27 28 M15.6 23.2 H24.4" fill="none" stroke="#f6e7b8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="11" r="2.2" fill="#f6e7b8"/>
+          </svg>
+          <span class="marque-nom">e-<b>book</b>live</span>
+        </a>
+        <span class="marque-tag">Admin</span>
+      </div>
+
+      <nav class="nav" aria-label="Sections du tableau de bord">
+        <p class="nav-titre">Pilotage</p>
+        <a class="nav-lien actif" href="#apercu">Aperçu</a>
+        <a class="nav-lien" href="#ventes">Ventes &amp; produits</a>
+        <a class="nav-lien" href="#repartition">Répartition</a>
+        <a class="nav-lien" href="#acheteurs">Acheteurs</a>
+        <a class="nav-lien" href="#studio">Studio Agence</a>
+      </nav>
+
+      <div class="sidebar-liens">
+        <a class="lien-side" href="/studio-agence">Studio Agence <span aria-hidden="true">↗</span></a>
+        <a class="lien-side" href="/">Retour au site <span aria-hidden="true">←</span></a>
+      </div>
+
+      <div class="sidebar-pied">
+        <div class="session">
+          <span class="avatar" id="session-initiale" aria-hidden="true">A</span>
+          <span class="session-txt">
+            <strong id="session-email">administrateur</strong>
+            <small>Administrateur</small>
+          </span>
+        </div>
+        <button id="btn-deconnexion" class="btn btn--ghost-clair" type="button">Déconnexion</button>
+      </div>
+    </aside>
+
+    <div class="contenu">
+      <header class="entete">
+        <div>
+          <span class="eyebrow">Cockpit administrateur</span>
+          <h1 class="titre-page">Vue d'ensemble</h1>
+          <p class="sous-page" id="donnees-date">Chargement des données…</p>
+        </div>
+        <div class="entete-actions">
+          <button id="btn-actualiser" class="btn btn--ghost" type="button">Actualiser</button>
+          <a class="btn btn--ghost" href="/studio-agence">Studio Agence <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--primaire" href="/">Retour au site</a>
+        </div>
+      </header>
+
+      <nav class="nav-mobile" aria-label="Sections du tableau de bord">
+        <a href="#apercu">Aperçu</a>
+        <a href="#ventes">Ventes</a>
+        <a href="#repartition">Répartition</a>
+        <a href="#acheteurs">Acheteurs</a>
+        <a href="#studio">Studio Agence</a>
+      </nav>
+
+      <div id="bandeau-erreur" class="bandeau bandeau--erreur bandeau--bord" role="alert" hidden>
+        <span id="bandeau-erreur-txt"></span>
+        <button id="btn-reessayer" class="btn btn--petit btn--ghost" type="button">Réessayer</button>
+      </div>
+
+      <div id="chargement" class="chargement" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Chargement des statistiques…</p>
+      </div>
+
+      <div id="contenu-stats" hidden>
+
+        <!-- ------------------------------ APERÇU ------------------------------ -->
+        <section id="apercu" class="section" aria-labelledby="titre-apercu">
+          <div class="section-tete">
+            <div>
+              <span class="eyebrow">Aperçu</span>
+              <h2 id="titre-apercu" class="section-titre">L'activité en un regard</h2>
+            </div>
+            <p class="section-note" id="apercu-note">—</p>
+          </div>
+          <div id="kpis" class="grille-kpis"></div>
+        </section>
+
+        <!-- ------------------------------ VENTES ------------------------------ -->
+        <section id="ventes" class="section" aria-labelledby="titre-ventes">
+          <div class="section-tete">
+            <div>
+              <span class="eyebrow">Ventes</span>
+              <h2 id="titre-ventes" class="section-titre">Activité &amp; produits</h2>
+            </div>
+            <p class="section-note">Kits, ebooks, CV et abonnements · CA encaissé hors démonstrations gratuites admin.</p>
+          </div>
+
+          <div class="grille-2">
+            <article class="carte" aria-labelledby="titre-graphique">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-graphique" class="carte-titre">7 derniers jours</h3>
+                  <p class="carte-sous" id="chart-resume">—</p>
+                </div>
+                <div class="segments" role="group" aria-label="Indicateur affiché sur le graphique">
+                  <button class="segment" type="button" data-chart="commandes" aria-pressed="true">Commandes</button>
+                  <button class="segment" type="button" data-chart="ca" aria-pressed="false">CA (MAD)</button>
+                </div>
+              </div>
+              <div class="graphique">
+                <canvas id="canvas-7j" role="img" aria-label="Ventes des 7 derniers jours"></canvas>
+              </div>
+              <p class="carte-legende" id="chart-legende">Barres = commandes et abonnements créés, par jour (fuseau Casablanca).</p>
+            </article>
+
+            <article class="carte" aria-labelledby="titre-produits-barres">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-produits-barres" class="carte-titre">CA encaissé par produit</h3>
+                  <p class="carte-sous">Équivalent MAD estimé · parts relatives</p>
+                </div>
+              </div>
+              <div id="produits-barres" class="barres-produits"></div>
+            </article>
+          </div>
+
+          <article class="carte carte--tableau" style="margin-top:14px" aria-labelledby="titre-produits-detail">
+            <div class="carte-tete">
+              <div>
+                <h3 id="titre-produits-detail" class="carte-titre">Détail par produit</h3>
+                <p class="carte-sous">Nombre de commandes et CA par catégorie suivie</p>
+              </div>
+            </div>
+            <div class="tableau-wrap">
+              <table class="tableau-donnees" aria-label="Détail par produit">
+                <thead>
+                  <tr>
+                    <th scope="col">Produit</th>
+                    <th scope="col" class="num">Commandes</th>
+                    <th scope="col" class="num">Payées</th>
+                    <th scope="col">CA encaissé</th>
+                    <th scope="col" class="num">Équivalent MAD</th>
+                    <th scope="col" class="num">Réf. FCFA</th>
+                  </tr>
+                </thead>
+                <tbody id="produits-detail"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ----------------------------- RÉPARTITION -------------------------- -->
+        <section id="repartition" class="section" aria-labelledby="titre-repartition">
+          <div class="section-tete">
+            <div>
+              <span class="eyebrow">Répartition</span>
+              <h2 id="titre-repartition" class="section-titre">Pays, paiements &amp; abonnements</h2>
+            </div>
+            <p class="section-note">Où achètent vos clients, comment ils paient et où en sont les abonnements.</p>
+          </div>
+
+          <div class="grille-2">
+            <article class="carte" aria-labelledby="titre-pays">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-pays" class="carte-titre">Top pays acheteurs</h3>
+                  <p class="carte-sous">Commandes et abonnements rattachés au pays du client</p>
+                </div>
+              </div>
+              <div id="pays-liste" class="liste-rep"></div>
+            </article>
+
+            <article class="carte" aria-labelledby="titre-providers">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-providers" class="carte-titre">Moyens de paiement</h3>
+                  <p class="carte-sous">SasPay, YouCan Pay, Paddle, démos admin et autres</p>
+                </div>
+              </div>
+              <div id="providers-liste" class="liste-rep"></div>
+            </article>
+          </div>
+
+          <div class="grille-2">
+            <article class="carte" aria-labelledby="titre-abonnements">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-abonnements" class="carte-titre">Abonnements &amp; essais</h3>
+                  <p class="carte-sous">Compteurs par statut et par plan</p>
+                </div>
+              </div>
+              <div id="abonnements-zone"></div>
+            </article>
+
+            <article class="carte" aria-labelledby="titre-sources">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-sources" class="carte-titre">Sources</h3>
+                  <p class="carte-sous" id="sources-note">Inscriptions, leads et waitlist par source</p>
+                </div>
+              </div>
+              <div class="tableau-wrap">
+                <table class="tableau-donnees" aria-label="Inscriptions, leads et waitlist par source">
+                  <thead>
+                    <tr>
+                      <th scope="col">Source</th>
+                      <th scope="col" class="num">Leads</th>
+                      <th scope="col" class="num">Inscriptions</th>
+                      <th scope="col" class="num">Waitlist</th>
+                      <th scope="col" class="num">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sources-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ------------------------------ ACHETEURS --------------------------- -->
+        <section id="acheteurs" class="section" aria-labelledby="titre-acheteurs">
+          <div class="section-tete">
+            <div>
+              <span class="eyebrow">Acheteurs</span>
+              <h2 id="titre-acheteurs" class="section-titre">Derniers acheteurs</h2>
+            </div>
+            <p class="section-note">30 dernières commandes et souscriptions, tous canaux confondus.</p>
+          </div>
+
+          <article class="carte carte--tableau" aria-label="Derniers acheteurs">
+            <div class="filtres">
+              <div class="champ champ--recherche">
+                <label class="sr-only" for="recherche-acheteurs">Rechercher un acheteur</label>
+                <input id="recherche-acheteurs" type="search" placeholder="Rechercher un e-mail, un produit, un pays…" autocomplete="off">
+              </div>
+              <div class="champ champ--select">
+                <label class="sr-only" for="filtre-provider">Filtrer par moyen de paiement</label>
+                <select id="filtre-provider"><option value="">Tous les paiements</option></select>
+              </div>
+              <div class="champ champ--select">
+                <label class="sr-only" for="filtre-statut">Filtrer par statut</label>
+                <select id="filtre-statut"><option value="">Tous les statuts</option></select>
+              </div>
+              <span id="acheteurs-compteur" class="compteur" role="status" aria-live="polite">—</span>
+            </div>
+            <div class="tableau-wrap">
+              <table class="tableau-donnees" aria-label="Derniers acheteurs">
+                <thead>
+                  <tr>
+                    <th scope="col">Date</th>
+                    <th scope="col">Acheteur</th>
+                    <th scope="col">Produit</th>
+                    <th scope="col" class="num">Montant</th>
+                    <th scope="col">Pays</th>
+                    <th scope="col">Paiement</th>
+                    <th scope="col">Statut</th>
+                  </tr>
+                </thead>
+                <tbody id="acheteurs-tbody"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- ----------------------------- STUDIO AGENCE ------------------------ -->
+        <section id="studio" class="section" aria-labelledby="titre-studio">
+          <div class="section-tete">
+            <div>
+              <span class="eyebrow">Studio Agence</span>
+              <h2 id="titre-studio" class="section-titre">Tenants &amp; leads</h2>
+            </div>
+            <p class="section-note">Derniers comptes clients Studio Agence et demandes entrantes.</p>
+          </div>
+
+          <div class="grille-2">
+            <article class="carte carte--tableau" aria-labelledby="titre-tenants">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-tenants" class="carte-titre">Derniers tenants</h3>
+                  <p class="carte-sous" id="tenants-compteur">—</p>
+                </div>
+                <div class="champ champ--compact">
+                  <label class="sr-only" for="recherche-tenants">Rechercher un tenant</label>
+                  <input id="recherche-tenants" type="search" placeholder="Rechercher…" autocomplete="off">
+                </div>
+              </div>
+              <div class="tableau-wrap">
+                <table class="tableau-donnees" aria-label="Derniers tenants Studio Agence">
+                  <thead>
+                    <tr>
+                      <th scope="col">Entreprise</th>
+                      <th scope="col">Contact</th>
+                      <th scope="col">Plan</th>
+                      <th scope="col">Statut</th>
+                      <th scope="col">Depuis</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tenants-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="carte carte--tableau" aria-labelledby="titre-leads">
+              <div class="carte-tete">
+                <div>
+                  <h3 id="titre-leads" class="carte-titre">Derniers leads</h3>
+                  <p class="carte-sous" id="leads-compteur">—</p>
+                </div>
+                <div class="champ champ--compact">
+                  <label class="sr-only" for="recherche-leads">Rechercher un lead</label>
+                  <input id="recherche-leads" type="search" placeholder="Rechercher…" autocomplete="off">
+                </div>
+              </div>
+              <div class="tableau-wrap">
+                <table class="tableau-donnees" aria-label="Derniers leads Studio Agence">
+                  <thead>
+                    <tr>
+                      <th scope="col">Lead</th>
+                      <th scope="col">Contact</th>
+                      <th scope="col">Source</th>
+                      <th scope="col">Statut</th>
+                      <th scope="col">Depuis</th>
+                    </tr>
+                  </thead>
+                  <tbody id="leads-tbody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ------------------------------- PIED ------------------------------- -->
+        <footer class="pied">
+          <div class="pied-marque">
+            <span>e-<b>book</b>live</span>
+            <span>· Cockpit administrateur · Accès privé</span>
+          </div>
+          <div class="pied-infos">
+            <p id="pied-date">—</p>
+            <p>Données Supabase consolidées côté serveur · aucune clé privée dans cette page.</p>
+          </div>
+          <details class="methodo" id="methodo">
+            <summary>Méthode de calcul &amp; limites</summary>
+            <div id="methodo-contenu"></div>
+          </details>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#fbf8f0;padding:24px;text-align:center;font-family:Arial,sans-serif;color:#1a2b3d">
+      <div>
+        <h1 style="font-family:Georgia,serif;color:#0b3b2e">Cockpit administrateur</h1>
+        <p>Ce tableau de bord nécessite JavaScript. Activez-le puis rechargez la page.</p>
+        <p><a href="/" style="color:#0f5c44">Retour au site</a></p>
+      </div>
+    </div>
+  </noscript>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================ Configuration ============================ */
+      var SUPA_URL = "https://ynephuutnazdnjhsdlsy.supabase.co";
+      // Clé publishable (publique par conception, déjà présente sur le site).
+      var SUPA_KEY = "sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8";
+      var URL_STATS = SUPA_URL + "/functions/v1/admin-stats";
+      var CLE_SESSION = "ebooklive.admin.session.v1";
+      var TZ = "Africa/Casablanca";
+      var DEVISES = ["XOF", "MAD", "EUR", "USD"];
+      var ORDRE_PROVIDERS = ["saspay", "youcan", "paddle", "admin", "autres"];
+      var SYMBOLES = { XOF: "FCFA", MAD: "MAD", EUR: "€", USD: "USD" };
+      var PROVIDERS_LISIBLES = { saspay: "SasPay", youcan: "YouCan Pay", paddle: "Paddle", admin: "Démo admin", autres: "Autres" };
+      var STATUTS_LISIBLES = {
+        PAYE: "Payé", "PAYÉ": "Payé", LIVRE: "Livré", EN_ATTENTE: "En attente", ECHEC: "Échec",
+        ACTIF: "Actif", ACTIVE: "Actif", EXPIRE: "Expiré", ESSAI: "Essai", EN_COURS: "En cours",
+        SUSPENDU: "Suspendu", ANNULE: "Annulé", TRIALING: "Essai", PAID: "Payé", SUCCESS: "Succès"
+      };
+
+      /* ============================== État local ============================= */
+      var session = null;
+      var stats = null;
+      var chargementEnCours = false;
+      var erreurStats = false;
+      var modeGraphique = "commandes";
+      var filtres = {
+        acheteurs: { q: "", provider: "", statut: "" },
+        tenants: { q: "" },
+        leads: { q: "" }
+      };
+
+      /* =============================== Utilitaires =========================== */
+      function $(sel, racine) { return (racine || document).querySelector(sel); }
+      function $$(sel, racine) { return Array.prototype.slice.call((racine || document).querySelectorAll(sel)); }
+
+      var ECHAPPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      function esc(v) {
+        return String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, function (c) { return ECHAPPES[c]; });
+      }
+      function normaliserTexte(v) {
+        return String(v === null || v === undefined ? "" : v)
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+      function nombre(v) {
+        if (typeof v === "number") return isFinite(v) ? v : 0;
+        var n = parseFloat(String(v === null || v === undefined ? "" : v).replace(",", "."));
+        return isFinite(n) ? n : 0;
+      }
+      var nfEntier = new Intl.NumberFormat("fr-FR");
+      var nfDecimal = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      function fmtEntier(v) { return nfEntier.format(Math.round(nombre(v))); }
+      function fmtDecimal(v) { return nfDecimal.format(nombre(v)); }
+      function symboleDevise(d) { return SYMBOLES[d] || d || ""; }
+      function fmtMontant(v, devise) { return fmtDecimal(v) + " " + symboleDevise(devise); }
+
+      var fmtDateLongueI = new Intl.DateTimeFormat("fr-FR", {
+        day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ
+      });
+      var fmtDateTableI = new Intl.DateTimeFormat("fr-FR", {
+        day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TZ
+      });
+      function versDate(iso) { var t = Date.parse(iso || ""); return isFinite(t) ? new Date(t) : null; }
+      function fmtDateLongue(iso) { var d = versDate(iso); return d ? fmtDateLongueI.format(d) : "—"; }
+      function fmtDateTable(iso) { var d = versDate(iso); return d ? fmtDateTableI.format(d).replace(", ", " · ") : "—"; }
+
+      function libelleStatut(statut) {
+        var brut = String(statut === null || statut === undefined ? "" : statut).trim();
+        if (!brut) return "—";
+        return STATUTS_LISIBLES[brut.toUpperCase()] || STATUTS_LISIBLES[brut] || brut;
+      }
+      function classeStatut(statut) {
+        var s = String(statut || "").trim().toUpperCase();
+        if (["PAYE", "PAYÉ", "LIVRE", "ACTIF", "ACTIVE", "PAID", "SUCCESS", "SUCCEEDED"].indexOf(s) !== -1) return "badge--ok";
+        if (["ECHEC", "ERREUR", "ANNULE", "ANNULÉ", "EXPIRE", "EXPIRÉ", "FAILED", "CANCELED", "CANCELLED"].indexOf(s) !== -1) return "badge--ko";
+        if (["EN_ATTENTE", "ESSAI", "TRIAL", "TRIALING", "EN_COURS", "SUSPENDU"].indexOf(s) !== -1) return "badge--wait";
+        return "badge--neutre";
+      }
+      function libelleProvider(p) {
+        var c = String(p || "autres");
+        return PROVIDERS_LISIBLES[c] || c;
+      }
+
+      /* ============================ Session / Auth =========================== */
+      function lireSession() {
+        try {
+          var brut = window.localStorage.getItem(CLE_SESSION);
+          if (!brut) return null;
+          var s = JSON.parse(brut);
+          if (!s || typeof s.access_token !== "string" || !s.access_token) return null;
+          if (s.expires_at !== undefined && !isFinite(Number(s.expires_at))) s.expires_at = 0;
+          return {
+            access_token: s.access_token,
+            refresh_token: typeof s.refresh_token === "string" ? s.refresh_token : "",
+            expires_at: Number(s.expires_at) || 0,
+            email: typeof s.email === "string" ? s.email : ""
+          };
+        } catch (_e) { return null; }
+      }
+      function ecrireSession(s) {
+        session = s || null;
+        try {
+          if (s) window.localStorage.setItem(CLE_SESSION, JSON.stringify(s));
+          else window.localStorage.removeItem(CLE_SESSION);
+        } catch (_e) { /* stockage indisponible : session en mémoire seulement */ }
+      }
+      function messageAuth(status) {
+        if (status === 400 || status === 401) return "E-mail ou mot de passe incorrect.";
+        if (status === 429) return "Trop de tentatives de connexion. Réessayez dans quelques instants.";
+        if (status === 422) return "Connexion refusée : vérifiez votre adresse e-mail.";
+        return "Connexion impossible pour le moment (erreur " + status + ").";
+      }
+      function messageErreurStats(e) {
+        return (e && e.message) ? e.message : "Impossible de charger les statistiques.";
+      }
+
+      function connexion(email, motDePasse) {
+        return fetch(SUPA_URL + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, password: motDePasse })
+        }).then(function (rep) {
+          return rep.json().catch(function () { return null; }).then(function (data) {
+            if (!rep.ok) throw new Error(messageAuth(rep.status));
+            if (!data || !data.access_token) throw new Error("Réponse d'authentification inattendue.");
+            return {
+              access_token: data.access_token,
+              refresh_token: data.refresh_token || "",
+              expires_at: Date.now() + (nombre(data.expires_in) || 3600) * 1000,
+              email: (data.user && data.user.email) || email
+            };
+          });
+        }).catch(function (e) {
+          if (e && e.message && /E-mail|Connexion|Réponse|tentatives/.test(e.message)) throw e;
+          throw new Error("Serveur d'authentification injoignable. Vérifiez votre connexion.");
+        });
+      }
+
+      function rafraichirSession() {
+        if (!session || !session.refresh_token) return Promise.resolve(null);
+        return fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: session.refresh_token })
+        }).then(function (rep) {
+          if (!rep.ok) return null;
+          return rep.json().then(function (d) {
+            if (!d || !d.access_token) return null;
+            var nouvelle = {
+              access_token: d.access_token,
+              refresh_token: d.refresh_token || (session ? session.refresh_token : ""),
+              expires_at: Date.now() + (nombre(d.expires_in) || 3600) * 1000,
+              email: (d.user && d.user.email) || (session ? session.email : "") || ""
+            };
+            ecrireSession(nouvelle);
+            return nouvelle;
+          });
+        }).catch(function () { return null; });
+      }
+
+      function chargerStats(essai) {
+        if (!session) return Promise.resolve();
+        var expiration = Promise.resolve();
+        if (session.expires_at && (session.expires_at - Date.now()) < 15000) {
+          expiration = rafraichirSession().then(function (r) {
+            if (!r) { deconnecter("Votre session a expiré. Reconnectez-vous."); return Promise.reject(new Error("__deconnecte__")); }
+          });
+        }
+        return expiration.then(function () {
+          return fetch(URL_STATS, {
+            method: "GET",
+            headers: {
+              "apikey": SUPA_KEY,
+              "Authorization": "Bearer " + session.access_token,
+              "Accept": "application/json"
+            },
+            cache: "no-store"
+          });
+        }).then(function (rep) {
+          if (rep.status === 401 && !essai) {
+            return rafraichirSession().then(function (r) {
+              if (r) return chargerStats(1);
+              deconnecter("Votre session a expiré. Reconnectez-vous.");
+            });
+          }
+          if (rep.status === 403) {
+            deconnecter("Accès réservé à l'administrateur.");
+            return undefined;
+          }
+          return rep.json().catch(function () { return null; }).then(function (data) {
+            if (!rep.ok || !data || data.success !== true) {
+              throw new Error((data && data.error) || ("Statistiques indisponibles (erreur " + rep.status + ")."));
+            }
+            stats = data;
+            erreurStats = false;
+            renderAll();
+          });
+        }).catch(function (e) {
+          if (e && e.message === "__deconnecte__") return;
+          throw e;
+        });
+      }
+
+      /* ============================ Vue / chargement ========================= */
+      function afficherErreurConnexion(message) {
+        var el = $("#erreur-connexion");
+        if (!el) return;
+        el.textContent = message;
+        el.hidden = false;
+      }
+      function cacherErreurConnexion() {
+        var el = $("#erreur-connexion");
+        if (!el) return;
+        el.hidden = true;
+        el.textContent = "";
+      }
+      function afficherBandeauErreur(message) {
+        var b = $("#bandeau-erreur");
+        if (!b) return;
+        var t = $("#bandeau-erreur-txt");
+        if (t) t.textContent = message;
+        b.hidden = false;
+      }
+      function cacherBandeauErreur() {
+        var b = $("#bandeau-erreur");
+        if (b) b.hidden = true;
+      }
+      function majBoutonActualiser(actif) {
+        var btn = $("#btn-actualiser");
+        if (!btn) return;
+        btn.disabled = !!actif;
+        btn.classList.toggle("btn--charge", !!actif);
+        if (actif) {
+          btn.innerHTML = '<span class="spinner spinner--petit" aria-hidden="true"></span> Actualisation…';
+        } else {
+          btn.textContent = "Actualiser";
+        }
+      }
+      function majVues() {
+        var connecte = !!session;
+        var vueC = $("#vue-connexion");
+        var vueT = $("#vue-tableau");
+        if (vueC) vueC.hidden = connecte;
+        if (vueT) vueT.hidden = !connecte;
+        if (!connecte) return;
+        var enChargement = !stats && !erreurStats;
+        var chargeur = $("#chargement");
+        var contenu = $("#contenu-stats");
+        if (chargeur) chargeur.hidden = !enChargement;
+        if (contenu) contenu.hidden = !stats;
+        var email = (session && session.email) || "";
+        var elEmail = $("#session-email");
+        var elInitiale = $("#session-initiale");
+        if (elEmail) elEmail.textContent = email || "administrateur";
+        if (elInitiale) elInitiale.textContent = (email || "A").trim().charAt(0).toUpperCase() || "A";
+        var dateEl = $("#donnees-date");
+        if (dateEl) {
+          if (stats && stats.genere_at) dateEl.textContent = "Données au " + fmtDateLongue(stats.genere_at) + " · " + (stats.meta && stats.meta.fuseau ? stats.meta.fuseau : TZ);
+          else if (enChargement) dateEl.textContent = "Chargement des données…";
+          else dateEl.textContent = "Données indisponibles";
+        }
+        majBoutonActualiser(chargementEnCours);
+      }
+
+      function deconnecter(message) {
+        ecrireSession(null);
+        stats = null;
+        erreurStats = false;
+        chargementEnCours = false;
+        filtres = { acheteurs: { q: "", provider: "", statut: "" }, tenants: { q: "" }, leads: { q: "" } };
+        var form = $("#form-connexion");
+        if (form) form.reset();
+        var mdp = $("#champ-mdp");
+        if (mdp) mdp.type = "password";
+        var voir = $("#btn-voir-mdp");
+        if (voir) {
+          voir.textContent = "Afficher";
+          voir.setAttribute("aria-pressed", "false");
+          voir.setAttribute("aria-label", "Afficher le mot de passe");
+        }
+        ["#recherche-acheteurs", "#recherche-tenants", "#recherche-leads", "#filtre-provider", "#filtre-statut"].forEach(function (sel) {
+          var el = $(sel);
+          if (el) el.value = "";
+        });
+        cacherBandeauErreur();
+        majVues();
+        if (message) afficherErreurConnexion(message); else cacherErreurConnexion();
+        var email = $("#champ-email");
+        if (email) window.setTimeout(function () { email.focus(); }, 80);
+      }
+
+      function rafraichir() {
+        if (!session || chargementEnCours) return Promise.resolve();
+        chargementEnCours = true;
+        erreurStats = false;
+        cacherBandeauErreur();
+        majVues();
+        return chargerStats(0).catch(function (e) {
+          erreurStats = true;
+          afficherBandeauErreur(messageErreurStats(e));
+        }).then(function () {
+          chargementEnCours = false;
+          majVues();
+        });
+      }
+
+      function soumettreConnexion(ev) {
+        ev.preventDefault();
+        if (chargementEnCours) return;
+        var email = $("#champ-email").value.trim();
+        var mdp = $("#champ-mdp").value;
+        cacherErreurConnexion();
+        if (!email || !mdp) { afficherErreurConnexion("Renseignez votre e-mail et votre mot de passe."); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { afficherErreurConnexion("Renseignez une adresse e-mail valide."); return; }
+        var btn = $("#btn-connexion");
+        btn.disabled = true;
+        btn.textContent = "Connexion…";
+        connexion(email, mdp).then(function (s) {
+          ecrireSession(s);
+          stats = null;
+          erreurStats = false;
+          chargementEnCours = true;
+          cacherBandeauErreur();
+          majVues();
+          return chargerStats(0).catch(function (e) {
+            if (session) {
+              erreurStats = true;
+              afficherBandeauErreur(messageErreurStats(e));
+            }
+          }).then(function () {
+            chargementEnCours = false;
+            majVues();
+          });
+        }).catch(function (e) {
+          afficherErreurConnexion((e && e.message) ? e.message : "Connexion impossible.");
+        }).then(function () {
+          btn.disabled = false;
+          btn.textContent = "Se connecter";
+        });
+      }
+
+      function basculerMdp() {
+        var input = $("#champ-mdp");
+        var btn = $("#btn-voir-mdp");
+        if (!input || !btn) return;
+        var visible = input.type === "text";
+        input.type = visible ? "password" : "text";
+        btn.textContent = visible ? "Afficher" : "Masquer";
+        btn.setAttribute("aria-pressed", String(!visible));
+        btn.setAttribute("aria-label", visible ? "Afficher le mot de passe" : "Masquer le mot de passe");
+        input.focus();
+      }
+
+      /* ================================ Rendu ================================ */
+      function renderAll() {
+        if (!stats) return;
+        renderKpis();
+        renderVentes();
+        renderRepartition();
+        renderAbonnements();
+        renderSources();
+        renderAcheteurs();
+        renderTenants();
+        renderLeads();
+        renderPied();
+        majVues();
+        window.requestAnimationFrame(function () { if (stats) dessinerGraphique(); });
+      }
+
+      function renderKpis() {
+        var k = stats.kpis || {};
+        var caDev = k.ca_par_devise || {};
+        var el = $("#kpis");
+        if (!el) return;
+        var ca = nombre(k.revenu_total_mad_estime);
+        var tuiles = DEVISES.map(function (d) {
+          return '<div class="devise"><span>' + esc(d) + '</span><strong>' + fmtDecimal(caDev[d] || 0) + '</strong><em>' + esc(SYMBOLES[d] || d) + '</em></div>';
+        }).join("");
+        function carte(label, valeur, sous) {
+          return '<article class="carte kpi"><div class="kpi-tete"><span class="kpi-label">' + esc(label) + '</span><span class="puce" aria-hidden="true"></span></div>' +
+            '<div class="kpi-valeur">' + valeur + '</div><p class="kpi-sous">' + sous + '</p></article>';
+        }
+        var html = "";
+        html += '<article class="carte kpi kpi--hero">' +
+          '<div class="kpi-tete"><span class="kpi-label">Chiffre d\'affaires encaissé</span><span class="puce" aria-hidden="true"></span></div>' +
+          '<div class="kpi-valeur kpi-valeur--hero">' + fmtDecimal(ca) + ' <small>MAD</small></div>' +
+          '<p class="kpi-sous">Équivalent estimé · commandes payées/livrées + abonnements actifs (hors démos admin)</p>' +
+          '<div class="devises">' + tuiles + '</div></article>';
+        html += carte("Acheteurs uniques", fmtEntier(k.total_acheteurs),
+          fmtEntier(k.commandes_payees) + " commande(s) payée(s) · " + fmtEntier(k.comptes) + " compte(s) · " + fmtEntier(k.inscriptions) + " inscription(s)");
+        html += carte("Commandes", fmtEntier(k.total_commandes),
+          fmtEntier(k.commandes_kits) + " kits · " + fmtEntier(k.abonnements_total) + " abonnements · " + fmtEntier(k.commandes_payees) + " payées");
+        html += carte("Nouveaux acheteurs · 7 j", fmtEntier(k.nouveaux_7j),
+          fmtEntier(k.commandes_7j) + " commande(s) sur 7 j · " + fmtEntier(k.commandes_payees_7j) + " payée(s) · " + fmtDecimal(k.ca_7j_mad_estime) + " MAD");
+        html += carte("Abonnés actifs", fmtEntier(k.abonnes_actifs),
+          fmtEntier(k.tenants) + " tenant(s) · " + fmtEntier(k.essais) + " essai(s)");
+        html += carte("Essais", fmtEntier(k.essais),
+          fmtEntier(k.essais_actifs) + " en cours · Studio Live + Studio Agence");
+        html += carte("Leads", fmtEntier(k.leads),
+          fmtEntier(k.leads_7j) + " sur 7 j · " + fmtEntier(k.tenants) + " tenant(s)");
+        html += carte("Tenants", fmtEntier(k.tenants),
+          fmtEntier(k.tenants_7j) + " nouveau(x) sur 7 j · Studio Agence");
+        html += carte("Conversations", fmtEntier(k.conversations),
+          "Studio Agence · " + fmtEntier(k.conversations_site_assistant) + " côté assistant site");
+        html += carte("Messages", fmtEntier(k.messages),
+          "Studio Agence · " + fmtEntier(k.messages_site_assistant) + " messages assistant site");
+        html += carte("Waitlist", fmtEntier(k.waitlist),
+          "Liste d'attente Studio Agence");
+        el.innerHTML = html;
+        var note = $("#apercu-note");
+        if (note) {
+          note.textContent = fmtEntier(k.total_acheteurs) + " acheteur(s) · " + fmtEntier(k.total_commandes) + " commande(s) · " +
+            fmtEntier(k.tenants) + " tenant(s) · " + fmtEntier(k.leads) + " lead(s)";
+        }
+      }
+
+      function renderVentes() {
+        var v = Array.isArray(stats.ventes_7j) ? stats.ventes_7j : [];
+        var totalCmd = 0, totalPayees = 0, totalCa = 0;
+        v.forEach(function (d) {
+          totalCmd += nombre(d.commandes);
+          totalPayees += nombre(d.commandes_payees);
+          totalCa += nombre(d.ca_mad_estime);
+        });
+        var resume = $("#chart-resume");
+        if (resume) {
+          resume.textContent = fmtEntier(totalCmd) + " commande(s) · " + fmtEntier(totalPayees) + " payée(s) · " + fmtDecimal(totalCa) + " MAD encaissés";
+        }
+        majLegendeGraphique();
+        dessinerGraphique();
+
+        var prods = Array.isArray(stats.par_produit) ? stats.par_produit : [];
+        var positifs = prods.filter(function (p) { return nombre(p.ca_mad_estime) > 0; });
+        var maxCa = positifs.reduce(function (m, p) { return Math.max(m, nombre(p.ca_mad_estime)); }, 0) || 1;
+        var zone = $("#produits-barres");
+        if (zone) {
+          if (!positifs.length) {
+            zone.innerHTML = '<div class="vide">Aucun encaissement par produit pour le moment.</div>';
+          } else {
+            zone.innerHTML = positifs.map(function (p) {
+              var ca = nombre(p.ca_mad_estime);
+              var pct = Math.max(2, Math.round((ca / maxCa) * 100));
+              var devs = DEVISES.filter(function (d) { return nombre((p.ca_par_devise || {})[d]) > 0; });
+              var dev = devs.map(function (d) { return fmtDecimal(p.ca_par_devise[d]) + " " + symboleDevise(d); }).join(" + ");
+              return '<div class="barre-produit">' +
+                '<div class="barre-produit-tete"><span class="barre-produit-nom">' + esc(p.produit) + '</span><span class="barre-produit-val">' + fmtDecimal(ca) + ' MAD</span></div>' +
+                '<div class="barre-produit-piste"><i style="width:' + pct + '%"></i></div>' +
+                '<div class="barre-produit-sous">' + fmtEntier(p.nombre) + ' commande(s) · ' + fmtEntier(p.nombre_payes) + ' payée(s)' + (dev ? ' · ' + esc(dev) : '') + '</div>' +
+                '</div>';
+            }).join("");
+          }
+        }
+        var tbody = $("#produits-detail");
+        if (tbody) {
+          if (!prods.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="vide-cell">Aucune donnée produit.</td></tr>';
+          } else {
+            tbody.innerHTML = prods.map(function (p) {
+              var toutes = DEVISES.slice();
+              Object.keys(p.ca_par_devise || {}).forEach(function (d) { if (toutes.indexOf(d) === -1) toutes.push(d); });
+              var devs = toutes.filter(function (d) { return nombre((p.ca_par_devise || {})[d]) > 0; });
+              var caTxt = devs.length
+                ? devs.map(function (d) { return '<span class="chip-devise">' + fmtDecimal(p.ca_par_devise[d]) + ' ' + esc(symboleDevise(d)) + '</span>'; }).join(" ")
+                : '<span class="muted">—</span>';
+              return '<tr>' +
+                '<td><span class="cell-email">' + esc(p.produit) + '</span><span class="cell-sous">' + esc(p.famille) + '</span></td>' +
+                '<td class="num">' + fmtEntier(p.nombre) + '</td>' +
+                '<td class="num">' + fmtEntier(p.nombre_payes) + '</td>' +
+                '<td>' + caTxt + '</td>' +
+                '<td class="num"><strong>' + fmtDecimal(p.ca_mad_estime) + '</strong> <small>MAD</small></td>' +
+                '<td class="num">' + fmtEntier(p.ca_fcfa_reference) + ' <small>FCFA</small></td>' +
+                '</tr>';
+            }).join("");
+          }
+        }
+      }
+
+      function majLegendeGraphique() {
+        var leg = $("#chart-legende");
+        if (leg) {
+          leg.textContent = modeGraphique === "ca"
+            ? "Barres = CA encaissé estimé en MAD, par jour (fuseau Casablanca)."
+            : "Barres = commandes et abonnements créés, par jour (fuseau Casablanca).";
+        }
+      }
+
+      function dessinerGraphique() {
+        var canvas = $("#canvas-7j");
+        if (!canvas || !stats) return;
+        var v = Array.isArray(stats.ventes_7j) ? stats.ventes_7j : [];
+        var zone = canvas.parentElement;
+        var largeur = Math.max(280, Math.floor((zone && zone.clientWidth) || 600));
+        var hauteur = 280;
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.width = Math.max(1, Math.round(largeur * dpr));
+        canvas.height = Math.max(1, Math.round(hauteur * dpr));
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, largeur, hauteur);
+
+        var estCa = modeGraphique === "ca";
+        var valeurs = v.map(function (d) { return estCa ? nombre(d.ca_mad_estime) : nombre(d.commandes); });
+        var maxBrut = valeurs.reduce(function (m, x) { return Math.max(m, x); }, 0);
+        var total = valeurs.reduce(function (n, x) { return n + x; }, 0);
+        canvas.setAttribute("aria-label", estCa
+          ? "CA encaissé des 7 derniers jours : " + fmtDecimal(total) + " MAD."
+          : "Commandes des 7 derniers jours : " + fmtEntier(total) + ".");
+
+        var m = { haut: 28, droite: 14, bas: 36, gauche: 46 };
+        var w = largeur - m.gauche - m.droite;
+        var h = hauteur - m.haut - m.bas;
+        var base = m.haut + h;
+
+        var pas = 1, maxEchelle = 1;
+        if (maxBrut > 0) {
+          if (estCa) {
+            var brut = maxBrut / 4;
+            var magnitude = Math.pow(10, Math.floor(Math.log(brut) / Math.LN10));
+            var norm = brut / magnitude;
+            var pasNorm = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10;
+            pas = pasNorm * magnitude;
+            maxEchelle = Math.ceil(maxBrut / pas) * pas;
+          } else {
+            if (maxBrut <= 5) pas = 1;
+            else if (maxBrut <= 10) pas = 2;
+            else if (maxBrut <= 25) pas = 5;
+            else pas = Math.ceil(maxBrut / 5 / 10) * 10;
+            maxEchelle = Math.ceil(maxBrut / pas) * pas;
+          }
+        }
+
+        ctx.font = '10px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        var val = 0;
+        for (var t = 0; t <= 12 && val <= maxEchelle + 1e-9; t++) {
+          var y = base - (val / maxEchelle) * h;
+          ctx.strokeStyle = val === 0 ? "#d9cfb9" : "#eee7d8";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(m.gauche, Math.round(y) + 0.5);
+          ctx.lineTo(largeur - m.droite, Math.round(y) + 0.5);
+          ctx.stroke();
+          ctx.fillStyle = "#7a8696";
+          ctx.fillText(fmtEntier(val), m.gauche - 8, y);
+          val += pas;
+        }
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#677384";
+        ctx.font = '9px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+        ctx.fillText(estCa ? "MAD encaissés" : "commandes", m.gauche, m.haut - 14);
+
+        if (maxBrut <= 0) {
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#677384";
+          ctx.font = '600 12px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+          ctx.fillText(estCa ? "Aucun encaissement sur les 7 derniers jours" : "Aucune commande sur les 7 derniers jours", m.gauche + w / 2, m.haut + h / 2 - 4);
+        } else {
+          var n = Math.max(1, v.length);
+          var slot = w / n;
+          var largeurBarre = Math.max(12, Math.min(38, slot * 0.46));
+          var taille = slot < 44 ? 9 : 10;
+          for (var i = 0; i < v.length; i++) {
+            var valeur = valeurs[i] || 0;
+            var x = m.gauche + slot * i + (slot - largeurBarre) / 2;
+            var hBarre = (valeur / maxEchelle) * h;
+            var yBarre = base - hBarre;
+            if (hBarre > 0) {
+              var grad = ctx.createLinearGradient(0, yBarre, 0, base);
+              if (estCa) {
+                grad.addColorStop(0, "#e9c56f");
+                grad.addColorStop(1, "#c9971f");
+              } else {
+                grad.addColorStop(0, "#2aa57e");
+                grad.addColorStop(1, "#0f5c44");
+              }
+              ctx.fillStyle = grad;
+              var rayon = Math.min(6, largeurBarre / 2, hBarre);
+              var rr = (typeof ctx.roundRect === "function")
+                ? (ctx.beginPath(), ctx.roundRect(x, yBarre, largeurBarre, hBarre, [rayon, rayon, 0, 0]), true)
+                : false;
+              if (!rr) {
+                ctx.beginPath();
+                ctx.moveTo(x, base);
+                ctx.lineTo(x, yBarre + rayon);
+                ctx.quadraticCurveTo(x, yBarre, x + rayon, yBarre);
+                ctx.lineTo(x + largeurBarre - rayon, yBarre);
+                ctx.quadraticCurveTo(x + largeurBarre, yBarre, x + largeurBarre, yBarre + rayon);
+                ctx.lineTo(x + largeurBarre, base);
+                ctx.closePath();
+              }
+              ctx.fill();
+            }
+            if (valeur > 0) {
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillStyle = "#0e1a2b";
+              ctx.font = "700 " + taille + 'px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+              ctx.fillText(estCa ? fmtDecimal(valeur) : fmtEntier(valeur), x + largeurBarre / 2, yBarre - 4);
+            }
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillStyle = i === v.length - 1 ? "#0f5c44" : "#677384";
+            ctx.font = (i === v.length - 1 ? "700 " : "") + taille + 'px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
+            ctx.fillText(String(v[i].label || v[i].date || ""), x + largeurBarre / 2, base + 9);
+          }
+        }
+      }
+
+      function renderRepartition() {
+        // ----- Par pays -----
+        var pays = Array.isArray(stats.par_pays) ? stats.par_pays : [];
+        var zonePays = $("#pays-liste");
+        if (zonePays) {
+          if (!pays.length) {
+            zonePays.innerHTML = '<div class="vide">Aucun pays acheteur pour le moment.</div>';
+          } else {
+            var maxN = pays.reduce(function (m, p) { return Math.max(m, nombre(p.nombre)); }, 1);
+            zonePays.innerHTML = pays.map(function (p) {
+              var pct = Math.max(3, Math.round((nombre(p.nombre) / maxN) * 100));
+              return '<div class="rep">' +
+                '<div class="rep-tete"><span class="rep-nom">' + esc(p.pays || "Inconnu") + '</span><span class="rep-val">' + fmtEntier(p.nombre) + ' commande(s)</span></div>' +
+                '<div class="rep-piste"><i style="width:' + pct + '%"></i></div>' +
+                '<div class="rep-sous">' + fmtEntier(p.acheteurs) + ' acheteur(s) · ' + fmtEntier(p.commandes_payees) + ' payée(s) · ' + fmtDecimal(p.ca_mad_estime) + ' MAD encaissés</div>' +
+                '</div>';
+            }).join("");
+          }
+        }
+
+        // ----- Par provider -----
+        var map = stats.par_provider || {};
+        var ordre = ORDRE_PROVIDERS.slice();
+        Object.keys(map).forEach(function (k) { if (ordre.indexOf(k) === -1) ordre.push(k); });
+        var items = ordre.map(function (c) { return map[c]; }).filter(Boolean);
+        var zoneProv = $("#providers-liste");
+        if (zoneProv) {
+          if (!items.length) {
+            zoneProv.innerHTML = '<div class="vide">Aucun paiement enregistré.</div>';
+          } else {
+            var maxProv = items.reduce(function (m, p) { return Math.max(m, nombre(p.nombre)); }, 1);
+            zoneProv.innerHTML = items.map(function (p) {
+              var cle = String(p.provider || "autres");
+              var pct = Math.max(3, Math.round((nombre(p.nombre) / maxProv) * 100));
+              return '<div class="rep">' +
+                '<div class="rep-tete"><span class="rep-nom"><i class="point point--' + esc(cle) + '"></i>' + esc(libelleProvider(cle)) + '</span><span class="rep-val">' + fmtEntier(p.nombre) + ' · ' + fmtDecimal(p.part_pct) + ' %</span></div>' +
+                '<div class="rep-piste rep-piste--or"><i style="width:' + pct + '%"></i></div>' +
+                '<div class="rep-sous">' + fmtEntier(p.commandes_payees) + ' payée(s) · ' + fmtDecimal(p.ca_mad_estime) + ' MAD encaissés</div>' +
+                '</div>';
+            }).join("");
+          }
+        }
+      }
+
+      function renderAbonnements() {
+        var ab = stats.abonnements || {};
+        var zone = $("#abonnements-zone");
+        if (!zone) return;
+        function bloc(titre, sousTitre, parStatut, parPlan, badge) {
+          var statuts = Object.keys(parStatut || {}).map(function (s) {
+            var n = nombre(parStatut[s]);
+            return '<span class="puce-stat' + (n === 0 ? ' puce-stat--zero' : '') + '">' + esc(libelleStatut(s)) + ' <b>' + fmtEntier(n) + '</b></span>';
+          }).join("");
+          var plans = Object.keys(parPlan || {}).map(function (p) {
+            return '<span class="puce-stat puce-stat--plan">' + esc(p) + ' <b>' + fmtEntier(parPlan[p]) + '</b></span>';
+          }).join("");
+          return '<div class="abonn-groupe">' +
+            '<div class="abonn-tete"><span class="abonn-nom">' + esc(titre) + '</span>' + (badge || '') + '</div>' +
+            (sousTitre ? '<p class="abonn-sous">' + esc(sousTitre) + '</p>' : '') +
+            '<div class="puces">' + (statuts || '<span class="puce-stat puce-stat--zero">Aucun statut</span>') + '</div>' +
+            (plans ? '<div class="puces puces--plans">' + plans + '</div>' : '') +
+            '</div>';
+        }
+        var ag = ab.agence || {};
+        var sl = ab.studio_live || {};
+        var es = ab.essais || {};
+        var html = "";
+        html += bloc("Studio Agence", "Abonnements des tenants Studio Agence", ag.par_statut, ag.par_plan,
+          '<span class="badge ' + (nombre(ag.actifs) > 0 ? 'badge--ok' : 'badge--neutre') + '">' + fmtEntier(ag.actifs) + ' actif(s)</span>');
+        html += bloc("Studio Live (archivé)", "Anciens abonnements conservés (legacy_studio_subscriptions)", sl.par_statut, sl.par_plan,
+          '<span class="badge ' + (nombre(sl.actifs) > 0 ? 'badge--ok' : 'badge--neutre') + '">' + fmtEntier(sl.actifs) + ' actif(s)</span>');
+        if (ab.generique) {
+          html += bloc("Abonnements (table subscriptions)", "Table unifiée si présente", ab.generique.par_statut, ab.generique.par_plan,
+            '<span class="badge ' + (nombre(ab.generique.actifs) > 0 ? 'badge--ok' : 'badge--neutre') + '">' + fmtEntier(ab.generique.actifs) + ' actif(s)</span>');
+        }
+        html += '<div class="abonn-groupe">' +
+          '<div class="abonn-tete"><span class="abonn-nom">Essais gratuits</span><span class="badge ' + (nombre(es.actifs) > 0 ? 'badge--wait' : 'badge--neutre') + '">' + fmtEntier(es.actifs) + ' en cours</span></div>' +
+          '<div class="puces">' +
+          '<span class="puce-stat">Studio Live <b>' + fmtEntier(es.studio_live) + '</b></span>' +
+          '<span class="puce-stat">Studio trials <b>' + fmtEntier(es.studio_trials) + '</b></span>' +
+          '<span class="puce-stat">Agence <b>' + fmtEntier(es.agence) + '</b></span>' +
+          '<span class="puce-stat">Total <b>' + fmtEntier(es.total) + '</b></span>' +
+          '</div></div>';
+        zone.innerHTML = html;
+      }
+
+      function renderSources() {
+        var s = stats.sources || {};
+        var rows = Array.isArray(s.par_source) ? s.par_source : [];
+        var tbody = $("#sources-tbody");
+        if (tbody) {
+          if (!rows.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="vide-cell">Aucune source enregistrée pour le moment.</td></tr>';
+          } else {
+            tbody.innerHTML = rows.map(function (r) {
+              return '<tr>' +
+                '<td><span class="cell-email">' + esc(r.source || "direct") + '</span></td>' +
+                '<td class="num">' + fmtEntier(r.leads) + '</td>' +
+                '<td class="num">' + fmtEntier(r.inscriptions) + '</td>' +
+                '<td class="num">' + fmtEntier(r.waitlist) + '</td>' +
+                '<td class="num"><strong>' + fmtEntier(r.total) + '</strong></td>' +
+                '</tr>';
+            }).join("");
+          }
+        }
+        var note = $("#sources-note");
+        if (note) {
+          note.textContent = fmtEntier(s.total) + " source(s) · " + fmtEntier(s.leads) + " lead(s) · " +
+            fmtEntier(s.inscriptions) + " inscription(s) · " + fmtEntier(s.waitlist) + " waitlist";
+        }
+      }
+
+      function renderAcheteurs() {
+        var tous = Array.isArray(stats.derniers_acheteurs) ? stats.derniers_acheteurs : [];
+        var selP = $("#filtre-provider");
+        var selS = $("#filtre-statut");
+        if (selP) {
+          var providers = [];
+          tous.forEach(function (a) { var p = a.provider || "autres"; if (providers.indexOf(p) === -1) providers.push(p); });
+          var ordreP = ORDRE_PROVIDERS.filter(function (p) { return providers.indexOf(p) !== -1; })
+            .concat(providers.filter(function (p) { return ORDRE_PROVIDERS.indexOf(p) === -1; }));
+          var valP = filtres.acheteurs.provider;
+          selP.innerHTML = '<option value="">Tous les paiements</option>' + ordreP.map(function (p) {
+            return '<option value="' + esc(p) + '">' + esc(libelleProvider(p)) + '</option>';
+          }).join("");
+          selP.value = ordreP.indexOf(valP) !== -1 ? valP : "";
+          if (ordreP.indexOf(valP) === -1) filtres.acheteurs.provider = "";
+        }
+        if (selS) {
+          var statuts = [];
+          tous.forEach(function (a) { var s = a.statut || "INCONNU"; if (statuts.indexOf(s) === -1) statuts.push(s); });
+          var valS = filtres.acheteurs.statut;
+          selS.innerHTML = '<option value="">Tous les statuts</option>' + statuts.map(function (s) {
+            return '<option value="' + esc(s) + '">' + esc(libelleStatut(s)) + '</option>';
+          }).join("");
+          selS.value = statuts.indexOf(valS) !== -1 ? valS : "";
+          if (statuts.indexOf(valS) === -1) filtres.acheteurs.statut = "";
+        }
+
+        var q = normaliserTexte(filtres.acheteurs.q);
+        var filtresList = tous.filter(function (a) {
+          if (filtres.acheteurs.provider && a.provider !== filtres.acheteurs.provider) return false;
+          if (filtres.acheteurs.statut && a.statut !== filtres.acheteurs.statut) return false;
+          if (!q) return true;
+          var brut = [a.email, a.produit, a.categorie, a.pays, a.provider, libelleProvider(a.provider), libelleStatut(a.statut), a.statut, a.date].join(" ");
+          return normaliserTexte(brut).indexOf(q) !== -1;
+        });
+        var tbody = $("#acheteurs-tbody");
+        if (tbody) {
+          if (!filtresList.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="vide-cell">Aucun acheteur ne correspond à ces filtres.</td></tr>';
+          } else {
+            tbody.innerHTML = filtresList.map(function (a) {
+              var provider = a.provider || "autres";
+              return '<tr>' +
+                '<td class="cell-date">' + esc(fmtDateTable(a.date)) + '</td>' +
+                '<td><span class="cell-email">' + esc(a.email || "—") + '</span>' + (a.demo_admin ? ' <span class="badge badge--neutre">démo</span>' : '') + '</td>' +
+                '<td><span class="cell-produit">' + esc(a.produit || "—") + '</span><span class="cell-sous">' + esc(a.categorie || a.source || "") + '</span></td>' +
+                '<td class="num"><strong>' + fmtDecimal(a.montant) + '</strong> <small>' + esc(symboleDevise(a.devise)) + '</small></td>' +
+                '<td>' + esc(a.pays || "—") + '</td>' +
+                '<td><span class="badge badge--provider badge--' + esc(provider) + '">' + esc(libelleProvider(provider)) + '</span></td>' +
+                '<td><span class="badge ' + classeStatut(a.statut) + '">' + esc(libelleStatut(a.statut)) + '</span></td>' +
+                '</tr>';
+            }).join("");
+          }
+        }
+        var compteur = $("#acheteurs-compteur");
+        if (compteur) compteur.textContent = fmtEntier(filtresList.length) + " / " + fmtEntier(tous.length) + " acheteur(s)";
+      }
+
+      function renderTenants() {
+        var tous = Array.isArray(stats.derniers_tenants) ? stats.derniers_tenants : [];
+        var q = normaliserTexte(filtres.tenants.q);
+        var list = tous.filter(function (t) {
+          if (!q) return true;
+          return normaliserTexte([t.nom_entreprise, t.email, t.plan, t.statut, t.pays, t.slug, t.telephone, t.secteur].join(" ")).indexOf(q) !== -1;
+        });
+        var tbody = $("#tenants-tbody");
+        if (tbody) {
+          if (!tous.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="vide-cell">Aucun tenant Studio Agence pour le moment.</td></tr>';
+          } else if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="vide-cell">Aucun tenant ne correspond à cette recherche.</td></tr>';
+          } else {
+            tbody.innerHTML = list.map(function (t) {
+              return '<tr>' +
+                '<td><span class="cell-email">' + esc(t.nom_entreprise || "—") + '</span><span class="cell-sous">' + esc(t.slug || "") + (t.secteur ? ' · ' + esc(t.secteur) : '') + '</span></td>' +
+                '<td>' + esc(t.email || "—") + (t.telephone ? '<span class="cell-sous">' + esc(t.telephone) + '</span>' : '') + '</td>' +
+                '<td><span class="badge badge--neutre">' + esc(t.plan || "—") + '</span></td>' +
+                '<td><span class="badge ' + classeStatut(t.statut) + '">' + esc(libelleStatut(t.statut)) + '</span></td>' +
+                '<td class="cell-date">' + esc(fmtDateTable(t.created_at)) + '</td>' +
+                '</tr>';
+            }).join("");
+          }
+        }
+        var compteur = $("#tenants-compteur");
+        if (compteur) compteur.textContent = fmtEntier(list.length) + " / " + fmtEntier(tous.length) + " tenant(s)";
+      }
+
+      function renderLeads() {
+        var tous = Array.isArray(stats.derniers_leads) ? stats.derniers_leads : [];
+        var q = normaliserTexte(filtres.leads.q);
+        var list = tous.filter(function (l) {
+          if (!q) return true;
+          return normaliserTexte([l.nom, l.email, l.telephone, l.entreprise, l.source, l.statut, l.besoin].join(" ")).indexOf(q) !== -1;
+        });
+        var tbody = $("#leads-tbody");
+        if (tbody) {
+          if (!tous.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="vide-cell">Aucun lead Studio Agence pour le moment.</td></tr>';
+          } else if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="5" class="vide-cell">Aucun lead ne correspond à cette recherche.</td></tr>';
+          } else {
+            tbody.innerHTML = list.map(function (l) {
+              return '<tr>' +
+                '<td><span class="cell-email">' + esc(l.nom || "—") + '</span>' + (l.entreprise ? '<span class="cell-sous">' + esc(l.entreprise) + '</span>' : '') + '</td>' +
+                '<td>' + esc(l.email || "—") + (l.telephone ? '<span class="cell-sous">' + esc(l.telephone) + '</span>' : '') + '</td>' +
+                '<td><span class="badge badge--neutre">' + esc(l.source || "direct") + '</span></td>' +
+                '<td><span class="badge ' + classeStatut(l.statut) + '">' + esc(libelleStatut(l.statut)) + '</span></td>' +
+                '<td class="cell-date">' + esc(fmtDateTable(l.created_at)) + '</td>' +
+                '</tr>';
+            }).join("");
+          }
+        }
+        var compteur = $("#leads-compteur");
+        if (compteur) compteur.textContent = fmtEntier(list.length) + " / " + fmtEntier(tous.length) + " lead(s)";
+      }
+
+      function renderPied() {
+        var meta = stats.meta || {};
+        var piedDate = $("#pied-date");
+        if (piedDate) piedDate.textContent = "Données au " + fmtDateLongue(stats.genere_at) + " · " + (meta.fuseau || TZ);
+        var zone = $("#methodo-contenu");
+        if (!zone) return;
+        var regles = meta.regles || {};
+        var notes = Array.isArray(meta.notes) ? meta.notes : [];
+        var abs = Array.isArray(meta.tables_absentes) ? meta.tables_absentes : [];
+        var reglesHtml = Object.keys(regles).map(function (k) {
+          return '<li><strong>' + esc(k) + '</strong> — ' + esc(regles[k]) + '</li>';
+        }).join("");
+        var notesHtml = notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join("");
+        var tablesHtml = abs.length
+          ? '<p class="methodo-alerte"><strong>Tables absentes (comptées à 0) :</strong> ' + abs.map(function (t) { return '<code>' + esc(t) + '</code>'; }).join(", ") + '</p>'
+          : '<p class="methodo-ok">Toutes les tables attendues sont présentes.</p>';
+        var taux = meta.taux_estimation_mad || {};
+        var metaHtml = '<p class="methodo-meta">Limite : ' + fmtEntier(meta.limite_lignes_par_table || 5000) + ' lignes par table · Taux indicatifs : 1 XOF = ' +
+          esc(taux.XOF !== undefined ? taux.XOF : "0.0164") + ' MAD' + (taux.EUR !== undefined ? ' · 1 EUR = ' + esc(taux.EUR) + ' MAD' : '') + '.</p>';
+        zone.innerHTML = '<ul class="methodo-liste">' + reglesHtml + '</ul>' +
+          (notesHtml ? '<ul class="methodo-liste methodo-notes">' + notesHtml + '</ul>' : '') +
+          tablesHtml + metaHtml;
+      }
+
+      /* ============================== Événements ============================= */
+      function attacherEvenements() {
+        var form = $("#form-connexion");
+        if (form) form.addEventListener("submit", soumettreConnexion);
+        var voir = $("#btn-voir-mdp");
+        if (voir) voir.addEventListener("click", basculerMdp);
+        var deconnexion = $("#btn-deconnexion");
+        if (deconnexion) deconnexion.addEventListener("click", function () { deconnecter(""); });
+        var actualiser = $("#btn-actualiser");
+        if (actualiser) actualiser.addEventListener("click", function () { rafraichir(); });
+        var reessayer = $("#btn-reessayer");
+        if (reessayer) reessayer.addEventListener("click", function () { rafraichir(); });
+
+        var rechA = $("#recherche-acheteurs");
+        if (rechA) rechA.addEventListener("input", function (e) { filtres.acheteurs.q = e.target.value; if (stats) renderAcheteurs(); });
+        var filtreP = $("#filtre-provider");
+        if (filtreP) filtreP.addEventListener("change", function (e) { filtres.acheteurs.provider = e.target.value; if (stats) renderAcheteurs(); });
+        var filtreS = $("#filtre-statut");
+        if (filtreS) filtreS.addEventListener("change", function (e) { filtres.acheteurs.statut = e.target.value; if (stats) renderAcheteurs(); });
+        var rechT = $("#recherche-tenants");
+        if (rechT) rechT.addEventListener("input", function (e) { filtres.tenants.q = e.target.value; if (stats) renderTenants(); });
+        var rechL = $("#recherche-leads");
+        if (rechL) rechL.addEventListener("input", function (e) { filtres.leads.q = e.target.value; if (stats) renderLeads(); });
+
+        $$("[data-chart]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            modeGraphique = btn.getAttribute("data-chart") === "ca" ? "ca" : "commandes";
+            $$("[data-chart]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+            majLegendeGraphique();
+            if (stats) dessinerGraphique();
+          });
+        });
+
+        var liensNav = $$(".nav-lien");
+        if ("IntersectionObserver" in window && liensNav.length) {
+          var obs = new IntersectionObserver(function (entrees) {
+            entrees.forEach(function (e) {
+              if (e.isIntersecting) {
+                var id = e.target.id;
+                liensNav.forEach(function (l) { l.classList.toggle("actif", l.getAttribute("href") === "#" + id); });
+              }
+            });
+          }, { rootMargin: "-18% 0px -68% 0px" });
+          ["apercu", "ventes", "repartition", "acheteurs", "studio"].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) obs.observe(el);
+          });
+        }
+
+        var minuteur = null;
+        window.addEventListener("resize", function () {
+          if (minuteur) window.clearTimeout(minuteur);
+          minuteur = window.setTimeout(function () { if (stats) dessinerGraphique(); }, 140);
+        });
+        if ("ResizeObserver" in window) {
+          var zoneGraphique = $(".graphique");
+          if (zoneGraphique) {
+            var ro = new ResizeObserver(function () { if (stats) dessinerGraphique(); });
+            ro.observe(zoneGraphique);
+          }
+        }
+      }
+
+      function demanderLienMagique() {
+        var email = ($("#champ-email").value || "").trim();
+        var info = $("#magic-info");
+        var btn = $("#btn-magic");
+        cacherErreurConnexion();
+        if (info) info.hidden = true;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { afficherErreurConnexion("Renseignez d'abord votre adresse e-mail."); return; }
+        if (btn) { btn.disabled = true; btn.textContent = "Envoi du lien…"; }
+        fetch(SUPA_URL + "/auth/v1/otp?redirect_to=" + encodeURIComponent(window.location.origin + "/admin"), {
+          method: "POST",
+          headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email, create_user: false })
+        }).then(function (rep) {
+          if (!rep.ok) return rep.json().catch(function () { return {}; }).then(function (d) { throw new Error((d && (d.msg || d.error_description || d.message)) || ("Impossible d'envoyer le lien (erreur " + rep.status + ").")); });
+          if (info) { info.hidden = false; info.className = "bandeau bandeau--succes"; info.innerHTML = "<strong>Lien envoyé à " + esc(email) + " ✅</strong><br>Ouvrez votre boîte e-mail (et les spams), cliquez sur le lien : vous serez connecté automatiquement au tableau de bord."; }
+          if (btn) { btn.textContent = "Lien renvoyé ✓"; }
+        }).catch(function (e) {
+          afficherErreurConnexion((e && e.message) ? e.message : "Envoi du lien impossible.");
+          if (btn) btn.textContent = "Recevoir un lien magique par e-mail";
+        }).then(function () { if (btn) btn.disabled = false; setTimeout(function () { if (btn && btn.textContent === "Lien renvoyé ✓") btn.textContent = "Recevoir un lien magique par e-mail"; }, 6000); });
+      }
+
+      /* ================================= Init ================================ */
+      function init() {
+        // Retour du lien magique : les jetons arrivent dans le fragment #access_token=...
+        try {
+          var h = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+          if (h.get("access_token")) {
+            var sHash = {
+              access_token: h.get("access_token"),
+              refresh_token: h.get("refresh_token") || "",
+              expires_at: Date.now() + (nombre(h.get("expires_in")) || 3600) * 1000,
+              email: ""
+            };
+            ecrireSession(sHash);
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+            fetch(SUPA_URL + "/auth/v1/user", { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + sHash.access_token } }).then(function (r) { return r.json(); }).then(function (u) { if (u && u.email) { sHash.email = u.email; ecrireSession(sHash); majVues(); } }).catch(function () {});
+          }
+        } catch (_e) {}
+        var btnMagic = $("#btn-magic");
+        if (btnMagic) btnMagic.addEventListener("click", demanderLienMagique);
+        if (typeof esc !== "function") { window.esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }; }
+        attacherEvenements();
+        var s = lireSession();
+        if (!s) {
+          majVues();
+          var email = $("#champ-email");
+          if (email) window.setTimeout(function () { email.focus(); }, 120);
+          return;
+        }
+        ecrireSession(s);
+        majVues();
+        rafraichir();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

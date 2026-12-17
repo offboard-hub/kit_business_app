@@ -38,6 +38,9 @@ const REWRITES = new Map([
   ['/privacy', '/confidentialite-static.html'],
   ['/remboursement', '/remboursement.html'],
   ['/mentions-legales', '/mentions-legales.html'],
+  // Cockpit administrateur (page statique privée, noindex).
+  ['/admin', '/admin-dashboard.html'],
+  ['/admin/', '/admin-dashboard.html'],
 ]);
 
 const REDIRECTS = new Map([
@@ -58,7 +61,43 @@ const NOINDEX_PATHS = new Set([
   '/ebook-africa/cv/merci',
   '/mon-espace',
   '/admin-videos',
+  '/admin',
+  '/admin/',
+  '/admin-dashboard.html',
 ]);
+
+// --- Politique de cache -----------------------------------------------------
+// HTML (et /) : no-cache (revalidation systématique).
+// Service worker Flutter : no-cache, no-store (mises à jour immédiates).
+// main.dart.js / flutter_bootstrap.js : 10 min puis revalidation.
+// Assets Flutter (canvaskit/, assets/, icons/, images/, videos/ — dont images
+// et polices du build) : 24 h immuables. Tout le reste hors Flutter (JS/CSS,
+// images/polices Studio Agence, favicon, JSON, vidéos…) : 1 h.
+const FLUTTER_ASSET_PREFIXES = ['/canvaskit/', '/assets/', '/icons/', '/images/', '/videos/'];
+const EXT_IMAGES_FONTS = new Set([
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.ico',
+  '.otf', '.ttf', '.woff', '.woff2',
+]);
+const EXT_JS_CSS = new Set(['.js', '.mjs', '.css']);
+
+function estAssetFlutter(reqPath) {
+  return FLUTTER_ASSET_PREFIXES.some((prefixe) => reqPath.startsWith(prefixe));
+}
+
+function cacheControl(reqPath, finalFile, ext) {
+  if (ext === '.html') return 'no-cache';
+  if (finalFile.endsWith('/flutter_service_worker.js')) {
+    return 'no-cache, no-store, must-revalidate';
+  }
+  if (reqPath === '/main.dart.js' || reqPath === '/flutter_bootstrap.js') {
+    return 'public, max-age=600, must-revalidate';
+  }
+  if (estAssetFlutter(reqPath)) return 'public, max-age=86400, immutable';
+  // Hors Flutter (JS/CSS/images/polices non-Flutter) : 1 h.
+  if (EXT_IMAGES_FONTS.has(ext)) return 'public, max-age=3600';
+  if (EXT_JS_CSS.has(ext)) return 'public, max-age=3600';
+  return 'public, max-age=3600';
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -114,7 +153,7 @@ function resolveFile(p) {
   return file;
 }
 
-function buildHeaders(reqPath, resolvedFile) {
+function buildHeaders(reqPath, resolvedFile, data) {
   const h = {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
@@ -125,8 +164,18 @@ function buildHeaders(reqPath, resolvedFile) {
   if (reqPath.startsWith('/live/')) {
     h['Referrer-Policy'] = 'no-referrer';
   }
-  if (resolvedFile.endsWith('/flutter_service_worker.js') || resolvedFile.endsWith('/index.html')) {
-    h['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+  const ext = path.posix.extname(resolvedFile).toLowerCase();
+  h['Cache-Control'] = cacheControl(reqPath, resolvedFile, ext);
+  // Précharge du bundle Flutter sur les coquilles HTML qui chargent
+  // flutter_bootstrap.js (accueil, /boutique, /guide, …). Les pages hors
+  // Flutter (Studio Agence, meta, cockpit admin, pages statiques) sont exclues.
+  if (
+    ext === '.html' && data && data.includes('flutter_bootstrap.js') &&
+    !reqPath.startsWith('/studio-agence/') &&
+    !reqPath.startsWith('/meta') &&
+    !reqPath.startsWith('/admin')
+  ) {
+    h['Link'] = '</main.dart.js>; rel=preload; as=script; crossorigin';
   }
   if (NOINDEX_PATHS.has(reqPath)) {
     h['X-Robots-Tag'] = 'noindex, nofollow';
@@ -142,6 +191,13 @@ function serve(req, res) {
     return;
   }
   const reqPath = urlPath(req.url);
+  // OAuth Google : le redirect URI enregistré est la page d'accueil ; on relaie vers le callback.
+  if (reqPath === '/' && /[?&]code=/.test(req.url || '') && /[?&]state=/.test(req.url || '')) {
+    const qs = String(req.url).slice(String(req.url).indexOf('?'));
+    res.writeHead(302, { Location: '/google/callback' + qs, 'Cache-Control': 'no-store' });
+    res.end();
+    return;
+  }
   if (REDIRECTS.has(reqPath)) {
     res.writeHead(301, { Location: REDIRECTS.get(reqPath), 'Cache-Control': 'no-cache' });
     res.end();
@@ -165,7 +221,7 @@ function serve(req, res) {
         return;
       }
       const ext = path.posix.extname(finalFile).toLowerCase();
-      const headers = buildHeaders(reqPath, finalFile);
+      const headers = buildHeaders(reqPath, finalFile, data);
       headers['Content-Type'] = MIME[ext] || 'application/octet-stream';
       headers['Content-Length'] = data.length;
       res.writeHead(200, headers);

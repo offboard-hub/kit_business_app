@@ -12,6 +12,9 @@
 # Site principal e-booklive (Flutter web servi par Node sur 3000)
 e-booklive.offboard-hub.com {
 	encode zstd gzip
+	handle /google* {
+		reverse_proxy 127.0.0.1:3001
+	}
 	handle /meta* {
 		reverse_proxy 127.0.0.1:3001
 	}

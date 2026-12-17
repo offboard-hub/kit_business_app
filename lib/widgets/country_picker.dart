@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_state.dart';
 import '../core/countries.dart';
+import '../core/pricing.dart';
 import '../core/theme.dart';
 
 /// ============================================================================
@@ -109,11 +110,12 @@ class RoutePaiementBandeau extends StatelessWidget {
   Widget build(BuildContext context) {
     final sas = pays.viaSasPay;
     final couleur = sas ? K.or : K.emeraude;
+    final devise = Prix.deviseYoucanProduit(pays);
     final texte = sas
         ? 'SasPay · débité en ${pays.devise} (mobile money ou carte)'
-        : (pays.deviseYoucan == pays.devise
-            ? 'YouCan Pay · facturé en ${pays.deviseYoucan} (carte bancaire)'
-            : 'YouCan Pay · facturé en ${pays.deviseYoucan}, TVA gérée (≈ ${pays.devise} en local)');
+        : (devise == pays.devise
+            ? 'YouCan Pay · facturé en $devise (carte bancaire)'
+            : 'YouCan Pay · facturé en $devise, TVA gérée (≈ ${pays.devise} en local)');
     return Row(
       children: <Widget>[
         Icon(
