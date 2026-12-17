@@ -50,11 +50,13 @@ export interface OptionsIA {
   timeoutMs?: number;
   /** Modèle explicite (sinon variable d'environnement / défaut). */
   modele?: string;
+  /** Clé BYOK fournie par le client (sinon variable d'environnement). */
+  cle?: string;
 }
 
 /** Appel DeepSeek (chat) — renvoie le texte brut du modèle. */
 export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Promise<string> {
-  const cle = Deno.env.get("DEEPSEEK_API_KEY");
+  const cle = (options.cle ?? "").trim() || Deno.env.get("DEEPSEEK_API_KEY");
   if (!cle) throw new Error("DEEPSEEK_API_KEY n'est pas configurée.");
 
   const messages: Array<Record<string, string>> = [];
@@ -86,7 +88,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
 
 /** Appel Gemini (generateContent) — renvoie le texte concaténé. */
 export async function appelGemini(prompt: string, options: OptionsIA = {}): Promise<string> {
-  const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
+  const cle = (options.cle ?? "").trim() || (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   if (!cle) throw new Error("GEMINI_API_KEY n'est pas configurée.");
   const modele = options.modele ?? Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash";
 

@@ -113,11 +113,12 @@
     </a>
     <nav class="nav-links" id="nav-links" aria-label="Navigation Studio Agence">
       <a href="#agents">Agents</a>
-      <a href="#packs">Packs</a>
+      <a href="#niveaux">Niveaux</a>
+        <a href="#packs">Packs</a>
       <a href="#fonctionnement">Fonctionnement</a>
       <a href="#demo">Démo</a>
       <a href="#faq">FAQ</a>
-      <a class="nav-cta" href="#configurer">Configurer mon agent</a>
+      <a class="nav-cta" href="#configurer">Demander une démo</a>
     </nav>
     <button class="nav-burger" id="nav-burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
@@ -133,7 +134,7 @@
           <h1 id="hero-title">Des agents IA<br>qui travaillent<br>pour vous.<br><em>24h/24.</em></h1>
           <p class="lead">Sur votre site, Telegram et par e-mail, vos clients obtiennent la bonne réponse, confirment leur commande ou prennent rendez-vous — en darija, français, arabe ou anglais. Votre équipe garde la main. Les agents Instagram & WhatsApp arrivent sous 7 jours (liste d’attente VIP gratuite).</p>
           <div class="hero-actions">
-            <a class="btn primary" href="#configurer">Configurer mon agent <span aria-hidden="true">→</span></a>
+            <a class="btn primary" href="#configurer">Demander une démo <span aria-hidden="true">→</span></a>
             <a class="btn ghost" href="#demo"><span class="play-dot" aria-hidden="true"></span> Tester Awa en direct</a>
           </div>
           <ul class="hero-trust">
@@ -275,6 +276,23 @@
         </div>
         <div class="agents-grid" id="agents-grid" aria-live="polite"></div>
         <p class="section-note"><svg class="ico" aria-hidden="true"><use href="#i-spark"></use></svg><span>Les exemples d’échanges sont des démonstrations. Les agents réels sont entraînés avec <strong>vos</strong> documents et connectés à <strong>vos</strong> comptes.</span></p>
+      </div>
+    </section>
+
+    <!-- ============ NIVEAUX & OPTIONS (catalogue 3 niveaux + BYOK) ============ -->
+    <section class="section catalog-section" id="niveaux" aria-labelledby="niveaux-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Niveaux &amp; options</div>
+          <h2 id="niveaux-title">Un agent. <em>Trois niveaux.</em></h2>
+          <p>Choisissez le socle <strong>Essentiel</strong>, ajoutez les options <strong>Connecté</strong> dont vous avez besoin, ou rejoignez la liste d’attente <strong>Sur mesure</strong>. Le total se met à jour quand vous cochez une option.</p>
+          <div class="byok-box">
+            <label class="byok-switch"><input type="checkbox" id="byok-toggle"><span class="byok-track" aria-hidden="true"></span><span><strong>J’utilise mes propres clés API (BYOK)</strong> — prix réduits</span></label>
+            <p class="byok-help">Vos clés (DeepSeek, Gemini, OpenRouter, Resend, Google Places ou compte de service Google) se saisissent dans <a href="/app">Mon espace</a> : elles sont testées et activées automatiquement, sans intervention de notre équipe.</p>
+          </div>
+        </div>
+        <div class="catalog-grid" id="catalog-grid"><div class="catalog-loading">Chargement des niveaux et des prix…</div></div>
+        <p class="catalog-note">Prix en MAD/mois, hors taxes, <strong>modifiables par l’admin</strong> (aucun prix codé en dur). <strong>Sur mesure</strong> : liste d’attente, sur devis, aucune date promise. Les abonnements agents Starter / Business / Scale restent disponibles ci-dessous.</p>
       </div>
     </section>
 
@@ -749,6 +767,45 @@
         </div>
       </div>
     </section>
+  <!-- ============ MODALE LISTE D'ATTENTE (Sur mesure) ============ -->
+  <div class="sa-modal" id="waitlist-modal" hidden>
+    <div class="sa-modal-backdrop" data-wl-close></div>
+    <div class="sa-modal-box" role="dialog" aria-modal="true" aria-labelledby="wl-title">
+      <button type="button" class="sa-modal-close" data-wl-close aria-label="Fermer">×</button>
+      <span class="wl-tag">Liste d’attente · Sur mesure</span>
+      <h3 id="wl-title">Rejoindre la liste d’attente</h3>
+      <p class="sa-modal-sub">Option : <strong id="wl-option-nom">—</strong><br>Bientôt disponible — <strong>aucune date n’est promise</strong>. Nous vous contactons pour qualifier votre besoin et décider ensemble du lancement.</p>
+      <form id="waitlist-option-form" novalidate>
+        <input type="hidden" name="option_id" id="wl-option-id">
+        <input type="hidden" name="byok" id="wl-byok" value="0">
+        <label class="honeypot" aria-hidden="true">Ne pas remplir<input name="honeypot" type="text" tabindex="-1" autocomplete="off"></label>
+        <div class="wl-row">
+          <label>Nom<input name="nom" type="text" maxlength="90" placeholder="Votre nom" autocomplete="name"></label>
+          <label>Entreprise<input name="entreprise" type="text" maxlength="120" placeholder="Nom de l’entreprise" autocomplete="organization"></label>
+        </div>
+        <div class="wl-row">
+          <label>E-mail <span>*</span><input name="email" type="email" required maxlength="160" placeholder="vous@entreprise.com" autocomplete="email"></label>
+          <label>Téléphone (optionnel)<input name="telephone" type="tel" maxlength="40" placeholder="+212 6 00 00 00 00" autocomplete="tel"></label>
+        </div>
+        <label>Budget mensuel envisagé <span>*</span>
+          <select name="budget_mensuel" required>
+            <option value="">Choisir…</option>
+            <option value="<500">Moins de 500 MAD / mois</option>
+            <option value="500-1500">500 – 1 500 MAD / mois</option>
+            <option value="1500-3000">1 500 – 3 000 MAD / mois</option>
+            <option value=">3000">Plus de 3 000 MAD / mois</option>
+          </select>
+        </label>
+        <label>Message (optionnel)<textarea name="message" rows="3" maxlength="1500" placeholder="Votre besoin, vos outils actuels, vos volumes…"></textarea></label>
+        <label class="consent"><input type="checkbox" name="consentement" required> J’accepte d’être contacté au sujet de cette option. <a href="/confidentialite" target="_blank" rel="noopener">Politique de confidentialité</a></label>
+        <button type="submit" class="btn primary full-btn" id="wl-submit">Rejoindre la liste d’attente <span aria-hidden="true">→</span></button>
+        <div id="wl-result" class="form-result" role="status" hidden></div>
+        <p class="wl-note">Aucune carte bancaire demandée. Aucune date de lancement promise. Vous pouvez demander à être retiré à tout moment.</p>
+      </form>
+      <div class="sa-modal-foot"><a href="#configurer" data-wl-close>Demander une démo</a> · <a href="https://wa.me/212691601509" target="_blank" rel="noopener">WhatsApp</a> · <a href="/confidentialite" target="_blank" rel="noopener">Confidentialité</a></div>
+    </div>
+  </div>
+
   </main>
 
   <footer class="footer">
@@ -783,7 +840,7 @@
         <a href="#capot">Sous le capot</a>
         <a href="#demo">Démo Awa</a>
         <a href="#bientot">Bientôt disponible</a>
-        <a href="#configurer">Configurer mon agent</a>
+        <a href="#configurer">Demander une démo</a>
         <a href="#faq">FAQ</a>
       </div>
       <div>
@@ -803,5 +860,100 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="/studio-agence/app.js" defer></script>
+
+<script>
+(function () {
+  'use strict';
+  var API = 'https://ynephuutnazdnjhsdlsy.supabase.co';
+  var PUB = 'sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8';
+  var EDGE = API + '/functions/v1';
+  var AGENTS = { chatbot_site: { nom: 'Chatbot site web', ico: '💬', desc: 'Répond à vos visiteurs 24h/24, présente vos offres et capture les demandes.' }, prospection_b2b: { nom: 'Prospection B2B', ico: '🎯', desc: 'Trouve des prospects locaux, rédige et envoie des e-mails personnalisés.' }, cerveau_entreprise: { nom: 'Cerveau d’entreprise', ico: '🧠', desc: 'Répond à partir de vos documents et procédures, sur Telegram ou espace privé.' } };
+  var CATALOG = []; var BYOK = false;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function fmt(n) { if (n === null || n === undefined || n === '') return 'Sur devis'; var v = Number(n); return (v % 1 === 0 ? v.toLocaleString('fr-FR') : v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' MAD'; }
+  function priceBase(it) { return BYOK ? it.prix_base_byok : it.prix_base; }
+  function priceOpt(it) { return BYOK ? it.prix_mensuel_byok : it.prix_mensuel; }
+  function agentItems(agent) { return CATALOG.filter(function (x) { return x.agent === agent; }).sort(function (a, b) { return (a.ordre || 0) - (b.ordre || 0); }); }
+  function renderCatalog() {
+    var grid = $('#catalog-grid'); if (!grid) return;
+    if (!CATALOG.length) { grid.innerHTML = '<div class="catalog-loading">Tarifs momentanément indisponibles.</div>'; return; }
+    var checked = {}; grid.querySelectorAll('[data-option]:checked').forEach(function (cb) { checked[cb.value] = true; });
+    grid.innerHTML = Object.keys(AGENTS).map(function (ag) {
+      var items = agentItems(ag); if (!items.length) return '';
+      var base = items.filter(function (x) { return x.niveau === 'essentiel'; })[0] || null;
+      var opts = items.filter(function (x) { return x.niveau === 'connecte'; });
+      var waits = items.filter(function (x) { return x.niveau === 'sur_mesure'; });
+      var basePrice = base ? priceBase(base) : null;
+      var baseLabel = basePrice === null || basePrice === undefined ? 'Sur devis' : fmt(basePrice) + ' <span>/ mois</span>';
+      return '<article class="catalog-card reveal" data-agent="' + ag + '">' +
+        '<div class="catalog-head"><span class="catalog-ico">' + AGENTS[ag].ico + '</span><div><h3>' + esc(AGENTS[ag].nom) + '</h3><p>' + esc(AGENTS[ag].desc) + '</p></div></div>' +
+        '<div class="catalog-base"><span class="catalog-level">Essentiel</span><div class="catalog-base-price">' + baseLabel + '</div><small>' + esc(base ? (base.description || '') : '') + '</small></div>' +
+        '<div class="catalog-options"><span class="catalog-level">Options Connecté <em>— suppléments</em></span>' +
+        opts.map(function (o) {
+          var p = priceOpt(o); var pid = 'opt-' + o.id;
+          return '<label class="catalog-opt" for="' + pid + '"><input type="checkbox" id="' + pid + '" data-option data-price="' + (o.prix_mensuel == null ? '' : o.prix_mensuel) + '" data-price-byok="' + (o.prix_mensuel_byok == null ? '' : o.prix_mensuel_byok) + '" value="' + esc(o.id) + '"' + (checked[o.id] ? ' checked' : '') + '><span class="catalog-opt-main"><strong>' + esc(o.nom.replace(/^Connecté\s*—\s*/, '')) + '</strong><small>' + esc(o.description || '') + '</small></span><span class="catalog-opt-price">+' + esc(fmt(p)) + '</span></label>';
+        }).join('') + '</div>' +
+        '<div class="catalog-total"><span>Total estimé' + (BYOK ? ' (BYOK)' : '') + '</span><strong id="total-' + ag + '">' + esc(fmt(basePrice || 0)) + '</strong></div>' +
+        '<div class="catalog-actions"><a class="btn primary" href="#configurer">Demander une démo <span aria-hidden="true">→</span></a>' +
+        (waits.length ? '<button type="button" class="btn ghost" data-waitlist="' + esc(waits[0].id) + '" data-waitlist-nom="' + esc(waits[0].nom) + '">Rejoindre la liste d’attente Sur mesure</button>' : '') +
+        '</div></article>';
+    }).join('');
+    grid.querySelectorAll('[data-option]').forEach(function (cb) { cb.addEventListener('change', function () { updateTotal(cb.closest('.catalog-card')); }); });
+    grid.querySelectorAll('[data-waitlist]').forEach(function (b) { b.addEventListener('click', function () { openWaitlist(b.getAttribute('data-waitlist'), b.getAttribute('data-waitlist-nom')); }); });
+    grid.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+    grid.querySelectorAll('.catalog-card').forEach(updateTotal);
+  }
+  function updateTotal(card) {
+    if (!card) return; var ag = card.getAttribute('data-agent'); var base = agentItems(ag).filter(function (x) { return x.niveau === 'essentiel'; })[0];
+    var total = base ? Number(priceBase(base) || 0) : 0;
+    card.querySelectorAll('[data-option]:checked').forEach(function (cb) { total += Number(BYOK ? cb.getAttribute('data-price-byok') : cb.getAttribute('data-price')) || 0; });
+    var el = $('#total-' + ag); if (el) el.textContent = fmt(total);
+  }
+  function openWaitlist(id, nom) {
+    var m = $('#waitlist-modal'); if (!m) return;
+    $('#wl-option-id').value = id; $('#wl-option-nom').textContent = nom || 'Sur mesure';
+    $('#wl-byok').value = BYOK ? '1' : '0';
+    var res = $('#wl-result'); res.hidden = true; res.className = 'form-result';
+    m.hidden = false; document.body.classList.add('modal-open');
+    var first = m.querySelector('input[name="nom"]'); if (first) setTimeout(function () { first.focus(); }, 80);
+  }
+  function closeWaitlist() { var m = $('#waitlist-modal'); if (m) m.hidden = true; document.body.classList.remove('modal-open'); }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-wl-close]')) closeWaitlist();
+    if (e.target.id === 'byok-toggle') { BYOK = e.target.checked; renderCatalog(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeWaitlist(); });
+  async function loadCatalog() {
+    try {
+      var r = await fetch(API + '/rest/v1/catalog_items?select=id,agent,niveau,nom,description,prix_base,prix_mensuel,prix_base_byok,prix_mensuel_byok,devise,statut,ordre,metadata&actif=eq.true&order=ordre.asc', { headers: { apikey: PUB, Authorization: 'Bearer ' + PUB } });
+      CATALOG = r.ok ? await r.json() : [];
+    } catch (e) { CATALOG = []; }
+    renderCatalog();
+  }
+  var form = $('#waitlist-option-form');
+  if (form) form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var res = $('#wl-result'); res.hidden = true; res.className = 'form-result';
+    var d = Object.fromEntries(new FormData(form).entries());
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email || ''))) { res.hidden = false; res.className = 'form-result err'; res.textContent = 'Renseignez un e-mail valide.'; return; }
+    if (!d.consentement) { res.hidden = false; res.className = 'form-result err'; res.textContent = 'Merci d’accepter d’être contacté au sujet de cette option.'; return; }
+    if (!d.budget_mensuel) { res.hidden = false; res.className = 'form-result err'; res.textContent = 'Choisissez une tranche de budget.'; return; }
+    var btn = $('#wl-submit'); btn.disabled = true; btn.textContent = 'Envoi…';
+    try {
+      var r = await fetch(EDGE + '/waitlist-submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nom: d.nom, email: d.email, entreprise: d.entreprise, telephone: d.telephone, option_id: d.option_id, budget_mensuel: d.budget_mensuel, message: d.message, consentement: true, byok: d.byok === '1', honeypot: d.honeypot || '' }) });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.success) throw new Error(j.error || 'Envoi impossible');
+      res.hidden = false; res.className = 'form-result ok';
+      res.innerHTML = '<strong>Demande enregistrée' + (j.reference ? ' · ' + esc(j.reference) : '') + ' ✅</strong><br>' + esc(j.message || 'Nous vous contactons pour qualifier votre besoin.') + (j.duplicate ? ' (Votre demande existait déjà pour cette option.)' : '');
+      form.reset(); $('#wl-option-id').value = d.option_id || ''; $('#wl-byok').value = BYOK ? '1' : '0';
+    } catch (err) {
+      res.hidden = false; res.className = 'form-result err'; res.textContent = (err && err.message ? err.message : 'Envoi impossible') + ' — réessayez ou écrivez-nous sur WhatsApp.';
+    } finally { btn.disabled = false; btn.innerHTML = 'Rejoindre la liste d’attente <span aria-hidden="true">→</span>'; }
+  });
+  loadCatalog();
+})();
+</script>
+
 </body>
 </html>

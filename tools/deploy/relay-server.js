@@ -71,6 +71,7 @@ const META_BASE = STUDIO_URL.replace('/studio-agence', '');
 const RESEARCH_KEY = ENV.RESEARCH_API_KEY || process.env.RESEARCH_API_KEY || '';
 const TELEGRAM_TOKEN = ENV.TELEGRAM_BOT_TOKEN || ENV.TOKEN_BOT_TELEGRAM || process.env.TELEGRAM_BOT_TOKEN || '';
 const TELEGRAM_SECRET = ENV.TELEGRAM_WEBHOOK_SECRET || process.env.TELEGRAM_WEBHOOK_SECRET || '';
+const BYOK_KEY = ENV.BYOK_ENC_KEY || process.env.BYOK_ENC_KEY || '';
 
 // Google OAuth (Gmail / Calendar / Sheets / Drive / Search Console)
 const GOOGLE_CLIENT_ID = ENV.GOOGLE_OAUTH_CLIENT_ID || ENV.ID_CLIENT_GOOGLE || '';
@@ -124,10 +125,11 @@ Regles :
 // ---------------------------------------------------------------------------
 // 2) Fournisseurs IA
 // ---------------------------------------------------------------------------
-async function deepseekChat(messages) {
+async function deepseekChat(messages, keyOverride) {
+  const k = keyOverride || DEEPSEEK_KEY;
   const res = await fetch('https://api.deepseek.com/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + DEEPSEEK_KEY },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k },
     body: JSON.stringify({ model: DEEPSEEK_MODEL, messages, temperature: 0.7 }),
   });
   if (!res.ok) throw new Error('DeepSeek HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
@@ -136,8 +138,9 @@ async function deepseekChat(messages) {
     ? data.choices[0].message.content : '';
 }
 
-async function geminiChat(text) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
+async function geminiChat(text, keyOverride) {
+  const k = keyOverride || GEMINI_KEY;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(k)}`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -151,17 +154,47 @@ async function geminiChat(text) {
 
 
 
-async function answerAI(messages, userText) {
+async function answerAI(messages, userText, keys) {
   let reply = null, provider = null, error = null;
-  if (DEEPSEEK_KEY) {
-    try { reply = await deepseekChat(messages); provider = 'deepseek'; }
+  const kDeep = (keys && keys.deepseek) || DEEPSEEK_KEY;
+  const kGem = (keys && keys.gemini) || GEMINI_KEY;
+  if (kDeep) {
+    try { reply = await deepseekChat(messages, kDeep); provider = (keys && keys.deepseek) ? 'deepseek-byok' : 'deepseek'; }
     catch (e) { error = e.message; }
   }
-  if (!reply && GEMINI_KEY) {
-    try { reply = await geminiChat(userText); provider = 'gemini'; }
+  if (!reply && kGem) {
+    try { reply = await geminiChat(userText, kGem); provider = (keys && keys.gemini) ? 'gemini-byok' : 'gemini'; }
     catch (e) { error = (error ? error + ' | ' : '') + e.message; }
   }
   return { reply, provider, error };
+}
+
+function dechiffrerByok(valeur) {
+  try {
+    const [v, ivB64, ctB64] = String(valeur || '').split('.');
+    if (v !== 'v1' || !BYOK_KEY || !ivB64 || !ctB64) return '';
+    const key = Buffer.from(BYOK_KEY, 'base64');
+    const iv = Buffer.from(ivB64, 'base64');
+    const data = Buffer.from(ctB64, 'base64');
+    if (key.length !== 32 || data.length < 17) return '';
+    const tag = data.subarray(data.length - 16);
+    const enc = data.subarray(0, data.length - 16);
+    const d = crypto.createDecipheriv('aes-256-gcm', key, iv);
+    d.setAuthTag(tag);
+    return Buffer.concat([d.update(enc), d.final()]).toString('utf8');
+  } catch (e) { return ''; }
+}
+
+async function clesByokTelegram(tenantId) {
+  const out = {};
+  try {
+    const rows = await sbGetMeta('client_api_keys', `client_id=eq.${tenantId}&statut=eq.valide&select=provider,encrypted_key`);
+    for (const row of (rows || [])) {
+      const clair = dechiffrerByok(row.encrypted_key);
+      if (clair) out[row.provider] = clair;
+    }
+  } catch (e) { console.error('[byok] telegram :', e.message); }
+  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -506,10 +539,11 @@ async function handleTelegramUpdate(update) {
           return;
         }
         const systeme = `Tu es l'assistant privé de l'entreprise « ${tenant.nom_entreprise} »${tenant.secteur ? ' (' + tenant.secteur + ')' : ''}${tenant.ville ? ' à ' + tenant.ville : ''}. Tu réponds aux questions de l'équipe ou du dirigeant UNIQUEMENT à partir des connaissances ci-dessous. Si l'information n'y est pas, dis-le clairement et propose de l'ajouter dans l'espace client. Réponds en français ou en darija, en texte simple (pas de Markdown), en 2 à 5 phrases, avec les montants et délais exacts quand ils existent.\n\nCONNAISSANCES DE L'ENTREPRISE :\n${contexte}`;
+        const clesByok = await clesByokTelegram(String(tenant.id || tenantId));
         const { reply: aiReply } = await answerAI([
           { role: 'system', content: systeme },
           { role: 'user', content: text },
-        ], text);
+        ], text, clesByok);
         await telegramSend(msg.chat.id, aiReply || "Je n'ai pas trouvé l'information dans vos connaissances. Ajoutez-la dans votre espace client : https://e-booklive.offboard-hub.com/studio-agence/espace");
         return;
       }

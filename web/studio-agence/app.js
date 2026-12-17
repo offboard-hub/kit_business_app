@@ -96,6 +96,9 @@
   function renderAgents(agents) {
     const grid = $('#agents-grid');
     if (!grid) return;
+    // Les agents Meta (Instagram / WhatsApp) sont sur liste d'attente VIP : on n'affiche que les 3 agents Phase 1.
+    const visibles = (agents || []).filter((a) => a.agent_key !== 'instagram_dm' && a.agent_key !== 'whatsapp');
+    agents = visibles.length ? visibles : (agents || []);
     grid.innerHTML = agents.map((a, i) => {
       const ex = EXAMPLES[a.agent_key] || { client: 'Une question client…', agent: 'L’agent répond avec vos informations et passe la main si besoin.' };
       const soon = a.is_active === false;

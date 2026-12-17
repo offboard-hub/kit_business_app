@@ -24,6 +24,8 @@ const REWRITES = new Map([
   ['/studio-agence', '/studio-agence/index.html'],
   ['/studio-agence/', '/studio-agence/index.html'],
   ['/studio-agence/espace', '/studio-agence/espace.html'],
+  ['/app', '/app/index.html'],
+  ['/app/', '/app/index.html'],
   ['/studio-agence/espace/', '/studio-agence/espace.html'],
   ['/guide', '/guide.html'],
   ['/ebook-maroc', '/ebook-maroc.html'],

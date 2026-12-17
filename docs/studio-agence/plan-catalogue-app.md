@@ -566,3 +566,34 @@ create table telegram_outbox (
   - **Dernier owner** : tentative de rétrogradation → **400 « Impossible de retirer le dernier propriétaire du client. »**
   - Nettoyage : 0 compte `qa-rls-*`, 0 waitlist, 0 membre, 0 ticket, 0 devis, 0 RDV ; catalogue 15 conservé.
 - **Prochaine étape (en attente de ta validation)** : étape 2 — Edge `waitlist-submit` (honeypot + rate-limit IP + doublon), formulaire/modale publique, total dynamique base + options, puis validation avant étape 3 (Telegram).
+
+
+## 9. Étape 2 + BYOK — RÉSULTAT (17/12/2026)
+
+### 9.1 BYOK — option et prix (proposition validée)
+- Le client qui utilise **ses propres clés API** bénéficie de prix réduits, activés par le switch « J'utilise mes propres clés API (BYOK) — prix réduits » sur le catalogue.
+- **Prix BYOK (MAD/mois)** : Chatbot **1 200** (au lieu de 1 500) ; Prospection **2 000** (au lieu de 2 500) ; Cerveau **1 500** (au lieu de 1 900).
+- **Options Connecté en BYOK** : Drive/Agenda +200 (au lieu de +600), Notion +150 (au lieu de +300), Microsoft 365 +150 (au lieu de +500) — l'abonnement et la configuration restent à la charge/gestion du client.
+- **Sur mesure** : 3 500 MAD (inchangé ; vérification Google/CASA à la charge de la plateforme), liste d'attente, sur devis.
+- Fourchette standard : 1 500 → 3 900 MAD ; BYOK : 1 200 → 2 500 MAD ; Sur mesure : à partir de 3 500 MAD.
+- Prix stockés dans `catalog_items.prix_base_byok` / `prix_mensuel_byok` — modifiables admin, jamais codés en dur côté site. Le site charge le catalogue depuis Supabase et recalcule le total (base + options cochées, conservées lors du passage BYOK).
+
+### 9.2 Intégration automatique des clés (sans intervention de l'admin)
+- **Page client `/app`** (début de l'espace client, mobile-first) : connexion par **lien magique e-mail** (Supabase Auth / Resend ; aucun scope Google sensible), auto-création du rôle `owner` si l'e-mail correspond à un client sans membres, puis gestion BYOK.
+- **Fournisseurs** : DeepSeek, Gemini, OpenRouter, Resend, Google Places (API key), Google compte de service (JSON).
+- **Sécurité** : clés chiffrées **AES-256-GCM** (secret Edge `BYOK_ENC_KEY`), jamais renvoyées au navigateur, jamais dans les logs ; l'UI n'affiche que label, indice (4 derniers caractères / e-mail du compte de service), statut, dernière erreur ; `client_api_keys` RLS activée sans policy client (accès service_role uniquement) ; chaque action (`byok_save`, `byok_test`, `byok_delete`) est tracée dans `audit_log` (sans clé).
+- **Test automatique** : à l'enregistrement, la clé est testée chez le fournisseur ; refusée si invalide (400) ; statut `valide`/`invalide` ; bouton Tester / Supprimer.
+- **Utilisation automatique par les agents** :
+  - Chatbot (`agence-chat`) : DeepSeek/Gemini du client en priorité, sinon plateforme ; `agence_usage.metadata.byok = true` vérifié.
+  - Prospection (`agence-prospection`) : Places (clé client ou compte de service), DeepSeek, Resend du client ; sinon plateforme.
+  - Cerveau d'entreprise / Telegram : le relais lit et déchiffre les clés BYOK du tenant lié et les passe à `answerAI`.
+- **Tests réels** : clé DeepSeek valide → test OK, chiffrée, `byok: true` dans l'usage du chat ; clé invalide → 400 ; suppression → retour plateforme ; audit tracé ; 0 compte QA restant.
+
+### 9.3 Liste d'attente + catalogue (étape 2)
+- Edge **`waitlist-submit`** : honeypot, rate-limit **5 demandes / 10 min / IP** (IP hachée SHA-256, jamais en clair), doublon e-mail+option, consentement obligatoire, budget obligatoire, option `liste_attente` uniquement ; crée le lead via trigger ; aucune date promise. Tests : valide 200, doublon 200 `duplicate`, honeypot 200 sans insertion, consentement false 400, budget invalide 400, option Connecté refusée 400, 6e/7e requête → **429**.
+- **Site** : section « Niveaux & options » avec 3 cartes agents (Chatbot, Prospection, Cerveau), base Essentiel, options Connecté cochables, total dynamique, switch BYOK, bouton **« Rejoindre la liste d'attente Sur mesure »** → modale (nom, entreprise, e-mail, téléphone, budget `<500 / 500-1500 / 1500-3000 / >3000 MAD`, message, consentement + lien confidentialité). Les 3 agents Phase 1 sont affichés ; Meta reste hors cartes agents (liste d'attente VIP). Les abonnements Starter/Business/Scale et leur paiement existant restent intacts.
+- **UI testée en ligne** : 3 cartes agents, 3 cartes catalogue, bases 1 500 / 2 500 / 1 900 ; option +600 → total 2 100 ; BYOK → base 1 200 et total 1 400 avec l'option cochée conservée ; modale → demande enregistrée ; 0 erreur console ; 0 débordement 1360.
+- Base finale : catalogue 15, waitlist 0, leads 0, clés 0, membres 0, audit 0, comptes QA 0.
+
+### 9.4 Prochaine étape (en attente de validation)
+- Étape 3 : alertes Telegram (nouvelle demande instantanée + résumé quotidien 18h Maroc + outbox/retry) ; besoin de **`ADMIN_TELEGRAM_CHAT_ID`** (ou envoyer `/start` au bot `@StudiaAgentIAMaroc_bot` pour que je le récupère).

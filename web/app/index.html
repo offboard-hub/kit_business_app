@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mon espace — Studio Agence</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{--ink:#0e1a2b;--em:#0f5c44;--deep:#0b3b2e;--gold:#d4a63a;--cream:#fbf8f0;--line:#e8dfcc;--muted:#556274;--danger:#b42318}
+  *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+  a{color:var(--em)}header{background:linear-gradient(135deg,#0b3b2e,#0d2f27 60%,#0b1826);color:#f7f1e5;padding:18px 20px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 18px}.top{display:flex;align-items:center;gap:11px}.top img{width:38px;height:38px;border-radius:10px}.top b{font-size:17px}.top em{color:#6ee7b7;font-style:normal}.top .tag{font-size:9px;font-weight:900;letter-spacing:1px;text-transform:uppercase;background:#f6e7b8;color:#3a2a06;padding:4px 8px;border-radius:99px}.top a{margin-left:auto;color:#f6e7b8;font-size:12px;font-weight:700;text-decoration:none}
+  main{max-width:1000px;margin:0 auto;padding:26px 18px 70px}h1{font-family:Georgia,serif;font-size:32px;line-height:1.1;color:var(--deep);margin:0 0 6px}h2{font-family:Georgia,serif;font-size:20px;color:var(--deep);margin:26px 0 10px}.sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(11,59,46,.06);margin-bottom:14px}
+  label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin:10px 0 4px}input,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:13px;font-family:inherit;outline:none}input:focus,textarea:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(15,92,68,.08)}textarea{min-height:76px;resize:vertical}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:10px 15px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none}.btn.primary{background:var(--em);color:#fff}.btn.gold{background:linear-gradient(135deg,#f6e7b8,#d4a63a);color:#3a2a06}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn.danger{background:#fff;border:1px solid #f0c9c5;color:var(--danger)}.btn:disabled{opacity:.5}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .msg{font-size:12px;border-radius:10px;padding:9px 11px;margin-top:9px}.msg.ok{background:#e8f3ee;color:#0b3b2e}.msg.err{background:#fdecec;color:#7a1c1c}.msg.info{background:#f4f7fb;color:#22344b}.hidden{display:none!important}
+  .provider{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;background:#fff}.provider h3{margin:0 0 2px;font-size:14px}.provider p{margin:0 0 8px;font-size:11.5px;color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:3px 8px;font-size:9.5px;font-weight:900;letter-spacing:.4px}.pill.ok{background:#e8f3ee;color:#0b3b2e}.pill.bad{background:#fdecec;color:#7a1c1c}.pill.none{background:#f4f0e4;color:#6b5a2d}.hint{font-size:10.5px;color:var(--muted)}
+  .banner{background:#fff8e8;border:1px solid #ecd7a4;border-radius:12px;padding:11px 13px;font-size:11.5px;color:#5b4a1f;margin:10px 0}.banner strong{color:#3a2a06}
+  .foot{font-size:10.5px;color:#7c8794;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+  @media(max-width:560px){h1{font-size:26px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><img src="/studio-agence/brand/studio-agence-icon-192.png" alt=""><b>e-book<span class="em">live</span></b><span class="tag">Mon espace · BYOK</span><a href="/studio-agence">← Site</a></div></header>
+<main>
+  <div id="vue-login">
+    <h1>Mon espace</h1>
+    <p class="sub">Connectez-vous avec votre e-mail professionnel. Vous recevrez un <strong>lien magique</strong> — aucun mot de passe à retenir.</p>
+    <div class="card" style="max-width:520px">
+      <label for="email">Adresse e-mail de votre espace Studio Agence</label>
+      <input id="email" type="email" placeholder="vous@entreprise.com" autocomplete="email" inputmode="email">
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="btn-login" type="button">Recevoir mon lien magique</button><a class="btn ghost" href="/studio-agence">Retour au site</a></div>
+      <div id="login-msg" class="msg hidden" role="status"></div>
+      <p class="hint" style="margin-top:10px">Aucune connexion Google n'est demandée ici. Le lien est envoyé par e-mail (Resend) et expire rapidement.</p>
+    </div>
+  </div>
+
+  <div id="vue-app" class="hidden">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h1 style="margin-bottom:2px">Mon espace</h1><p class="sub" id="who" style="margin:0"></p></div>
+      <button class="btn ghost" id="btn-logout" type="button">Se déconnecter</button>
+    </div>
+
+    <div class="banner"><strong>BYOK — vos propres clés API.</strong> Si vous utilisez vos clés (DeepSeek, Gemini, OpenRouter, Resend, Google Places ou compte de service Google), vos agents les utilisent automatiquement et vous bénéficiez des <strong>prix BYOK</strong> (Chatbot 1 200 MAD, Prospection 2 000 MAD, Cerveau 1 500 MAD ; options Connecté +200 / +150 / +150). Vos clés sont chiffrées (AES-256-GCM) côté serveur, testées automatiquement à l'enregistrement, jamais renvoyées au navigateur ni écrites dans les journaux.</div>
+
+    <h2>Mes clés API</h2>
+    <p class="sub">Enregistrez une clé : elle est testée immédiatement chez le fournisseur. Si elle est valide, elle est activée pour vos agents (chatbot, prospection, cerveau Telegram). Supprimez-la pour revenir aux clés de la plateforme.</p>
+    <div id="providers"><div class="card">Chargement…</div></div>
+    <div id="app-msg" class="msg hidden" role="status"></div>
+
+    <div class="foot">Espace client Studio Agence — BYOK. Les autres modules (accueil, agents, sources, équipe, facturation, aide) arrivent dans les prochaines étapes, avec la même connexion. Besoin d'aide ? <a href="https://wa.me/212691601509">WhatsApp +212 691 601 509</a> · <a href="/studio-agence">Retour au site</a></div>
+  </div>
+</main>
+<script>
+(function(){
+  const SUPA='https://ynephuutnazdnjhsdlsy.supabase.co';
+  const PUB='sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8';
+  const API=SUPA+'/functions/v1/client-byok';
+  const CLE='sa_app_session';
+  const $=(s)=>document.querySelector(s);
+  const esc=(v)=>String(v==null?'':v).replace(/[&<>"']/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function msg(el,text,type){el.textContent=text;el.className='msg '+(type||'info');el.classList.remove('hidden');}
+  function session(){try{const s=JSON.parse(localStorage.getItem(CLE)||'null');return s&&s.access_token?s:null;}catch(_){return null;}}
+  function setSession(s){try{if(s)localStorage.setItem(CLE,JSON.stringify(s));else localStorage.removeItem(CLE);}catch(_){}}
+  async function api(action,payload){
+    const s=session(); if(!s) throw new Error('Session expirée. Reconnectez-vous.');
+    const r=await fetch(API,{method:payload?'POST':'GET',headers:{'Content-Type':'application/json','apikey':PUB,'Authorization':'Bearer '+s.access_token},body:payload?JSON.stringify(payload):undefined});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===401){setSession(null);showLogin();throw new Error('Session expirée. Reconnectez-vous.');}
+    if(!r.ok||!j.success) throw new Error(j.error||('Erreur '+r.status));
+    return j;
+  }
+  function showLogin(){$('#vue-login').classList.remove('hidden');$('#vue-app').classList.add('hidden');}
+  function showApp(){$('#vue-login').classList.add('hidden');$('#vue-app').classList.remove('hidden');}
+  async function sendMagic(){
+    const email=($('#email').value||'').trim();
+    const out=$('#login-msg');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg(out,'Renseignez un e-mail valide.','err');return;}
+    const btn=$('#btn-login');btn.disabled=true;btn.textContent='Envoi du lien…';out.classList.add('hidden');
+    try{
+      const r=await fetch(SUPA+'/auth/v1/otp?redirect_to='+encodeURIComponent(location.origin+'/app/'),{method:'POST',headers:{'apikey':PUB,'Content-Type':'application/json'},body:JSON.stringify({email,create_user:true})});
+      if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.msg||d.error_description||('Envoi impossible ('+r.status+')'));}
+      msg(out,'Lien magique envoyé à '+email+' ✅ Ouvrez votre boîte e-mail (et les spams), puis cliquez sur le lien.','ok');
+    }catch(e){msg(out,(e&&e.message)?e.message:'Envoi impossible.','err');}
+    finally{btn.disabled=false;btn.textContent='Recevoir mon lien magique';}
+  }
+  async function loadProviders(){
+    const box=$('#providers');const out=$('#app-msg');
+    try{
+      const j=await api(null);
+      const s=session(); const u=await fetch(SUPA+'/auth/v1/user',{headers:{'apikey':PUB,'Authorization':'Bearer '+s.access_token}}).then(r=>r.json()).catch(()=>({}));
+      $('#who').textContent=(u&&u.email)?('Connecté : '+u.email):'';
+      box.innerHTML=(j.providers||[]).map((p)=>{
+        const st=p.statut; const cls=st==='valide'?'ok':(st==='invalide'?'bad':'none');
+        const label=st==='valide'?'Valide':(st==='invalide'?'Invalide':(st==='absent'?'Non configurée':st));
+        return `<div class="provider" data-provider="${esc(p.provider)}">
+          <div class="row" style="justify-content:space-between"><h3>${esc(p.label)}</h3><span class="pill ${cls}">${label}</span></div>
+          <p>${esc(p.aide)}${p.key_hint?' · <strong>'+esc(p.key_hint)+'</strong>':''}${p.last_error?' · <span style="color:#b42318">'+esc(p.last_error)+'</span>':''}</p>
+          ${p.provider==='google_service_account'?`<textarea data-key placeholder="Collez ici le JSON du compte de service (client_email, private_key…)"></textarea>`:`<input data-key type="password" autocomplete="off" placeholder="${p.configured?'Nouvelle clé (laisser vide pour tester l’existante)':'Collez votre clé API'}">`}
+          <div class="row" style="margin-top:8px">
+            <button class="btn primary" data-save>${p.configured?'Remplacer et tester':'Enregistrer et tester'}</button>
+            ${p.configured?'<button class="btn ghost" data-test>Tester</button><button class="btn danger" data-del>Supprimer</button>':''}
+          </div>
+          <div class="msg hidden" data-result></div>
+        </div>`;
+      }).join('');
+      box.querySelectorAll('.provider').forEach((card)=>{
+        const provider=card.getAttribute('data-provider'); const res=card.querySelector('[data-result]');
+        const keyEl=card.querySelector('[data-key]');
+        const save=card.querySelector('[data-save]'); const test=card.querySelector('[data-test]'); const del=card.querySelector('[data-del]');
+        async function run(fn,btn,label){btn.disabled=true;const old=btn.textContent;btn.textContent='…';try{const r=await fn();msg(res,r.message||'OK','ok');await loadProviders();}catch(e){msg(res,(e&&e.message)?e.message:'Erreur','err');btn.disabled=false;btn.textContent=old;} }
+        if(save) save.addEventListener('click',()=>{const value=(keyEl.value||'').trim();if(!value){msg(res,'Collez une clé.','err');return;}run(()=>api('save',{action:'save',provider,value}),save);});
+        if(test) test.addEventListener('click',()=>run(()=>api('test',{action:'test',provider}),test));
+        if(del) del.addEventListener('click',()=>{if(!confirm('Supprimer cette clé ? Vos agents repasseront sur les clés de la plateforme.'))return;run(()=>api('delete',{action:'delete',provider}),del);});
+      });
+    }catch(e){box.innerHTML='<div class="card">'+esc((e&&e.message)?e.message:'Impossible de charger vos clés.')+'</div>';}
+  }
+  async function start(){
+    // Retour du lien magique : jetons dans le fragment #access_token=...
+    try{
+      const h=new URLSearchParams((location.hash||'').replace(/^#/,''));
+      if(h.get('access_token')){
+        const s={access_token:h.get('access_token'),refresh_token:h.get('refresh_token')||'',expires_at:Date.now()+(Number(h.get('expires_in'))||3600)*1000};
+        setSession(s); history.replaceState(null,'',location.pathname+location.search);
+      }
+    }catch(_){}
+    if(session()){showApp();await loadProviders();}else{showLogin();const e=$('#email');if(e)setTimeout(()=>e.focus(),100);}
+  }
+  $('#btn-login')?.addEventListener('click',sendMagic);
+  $('#email')?.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();sendMagic();}});
+  $('#btn-logout')?.addEventListener('click',()=>{setSession(null);showLogin();const m=$('#login-msg');if(m)m.classList.add('hidden');});
+  start();
+})();
+</script>
+</body>
+</html>

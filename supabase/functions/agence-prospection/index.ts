@@ -5,14 +5,15 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { importPKCS8, SignJWT } from "npm:jose@5.9.6";
 import { lireSite, extraireEmails, texteDeHtml } from "../_shared/agence-auto.ts";
+import { lireClesClient } from "../_shared/byok.ts";
 
 const ADMIN_EMAIL = "fadimatatoure351@gmail.com";
 const FROM = Deno.env.get("RESEND_FROM_EMAIL") ?? "e-booklive <bonjour@e-booklive.offboard-hub.com>";
 const LIMITE_ENVOI_DEFAUT = 5;
 
-async function saToken(scope = "https://www.googleapis.com/auth/cloud-platform"): Promise<string | null> {
+async function saToken(scope = "https://www.googleapis.com/auth/cloud-platform", saJson?: string | null): Promise<string | null> {
   try {
-    const raw = Deno.env.get("GOOGLE_SERVICE_ACCOUNT_JSON") ?? "";
+    const raw = saJson || (Deno.env.get("GOOGLE_SERVICE_ACCOUNT_JSON") ?? "");
     if (!raw) return null;
     const sa = JSON.parse(raw) as Record<string, string>;
     const key = await importPKCS8(sa.private_key, "RS256");
@@ -31,11 +32,11 @@ async function saToken(scope = "https://www.googleapis.com/auth/cloud-platform")
   } catch (e) { console.error("prospection SA:", e); return null; }
 }
 
-async function chercherPlaces(token: string, query: string, max = 8) {
+async function chercherPlaces(token: string, query: string, max = 8, placesKey?: string) {
   try {
     const r = await fetch("https://places.googleapis.com/v1/places:searchText", {
       method: "POST",
-      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.primaryTypeDisplayName" },
+      headers: placesKey ? { "X-Goog-Api-Key": placesKey, "Content-Type": "application/json", "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.primaryTypeDisplayName" } : { Authorization: "Bearer " + token, "Content-Type": "application/json", "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.primaryTypeDisplayName" },
       body: JSON.stringify({ textQuery: query, languageCode: "fr", maxResultCount: max }),
       signal: AbortSignal.timeout(25_000),
     });
@@ -60,8 +61,8 @@ async function rechercheAgentReach(query: string) {
   } catch (e) { console.error("agent-reach:", e); return []; }
 }
 
-async function genererEmail(tenant: Record<string, any>, prospect: Record<string, any>): Promise<{ objet: string; corps: string }> {
-  const cle = Deno.env.get("DEEPSEEK_API_KEY") ?? "";
+async function genererEmail(tenant: Record<string, any>, prospect: Record<string, any>, cleDeep?: string): Promise<{ objet: string; corps: string }> {
+  const cle = (cleDeep || Deno.env.get("DEEPSEEK_API_KEY") || "").trim();
   const secours = {
     objet: `${prospect.entreprise} — une idée pour développer votre activité`,
     corps: `Bonjour,\n\nJe me permets de vous contacter au sujet de ${prospect.entreprise}. Je suis ${tenant.nom_entreprise}${tenant.secteur ? " (" + tenant.secteur + ")" : ""}${tenant.ville ? " à " + tenant.ville : ""}. ${tenant.objectif ? tenant.objectif : "Nous aidons les entreprises de votre secteur à gagner du temps et à mieux convertir leurs prospects."}\n\nSeriez-vous disponible pour un échange de 10 minutes cette semaine ?\n\nBien cordialement,\n${tenant.nom_entreprise}\n${tenant.email || ""} ${tenant.telephone || ""}`,
@@ -94,8 +95,8 @@ function htmlEmail(corps: string, tenant: Record<string, any>) {
   return `<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#142033;line-height:1.65">${echappe(corps).split(/\n+/).map((p) => `<p>${p}</p>`).join("")}<hr style="border:0;border-top:1px solid #e8dfcc;margin:18px 0"><p style="font-size:11px;color:#7c8794">${echappe(tenant.nom_entreprise || "")} — ${echappe(tenant.email || "")} ${echappe(tenant.telephone || "")}. Vous recevez ce message professionnel ; répondez « STOP » pour ne plus être contacté.</p></div>`;
 }
 
-async function envoyerResend(to: string, tenant: Record<string, any>, objet: string, corps: string) {
-  const cle = Deno.env.get("RESEND_API_KEY") ?? "";
+async function envoyerResend(to: string, tenant: Record<string, any>, objet: string, corps: string, cleResend?: string) {
+  const cle = (cleResend || Deno.env.get("RESEND_API_KEY") || "").trim();
   if (!cle) return { ok: false, error: "RESEND_API_KEY absente" };
   try {
     const r = await fetch("https://api.resend.com/emails", {
@@ -127,7 +128,6 @@ serve(async (req) => {
     if (!tenants || !tenants.length) return json({ success: true, tenants: 0, message: "Aucun tenant éligible.", details: [] });
 
     const token = await saToken();
-    if (!token) return erreur("Google Places indisponible (compte de service).", 503);
 
     const resultats: Array<Record<string, unknown>> = [];
     for (const tenant of tenants as Array<Record<string, any>>) {
@@ -143,7 +143,14 @@ serve(async (req) => {
       const query = [tenant.secteur || "entreprise", tenant.ville || "", tenant.pays || ""].filter(Boolean).join(" ").trim();
       if (query.length < 3) { resultats.push({ tenant: tenant.slug, skipped: "secteur/ville manquant" }); continue; }
 
-      const places = await chercherPlaces(token, query, 8);
+      // BYOK : clés propres du client (Places, compte de service, DeepSeek, Resend).
+      const cles = await lireClesClient(admin, String(tenant.id));
+      let placesToken = token;
+      if (cles.google_service_account && !cles.places) {
+        const tClient = await saToken("https://www.googleapis.com/auth/cloud-platform", cles.google_service_account);
+        if (tClient) placesToken = tClient;
+      }
+      const places = await chercherPlaces(placesToken, query, 8, cles.places);
       const reach = await rechercheAgentReach(query);
       const { data: existants } = await admin.from("agence_prospects").select("entreprise,telephone,email").eq("tenant_id", tenant.id);
       const deja = new Set((existants || []).map((x: any) => `${String(x.entreprise || "").toLowerCase()}|${String(x.telephone || "").replace(/\D/g, "")}`));
@@ -187,16 +194,16 @@ serve(async (req) => {
         nouveaux++;
         if (!email) { sansEmail++; continue; }
 
-        const mail = await genererEmail(tenant, { entreprise, adresse, telephone: tel });
+        const mail = await genererEmail(tenant, { entreprise, adresse, telephone: tel }, cles.deepseek);
         let statut = "brouillon", sentAt: string | null = null, erreurTxt: string | null = null;
         if (send && envoyes < maxEnvoi) {
-          const envoi = await envoyerResend(email, tenant, mail.objet, mail.corps);
+          const envoi = await envoyerResend(email, tenant, mail.objet, mail.corps, cles.resend);
           if (envoi.ok) { statut = "email_envoye"; sentAt = new Date().toISOString(); envoyes++; }
           else { erreurTxt = envoi.error || "envoi impossible"; echecs++; }
         } else { brouillons++; }
         await admin.from("agence_prospects").update({ email_objet: mail.objet, email_corps: mail.corps, statut, sent_at: sentAt, erreur: erreurTxt }).eq("id", inserted.id);
       }
-      resultats.push({ tenant: tenant.slug, entreprise: tenant.nom_entreprise, actif, mode: send ? "envoi" : "brouillons", query, places: places.length, agent_reach: reach.length, nouveaux, brouillons, envoyes, sans_email: sansEmail, echecs });
+      resultats.push({ tenant: tenant.slug, entreprise: tenant.nom_entreprise, actif, mode: send ? "envoi" : "brouillons", query, places: places.length, agent_reach: reach.length, nouveaux, brouillons, envoyes, sans_email: sansEmail, echecs, byok: Object.keys(cles) });
     }
     return json({ success: true, at: new Date().toISOString(), tenants: resultats.length, details: resultats });
   } catch (e) {
