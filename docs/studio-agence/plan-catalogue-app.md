@@ -702,3 +702,9 @@ create table telegram_outbox (
 - **Paiement carte réel** : formulaire YouCan monté et webhook signé testé ; aucun paiement carte réel encaissé dans ce test (pas de carte). SasPay : branche webhook valide non testable localement (secret masqué) — signature invalide 401, paiement manuel FCFA testé ; validation au premier paiement réel.
 - **Étape 7** : `/app` Phase 1 complète (accueil, agents, sources, équipe, facturation, aide, tickets, audit, export/suppression) — `/app` = lien magique + BYOK pour l’instant.
 - Meta : liste d’attente VIP ; activation après validation/App Review, sans date.
+
+
+### 13.4 Fallback RDV sans Cal.com (ajout 17/12/2026)
+- Tant qu’aucun lien Cal.com n’est configuré, `/studio-agence/rendez-vous` affiche un **formulaire de demande de créneau** (nom, e-mail, entreprise, téléphone, date/heure souhaitée, message, consentement) → Edge **`rdv-request`** (honeypot, rate-limit 5/h/IP hachée) → crée le lead (`rdv_planifie`), l’`appointment` (source `manuel`, notes « Demande de créneau — à confirmer »), alerte Telegram `appointment_new` (libellé « Demande de créneau (à confirmer) ») et audit.
+- Dès qu’un lien Cal.com est collé dans `/admin/devis`, le bouton Cal.com remplace le formulaire ; le webhook Cal.com reste la voie automatique.
+- Testé : formulaire → « Demande envoyée · 922921E1 », rendez-vous + lead + outbox `sent`, 0 erreur console ; nettoyé.

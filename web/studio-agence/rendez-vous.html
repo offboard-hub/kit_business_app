@@ -20,7 +20,8 @@
   .cal-box{background:linear-gradient(150deg,#0b3b2e,#0b1826);border-radius:16px;padding:18px;color:#f7f1e5;border:1px solid rgba(246,231,184,.18)}.cal-box .tag{display:inline-block;font-size:8.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;background:rgba(246,231,184,.14);color:#f6e7b8;border-radius:99px;padding:4px 8px;margin-bottom:8px}.cal-box h3{font-family:Georgia,serif;font-size:20px;margin:0 0 5px;color:#fffdf8}.cal-box p{color:rgba(247,241,229,.72);font-size:10.5px;margin:0 0 12px}.cal-box .btn{width:100%;justify-content:center}.cal-box .hint{font-size:9px;color:rgba(247,241,229,.55);margin-top:8px;text-align:center}
   .steps{display:flex;flex-direction:column;gap:8px;margin-top:16px}.step{display:flex;gap:9px;align-items:flex-start;background:#faf8f2;border:1px solid #f0ece1;border-radius:11px;padding:9px 10px}.step>span{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#e8f3ee;color:var(--deep);display:grid;place-items:center;font-size:10px;font-weight:900}.step strong{display:block;font-size:11px;color:var(--ink)}.step small{display:block;font-size:9.5px;color:var(--muted);line-height:1.5}
   .note{font-size:10px;color:#8a94a2;line-height:1.65;margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.note strong{color:#5b6878}.foot{font-size:9.5px;color:#8a94a2;text-align:center;margin-top:26px;line-height:1.7}.foot a{color:var(--em);font-weight:700;text-decoration:none}
-  .msg{border-radius:10px;padding:9px 11px;font-size:11px;margin-top:10px;line-height:1.5}.msg.info{background:#f4f7fb;color:#22344b}.msg.warn{background:#fff8e8;color:#5b4a1f}
+  .msg{border-radius:10px;padding:9px 11px;font-size:11px;margin-top:10px;line-height:1.5}.msg.info{background:#f4f7fb;color:#22344b}.msg.warn{background:#fff8e8;color:#5b4a1f}.msg.ok{background:#e8f3ee;color:#0b3b2e}.msg.err{background:#fdecec;color:#7a1c1c}
+  .rdv-form{display:flex;flex-direction:column;gap:6px;background:#fffdf8;border-radius:12px;padding:11px;margin-top:8px}.rdv-form label{display:flex;flex-direction:column;gap:2px;font-size:9px;font-weight:800;color:#5b6878;letter-spacing:.3px}.rdv-form input,.rdv-form textarea{width:100%;border:1px solid #e8dfcc;border-radius:8px;padding:8px 9px;font-size:11.5px;font-family:inherit;color:#0e1a2b;background:#fff}.rdv-form .rdv-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}.rdv-form .rdv-consent{flex-direction:row;align-items:flex-start;gap:6px;font-weight:500;font-size:9.5px;color:#334155}.rdv-form .rdv-consent input{width:auto;margin-top:2px}.rdv-form .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0;overflow:hidden}.rdv-form .btn{width:100%;justify-content:center;margin-top:3px}
   @media(max-width:880px){.hero{grid-template-columns:1fr;gap:22px}}
   @media(max-width:560px){main{padding:22px 13px 55px}.card{padding:16px;border-radius:18px}.actions .btn{flex:1;justify-content:center}}
 </style>
@@ -43,9 +44,19 @@
         <p id="cal-desc">Choisissez le créneau qui vous convient. Vous recevrez une confirmation par e-mail, et notre équipe prépare votre devis.</p>
         <a class="btn gold" id="btn-cal" href="#" target="_blank" rel="noopener" hidden>Ouvrir le calendrier Cal.com →</a>
         <div id="cal-fallback" class="hidden">
-          <p style="margin-bottom:9px">Le calendrier en ligne n’est pas encore configuré. Laissez-nous vos coordonnées : nous vous proposons un créneau par e-mail ou WhatsApp.</p>
-          <a class="btn gold" href="/studio-agence#configurer" style="width:100%;justify-content:center;margin-bottom:7px">Demander une démo →</a>
-          <a class="btn ghost" href="https://wa.me/212691601509?text=Bonjour%2C%20je%20souhaite%20un%20rendez-vous%20Studio%20Agence" target="_blank" rel="noopener" style="width:100%;justify-content:center;background:transparent;color:#f6e7b8;border-color:rgba(246,231,184,.35)">WhatsApp +212 691 601 509</a>
+          <p style="margin-bottom:9px">Le calendrier Cal.com n’est pas encore configuré. Proposez un créneau ci-dessous : nous confirmons par e-mail ou WhatsApp sous 24h ouvrées.</p>
+          <form id="rdv-form" class="rdv-form" novalidate>
+            <label>Nom<input name="nom" type="text" maxlength="90" placeholder="Votre nom" autocomplete="name"></label>
+            <label>E-mail <span>*</span><input name="email" type="email" required maxlength="160" placeholder="vous@entreprise.com" autocomplete="email"></label>
+            <div class="rdv-row"><label>Entreprise<input name="entreprise" type="text" maxlength="120" placeholder="Nom de l’entreprise"></label><label>Téléphone<input name="telephone" type="tel" maxlength="40" placeholder="+212 6 00 00 00 00"></label></div>
+            <label>Créneau souhaité <span>*</span><input name="date" type="datetime-local" required></label>
+            <label>Message (optionnel)<textarea name="message" rows="2" maxlength="1500" placeholder="Votre besoin, vos disponibilités…"></textarea></label>
+            <label class="rdv-consent"><input type="checkbox" name="consentement" required> J’accepte d’être contacté au sujet de ce rendez-vous. <a href="/confidentialite" target="_blank" rel="noopener" style="color:#f6e7b8">Confidentialité</a></label>
+            <input type="text" name="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+            <button type="submit" class="btn gold" id="rdv-submit" style="width:100%;justify-content:center">Envoyer ma demande de créneau →</button>
+            <div id="rdv-msg" class="msg hidden" role="status"></div>
+          </form>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:9px"><a class="btn ghost" href="/studio-agence#configurer" style="flex:1;justify-content:center;background:transparent;color:#f6e7b8;border-color:rgba(246,231,184,.35)">Demander une démo</a><a class="btn ghost" href="https://wa.me/212691601509?text=Bonjour%2C%20je%20souhaite%20un%20rendez-vous%20Studio%20Agence" target="_blank" rel="noopener" style="flex:1;justify-content:center;background:transparent;color:#f6e7b8;border-color:rgba(246,231,184,.35)">WhatsApp</a></div>
         </div>
         <p class="hint" id="cal-hint">Le rendez-vous est gratuit et sans engagement.</p>
       </div>
@@ -76,6 +87,26 @@
       desc.textContent='Le calendrier Cal.com sera bientôt disponible. En attendant, demandez une démo : nous vous proposons un créneau rapidement.';
     }
   }).catch(function(){ fb.classList.remove('hidden'); btn.hidden=true; });
+  var form=document.getElementById('rdv-form');
+  if(form) form.addEventListener('submit', async function(e){
+    e.preventDefault();
+    var out=document.getElementById('rdv-msg'), btn2=document.getElementById('rdv-submit');
+    out.classList.add('hidden');
+    var d=Object.fromEntries(new FormData(form).entries());
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(d.email||''))){out.className='msg err';out.textContent='Renseignez un e-mail valide.';out.classList.remove('hidden');return;}
+    if(!d.date){out.className='msg err';out.textContent='Choisissez un créneau.';out.classList.remove('hidden');return;}
+    if(!d.consentement){out.className='msg err';out.textContent='Merci d’accepter d’être contacté.';out.classList.remove('hidden');return;}
+    var iso; try{iso=new Date(d.date).toISOString();}catch(_){out.className='msg err';out.textContent='Créneau invalide.';out.classList.remove('hidden');return;}
+    btn2.disabled=true;btn2.textContent='Envoi…';
+    try{
+      var r=await fetch('https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/rdv-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nom:d.nom,email:d.email,entreprise:d.entreprise,telephone:d.telephone,date:iso,message:d.message,consentement:true,honeypot:d.honeypot||''})});
+      var j=await r.json().catch(function(){return {};});
+      if(!r.ok||!j.success)throw new Error(j.error||'Envoi impossible');
+      out.className='msg ok';out.innerHTML='<strong>Demande envoyée'+(j.reference?' · '+j.reference:'')+' ✅</strong><br>'+String(j.message||'Nous confirmons votre créneau sous 24h ouvrées.');out.classList.remove('hidden');
+      form.reset();
+    }catch(err){out.className='msg err';out.textContent=(err&&err.message)?err.message:'Envoi impossible — réessayez ou écrivez-nous sur WhatsApp.';out.classList.remove('hidden');}
+    finally{btn2.disabled=false;btn2.textContent='Envoyer ma demande de créneau →';}
+  });
 })();
 </script>
 </body>
