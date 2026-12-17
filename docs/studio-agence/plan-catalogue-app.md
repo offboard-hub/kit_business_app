@@ -807,3 +807,13 @@ create table telegram_outbox (
 - **Multi-clients** : `spaces`, `x-client-id` validé, invitations activées, invitation inter-espaces, sélecteur `/app`, BYOK/upload par espace. Testé A/B/C (404 hors espace, 403 BYOK membre, switch UI mémorisé).
 - **Facturation self-service** : `billing_checkout` réutilise `agence-checkout` (YouCan/SasPay), abonnement pending + audit ; testé Starter 390 MAD → `youcanpay.html?token=…` ; UI ok ; aucun encaissement réel.
 - **OpenRouter** : `openai/gpt-oss-20b` — architecture auth solide, risques : Bearer direct Edge (résiduel), self-service (livré), paiement réel (cliente). **Prêt à recevoir des clients**, sous réserve du test de paiement réel et de Meta/liste d’attente.
+
+
+## 19. Phase 4 — OpenRouter principal, mot de passe admin, pipeline APK/mobile, Caddy (17/12/2026)
+
+- **OpenRouter principal** : routage par tâche (gpt-oss-20b ; kit_livre = gemini-2.5-flash-lite), DeepSeek secours puis Gemini ; Kit, CV, Awa, agence-chat, prospection, relais ; testé (agence-chat moteur OpenRouter, relais provider OpenRouter, Awa 200) ; prompts Awa/relais corrigés (390/890/1790, 3 agents, Meta waitlist).
+- **Mot de passe admin** : `/admin/login` → code e-mail 6 chiffres (HMAC 10 min, Resend) → nouveau mot de passe → connexion + TOTP ; testé (code/reset/login nouveau/ancien refusé).
+- **APK** : `flutter analyze` vert (code mort retiré), 60/60 tests, workflow cache Gradle + dart-defines + contrôle taille, run 66 **success**, artefact **29,57 Mo** ; run final à confirmer.
+- **Mobile** : fermeture menu puis navigation différée, fallback route initiale Android, rebuild web ; routes CV/Ebooks directes OK mobile ; pas de cookies dans l'APK (admin web-only, Supabase SDK).
+- **Caddy** : HSTS + en-têtes sécurité, `caddy validate`/reload OK, script `deploy_web.sh`.
+- **Sécurité** : aucun secret suivi, RLS complète, TOTP/cookies durcis ; résiduel documenté (Bearer direct Edge, CORS `*`, pas de backup codes, applicationId/signing release, paiement réel, Meta).

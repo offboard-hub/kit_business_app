@@ -1,7 +1,7 @@
 'use strict';
 /*
  * Microservice relais — Studio Live (e-booklive)
- * - Chatbot : DeepSeek (moteur principal rapide) avec bascule automatique Gemini (secours/multimodal)
+ * - IA : OpenRouter (moteur principal, modèle par fonctionnalité) -> DeepSeek direct -> Gemini
  * - Webhook WhatsApp : vérification + réception + réponse IA
  * - Supabase : enregistrement des questions sans réponse + lecture contextuelle (optionnel)
  * Lit ses clés depuis /opt/e-booklive/.env (aucune valeur secrète jamais exposée).
@@ -19,6 +19,26 @@ const SUPABASE_URL_RAW = process.env.SUPABASE_URL || 'https://ynephuutnazdnjhsdl
 const SUPABASE_URL = SUPABASE_URL_RAW.replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
 const DEEPSEEK_MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+// Phase 4 — OpenRouter principal, DeepSeek secours, modèle par fonctionnalité.
+const MODELES_OPENROUTER = {
+  default: 'openai/gpt-oss-20b',
+  chat: 'openai/gpt-oss-20b',
+  awa: 'openai/gpt-oss-20b',
+  telegram: 'openai/gpt-oss-20b',
+  cerveau: 'openai/gpt-oss-20b',
+  whatsapp: 'openai/gpt-oss-20b',
+  instagram: 'openai/gpt-oss-20b',
+  prospection: 'openai/gpt-oss-20b',
+  video: 'openai/gpt-oss-20b',
+};
+function modeleOpenRouter(tache) {
+  const t = String(tache || 'default').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  return ENV['OPENROUTER_MODEL_' + t] || process.env['OPENROUTER_MODEL_' + t] || ENV.OPENROUTER_MODEL || process.env.OPENROUTER_MODEL || MODELES_OPENROUTER[tache] || MODELES_OPENROUTER.default;
+}
+function modeleDeepSeek(tache) {
+  const t = String(tache || 'default').toUpperCase().replace(/[^A-Z0-9]+/g, '_');
+  return ENV['DEEPSEEK_MODEL_' + t] || process.env['DEEPSEEK_MODEL_' + t] || DEEPSEEK_MODEL;
+}
 // Table Supabase (optionnelle) pour les questions sans réponse
 const QA_TABLE = process.env.QA_TABLE || 'questions_sans_reponse';
 
@@ -43,6 +63,7 @@ function loadEnv(file) {
 const ENV = loadEnv(ENV_PATH);
 
 const DEEPSEEK_KEY = ENV.DEEPSEEK_API_KEY || '';
+const OPENROUTER_KEY = ENV.OPENROUTER_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const GEMINI_KEY = ENV.GEMINI_API || ENV.GEMINI_API_KEY || '';
 const SUPABASE_KEY = ENV.SUPABASE_SERVICE_ROLE_KEY || '';
 const WHATSAPP_TOKEN = ENV.API_TOKEN_WHATSAPP || '';
@@ -108,12 +129,12 @@ const AGENT_REACH_HOME = process.env.AGENT_REACH_HOME || '/opt/agent-reach';
 function systemeAwa() {
   return `Tu es Awa, l'assistante du Studio Agence d'e-booklive (agence d'agents IA et d'automatisation au Maroc et a l'international). Reponds en francais ou en darija, de facon breve, chaleureuse et concrete.
 Offres du Studio Agence :
-- 5 agents IA : chatbot site web (vente/SAV), Instagram DM & commentaires, WhatsApp commercial/support (darija, COD, RDV), prospection B2B e-mail (Resend/Gmail + Google Places), cerveau d'entreprise RAG (Telegram/web, PDF, tarifs, procedures).
-- Packs : Essentiel 990 MAD/mois (1 agent, 1 canal), Pro 1 990 MAD/mois (3 agents, 3 canaux), Agence 3 900 MAD/mois (les 5 agents). Essai 7 jours, sans engagement. Frais fournisseurs (Meta, IA, e-mail, Google) payes par le client sur ses comptes.
-- Site : ${STUDIO_URL} — formulaire de configuration sur ${STUDIO_URL}#configurer. WhatsApp d'aide : ${AIDE_URL}.
+- 3 agents OUVERTS : chatbot site web (vente/SAV 24h/24), prospection B2B (e-mail, Google Places), cerveau d'entreprise RAG (Telegram/web, documents, tarifs, procedures). Instagram et WhatsApp : liste d'attente VIP, validation Meta en cours, AUCUNE date promise.
+- Forfaits : Starter 390 MAD/mois (1 agent), Business 890 MAD/mois (3 agents), Scale 1 790 MAD/mois (multi-sites/equipes) ; annuel -20 %. Essai 7 jours, sans engagement. Frais fournisseurs (IA, e-mail, Google) payes par le client sur ses comptes ; BYOK possible dans /app.
+- Catalogue par agent : socle Essentiel, options Connecte, Sur mesure en liste d'attente / sur devis, sans date promise. Site : ${STUDIO_URL} ; espace client : https://e-booklive.offboard-hub.com/app ; WhatsApp d'aide : ${AIDE_URL}.
 Regles :
 - Si le client demande de l'aide ou a un probleme : demande le nom de son entreprise, le canal concerne et une description claire ; propose un rappel humain via WhatsApp ${AIDE_URL} ou le formulaire. Ne pretend jamais qu'un agent est deja actif.
-- Ne donne pas de prix hors packs ; pour un devis sur mesure, demande le besoin et oriente vers le formulaire.
+- Donne uniquement les forfaits Starter 390 / Business 890 / Scale 1 790 MAD/mois (annuel -20 %) ou le catalogue par agent (Essentiel/Connecte/Sur mesure) ; ne cite jamais 990/1 990/3 900 ni "5 agents". Pour un devis sur mesure, demande le besoin et oriente vers le formulaire ou /studio-agence/rendez-vous.
 - Ne demande jamais de cle API, de mot de passe ni de donnees bancaires ; les cles restent chez le client (BYOK).
 - N'invente jamais d'URL : utilise uniquement ${STUDIO_URL}, ${AIDE_URL} ou https://e-booklive.offboard-hub.com/boutique.
 - Tu peux aussi aider sur La Boutique e-booklive (kits, livres, CV) si la question porte sur ces produits.
@@ -125,14 +146,34 @@ Regles :
 // ---------------------------------------------------------------------------
 // 2) Fournisseurs IA
 // ---------------------------------------------------------------------------
-async function deepseekChat(messages, keyOverride) {
+async function deepseekChat(messages, keyOverride, tache) {
   const k = keyOverride || DEEPSEEK_KEY;
   const res = await fetch('https://api.deepseek.com/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + k },
-    body: JSON.stringify({ model: DEEPSEEK_MODEL, messages, temperature: 0.7 }),
+    body: JSON.stringify({ model: modeleDeepSeek(tache), messages, temperature: 0.7 }),
   });
   if (!res.ok) throw new Error('DeepSeek HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
+  const data = await res.json();
+  return data.choices && data.choices[0] && data.choices[0].message
+    ? data.choices[0].message.content : '';
+}
+
+async function openrouterChat(messages, keyOverride, tache) {
+  const k = keyOverride || OPENROUTER_KEY;
+  if (!k) throw new Error('OpenRouter: clé absente');
+  const model = modeleOpenRouter(tache);
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + k,
+      'HTTP-Referer': 'https://e-booklive.offboard-hub.com',
+      'X-Title': 'e-booklive',
+    },
+    body: JSON.stringify({ model, messages, temperature: 0.7 }),
+  });
+  if (!res.ok) throw new Error('OpenRouter HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200));
   const data = await res.json();
   return data.choices && data.choices[0] && data.choices[0].message
     ? data.choices[0].message.content : '';
@@ -154,8 +195,9 @@ async function geminiChat(text, keyOverride) {
 
 
 
-async function answerAI(messages, userText, keys, endpoints) {
+async function answerAI(messages, userText, keys, endpoints, tache) {
   let reply = null, provider = null, error = null;
+  const kOR = (keys && keys.openrouter) || OPENROUTER_KEY;
   const kDeep = (keys && keys.deepseek) || DEEPSEEK_KEY;
   const kGem = (keys && keys.gemini) || GEMINI_KEY;
   if (endpoints && endpoints.length) {
@@ -164,9 +206,14 @@ async function answerAI(messages, userText, keys, endpoints) {
     try { reply = await customChat(ep, sys, userText); provider = 'custom:' + ep.nom; }
     catch (e) { error = e.message; }
   }
-  if (!reply && kDeep) {
-    try { reply = await deepseekChat(messages, kDeep); provider = (keys && keys.deepseek) ? 'deepseek-byok' : 'deepseek'; }
+  // OpenRouter principal (modèle de la fonctionnalité), DeepSeek direct en secours.
+  if (!reply && kOR) {
+    try { reply = await openrouterChat(messages, kOR, tache); provider = (keys && keys.openrouter) ? 'openrouter-byok' : 'openrouter'; }
     catch (e) { error = e.message; }
+  }
+  if (!reply && kDeep) {
+    try { reply = await deepseekChat(messages, kDeep, tache); provider = (keys && keys.deepseek) ? 'deepseek-byok' : 'deepseek'; }
+    catch (e) { error = (error ? error + ' | ' : '') + e.message; }
   }
   if (!reply && kGem) {
     try { reply = await geminiChat(userText, kGem); provider = (keys && keys.gemini) ? 'gemini-byok' : 'gemini'; }
@@ -478,7 +525,7 @@ async function traiterMetaWebhook(body) {
         const sender = String(ev.sender.id);
         await metaConversation(ch.tenant_id, ch.agent_id, sender, 'Contact Instagram', text, 'user');
         const systeme = systemeAwa() + `\nTu réponds pour le compte Instagram de ${tenantName}. Sois bref (2-4 phrases), chaleureux, et propose un humain si besoin.`;
-        const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: text }], text);
+        const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: text }], text, undefined, undefined, 'instagram');
         if (reply) {
           const isIg = cfg.provider === 'instagram_login';
           const isUnified = cfg.provider === 'unified_login';
@@ -500,7 +547,7 @@ async function traiterMetaWebhook(body) {
         const nom = (v.from && v.from.username) || 'Commentaire Instagram';
         await metaConversation(ch.tenant_id, ch.agent_id, sender, nom, v.text, 'user');
         const systeme = systemeAwa() + `\nTu réponds à un commentaire Instagram public de ${tenantName}. Réponse courte (1-2 phrases), utile, sans données personnelles ; invite à passer en DM pour les détails.`;
-        const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: v.text }], v.text);
+        const { reply } = await answerAI([{ role: 'system', content: systeme }, { role: 'user', content: v.text }], v.text, undefined, undefined, 'instagram');
         if (reply) {
           const isIg = cfg.provider === 'instagram_login';
           if (isIg) await igApi(`/${v.id}/replies`, token, { method: 'POST', body: { message: reply } });
@@ -596,7 +643,7 @@ async function handleTelegramUpdate(update) {
         const { reply: aiReply } = await answerAI([
           { role: 'system', content: systeme },
           { role: 'user', content: text },
-        ], text, clesByok, endpointsByok);
+        ], text, clesByok, endpointsByok, 'cerveau');
         await telegramSend(msg.chat.id, aiReply || "Je n'ai pas trouvé l'information dans vos connaissances. Ajoutez-la dans votre espace client : https://e-booklive.offboard-hub.com/app");
         return;
       }
@@ -611,7 +658,7 @@ async function handleTelegramUpdate(update) {
     const { reply: aiReply } = await answerAI([
       { role: 'system', content: systemeAwa() + "\nCanal : Telegram. Reponds en 2 a 4 phrases, en francais ou en darija, sans formater en Markdown (texte simple)." },
       { role: 'user', content: text },
-    ], text);
+    ], text, undefined, undefined, 'awa');
     await telegramSend(msg.chat.id, aiReply || "Merci pour votre message. Un conseiller vous répond rapidement sur WhatsApp : https://wa.me/212691601509");
   } catch (e) { console.error('[telegram] :', e.message); }
 }
@@ -711,7 +758,8 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, {
       status: 'ok',
       providers: {
-        deepseek: !!DEEPSEEK_KEY,
+        openrouter: !!OPENROUTER_KEY,
+    deepseek: !!DEEPSEEK_KEY,
         gemini: !!GEMINI_KEY,
         supabase: !!SUPABASE_KEY,
         whatsapp: !!(WHATSAPP_TOKEN && WHATSAPP_ID),
@@ -784,7 +832,7 @@ const server = http.createServer(async (req, res) => {
       ...history,
       { role: 'user', content: text },
     ];
-    const { reply, provider, error } = await answerAI(messages, text);
+    const { reply, provider, error } = await answerAI(messages, text, undefined, undefined, 'chat');
     if (!reply) {
       await recordUnanswered(text, 'chat');
       return send(res, 502, { error: 'aucun fournisseur IA disponible', detail: error });
@@ -1151,7 +1199,7 @@ const server = http.createServer(async (req, res) => {
             const systeme = systemeAwa();
             const { reply } = await answerAI(
               [{ role: 'system', content: systeme },
-               { role: 'user', content: text }], text);
+               { role: 'user', content: text }], text, undefined, undefined, 'whatsapp');
             if (reply) {
               await sendWhatsApp(from, reply);
             }
@@ -1304,7 +1352,8 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log('[relay] démarré sur ' + HOST + ':' + PORT +
-    ' | deepseek=' + (DEEPSEEK_KEY ? 'ok' : 'absent') +
+    ' | openrouter=' + (OPENROUTER_KEY ? 'ok' : 'absent') +
+    ' deepseek=' + (DEEPSEEK_KEY ? 'ok' : 'absent') +
 
     ' gemini=' + (GEMINI_KEY ? 'ok' : 'absent') +
     ' supabase=' + (SUPABASE_KEY ? 'ok' : 'absent') +

@@ -81,6 +81,16 @@ class _AppHeaderState extends State<AppHeader> {
     Navigator.pushNamedAndRemoveUntil(context, route, (r) => r.isFirst);
   }
 
+  /// Ferme le menu mobile PUIS navigue : sur Android/iOS, pousser une route
+  /// immédiatement après le pop du bottom sheet peut être avalé par l'animation
+  /// de fermeture (les pages CV/Ebooks semblaient ne pas s'ouvrir au 1er tap).
+  void _fermerEtAller(BuildContext feuilleContext, String route) {
+    Navigator.of(feuilleContext).pop();
+    Future<void>.delayed(const Duration(milliseconds: 220), () {
+      if (mounted) _aller(route);
+    });
+  }
+
   void _accueil() {
     Navigator.pushNamedAndRemoveUntil(context, '/', (r) => false);
   }
@@ -211,8 +221,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: 'La Boutique',
                     sousTitre: 'Kits business sur mesure',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/boutique');
+                      _fermerEtAller(context, '/boutique');
                     },
                   ),
                   _LigneMenu(
@@ -229,8 +238,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: 'Guide & Tutoriel',
                     sousTitre: 'Commander, animer, vendre',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/guide');
+                      _fermerEtAller(context, '/guide');
                     },
                   ),
                   _LigneMenu(
@@ -238,8 +246,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: 'Ebook Maroc',
                     sousTitre: 'Librairie numérique · 39 DH',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/ebook-maroc');
+                      _fermerEtAller(context, '/ebook-maroc');
                     },
                   ),
                   _LigneMenu(
@@ -247,8 +254,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: 'Ebook Africa',
                     sousTitre: 'Librairie numérique · FCFA',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/ebook-africa');
+                      _fermerEtAller(context, '/ebook-africa');
                     },
                   ),
                   _LigneMenu(
@@ -256,8 +262,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: 'CV Africa',
                     sousTitre: 'Ton CV professionnel avec l’IA',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/ebook-africa/cv');
+                      _fermerEtAller(context, '/ebook-africa/cv');
                     },
                   ),
                   _LigneMenu(
@@ -265,8 +270,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: 'Agents IA',
                     sousTitre: 'Conseil, carrière, business',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/agents-ia');
+                      _fermerEtAller(context, '/agents-ia');
                     },
                   ),
                   const Divider(height: 22, color: K.border),
@@ -277,8 +281,7 @@ class _AppHeaderState extends State<AppHeader> {
                     label: _connecte ? 'Mon espace' : 'Se connecter',
                     sousTitre: 'Compte, commandes, abonnement',
                     onTap: () {
-                      Navigator.pop(context);
-                      _aller('/mon-espace');
+                      _fermerEtAller(context, '/mon-espace');
                     },
                   ),
                   if (_admin)
@@ -287,8 +290,7 @@ class _AppHeaderState extends State<AppHeader> {
                       label: 'Administration',
                       sousTitre: 'Agence vidéo IA',
                       onTap: () {
-                        Navigator.pop(context);
-                        _aller('/admin-videos');
+                        _fermerEtAller(context, '/admin-videos');
                       },
                     ),
                   if (_connecte)

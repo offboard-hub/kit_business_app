@@ -2,9 +2,10 @@
     <!-- Indispensable en release pour Supabase, paiements et emails. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="kit_business_app"
+        android:label="e-booklive"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
             android:exported="true"

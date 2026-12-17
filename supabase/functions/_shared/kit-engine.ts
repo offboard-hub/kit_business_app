@@ -49,18 +49,14 @@ export { appelDeepSeek, appelGemini, appelOpenRouter };
 // Secours commun : DeepSeek -> OpenRouter (modèle économique) -> Gemini.
 // Objectif : ne jamais laisser une commande Kit Business sans livrable si DeepSeek
 // ne répond plus (timeout, quota, réponse vide).
-async function appelDeepSeekSecoursOpenRouter(prompt: string, options: Record<string, any> = {}): Promise<string> {
-  const { modele: _modeleIgnore, ...optionsCommunes } = options;
+async function appelKit(prompt: string, options: Record<string, any> = {}, tache = "kit"): Promise<string> {
+  // OpenRouter (modèle de la fonctionnalité) -> DeepSeek direct -> Gemini.
   try {
-    return await appelDeepSeek(prompt, { ...options, modele: "deepseek-v4-pro" });
-  } catch (eDeepSeek) {
-    console.error("Kit Business : DeepSeek indisponible, bascule OpenRouter :", eDeepSeek);
-    try {
-      return await appelOpenRouter(prompt, optionsCommunes);
-    } catch (eOpenRouter) {
-      console.error("Kit Business : OpenRouter indisponible, bascule Gemini :", eOpenRouter);
-      return await appelGemini(prompt, optionsCommunes);
-    }
+    return await appelDeepSeek(prompt, { ...options, tache });
+  } catch (e) {
+    console.error(`Kit ${tache} : OpenRouter/DeepSeek indisponibles, bascule Gemini :`, e);
+    const { tache: _t, ...reste } = options;
+    return await appelGemini(prompt, reste);
   }
 }
 
@@ -106,7 +102,7 @@ Réponds UNIQUEMENT avec un JSON valide :
   "accroche_whatsapp": "message WhatsApp de 2 phrases pour vendre l'offre dès aujourd'hui"
 }`;
 
-  return extraireJson<Record<string, unknown>>(await appelDeepSeekSecoursOpenRouter(prompt, { json: true, temperature: 0.5 }));
+  return extraireJson<Record<string, unknown>>(await appelKit(prompt, { json: true, temperature: 0.5 }, "kit_strategie"));
 }
 
 async function produireLivre(input: KitInput, strategie: Record<string, unknown>): Promise<string> {
@@ -135,12 +131,7 @@ EXIGENCES DE PERTINENCE :
 - Le lecteur doit pouvoir exécuter chaque action dans les 48 heures avec un téléphone et WhatsApp.
 - Minimum 2 200 mots utiles ; pas de remplissage.`;
 
-  try {
-    return nettoyerHtml(await appelGemini(prompt, { temperature: 0.8, modele: "gemini-3.5-flash" }));
-  } catch (erreur) {
-    console.error("Repli DeepSeek pour le livre :", erreur);
-    return nettoyerHtml(await appelDeepSeekSecoursOpenRouter(prompt, { temperature: 0.8 }));
-  }
+  return nettoyerHtml(await appelKit(prompt, { temperature: 0.8 }, "kit_livre"));
 }
 
 async function produirePrompts(input: KitInput, strategie: Record<string, unknown>): Promise<string> {
@@ -164,12 +155,7 @@ EXIGENCES DE PERTINENCE :
 - Chaque prompt doit inclure le contexte, la tâche, les contraintes locales (mobile money, livraison, pouvoir d'achat) et le format de sortie attendu.
 - Aucun prompt générique du type "agis comme un expert en marketing" sans mission précise.`;
 
-  try {
-    return nettoyerHtml(await appelGemini(prompt, { temperature: 0.75, modele: "gemini-3.5-flash" }));
-  } catch (erreur) {
-    console.error("Repli DeepSeek pour les prompts :", erreur);
-    return nettoyerHtml(await appelDeepSeekSecoursOpenRouter(prompt, { temperature: 0.75 }));
-  }
+  return nettoyerHtml(await appelKit(prompt, { temperature: 0.75 }, "kit_prompts"));
 }
 
 async function produireDonneesSheet(
@@ -189,28 +175,12 @@ Contraintes :
 - Aucun texte hors du JSON.`;
 
   try {
-    const brut = await appelGemini(prompt, { json: true, temperature: 0.4, modele: "gemini-3.5-flash" });
+    const brut = await appelKit(prompt, { json: true, temperature: 0.4 }, "kit_sheet");
     const objet = extraireJson<{ values?: string[][] }>(brut);
     const values = objet?.values;
     if (Array.isArray(values) && values.length > 1) return values;
-  } catch (erreurGemini) {
-    console.error("Sheet Gemini indisponible, bascule DeepSeek :", erreurGemini);
-    try {
-      const brut = await appelDeepSeek(prompt, { json: true, modele: "deepseek-v4-pro" });
-      const objet = extraireJson<{ values?: string[][] }>(brut);
-      const values = objet?.values;
-      if (Array.isArray(values) && values.length > 1) return values;
-    } catch (erreurDeepSeek) {
-      console.error("Sheet DeepSeek indisponible, bascule OpenRouter :", erreurDeepSeek);
-      try {
-        const brut = await appelOpenRouter(prompt, { json: true, temperature: 0.4 });
-        const objet = extraireJson<{ values?: string[][] }>(brut);
-        const values = objet?.values;
-        if (Array.isArray(values) && values.length > 1) return values;
-      } catch (erreurOpenRouter) {
-        console.error("Sheet OpenRouter indisponible :", erreurOpenRouter);
-      }
-    }
+  } catch (e) {
+    console.error("Kit sheet indisponible :", e);
   }
   return null;
 }

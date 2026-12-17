@@ -49,12 +49,29 @@ jobs:
       - name: Tests
         run: flutter test
 
+      - name: Cache Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
       - name: Compiler l'APK (release, signé avec la clé debug)
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release \
+            --dart-define=SITE_URL=https://e-booklive.offboard-hub.com \
+            --dart-define=WHATSAPP_AIDE_NUMBER=212691601509 \
+            --dart-define=SUPABASE_URL=https://ynephuutnazdnjhsdlsy.supabase.co \
+            --dart-define=SUPABASE_ANON_KEY=sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8
 
       - name: Vérifier la taille
         run: |
+          set -euo pipefail
           ls -lh build/app/outputs/flutter-apk/
+          SIZE=$(stat -c%s build/app/outputs/flutter-apk/app-release.apk)
+          echo "Taille APK : $((SIZE / 1024 / 1024)) Mo"
+          if [ "$SIZE" -gt 104857600 ]; then
+            echo "::error::APK trop volumineux (> 100 Mo) : $SIZE octets"
+            exit 1
+          fi
           cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/ebooklive.apk
 
       - name: Publier l'APK
@@ -64,3 +81,9 @@ jobs:
           path: build/app/outputs/flutter-apk/ebooklive.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Résumé
+        if: always()
+        run: |
+          echo "### Build APK e-booklive" >> "$GITHUB_STEP_SUMMARY"
+          echo "Workflow : ${{ job.status }} — artefact **ebooklive-apk** (14 jours)." >> "$GITHUB_STEP_SUMMARY"

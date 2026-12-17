@@ -437,3 +437,43 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - `openai/gpt-oss-20b` (revue finale) : **« architecture solide »** ; risques résiduels : Edge admin acceptent encore un Bearer JWT direct ; facturation self-service (désormais livrée) ; paiement réel non testé. Coût minimal (quelques appels courts).
 - **État final** : 3 tenants, 1 membre admin, 2 profils réels, 5 connaissances, 7 agents, catalogue 15, pricing 3 ; **0 ticket/réponse/source/lead/devis/RDV/souscription/outbox/audit/quota** ; services, timers et QR admin en place.
 - **Reste** : test de paiement réel par la cliente (YouCan/SasPay, montant réel) ; Meta (liste d’attente VIP, validation en cours) ; suppression manuelle ; MFA recovery documentée ; en-tête signé proxy / suppression Bearer direct admin (Phase 4) ; rate-limit serveur en mémoire (reset au redémarrage).
+
+
+## 24. Phase 4 — OpenRouter principal (modèles par fonctionnalité), mot de passe admin de secours, pipeline APK & mobile (17/12/2026)
+
+### 24.1 OpenRouter devient l'API IA principale ; DeepSeek le secours
+- **Routage par fonctionnalité** (`supabase/functions/_shared/ia.ts`) : `OPENROUTER_MODEL_<TACHE>` (ou `OPENROUTER_MODEL`) ; défauts : `openai/gpt-oss-20b` (chat, awa, cv, prospection, kit_strategie/prompts/sheet, video, telegram, whatsapp, instagram), `google/gemini-2.5-flash-lite` pour `kit_livre` (rédaction longue, moins chère que DeepSeek). Modèles testés en réel via OpenRouter (200) ; secrets posés : `OPENROUTER_MODEL_KIT_LIVRE`, `_CV`, `_AWA`, `_CHAT`, `_PROSPECTION`, `DEEPSEEK_MODEL=deepseek-chat`.
+- **Chaîne** : OpenRouter (modèle de la tâche) → DeepSeek direct (clé BYOK si fournie, sinon plateforme, modèle `DEEPSEEK_MODEL_<TACHE>`/`DEEPSEEK_MODEL`) → Gemini → secours local. La clé BYOK DeepSeek n'est **jamais** envoyée à OpenRouter ; OpenRouter utilise la clé plateforme.
+- **Couverture** : Kit Business (`_shared/kit-engine.ts` : stratégie, livre, prompts, sheet), CV (`cv-africa`), Awa boutique (`_shared/assistant.ts`), chat/agents (`agence-chat`), prospection (`agence-prospection`), relais (`relay-server.js` : chat, Telegram, WhatsApp, Instagram, cerveau, Awa ; endpoint custom BYOK toujours prioritaire). `video-agency-pipeline` hérite du routeur `ia.ts`.
+- **Testé** : `agence-chat` studio → `moteur: "openrouter"` ; relais `/chat` → `provider: "openrouter"` ; Awa → 200. Prompts Awa/relais remis à jour : **3 agents ouverts**, Starter 390 / Business 890 / Scale 1 790 MAD/mois, Instagram/WhatsApp liste d'attente VIP sans date, catalogue Essentiel/Connecté/Sur mesure ; plus de « 5 agents », plus de 990/1 990/3 900, plus de « sous 7 jours » (relais testé : réponse correcte 390/890/1 790 + 3 agents).
+
+### 24.2 Mot de passe admin de secours
+- `/admin/login` → **« Mot de passe perdu / définir mon mot de passe »** : e-mail admin → code à 6 chiffres envoyé par Resend (dérivé HMAC, fenêtre 10 min, rate-limit 5/10 min) → nouveau mot de passe (10 caractères min) → `PUT` Supabase admin. La vérification TOTP reste obligatoire ensuite.
+- Endpoints serveur : `POST /api/admin/password/code`, `POST /api/admin/password/reset` ; secrets `RESEND_API_KEY`, `ADMIN_PASSWORD_CODE_SECRET` dans `/opt/e-booklive/admin-auth.env` (hors dépôt).
+- **Testé** (admin QA `delivered@resend.dev` supprimé) : code 200, mauvais code 401, mot de passe court 400, reset 200, login nouveau mot de passe 200 (cookies posés), ancien mot de passe 401 ; UI : panneau mot de passe oublié visible, 0 erreur.
+
+### 24.3 Pipeline APK — cause et corrections
+- **Cause de l'échec** : `flutter analyze` échouait sur 3 avertissements (import mort `vitrine_photo.dart` dans CV, widgets `_VitrineVendeuse` et `_PuceStatut` non référencés) ; tests/APK sautés. Corrigé à la racine (code mort supprimé, aucun `ignore`, aucun `--no-fatal-*`).
+- **Workflow** : `gradle/actions/setup-gradle@v4` (cache), `--dart-define` explicites (SITE_URL, WHATSAPP_AIDE_NUMBER, SUPABASE_URL, SUPABASE_ANON_KEY), contrôle taille < 100 Mo, résumé ; `actions/*@v4`, Java 17, Flutter 3.47.9.
+- **Config APK** : `AppConfig` accepte `SUPABASE_URL`/`SUPABASE_ANON_KEY` via dart-define (défauts production) ; manifest : `INTERNET` présente, `usesCleartextTraffic="false"`, label `e-booklive`.
+- **Run 66 (commit 5237ba2)** : analyse ✅, tests ✅ (60/60), compilation APK release ✅, taille ✅, artefact **ebooklive-apk 29,57 Mo** ✅. Run 67 (commit final mobile/OpenRouter) à confirmer.
+
+### 24.4 Mobile — CV / Ebook Maroc / Ebook Africa
+- **Constat** : les routes existaient (`/ebook-maroc`, `/ebook-africa`, `/cv-africa`) et les tests widget passent ; le bug « il faut d'abord passer par la Boutique » venait probablement de : (a) APK pas reconstruit depuis l'échec CI, (b) course `Navigator.pop` (bottom sheet) + `pushNamedAndRemoveUntil` sur mobile, (c) absence de fallback de route initiale Android.
+- **Corrections** : `_fermerEtAller` (ferme le menu mobile, attend 220 ms puis navigue) pour les 8 entrées du menu ; `_routeInitiale` lit `defaultRouteName` sur mobile ; rebuild web déployé ; routes directes mobile testées : `/ebook-maroc`, `/ebook-africa`, `/cv-africa` → Flutter chargé, 0 erreur, 0 débordement. Tests : « Ebook Maroc s'ouvre directement », « Ebook Africa… », « CV Africa se construit » ✅.
+- **Cookies/mobile** : l'APK n'utilise pas les cookies HttpOnly admin (TOTP/admin = web seulement) ; l'auth app passe par le SDK Supabase (Bearer). Aucun `dart:html`/`window`/`localStorage` dans le code Flutter. `flutter_secure_storage` non ajouté (session Supabase gérée par le SDK) — durcissement possible Phase 5.
+- **Paiement mobile** : ouvre le navigateur externe (YouCan/SasPay) puis revient via `ebooklive://mon-espace` ; `INTERNET` + URLs de production vérifiées.
+
+### 24.5 Caddy & déploiement web
+- Caddyfile : domaine, HTTPS auto, `encode zstd gzip`, reverse proxy `/google*`, `/meta*`, `/n8n*`, reste → Node 3000 (statique + `/api/admin`), **HSTS** `max-age=31536000; includeSubDomains`, `X-Content-Type-Options`, `Referrer-Policy`, `-Server`. `caddy validate` → **Valid configuration**, reload OK ; en-têtes vérifiés en ligne. Node sert les fichiers avec cache/no-cache et CSP ; `/api/admin` passe par Caddy → mêmes cookies `Secure`.
+- **Script** `tools/cmds/deploy_web.sh` : `flutter analyze` + `flutter test` + build web + rsync + `caddy validate` + `caddy reload` + redémarrage services + contrôles HTTP ; secrets SSH via variables d'environnement/GitHub Secrets (`DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`), jamais dans le code.
+- **Rappel** : `/opt/e-booklive/admin-auth.env` et `admin-mfa-qr.png` sont hors `/var/www` et ne sont pas écrasés par le déploiement web ; à sauvegarder.
+
+### 24.6 Sécurité — vérifications
+- **Secrets** : aucun secret réel dans les fichiers suivis (scan `sk-or-`, `sb_secret_`, `re_…`, clés privées, mots de passe) ; seuls exemples/placeholders et clé publishable publique. `.env`, `tools/qa/`, `admin-auth.env`, QR, codes et jetons QA sont hors dépôt (nettoyés).
+- **RLS** : aucune table sensible sans RLS (`RLS_OFF = []`), migrations 037→047, base propre (3 tenants, 1 membre admin, 2 profils, 0 ticket/lead/audit/quota).
+- **TOTP** : secret base32 dans env serveur (non chiffré au repos — secret d'infrastructure), QR/clé servis **après authentification** (nécessaire à l'enrôlement/récupération ; pas de contournement), fenêtre ±1, rate-limit 8/10 min, cookie MFA HMAC 8 h, pas de codes de secours (récupération = reconnexion + rescan du QR) → écarts assumés à documenter.
+- **Cookies** : HttpOnly, Secure, SameSite=Strict, Path=/, durées 1 h/7 j/8 h, effacés au logout et au verrouillage 20 min.
+- **Résiduel** : Edge admin acceptent encore un Bearer JWT direct (token inaccessible en JS ; à supprimer/remplacer par en-tête signé du proxy) ; CORS Edge public en `*` (pas de cookies sur les Edge, JWT en Authorization) ; rate-limit login/MFA en mémoire (reset au redémarrage) ; suppression manuelle ; Meta en attente ; paiement réel non encaissé ; `applicationId` `com.example.kit_business_app` et signature debug pour l'artefact de test → keystore release/Play à faire manuellement.
+- **Paiements** : Paddle est legacy/hors périmètre ; les webhooks actifs YouCan Pay et SasPay vérifient les signatures et activent les abonnements (testés précédemment) ; SasPay succès réel à valider au premier paiement.
+- **Flux** : admin web inscription/connexion → TOTP → code → admin → déconnexion testé ; achat self-service `/app` → `checkout_url` testé (Starter 390 MAD pending) ; encaissement réel + accès contenu final = test cliente.

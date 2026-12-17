@@ -504,6 +504,70 @@ function otpauthUri(email) {
   const secret = process.env.ADMIN_TOTP_SECRET || '';
   return `otpauth://totp/e-booklive%20Admin:${encodeURIComponent(email || 'admin')}?secret=${secret}&issuer=e-booklive&algorithm=SHA1&digits=6&period=30`;
 }
+// --- Mot de passe admin de secours : code à 6 chiffres dérivé HMAC (fenêtre 10 min) ---
+function codeResetAdmin(email) {
+  const fenetre = Math.floor(Date.now() / (10 * 60 * 1000));
+  const secret = process.env.ADMIN_PASSWORD_CODE_SECRET || process.env.ADMIN_MFA_SECRET || '';
+  const h = crypto.createHmac('sha256', secret).update(String(email).toLowerCase() + ':' + fenetre).digest();
+  return String(h.readUInt32BE(0) % 1000000).padStart(6, '0');
+}
+function verifierCodeResetAdmin(email, code) {
+  if (!/^\d{6}$/.test(String(code || ''))) return false;
+  const attendu = String(code);
+  for (const delta of [0, -1]) {
+    const fenetre = Math.floor(Date.now() / (10 * 60 * 1000)) + delta;
+    const secret = process.env.ADMIN_PASSWORD_CODE_SECRET || process.env.ADMIN_MFA_SECRET || '';
+    const h = crypto.createHmac('sha256', secret).update(String(email).toLowerCase() + ':' + fenetre).digest();
+    const candidat = String(h.readUInt32BE(0) % 1000000).padStart(6, '0');
+    if (candidat.length === attendu.length && crypto.timingSafeEqual(Buffer.from(candidat), Buffer.from(attendu))) return true;
+  }
+  return false;
+}
+async function envoyerCodeResetAdmin(email, code) {
+  const cle = (process.env.RESEND_API_KEY || '').trim();
+  const from = (process.env.RESEND_FROM_EMAIL || 'Studio Agence <bonjour@e-booklive.offboard-hub.com>').trim();
+  if (!cle) return { ok: false, error: 'RESEND_API_KEY manquante' };
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cle },
+      body: JSON.stringify({
+        from, to: [email], subject: 'Code de réinitialisation — Admin Studio Agence',
+        html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#0e1a2b;line-height:1.6"><div style="background:#0b3b2e;color:#fff;padding:13px 17px;border-radius:12px 12px 0 0"><strong>e-booklive · Admin</strong></div><div style="border:1px solid #e8dfcc;border-top:0;border-radius:0 0 12px 12px;padding:20px"><h2 style="color:#0b3b2e;margin:0 0 6px">Définir votre mot de passe admin</h2><p>Voici votre code de vérification (valable 10 minutes) :</p><p style="font-size:30px;font-weight:900;letter-spacing:8px;color:#0b3b2e;background:#faf8f2;border:1px solid #e8dfcc;border-radius:10px;padding:12px;text-align:center">${code}</p><p>Entrez-le sur <a href="${siteOrigin()}/admin/login">${siteOrigin()}/admin/login</a> avec le nouveau mot de passe que vous avez choisi. La vérification TOTP reste obligatoire pour accéder à l’admin.</p><p style="font-size:11px;color:#7c8794">Si vous n’êtes pas à l’origine de cette demande, ignorez cet e-mail : votre mot de passe actuel n’est pas modifié.</p></div></div>`,
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) return { ok: false, error: 'Resend ' + r.status };
+    return { ok: true };
+  } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+}
+async function definirMotDePasseAdmin(email, motDePasse) {
+  try {
+    for (let page = 1; page <= 10; page++) {
+      const r = await fetch(`${supaOrigin()}/auth/v1/admin/users?page=${page}&per_page=200`, {
+        headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!r.ok) return { ok: false, error: 'Supabase admin users ' + r.status };
+      const j = await r.json().catch(() => ({}));
+      const users = j.users || [];
+      const u = users.find((x) => String(x.email || '').toLowerCase() === String(email).toLowerCase());
+      if (u) {
+        const up = await fetch(`${supaOrigin()}/auth/v1/admin/users/${u.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', apikey: process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` },
+          body: JSON.stringify({ password: motDePasse }),
+          signal: AbortSignal.timeout(12000),
+        });
+        if (!up.ok) return { ok: false, error: 'Mise à jour Supabase ' + up.status };
+        return { ok: true };
+      }
+      if (users.length < 200) break;
+    }
+    return { ok: false, error: 'Compte introuvable.' };
+  } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+}
+
 async function traiterApiAdmin(req, res, reqPath) {
   try {
     if (reqPath.startsWith('/api/admin/mfa/') || reqPath.startsWith('/api/admin/')) {
@@ -559,6 +623,35 @@ async function traiterApiAdmin(req, res, reqPath) {
       if (!ok || !(await estAdminSupabase(payload.sub))) return envoyerJson(res, 403, { success: false, error: 'Accès réservé à l’administrateur.' });
       poserJetons(res, { access_token: access, refresh_token: refresh, expires_in: 3600 });
       return envoyerJson(res, 200, { success: true, mfa_required: true, email: payload.email || '' });
+    }
+
+    if (action === 'password' && parties[3] === 'code' && method === 'POST') {
+      if (limiteDepassee(ip, 'pwdcode', 5, 10 * 60 * 1000)) return envoyerJson(res, 429, { success: false, error: 'Trop de demandes. Réessayez dans 10 minutes.' });
+      const corps = await lireCorpsJson(req);
+      const email = String(corps.email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return envoyerJson(res, 400, { success: false, error: 'E-mail invalide.' });
+      if (!(await emailAdminSupabase(email))) return envoyerJson(res, 403, { success: false, error: 'Accès réservé à l’administrateur.' });
+      const envoi = await envoyerCodeResetAdmin(email, codeResetAdmin(email));
+      if (!envoi.ok) { console.error('[admin-reset] envoi:', envoi.error); return envoyerJson(res, 502, { success: false, error: 'Envoi du code impossible. Réessayez.' }); }
+      return envoyerJson(res, 200, { success: true, message: 'Code envoyé par e-mail (valable 10 minutes).' });
+    }
+
+    if (action === 'password' && parties[3] === 'reset' && method === 'POST') {
+      if (limiteDepassee(ip, 'pwdreset', 8, 10 * 60 * 1000)) return envoyerJson(res, 429, { success: false, error: 'Trop de tentatives. Réessayez dans 10 minutes.' });
+      const corps = await lireCorpsJson(req);
+      const email = String(corps.email || '').trim().toLowerCase();
+      const code = String(corps.code || '').replace(/\s+/g, '');
+      const motDePasse = String(corps.password || '');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return envoyerJson(res, 400, { success: false, error: 'E-mail invalide.' });
+      if (!/^\d{6}$/.test(code)) return envoyerJson(res, 400, { success: false, error: 'Code à 6 chiffres requis.' });
+      if (motDePasse.length < 10) return envoyerJson(res, 400, { success: false, error: 'Mot de passe : 10 caractères minimum.' });
+      if (!(await emailAdminSupabase(email))) return envoyerJson(res, 403, { success: false, error: 'Accès réservé à l’administrateur.' });
+      if (!verifierCodeResetAdmin(email, code)) return envoyerJson(res, 401, { success: false, error: 'Code invalide ou expiré.' });
+      const maj = await definirMotDePasseAdmin(email, motDePasse);
+      if (!maj.ok) { console.error('[admin-reset] maj:', maj.error); return envoyerJson(res, 500, { success: false, error: 'Mise à jour du mot de passe impossible.' }); }
+      reinitialiserLimite(ip, 'pwdreset');
+      effacerCookiesAdmin(res);
+      return envoyerJson(res, 200, { success: true, message: 'Mot de passe enregistré. Connectez-vous avec ce mot de passe, puis validez votre code TOTP.' });
     }
 
     if (action === 'logout' && method === 'POST') {

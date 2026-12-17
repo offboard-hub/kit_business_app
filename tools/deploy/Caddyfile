@@ -12,6 +12,12 @@
 # Site principal e-booklive (Flutter web servi par Node sur 3000)
 e-booklive.offboard-hub.com {
 	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
 	handle /google* {
 		reverse_proxy 127.0.0.1:3001
 	}

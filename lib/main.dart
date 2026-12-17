@@ -334,6 +334,17 @@ class _EbookliveAppState extends State<EbookliveApp>
   String _routeInitiale() {
     final uri = uriNavigateur();
     var chemin = cheminNavigateur();
+    // Android/iOS : un lancement via un lien (route initiale de plateforme) ne
+    // passe pas toujours par Uri.base. On lit defaultRouteName en secours.
+    if (!kIsWeb && (chemin.isEmpty || chemin == '/')) {
+      try {
+        final routePlateforme = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+        final cheminPlateforme = Uri.parse(routePlateforme).path;
+        if (cheminPlateforme.isNotEmpty && cheminPlateforme != '/') {
+          chemin = cheminPlateforme;
+        }
+      } catch (_) {}
+    }
     final fragment = uri.fragment;
     if (fragment.isNotEmpty && fragment.startsWith('/')) {
       chemin = fragment;

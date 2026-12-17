@@ -255,7 +255,7 @@ Réponds uniquement par le message à envoyer au client, sans préambule techniq
     const epByok = endpointsByok[0] || null;
     let byokCustom = false;
     let reply = "";
-    let moteur = "deepseek";
+    let moteur = "openrouter";
     if (epByok) {
       try {
         reply = (await appelEndpointIA(epByok, systeme, `Question du client : ${message}`, 500)).trim();
@@ -263,9 +263,9 @@ Réponds uniquement par le message à envoyer au client, sans préambule techniq
       } catch (e) { console.error("agence-chat custom:", e); }
     }
     if (!reply) try {
-      reply = (await appelDeepSeek(`${systeme}\n\nQuestion du client : ${message}`, { maxTokens: 500, temperature: 0.65, cle: clesByok.deepseek })).trim();
+      reply = (await appelDeepSeek(`${systeme}\n\nQuestion du client : ${message}`, { maxTokens: 500, temperature: 0.65, cle: clesByok.deepseek, tache: "chat" })).trim();
     } catch (e) {
-      console.error("agence-chat DeepSeek :", e);
+      console.error("agence-chat OpenRouter/DeepSeek :", e);
       try {
         reply = (await appelGemini(`${systeme}\n\nQuestion du client : ${message}`, { maxTokens: 500, temperature: 0.65, modele: "gemini-3.5-flash", cle: clesByok.gemini })).trim();
         moteur = "gemini";
@@ -280,7 +280,7 @@ Réponds uniquement par le message à envoyer au client, sans préambule techniq
     if (conversationId) {
       await admin.from("agence_messages").insert({ conversation_id: conversationId, tenant_id: tenant.id, role: "assistant", contenu: reply.slice(0, 4000) });
     }
-    await admin.from("agence_usage").insert({ tenant_id: tenant.id, agent_id: agent.id, type: "message", quantite: 1, metadata: { canal, moteur, byok: byokCustom || (moteur === "deepseek" ? byokDeep : (moteur === "gemini" ? byokGem : false)) } });
+    await admin.from("agence_usage").insert({ tenant_id: tenant.id, agent_id: agent.id, type: "message", quantite: 1, metadata: { canal, moteur, byok: byokCustom || (moteur === "openrouter" ? (byokDeep || byokGem) : (moteur === "gemini" ? byokGem : false)) } });
 
     return json({ success: true, reply, moteur, agent: agent.agent_key, agent_nom: agent.nom, conversation_id: conversationId, tenant: tenant.nom_entreprise });
   } catch (e) {

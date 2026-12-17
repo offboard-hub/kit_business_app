@@ -8,9 +8,14 @@ class AppConfig {
   const AppConfig._();
 
   // --- Supabase (clé publishable : publique par nature) ----------------------
-  static const String supabaseUrl = 'https://ynephuutnazdnjhsdlsy.supabase.co';
-  static const String supabaseKey =
-      'sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8';
+  static const String supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://ynephuutnazdnjhsdlsy.supabase.co',
+  );
+  static const String supabaseKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8',
+  );
 
   // --- Identité et contacts --------------------------------------------------
   static const String siteUrl = String.fromEnvironment(

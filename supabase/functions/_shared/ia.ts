@@ -9,6 +9,36 @@ const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const ATTENTES_RETRY_MS = [800, 2000];
 
+// Phase 4 — routage par fonctionnalité : OpenRouter est l'API principale,
+// DeepSeek direct le secours. Chaque tâche a son modèle par défaut (les moins
+// chers fiables constatés le 17/12/2026) et peut être surchargée par secret :
+//   OPENROUTER_MODEL_<TACHE> (ex. OPENROUTER_MODEL_KIT_LIVRE)
+//   DEEPSEEK_MODEL_<TACHE>   (ex. DEEPSEEK_MODEL_CV)
+const MODELES_OPENROUTER: Record<string, string> = {
+  default: "openai/gpt-oss-20b",
+  chat: "openai/gpt-oss-20b",
+  awa: "openai/gpt-oss-20b",
+  cv: "openai/gpt-oss-20b",
+  prospection: "openai/gpt-oss-20b",
+  kit_strategie: "openai/gpt-oss-20b",
+  kit_livre: "google/gemini-2.5-flash-lite",
+  kit_prompts: "openai/gpt-oss-20b",
+  kit_sheet: "openai/gpt-oss-20b",
+  video: "openai/gpt-oss-20b",
+  telegram: "openai/gpt-oss-20b",
+  whatsapp: "openai/gpt-oss-20b",
+  instagram: "openai/gpt-oss-20b",
+};
+function cleTache(tache: string): string {
+  return String(tache || "default").toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+}
+export function modeleOpenRouter(tache = "default"): string {
+  return Deno.env.get("OPENROUTER_MODEL_" + cleTache(tache)) || Deno.env.get("OPENROUTER_MODEL") || MODELES_OPENROUTER[tache] || MODELES_OPENROUTER.default;
+}
+export function modeleDeepSeek(tache = "default"): string {
+  return Deno.env.get("DEEPSEEK_MODEL_" + cleTache(tache)) || Deno.env.get("DEEPSEEK_MODEL") || "deepseek-chat";
+}
+
 /**
  * Appel réseau IA avec réessai automatique sur 429/5xx et erreurs réseau.
  * Indispensable quand plusieurs générations tournent en parallèle.
@@ -53,10 +83,12 @@ export interface OptionsIA {
   modele?: string;
   /** Clé BYOK fournie par le client (sinon variable d'environnement). */
   cle?: string;
+  /** Fonctionnalité (chat, awa, cv, kit_livre, prospection, telegram…) pour le routage du modèle. */
+  tache?: string;
 }
 
-/** Appel DeepSeek (chat) — renvoie le texte brut du modèle. */
-export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Promise<string> {
+/** Appel DeepSeek direct (chat) — utilisé comme secours d'OpenRouter. */
+export async function appelDeepSeekDirect(prompt: string, options: OptionsIA = {}): Promise<string> {
   const cle = (options.cle ?? "").trim() || Deno.env.get("DEEPSEEK_API_KEY");
   if (!cle) throw new Error("DEEPSEEK_API_KEY n'est pas configurée.");
 
@@ -68,7 +100,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
     body: JSON.stringify({
-      model: options.modele ?? Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-chat",
+      model: options.modele ?? modeleDeepSeek(options.tache || "default"),
       temperature: options.temperature ?? 0.7,
       max_tokens: options.maxTokens ?? 4096,
       messages,
@@ -95,7 +127,7 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
 export async function appelOpenRouter(prompt: string, options: OptionsIA = {}): Promise<string> {
   const cle = (options.cle ?? "").trim() || (Deno.env.get("OPENROUTER_API_KEY") ?? "").trim();
   if (!cle) throw new Error("OPENROUTER_API_KEY n'est pas configurée.");
-  const modele = options.modele ?? (Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-oss-20b");
+  const modele = options.modele ?? modeleOpenRouter(options.tache || "default");
   const messages: Array<Record<string, string>> = [];
   if (options.systeme) messages.push({ role: "system", content: options.systeme });
   messages.push({ role: "user", content: prompt });
@@ -132,6 +164,23 @@ export async function appelOpenRouter(prompt: string, options: OptionsIA = {}): 
   const contenu = donnees?.choices?.[0]?.message?.content;
   if (!contenu || !String(contenu).trim()) throw new Error("Réponse OpenRouter vide.");
   return String(contenu);
+}
+
+/**
+ * Routage principal : OpenRouter (modèle de la fonctionnalité) puis DeepSeek direct en secours.
+ * La clé BYOK DeepSeek n'est jamais envoyée à OpenRouter : OpenRouter utilise la clé
+ * plateforme ; le secours DeepSeek utilise la clé BYOK si fournie, sinon la clé plateforme.
+ */
+export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Promise<string> {
+  const tache = options.tache || "default";
+  const optionsOpenRouter: OptionsIA = { ...options, modele: modeleOpenRouter(tache), tache };
+  delete (optionsOpenRouter as { cle?: string }).cle;
+  try {
+    return await appelOpenRouter(prompt, optionsOpenRouter);
+  } catch (erreurOpenRouter) {
+    console.error(`IA ${tache} : OpenRouter indisponible, bascule DeepSeek :`, erreurOpenRouter);
+    return await appelDeepSeekDirect(prompt, { ...options, modele: modeleDeepSeek(tache), tache });
+  }
 }
 
 /** Appel Gemini (generateContent) — renvoie le texte concaténé. */

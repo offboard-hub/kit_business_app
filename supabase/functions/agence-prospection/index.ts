@@ -5,6 +5,7 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
 import { importPKCS8, SignJWT } from "npm:jose@5.9.6";
 import { lireSite, extraireEmails, texteDeHtml } from "../_shared/agence-auto.ts";
+import { appelDeepSeek } from "../_shared/ia.ts";
 import { lireClesClient, lireEndpointsIA, appelEndpointIA } from "../_shared/byok.ts";
 
 const ADMIN_EMAIL = "fadimatatoure351@gmail.com";
@@ -76,27 +77,16 @@ async function genererEmail(tenant: Record<string, any>, prospect: Record<string
       if (o && o.objet && o.corps) return { objet: String(o.objet).slice(0, 160), corps: String(o.corps).slice(0, 2500) };
     } catch (e) { console.error("Custom email:", e); }
   }
-  if (!cle) return secours;
+  // OpenRouter (modèle prospection) en principal, DeepSeek direct en secours.
+  const systemeEmail = "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes)." + (consignes ? "\nConsignes du client : " + consignes : "");
+  const userEmail = `Émetteur : ${tenant.nom_entreprise} (${tenant.secteur || "PME"}${tenant.ville ? ", " + tenant.ville : ""}). Offre / objectif : ${tenant.objectif || "solutions pour PME"}. Contact : ${tenant.email || ""} ${tenant.telephone || ""}.\nDestinataire : ${prospect.entreprise}, ${prospect.adresse || ""}, ${prospect.telephone || ""}.\nÉcris l'e-mail personnalisé.`;
   try {
-    const r = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + cle },
-      body: JSON.stringify({
-        model: Deno.env.get("DEEPSEEK_MODEL") ?? "deepseek-chat",
-        temperature: 0.6, max_tokens: 700,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: "Tu écris des e-mails de prospection B2B courts, personnalisés, honnêtes, en français, sans promesse mensongère. Réponds uniquement en JSON {\"objet\":\"...\",\"corps\":\"...\"}. Le corps fait 70 à 120 mots, avec une seule question finale (proposer un échange de 10 minutes)." + (consignes ? "\nConsignes du client : " + consignes : "") },
-          { role: "user", content: `Émetteur : ${tenant.nom_entreprise} (${tenant.secteur || "PME"}${tenant.ville ? ", " + tenant.ville : ""}). Offre / objectif : ${tenant.objectif || "solutions pour PME"}. Contact : ${tenant.email || ""} ${tenant.telephone || ""}.\nDestinataire : ${prospect.entreprise}, ${prospect.adresse || ""}, ${prospect.telephone || ""}.\nÉcris l'e-mail personnalisé.` },
-        ],
-      }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    const j = await r.json().catch(() => ({}));
-    const txt = String(j?.choices?.[0]?.message?.content ?? "").replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+    const brut = await appelDeepSeek(`${userEmail}`, { systeme: systemeEmail, json: true, temperature: 0.6, maxTokens: 700, tache: "prospection", cle: cleDeep || undefined });
+    const txt = String(brut).replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
     const o = JSON.parse(txt);
     if (o && o.objet && o.corps) return { objet: String(o.objet).slice(0, 160), corps: String(o.corps).slice(0, 2500) };
-  } catch (e) { console.error("DeepSeek email:", e); }
-  return secours;
+  } catch (e) { console.error("Prospection OpenRouter/DeepSeek email:", e); }
+
 }
 
 function htmlEmail(corps: string, tenant: Record<string, any>) {

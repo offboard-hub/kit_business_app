@@ -102,7 +102,36 @@ Réponds uniquement par un JSON valide :
   "lettre": "3 à 4 phrases de lettre de motivation"${avecEntretien ? ',\n  "entretien": [{"question": "question", "reponse": "réponse conseillée"}]' : ",\n  \"entretien\": []"}
 }`;
 
-  // 1) DeepSeek en priorité (le CV est un texte structuré, rapide et fiable).
+  // 1) OpenRouter en priorité (modèle CV dédié), DeepSeek direct en secours.
+  // OpenRouter (CV)
+  try {
+    const cleOR = (Deno.env.get("OPENROUTER_API_KEY") ?? "").trim();
+    if (cleOR) {
+      const texteOR = await appelOpenRouter(prompt, { json: true, temperature: 0.45, maxTokens: 3000, tache: "cv" });
+      const jsonOR = texteOR.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const contenuOR = JSON.parse(jsonOR) as ContenuCv;
+      if (contenuOR.profil && Array.isArray(contenuOR.experiences)) {
+        return {
+          contenu: {
+            profil: String(contenuOR.profil).slice(0, 900),
+            experiences: contenuOR.experiences.slice(0, 6).map((x) => String(x).slice(0, 240)),
+            competences: (contenuOR.competences ?? []).slice(0, 8).map((x) => String(x).slice(0, 80)),
+            qualites: (contenuOR.qualites ?? []).slice(0, 4).map((x) => String(x).slice(0, 80)),
+            lettre: avecLettre ? String(contenuOR.lettre ?? "").slice(0, 1400) : "",
+            entretien: avecEntretien && Array.isArray(contenuOR.entretien)
+              ? contenuOR.entretien.slice(0, 5).map((q) => ({ question: String(q.question ?? "").slice(0, 180), reponse: String(q.reponse ?? "").slice(0, 500) })).filter((q) => q.question)
+              : [],
+          },
+          moteur: "openrouter",
+        };
+      }
+    }
+  } catch (erreurOpenRouter) {
+    console.error("CV OpenRouter indisponible, bascule DeepSeek :", erreurOpenRouter);
+  }
+
+
+  // 2) DeepSeek en secours (si OpenRouter ne répond pas / réponse vide).
   const cleDeepSeek = Deno.env.get("DEEPSEEK_API_KEY");
   if (cleDeepSeek) {
     try {
@@ -151,33 +180,6 @@ Réponds uniquement par un JSON valide :
     } catch (erreurDeepSeek) {
       console.error("CV DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
     }
-  }
-
-  // 1b) OpenRouter en secours économique de DeepSeek (si DeepSeek ne répond pas / réponse vide).
-  try {
-    const cleOR = (Deno.env.get("OPENROUTER_API_KEY") ?? "").trim();
-    if (cleOR) {
-      const texteOR = await appelOpenRouter(prompt, { json: true, temperature: 0.45, maxTokens: 3000 });
-      const jsonOR = texteOR.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-      const contenuOR = JSON.parse(jsonOR) as ContenuCv;
-      if (contenuOR.profil && Array.isArray(contenuOR.experiences)) {
-        return {
-          contenu: {
-            profil: String(contenuOR.profil).slice(0, 900),
-            experiences: contenuOR.experiences.slice(0, 6).map((x) => String(x).slice(0, 240)),
-            competences: (contenuOR.competences ?? []).slice(0, 8).map((x) => String(x).slice(0, 80)),
-            qualites: (contenuOR.qualites ?? []).slice(0, 4).map((x) => String(x).slice(0, 80)),
-            lettre: avecLettre ? String(contenuOR.lettre ?? "").slice(0, 1400) : "",
-            entretien: avecEntretien && Array.isArray(contenuOR.entretien)
-              ? contenuOR.entretien.slice(0, 5).map((q) => ({ question: String(q.question ?? "").slice(0, 180), reponse: String(q.reponse ?? "").slice(0, 500) })).filter((q) => q.question)
-              : [],
-          },
-          moteur: "openrouter",
-        };
-      }
-    }
-  } catch (erreurOpenRouter) {
-    console.error("CV OpenRouter indisponible, bascule Gemini :", erreurOpenRouter);
   }
 
   if (cle) {

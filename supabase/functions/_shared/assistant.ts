@@ -1,6 +1,6 @@
 // ============================================================================
 //  ASSISTANTE IA DU SITE — « Awa » connaît les deux univers e-booklive :
-//  La Boutique (kits métiers) et Studio Agence (agents IA, packs 990/1990/3900 DH/mois).
+//  La Boutique (kits métiers) et Studio Agence (3 agents ouverts, forfaits 390/890/1790 MAD/mois).
 //  Elle redirige vers /boutique, /studio-agence ou /guide.
 // ============================================================================
 
@@ -120,8 +120,9 @@ ${catalogueTexte()}
    rédigés pour le métier, le pays et la devise du client.
 2. STUDIO AGENCE — l'agence d'agents IA et d'automatisation de e-booklive :
    3 agents sont OUVERTS aujourd'hui : le chatbot site web (widget 24h/24), le cerveau d'entreprise (RAG sur documents + bot Telegram @StudiaAgentIAMaroc_bot) et la prospection B2B (Google Places, Agent Reach, e-mails via Resend/Gmail).
-   Les agents Instagram et WhatsApp sont deja cables et seront ACTIVES SOUS 7 JOURS apres validation Meta (affiches « Bientot disponible » en attendant).
-   Packs : Essentiel 990 DH/mois, Pro 1 990 DH/mois, Agence 3 900 DH/mois. Essai 7 jours, sans engagement, sans reconduction automatique. Les frais fournisseurs (Meta, IA, e-mail, Google) sont payes directement par le client sur ses comptes.
+   Instagram et WhatsApp : liste d'attente VIP, validation Meta en cours, AUCUNE date promise (affiches « Bientôt disponible » en attendant).
+   Forfaits Starter 390 MAD/mois (1 agent), Business 890 MAD/mois (3 agents), Scale 1 790 MAD/mois (multi-sites/équipes) ; annuel −20 %. Essai 7 jours, sans engagement, sans reconduction automatique. Les frais fournisseurs (IA, e-mail, Google) sont payés par le client sur ses comptes ; BYOK possible dans /app.
+   Catalogue par agent : socle Essentiel, options Connecté, Sur mesure en liste d'attente / sur devis, sans date promise.
    Page publique : ${SITE_URL}/studio-agence ; connexion Meta : ${SITE_URL}/studio-agence/meta.html.
    IMPORTANT : il n'y a PLUS de regie live, de co-animateur, de Jitsi, de salle live ni de Livre Guide Live. Ne parle jamais de ces anciennes offres et ne renvoie jamais vers /studio-live.
 3. LES LIBRAIRIES NUMÉRIQUES :
@@ -159,11 +160,11 @@ COMMENT ÇA MARCHE :
    ou carte) dans les 23 pays, YouCan Pay (MAD au Maroc, USD ailleurs) partout ailleurs.
 4. Dès le paiement confirmé, le kit est généré (DeepSeek + Gemini) et les liens sont
    envoyés immédiatement par email, puis affichés sur la page de confirmation.
-   Pour Studio Agence, l'agent est configuré et mis en service sous 48h ouvrées (premier agent), et les agents Instagram/WhatsApp s'activent sous 7 jours après validation Meta.
+   Pour Studio Agence, l'agent est configuré et mis en service après validation et configuration ; Instagram et WhatsApp restent en liste d'attente VIP (validation Meta en cours, sans date promise).
 
 RÈGLES DE RÉPONSE :
 - Français simple, chaleureux, direct. 3 à 6 lignes maximum, pas de jargon.
-- Si on demande un prix, donne le montant exact : kits en FCFA ; Studio Agence en MAD (990 / 1 990 / 3 900 DH/mois, avec équivalent USD indicatif).
+- Si on demande un prix, donne le montant exact : kits en FCFA ; Studio Agence en MAD (Starter 390 / Business 890 / Scale 1 790 MAD/mois, annuel −20 %, avec équivalent indicatif selon la devise). Ne donne jamais d'anciens prix (990/1 990/3 900).
 - Distingue toujours clairement La Boutique (paiement unique), le Studio Agence (abonnement)
   et les Librairies numériques (livres PDF).
 - Pour un livre, ne propose que les ouvrages listés dans LES LIBRAIRIES NUMÉRIQUES.
@@ -265,7 +266,7 @@ function reponseDeSecours(question: string): ReponseAssistant {
     `• Prompts IA + scripts : ${formaterFcfa(OFFRES.prompt.prixFcfa)}`,
     `• Livre Stratégique : ${formaterFcfa(OFFRES.livre.prixFcfa)}`,
     `• Pack Complet (livre + prompts) : ${formaterFcfa(OFFRES.pack.prixFcfa)}`,
-    `• Studio Agence : packs dès 990 DH/mois (Essentiel), 1 990 DH/mois (Pro), 3 900 DH/mois (Agence), essai 7 jours — 3 agents ouverts : chatbot site, cerveau d'entreprise, prospection B2B`,
+    `• Studio Agence : Starter 390 MAD/mois, Business 890 MAD/mois, Scale 1 790 MAD/mois (annuel −20 %), essai 7 jours — 3 agents ouverts : chatbot site, cerveau d'entreprise, prospection B2B ; Instagram/WhatsApp en liste d'attente VIP`,
     "",
     `La Boutique : ${lienAchat()}`,
     `Le Studio Agence : ${lienStudio()}`,
@@ -289,7 +290,7 @@ async function appelOpenRouterBoutique(
 ): Promise<{ texte: string; suggestions: string[] }> {
   const cle = (Deno.env.get("OPENROUTER_API_KEY") ?? "").trim();
   if (!cle) throw new Error("OPENROUTER_API_KEY manquante.");
-  const modele = (Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-oss-20b").trim();
+  const modele = (Deno.env.get("OPENROUTER_MODEL_AWA") ?? Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-oss-20b").trim();
   const messages = [
     { role: "system", content: systemPrompt(agent) },
     ...historique.slice(-8).map((m) => ({ role: m.role, content: m.content })),
@@ -341,15 +342,15 @@ export async function repondreAssistant(
   }
 
   try {
-    const { texte, suggestions } = await appelDeepSeek(question, historique, agent);
+    const { texte, suggestions } = await appelOpenRouterBoutique(question, historique, agent);
     return { reply: texte, ctaUrl: choisirCta(question), suggestions };
-  } catch (erreurDeepSeek) {
-    console.error("Assistant DeepSeek indisponible :", erreurDeepSeek);
+  } catch (erreurOpenRouter) {
+    console.error("Assistant OpenRouter indisponible, bascule DeepSeek :", erreurOpenRouter);
     try {
-      const { texte, suggestions } = await appelOpenRouterBoutique(question, historique, agent);
+      const { texte, suggestions } = await appelDeepSeek(question, historique, agent);
       return { reply: texte, ctaUrl: choisirCta(question), suggestions };
-    } catch (erreurOpenRouter) {
-      console.error("Assistant OpenRouter indisponible :", erreurOpenRouter);
+    } catch (erreurDeepSeek) {
+      console.error("Assistant DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
       try {
         const { texte, suggestions } = await appelGemini(question, historique, agent);
         return { reply: texte, ctaUrl: choisirCta(question), suggestions };
@@ -377,7 +378,7 @@ export function paysExiste(code: string): boolean {
 export function deuxUniversTexte(): string {
   return [
     `La Boutique : ${KITS_METIERS.length} kits métiers (dont Autre métier), paiement unique en FCFA.`,
-    `Studio Agence : packs dès 990 DH/mois, 3 agents ouverts (chatbot site, cerveau d'entreprise, prospection B2B), essai 7 jours, sans engagement.`,
+    `Studio Agence : forfaits Starter 390 / Business 890 / Scale 1 790 MAD/mois (annuel −20 %), 3 agents ouverts (chatbot site, cerveau d'entreprise, prospection B2B), essai 7 jours, sans engagement ; Instagram/WhatsApp en liste d'attente VIP.`,
     `Secteurs : ${SECTEURS.map((s) => s.label).join(", ")}.`,
     `Offre la plus choisie : ${libelleOffre("pack")} à ${formaterFcfa(OFFRES.pack.prixFcfa)}.`,
   ].join("\n");
