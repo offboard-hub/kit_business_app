@@ -813,7 +813,7 @@ create table telegram_outbox (
 
 - **OpenRouter principal** : routage par tâche (gpt-oss-20b ; kit_livre = gemini-2.5-flash-lite), DeepSeek secours puis Gemini ; Kit, CV, Awa, agence-chat, prospection, relais ; testé (agence-chat moteur OpenRouter, relais provider OpenRouter, Awa 200) ; prompts Awa/relais corrigés (390/890/1790, 3 agents, Meta waitlist).
 - **Mot de passe admin** : `/admin/login` → code e-mail 6 chiffres (HMAC 10 min, Resend) → nouveau mot de passe → connexion + TOTP ; testé (code/reset/login nouveau/ancien refusé).
-- **APK** : `flutter analyze` vert (code mort retiré), 60/60 tests, workflow cache Gradle + dart-defines + contrôle taille, run 66 **success**, artefact **29,57 Mo** ; run final à confirmer.
+- **APK** : `flutter analyze` vert (code mort retiré), 60/60 tests, workflow cache Gradle + dart-defines + contrôle taille, runs 66, 67 et **68 (ba6bee6) success**, artefact **29,57 Mo** ; analyse + 60/60 tests + APK verts.
 - **Mobile** : fermeture menu puis navigation différée, fallback route initiale Android, rebuild web ; routes CV/Ebooks directes OK mobile ; pas de cookies dans l'APK (admin web-only, Supabase SDK).
 - **Caddy** : HSTS + en-têtes sécurité, `caddy validate`/reload OK, script `deploy_web.sh`.
 - **Sécurité** : aucun secret suivi, RLS complète, TOTP/cookies durcis ; résiduel documenté (Bearer direct Edge, CORS `*`, pas de backup codes, applicationId/signing release, paiement réel, Meta).

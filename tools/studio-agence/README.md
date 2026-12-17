@@ -456,7 +456,7 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - **Cause de l'échec** : `flutter analyze` échouait sur 3 avertissements (import mort `vitrine_photo.dart` dans CV, widgets `_VitrineVendeuse` et `_PuceStatut` non référencés) ; tests/APK sautés. Corrigé à la racine (code mort supprimé, aucun `ignore`, aucun `--no-fatal-*`).
 - **Workflow** : `gradle/actions/setup-gradle@v4` (cache), `--dart-define` explicites (SITE_URL, WHATSAPP_AIDE_NUMBER, SUPABASE_URL, SUPABASE_ANON_KEY), contrôle taille < 100 Mo, résumé ; `actions/*@v4`, Java 17, Flutter 3.47.9.
 - **Config APK** : `AppConfig` accepte `SUPABASE_URL`/`SUPABASE_ANON_KEY` via dart-define (défauts production) ; manifest : `INTERNET` présente, `usesCleartextTraffic="false"`, label `e-booklive`.
-- **Run 66 (commit 5237ba2)** : analyse ✅, tests ✅ (60/60), compilation APK release ✅, taille ✅, artefact **ebooklive-apk 29,57 Mo** ✅. Run 67 (commit final mobile/OpenRouter) à confirmer.
+- **Runs GitHub Actions** : run 66 (5237ba2) ✅ ; run 67 (f7685d3 : mobile + OpenRouter + mot de passe) ✅ ; **run 68 (ba6bee6 : contenus alignés) ✅ — artefact `ebooklive-apk` 29,57 Mo, non expiré**. Analyse, tests 60/60, compilation APK, taille et publication tous verts.
 
 ### 24.4 Mobile — CV / Ebook Maroc / Ebook Africa
 - **Constat** : les routes existaient (`/ebook-maroc`, `/ebook-africa`, `/cv-africa`) et les tests widget passent ; le bug « il faut d'abord passer par la Boutique » venait probablement de : (a) APK pas reconstruit depuis l'échec CI, (b) course `Navigator.pop` (bottom sheet) + `pushNamedAndRemoveUntil` sur mobile, (c) absence de fallback de route initiale Android.
