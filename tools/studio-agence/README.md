@@ -353,3 +353,31 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - SasPay : secret webhook (`SASPAY_WEBHOOK_SECRET`) absent → succès signé non testé ; tunnel YouCan non testé avec vrai paiement carte (page embarquée yp.js).
 - Ancien Studio Live : fonctions legacy (create-youcan-checkout mode studio, paddle-webhook, verify-payment…) non fiables ; hors périmètre.
 - Import builders YouCan hosted : si le compte YouCan configure success/error URLs, on pourra revenir au hosted ; actuellement page embarquée.
+
+
+## 21. Search Console, suppression Studio Live, automatisation des 3 agents (17/12/2026)
+
+### Google Search Console — FAIT
+- Compte de service `e-booklive@kit-business-perso.iam.gserviceaccount.com` (secret Supabase `GOOGLE_SERVICE_ACCOUNT_JSON`) : accès `siteFullUser` à la propriété `https://e-booklive.offboard-hub.com/`.
+- Edge `google-console` (protégée par `x-cron-key`) : actions `diagnose`, `verify-token`, `verify`, `submit`, `sitemaps`, `clean`, `places-test`.
+- **Sitemap soumis le 17/12 01:45 UTC** : 17 URLs, `lastDownloaded` 01:45:47, **0 warning, 0 erreur** ; entrée erronée `/google/search-console` supprimée. Indexation Google en cours (délai habituel : quelques jours).
+- OAuth Gmail/Calendar/Sheets/Drive : flux prêt (`/google/oauth`), statut `connected:false` tant que le propriétaire n'a pas cliqué (l'ancien `GOOGLE_REFRESH_TOKEN` Supabase est obsolète : client OAuth supprimé). Privacy URL Google Cloud : `/confidentialite`.
+- Google Places : la clé API du `.env` (`API_PLACE-GOOGLE_MAPS`) reste en `PERMISSION_DENIED` (API/restriction), MAIS le **compte de service** appelle Places API (New) avec succès (test : 3 salons Rabat, HTTP 200). La prospection utilise donc le compte de service.
+- SasPay : `SASPAY_API_KEY` et `SASPAY_WEBHOOK_SECRET` sont bien présents dans les secrets Supabase (valeurs masquées par l'API Management) ; webhook déployé v160 ; signatures invalides → 401 ; succès réel à valider au premier paiement (logique couverte par les tests unitaires).
+
+### Ancien Studio Live — SUPPRIMÉ / FERMÉ
+- Tables supprimées : `legacy_studio_*`, `legacy_live_*`, `legacy_questions_sans_reponse` (8 tables).
+- Edge supprimées : `studio-room`, `studio-relance`, `generate-live-guide`, `live-auto-chat`, `create-paddle-checkout`, `paddle-webhook` (vérifié absentes de `functions list`).
+- Fichiers supprimés : `lib/pages/studio_live_page.dart`, `studio_regie_page.dart`, `live_room_page.dart`, `lib/widgets/studio_bientot.dart`, `auth_essai_dialog.dart`, `web/studio-live.html`, `web/studio-agence.html`, `assets/splash/vendeuse-live.webp` ; branche Studio retirée de `paiement_en_attente_page.dart` ; tests Studio Live retirés.
+- Anciennes URLs `/studio-live`, `/studio-live.html`, `/studio-agence.html`, `/studio/regie`, `/studio/regie.html`, `/live/*` → redirigées vers `/studio-agence` (serveur + Flutter). Sitemap ne contient plus ces URLs.
+- Restent uniquement des helpers de compatibilité (`_shared/studio.ts`, branches studio dans `youcanpay-webhook`/`saspay-webhook`) sans UI ni données ; fonctions legacy hors périmètre.
+
+### Automatisation des 3 agents Phase 1
+- **Onboarding automatique** (`agence-lead`) : crée tenant + agents + lead + abonnement essai + snippet ; **amorce la base de connaissances** (fiche entreprise + scraping du site web fourni) ; génère `telegram_link_code` ; renvoie `espace_url`, `telegram_url`, `knowledge_added` ; e-mail de bienvenue avec snippet, lien Telegram et espace client.
+- **Espace client** `/studio-agence/espace?key=WIDGET_KEY` (`web/studio-agence/espace.html` + Edge `agence-portal`) : abonnement, snippet à copier, lien Telegram, leads, connaissances, ajout de connaissances (texte ou URL scrapée), 60 documents max. Testé : 2 connaissances auto + ajout texte OK.
+- **Chatbot site** : répond automatiquement via le tenant et ses connaissances ; testé avec un tenant QA : tarifs/horaires/adresse ajoutés → réponse correcte.
+- **Cerveau d'entreprise (Telegram)** : `/start CODE` lie le chat au tenant (`agence_channels` canal telegram, `telegram_chat_id`) ; les messages suivants utilisent le RAG privé du tenant (14 connaissances max, 7 500 caractères) ; `/unlink` ; sinon Awa commerciale. Testé : liaison QA + réponse RAG.
+- **Prospection B2B** (`agence-prospection`, `x-cron-key`) : pour chaque tenant `essai/actif` ayant l'agent prospection et un secteur : Google Places (compte de service) → prospects (`agence_prospects`), Agent Reach (enrichissement, actuellement rate-limité), extraction d'e-mails sur le site + pages contact/mentions, génération d'e-mail personnalisée (DeepSeek), brouillons pour essai / envoi Resend pour abonnement actif (max 5/run, reply-to client, mention STOP). Testé : 8 cliniques dentaires Rabat → 6 e-mails trouvés → 6 brouillons (`dry_run`) ; 0 e-mail réel envoyé pendant les tests.
+- **Automatisation planifiée** : `agence-automation.timer` (08h, 14h, 20h) → `/opt/e-booklive/automation-cron.sh` exécute `agence-subscription-cron` (expiration + rappels J-3/J0) puis `agence-prospection` (max 5 envois/tenant/run). Testé manuellement : log `/var/log/agence-automation.log`, 0 erreur.
+- **Admin** : `/admin` ; lien magique ou mot de passe ; bouton « Recevoir un lien magique » ; redirect URLs Auth configurées.
+- Limites : pas encore d'upload PDF (texte/URL uniquement), Google OAuth multi-tenant Gmail/Calendar/Sheets/Drive pas encore branché (les e-mails partent de Resend avec reply-to client), Agent Reach rate-limité, e-mails uniquement si le prospect a un site avec e-mail public, Meta en attente App Review.

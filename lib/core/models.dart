@@ -710,7 +710,7 @@ class GuideLive {
     return GuideLive(
       id: '${json['id'] ?? ''}',
       subscriptionId: '${json['subscription_id'] ?? ''}',
-      titre: '${json['titre'] ?? 'Mon Livre Guide Live'}',
+      titre: '${json['titre'] ?? 'Mon document'}',
       contenuHtml: '${json['contenu_html'] ?? ''}',
       contenuMarkdown: '${json['contenu_markdown'] ?? ''}',
       statut: '${json['statut'] ?? 'EN_ATTENTE'}',

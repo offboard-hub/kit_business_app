@@ -11,7 +11,6 @@ import '../widgets/logo_ebooklive.dart';
 import '../widgets/whatsapp.dart';
 import 'book_order_page.dart';
 import 'confirmation_page.dart';
-import 'studio_regie_page.dart';
 
 /// ============================================================================
 ///  PAGE D'ATTENTE — vérifie le paiement SasPay ou YouCan Pay, puis ouvre
@@ -41,11 +40,8 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
   bool _verification = false;
   bool _echec = false;
   String? _message;
-  AbonnementStudio? _abonnement;
 
   static const int _maxTentatives = 48;
-
-  bool get _studio => widget.checkout.estStudio;
 
   @override
   void initState() {
@@ -108,31 +104,6 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
             builder: (_) => BookOrderPage(orderId: widget.checkout.orderId),
           ),
         );
-        return;
-      }
-
-      if (_studio) {
-        final abonnement = resultat.abonnement;
-        if (abonnement != null) _abonnement = abonnement;
-
-        if (resultat.paid && abonnement != null && abonnement.estActif) {
-          _minuteur?.cancel();
-          DerniereCommande.effacer();
-          setState(() => _verification = false);
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute<void>(builder: (_) => const StudioRegiePage()),
-          );
-          return;
-        }
-
-        setState(() {
-          _verification = false;
-          _message = resultat.message ??
-              (resultat.paid
-                  ? 'Paiement reçu. Votre espace Studio Agence se prépare…'
-                  : 'Paiement non encore confirmé. Validez la demande sur votre téléphone.');
-        });
         return;
       }
 
@@ -221,7 +192,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                                 ),
                               ),
                               Icon(
-                                _studio ? Icons.sensors_rounded : Icons.receipt_long_rounded,
+                                Icons.receipt_long_rounded,
                                 color: K.or,
                                 size: 30,
                               ),
@@ -229,9 +200,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                           ),
                           const SizedBox(height: 22),
                           Text(
-                            _studio
-                                ? 'Activation de votre Studio Agence'
-                                : 'En attente de votre paiement',
+                            'En attente de votre paiement',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               color: K.text,
@@ -242,9 +211,7 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            _studio
-                                ? 'Dès la confirmation, vos agents Studio Agence sont activés et votre espace est prêt.'
-                                : 'Une page ${checkout.fournisseur.libelle} s\'est ouverte. Validez le paiement de ${checkout.montantAffiche} sur votre téléphone, puis revenez ici.',
+                            'Une page ${checkout.fournisseur.libelle} s\'est ouverte. Validez le paiement de ${checkout.montantAffiche} sur votre téléphone, puis revenez ici.',
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: K.muted, fontSize: 13, height: 1.6),
                           ),
@@ -267,10 +234,6 @@ class _PaiementEnAttentePageState extends State<PaiementEnAttentePage> {
                               ],
                             ),
                           ),
-                          if (_abonnement != null) ...<Widget>[
-                            const SizedBox(height: 12),
-                            _PuceStatut(abonnement: _abonnement!),
-                          ],
                           if (_message != null) ...<Widget>[
                             const SizedBox(height: 16),
                             Container(

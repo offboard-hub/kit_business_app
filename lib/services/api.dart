@@ -64,7 +64,7 @@ class ApiService {
       switch (fournisseur) {
         Fournisseur.sasPay => 'saspay-checkout',
         Fournisseur.youcan => 'create-youcan-checkout',
-        Fournisseur.paddle => 'create-paddle-checkout',
+        Fournisseur.paddle => 'paddle-desactive',
       };
 
   static Map<String, dynamic> _corpsCheckout({

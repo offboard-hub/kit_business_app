@@ -449,24 +449,83 @@ async function handleTelegramUpdate(update) {
   try {
     const msg = update && (update.message || update.edited_message);
     if (!msg || !msg.chat || !msg.text) return;
-    const chatId = msg.chat.id;
+    const chatId = String(msg.chat.id);
     const text = String(msg.text).trim().slice(0, 1500);
     const nom = [msg.from && msg.from.first_name, msg.from && msg.from.last_name].filter(Boolean).join(' ') || (msg.from && msg.from.username) || 'Contact Telegram';
     if (!text) return;
-    // journalisation (lead + usage) — sans exposer le chat_id publiquement
-    await recordUnanswered('[Telegram] ' + text, 'telegram', null, { from: String(chatId), contact_nom: nom });
 
-    let reply = '';
-    if (/^\/start\b|^\/help\b/i.test(text)) {
-      reply = "Bonjour 👋 Je suis Awa, l'assistante du Studio Agence (e-booklive). Posez-moi une question sur nos agents IA (chatbot site, cerveau d'entreprise, prospection B2B) ou sur les packs. Un humain peut prendre le relais à tout moment : https://wa.me/212691601509";
-    } else {
-      const { reply: aiReply } = await answerAI([
-        { role: 'system', content: systemeAwa() + "\nCanal : Telegram. Reponds en 2 a 4 phrases, en francais ou en darija, sans formater en Markdown (texte simple)." },
-        { role: 'user', content: text },
-      ], text);
-      reply = aiReply || "Merci pour votre message. Un conseiller vous répond rapidement sur WhatsApp : https://wa.me/212691601509";
+    // ---- Liaison d'un client Studio Agence : /start CODE ----
+    const startMatch = text.match(/^\/start(?:\s+([A-Za-z0-9_-]{4,16}))?/i);
+    if (startMatch) {
+      const code = (startMatch[1] || '').toUpperCase();
+      if (code) {
+        const tenants = await sbGetMeta('agence_tenants', `telegram_link_code=eq.${encodeURIComponent(code)}&select=id,nom_entreprise,email&limit=1`);
+        if (tenants && tenants[0]) {
+          const tenant = tenants[0];
+          const existing = await sbGetMeta('agence_channels', `canal=eq.telegram&external_id=eq.${encodeURIComponent(chatId)}&select=id&limit=1`);
+          const cfg = { provider: 'telegram', tenant_id: tenant.id, chat_id: chatId, nom, username: (msg.from && msg.from.username) || '', linked_at: new Date().toISOString() };
+          if (existing && existing[0]) {
+            await sbWriteMeta('agence_channels', 'PATCH', { config: cfg, statut: 'actif', updated_at: new Date().toISOString() }, 'id=eq.' + existing[0].id, 'return=minimal');
+          } else {
+            await sbWriteMeta('agence_channels', 'POST', { tenant_id: tenant.id, canal: 'telegram', external_id: chatId, config: cfg, statut: 'actif' }, '', 'return=representation');
+          }
+          await sbWriteMeta('agence_tenants', 'PATCH', { telegram_chat_id: chatId, updated_at: new Date().toISOString() }, 'id=eq.' + tenant.id, 'return=minimal');
+          await telegramSend(msg.chat.id, `✅ Telegram connecté à l'espace « ${tenant.nom_entreprise} ».\n\nPosez vos questions : je réponds à partir de vos informations, tarifs, FAQ et documents. Pour ajouter des connaissances : https://e-booklive.offboard-hub.com/studio-agence/espace`);
+          return;
+        }
+        await telegramSend(msg.chat.id, "Code de connexion introuvable ou expiré. Vérifiez le code dans votre e-mail de bienvenue / votre espace client, ou écrivez-nous : https://wa.me/212691601509");
+        return;
+      }
+      await telegramSend(msg.chat.id, "Bonjour 👋 Je suis Awa, l'assistante du Studio Agence (e-booklive).\n\n• Client Studio Agence : envoyez /start VOTRE_CODE (code dans votre e-mail de bienvenue) pour connecter votre espace et poser vos questions sur vos documents.\n• Vous découvrez nos agents ? Posez-moi une question sur le chatbot site, le cerveau d'entreprise (RAG) ou la prospection B2B.\n\nUn humain : https://wa.me/212691601509");
+      return;
     }
-    await telegramSend(chatId, reply);
+    if (/^\/unlink\b/i.test(text)) {
+      const existing = await sbGetMeta('agence_channels', `canal=eq.telegram&external_id=eq.${encodeURIComponent(chatId)}&select=id&limit=1`);
+      if (existing && existing[0]) await sbWriteMeta('agence_channels', 'DELETE', null, 'id=eq.' + existing[0].id, 'return=minimal');
+      await telegramSend(msg.chat.id, "Telegram déconnecté de votre espace Studio Agence. Envoyez /start CODE pour reconnecter.");
+      return;
+    }
+
+    // ---- Client lié : RAG privé sur les connaissances du tenant ----
+    const chan = await sbGetMeta('agence_channels', `canal=eq.telegram&external_id=eq.${encodeURIComponent(chatId)}&select=tenant_id,config&limit=1`);
+    if (chan && chan[0]) {
+      const tenantId = String(chan[0].tenant_id || (chan[0].config && chan[0].config.tenant_id) || '');
+      const tenants = await sbGetMeta('agence_tenants', `id=eq.${tenantId}&select=id,nom_entreprise,secteur,ville,pays,email&limit=1`);
+      const tenant = tenants && tenants[0];
+      if (tenant) {
+        const know = await sbGetMeta('agence_knowledge', `tenant_id=eq.${tenantId}&select=titre,contenu&order=created_at.desc&limit=14`);
+        let contexte = '';
+        let total = 0;
+        for (const k of (know || [])) {
+          const bloc = `### ${k.titre || 'Document'}\n${String(k.contenu || '').slice(0, 1800)}\n\n`;
+          if (total + bloc.length > 7500) break;
+          contexte += bloc; total += bloc.length;
+        }
+        if (!contexte.trim()) {
+          await telegramSend(msg.chat.id, `Votre espace « ${tenant.nom_entreprise} » est bien connecté, mais aucune connaissance n'est encore enregistrée. Ajoutez vos tarifs, votre FAQ ou une page de votre site ici : https://e-booklive.offboard-hub.com/studio-agence/espace — puis reposez votre question.`);
+          return;
+        }
+        const systeme = `Tu es l'assistant privé de l'entreprise « ${tenant.nom_entreprise} »${tenant.secteur ? ' (' + tenant.secteur + ')' : ''}${tenant.ville ? ' à ' + tenant.ville : ''}. Tu réponds aux questions de l'équipe ou du dirigeant UNIQUEMENT à partir des connaissances ci-dessous. Si l'information n'y est pas, dis-le clairement et propose de l'ajouter dans l'espace client. Réponds en français ou en darija, en texte simple (pas de Markdown), en 2 à 5 phrases, avec les montants et délais exacts quand ils existent.\n\nCONNAISSANCES DE L'ENTREPRISE :\n${contexte}`;
+        const { reply: aiReply } = await answerAI([
+          { role: 'system', content: systeme },
+          { role: 'user', content: text },
+        ], text);
+        await telegramSend(msg.chat.id, aiReply || "Je n'ai pas trouvé l'information dans vos connaissances. Ajoutez-la dans votre espace client : https://e-booklive.offboard-hub.com/studio-agence/espace");
+        return;
+      }
+    }
+
+    // ---- Visiteur non lié : Awa commerciale ----
+    await recordUnanswered('[Telegram] ' + text, 'telegram', null, { from: chatId, contact_nom: nom });
+    if (/^\/help\b/i.test(text)) {
+      await telegramSend(msg.chat.id, "Commandes : /start CODE (connecter votre espace client) · /unlink (déconnecter). Sinon, posez votre question sur les agents IA Studio Agence. Un humain : https://wa.me/212691601509");
+      return;
+    }
+    const { reply: aiReply } = await answerAI([
+      { role: 'system', content: systemeAwa() + "\nCanal : Telegram. Reponds en 2 a 4 phrases, en francais ou en darija, sans formater en Markdown (texte simple)." },
+      { role: 'user', content: text },
+    ], text);
+    await telegramSend(msg.chat.id, aiReply || "Merci pour votre message. Un conseiller vous répond rapidement sur WhatsApp : https://wa.me/212691601509");
   } catch (e) { console.error('[telegram] :', e.message); }
 }
 
@@ -1085,9 +1144,9 @@ const server = http.createServer(async (req, res) => {
       };
       const existing = await sbGetMeta('agence_channels', `tenant_id=eq.${tenant.id}&canal=eq.google&select=id&limit=1`);
       if (existing && existing[0]) {
-        await sbWriteMeta('agence_channels', 'PATCH', { external_id: email || sub, config, statut: 'active', updated_at: new Date().toISOString() }, 'id=eq.' + existing[0].id, 'return=minimal');
+        await sbWriteMeta('agence_channels', 'PATCH', { external_id: email || sub, config, statut: 'actif', updated_at: new Date().toISOString() }, 'id=eq.' + existing[0].id, 'return=minimal');
       } else {
-        await sbWriteMeta('agence_channels', 'POST', { tenant_id: tenant.id, canal: 'google', external_id: email || sub, config, statut: 'active' }, '', 'return=representation');
+        await sbWriteMeta('agence_channels', 'POST', { tenant_id: tenant.id, canal: 'google', external_id: email || sub, config, statut: 'actif' }, '', 'return=representation');
       }
       return googleSend(res, 200, googleHtml('Google connecté ✅', `<h1>Google connecté ✅</h1><div class="ok"><strong>${escapeHtml(email || st.tenant)}</strong> est connecté à Studio Agence.<br>Gmail, Calendar, Sheets, Drive et Search Console sont autorisés.</div>
         <p><a class="btn" href="/google/verify">Tester les API Google</a><a class="btn" href="/google/search-console">Indexer le sitemap (Search Console)</a><a class="btn" href="/studio-agence/meta.html" style="background:#0b3b2e">Retour Studio Agence</a></p>
@@ -1101,7 +1160,7 @@ const server = http.createServer(async (req, res) => {
     const cfg = (row && row.config) || {};
     return send(res, 200, {
       configured: !!(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET),
-      connected: !!(row && row.statut === 'active' && cfg.refresh_token),
+      connected: !!(row && row.statut === 'actif' && cfg.refresh_token),
       email: cfg.email || null,
       scopes: cfg.scopes || null,
       connected_at: cfg.connected_at || null,

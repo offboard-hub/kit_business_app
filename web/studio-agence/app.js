@@ -345,6 +345,9 @@
         } else {
           html += `<br>On vous contacte sous 24h ouvrées pour connecter vos comptes. Une question ? <a href="${WHATSAPP}?text=${encodeURIComponent('Bonjour, je viens de créer mon espace Studio Agence ' + (j.reference || ''))}" target="_blank" rel="noopener">WhatsApp +212 691 601 509</a>.`;
         }
+        if (j.espace_url || j.telegram_url) {
+          html += `<div style="margin-top:10px;padding:9px 11px;background:#f1f7f4;border:1px solid #cfe3d9;border-radius:10px;font-size:11.5px"><strong>Vos accès sont prêts :</strong> ${j.espace_url ? `<a href="${esc(j.espace_url)}" target="_blank" rel="noopener" style="color:#0f5c44;font-weight:800">Ouvrir mon espace client</a>` : ''}${j.telegram_url ? ` · <a href="${esc(j.telegram_url)}" target="_blank" rel="noopener" style="color:#0f5c44;font-weight:800">Connecter Telegram</a>` : ''}${j.telegram_link_code ? ` <span style="color:#5b6878">(code ${esc(j.telegram_link_code)})</span>` : ''}</div>`;
+        }
         if (j.snippet) {
           html += `<div style="margin-top:12px;padding-top:10px;border-top:1px dashed #b9dccd"><strong>Votre widget Chatbot site est prêt.</strong><br><span style="font-size:10px;color:#5b6878">Copiez ce code et collez-le juste avant &lt;/body&gt; sur votre site (Shopify, YouCan, WordPress…) :</span><pre style="margin:7px 0;padding:9px;background:#0b3b2e;color:#f6e7b8;border-radius:9px;font-size:9.5px;white-space:pre-wrap;word-break:break-all;user-select:all">${esc(j.snippet)}</pre><span style="font-size:10px;color:#5b6878">Clé widget : <code>${esc(j.widget_key || '')}</code> — ne la partagez pas publiquement en dehors de votre site.</span></div>`;
         }

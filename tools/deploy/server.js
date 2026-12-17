@@ -23,6 +23,8 @@ const REWRITES = new Map([
   ['/boutique', '/boutique.html'],
   ['/studio-agence', '/studio-agence/index.html'],
   ['/studio-agence/', '/studio-agence/index.html'],
+  ['/studio-agence/espace', '/studio-agence/espace.html'],
+  ['/studio-agence/espace/', '/studio-agence/espace.html'],
   ['/guide', '/guide.html'],
   ['/ebook-maroc', '/ebook-maroc.html'],
   ['/ebook-africa', '/ebook-africa.html'],
@@ -191,6 +193,12 @@ function serve(req, res) {
     return;
   }
   const reqPath = urlPath(req.url);
+  // Ancien Studio Live : toutes les salles /live/* sont fermées et redirigées.
+  if (reqPath === '/live' || reqPath.startsWith('/live/')) {
+    res.writeHead(301, { Location: '/studio-agence', 'Cache-Control': 'no-cache' });
+    res.end();
+    return;
+  }
   // OAuth Google : le redirect URI enregistré est la page d'accueil ; on relaie vers le callback.
   if (reqPath === '/' && /[?&]code=/.test(req.url || '') && /[?&]state=/.test(req.url || '')) {
     const qs = String(req.url).slice(String(req.url).indexOf('?'));

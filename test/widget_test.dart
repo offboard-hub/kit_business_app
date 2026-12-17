@@ -5,7 +5,6 @@ import 'package:kit_business_app/pages/cv_africa_page.dart';
 import 'package:kit_business_app/pages/ebook_boutique_page.dart';
 import 'package:kit_business_app/pages/guide_page.dart';
 import 'package:kit_business_app/pages/home_page.dart';
-import 'package:kit_business_app/pages/studio_live_page.dart';
 import 'package:kit_business_app/core/bibliotheque.dart';
 import 'package:kit_business_app/widgets/logo_ebooklive.dart';
 
@@ -70,37 +69,6 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('Explorer La Boutique'), findsWidgets);
     expect(find.text('Chatbot site web'), findsOneWidget);
-  });
-
-  testWidgets('Studio Agence propose l\'essai gratuit et l\'abonnement', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 2800);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const MaterialApp(home: StudioLivePage()));
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(tester.takeException(), isNull);
-    expect(find.text('Essayer gratuitement 3 jours'), findsWidgets);
-    expect(find.textContaining('S\'abonner maintenant'), findsWidgets);
-    expect(find.textContaining('20 messages IA/jour'), findsWidgets);
-  });
-
-  testWidgets('Studio Agence tient sur un écran mobile', (tester) async {
-    tester.view.physicalSize = const Size(390, 3400);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(const MaterialApp(home: StudioLivePage()));
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(tester.takeException(), isNull);
-    expect(find.text('Essayer gratuitement 3 jours'), findsWidgets);
-    expect(find.textContaining('S\'abonner maintenant'), findsWidgets);
   });
 
   testWidgets('Ebook Maroc s\'ouvre directement sur sa librairie', (

@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
+import { amorcerConnaissances } from "../_shared/agence-auto.ts";
 
 interface Corps {
   nom?: string;
@@ -18,6 +19,7 @@ interface Corps {
   agent_key?: string;
   besoin?: string;
   site_web?: string;
+  ville?: string;
   honeypot?: string;
   consent?: boolean;
 }
@@ -48,6 +50,8 @@ serve(async (req) => {
     const pays = String(corps.pays ?? "MA").trim().slice(0, 40) || "MA";
     const plan = PLANS[String(corps.plan ?? "essentiel")] ? String(corps.plan ?? "essentiel") : "essentiel";
     const besoin = String(corps.besoin ?? "").trim().slice(0, 1500);
+    const ville = String(corps.ville ?? "").trim().slice(0, 90);
+    const siteWeb = String(corps.site_web ?? "").trim().slice(0, 240);
     const agentChoisi = String(corps.agent_key ?? "").trim();
 
     if (nom.length < 2) return erreur("Renseignez votre nom.");
@@ -88,12 +92,13 @@ serve(async (req) => {
         telephone,
         pays,
         secteur,
-        site_web: String(corps.site_web ?? "").trim().slice(0, 200) || null,
+        site_web: siteWeb || null,
+        ville: ville || null,
         plan,
         statut: "essai",
         objectif: besoin || null,
       })
-      .select("id, widget_key")
+      .select("id, widget_key, telegram_link_code")
       .single();
     if (errTenant || !tenant) {
       console.error("agence-lead tenant :", errTenant);
@@ -101,6 +106,9 @@ serve(async (req) => {
     }
     const tenantId = String(tenant.id);
     const widgetKey = String((tenant as { widget_key?: string }).widget_key ?? "");
+    const telegramCode = String((tenant as { telegram_link_code?: string }).telegram_link_code ?? "");
+    const telegramUrl = `https://t.me/StudiaAgentIAMaroc_bot?start=${telegramCode}`;
+    const espaceUrl = `https://e-booklive.offboard-hub.com/studio-agence/espace?key=${widgetKey}`;
     const snippet = `<script src="https://e-booklive.offboard-hub.com/studio-agence/widget.js" data-key="${widgetKey}" defer></script>`;
 
     const agents = choisis.map((a) => ({
@@ -111,6 +119,16 @@ serve(async (req) => {
       config: { source: "onboarding", plan, objectif: besoin || null },
     }));
     if (agents.length) await admin.from("agence_agents").insert(agents);
+
+    // Automatisation : base de connaissances initiale (fiche + site web éventuel).
+    let knowledgeAjoutes = 0;
+    try {
+      const amorce = await amorcerConnaissances(admin, tenantId, {
+        entreprise, secteur, ville, pays, site_web: siteWeb, besoin, email, telephone,
+        agents: choisis.map((a) => a.agent_key), plan,
+      });
+      knowledgeAjoutes = amorce.ajoutes;
+    } catch (e) { console.error("agence-lead connaissances :", e); }
 
     await admin.from("agence_subscriptions").insert({
       tenant_id: tenantId,
@@ -144,8 +162,11 @@ serve(async (req) => {
           <p>Votre espace <strong>${entreprise}</strong> est créé en essai (pack ${plan}).</p>
           <p>Agents prévus : <strong>${choisis.map((a) => a.nom).join(", ")}</strong>.</p>
           <p>Référence : <strong>${tenantId.slice(0, 8).toUpperCase()}</strong></p>
-          <p>Notre équipe vous contacte sous 24h ouvrées pour connecter vos comptes (WhatsApp/Meta, Instagram, e-mail, IA). Vos clés restent chez vous (BYOK).</p>
-          <p>Une question ? <a href="https://wa.me/212691601509">WhatsApp +212 691 601 509</a> · <a href="https://e-booklive.offboard-hub.com/studio-agence">Studio Agence</a></p>
+          <p><strong>Votre chatbot site est prêt :</strong> copiez ce code juste avant <code>&lt;/body&gt;</code> sur votre site :</p>
+          <pre style="background:#0b3b2e;color:#f6e7b8;padding:10px;border-radius:8px;font-size:11px;white-space:pre-wrap;word-break:break-all">${snippet}</pre>
+          <p><strong>Cerveau d'entreprise (Telegram) :</strong> <a href="${telegramUrl}">connecter mon Telegram</a> — ou envoyez <code>/start ${telegramCode}</code> à @StudiaAgentIAMaroc_bot. Ensuite posez vos questions : l'agent répond à partir de vos informations.</p>
+          <p><strong>Votre espace client :</strong> <a href="${espaceUrl}">${espaceUrl}</a> — ajoutez vos documents, suivez vos leads et copiez votre snippet. Gardez ce lien privé.</p>
+          <p>Notre équipe vous contacte sous 24h ouvrées pour la prospection B2B et les accès e-mail (BYOK). Une question ? <a href="https://wa.me/212691601509">WhatsApp +212 691 601 509</a></p>
           <p style="color:#7c8794;font-size:12px">Vous recevez ce message car vous avez demandé à être recontacté depuis studio-agence.</p></div>`;
         const htmlAdmin = `<div style="font-family:Arial,sans-serif"><h2>Nouveau lead Studio Agence</h2><p><strong>${entreprise}</strong> — ${nom} · ${email} · ${telephone} · ${pays}</p><p>Pack : ${plan} · Agent demandé : ${agentChoisi || "à définir"}</p><p>Besoin : ${besoin || "(non précisé)"}</p><p>Référence : ${tenantId.slice(0, 8).toUpperCase()}</p></div>`;
         for (const [to, subject, html] of [[email, `Votre espace Studio Agence ${tenantId.slice(0, 8).toUpperCase()} est prêt`, htmlClient], ["bonjour@e-booklive.offboard-hub.com", `Nouveau lead Studio Agence — ${entreprise}`, htmlAdmin]] as Array<[string, string, string]>) {
@@ -167,6 +188,10 @@ serve(async (req) => {
       tenant_id: tenantId,
       widget_key: widgetKey,
       snippet,
+      telegram_link_code: telegramCode,
+      telegram_url: telegramUrl,
+      espace_url: espaceUrl,
+      knowledge_added: knowledgeAjoutes,
       agents: choisis.map((a) => a.agent_key),
       plan,
       message: "Votre espace Studio Agence est créé en essai. Nous vous contactons sous 24h ouvrées pour connecter vos comptes.",
