@@ -21,6 +21,7 @@ import {
   verifierMontantYoucan,
 } from "../_shared/agence-subscriptions.ts";
 import { DEVISES_ENTIERES } from "../_shared/countries.ts";
+import { chargerPaiementDevis, confirmerPaiementDevis } from "../_shared/devis.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EVENEMENTS_PAYES = new Set(["transaction.paid"]);
@@ -217,6 +218,33 @@ serve(async (req) => {
           expires_at: activationAgence.expiresAt,
           already_active: activationAgence.dejaActive === true,
         });
+      }
+
+      // ------------------------------------------------------------------
+      //  Paiement de DEVIS (étape 6) — reconnu par quote_payments.id = order_id.
+      //  Branch isolée : ne modifie ni les commandes ni les abonnements.
+      // ------------------------------------------------------------------
+      const paiementDevis = await chargerPaiementDevis(admin, orderId);
+      if (paiementDevis) {
+        if (paiementDevis.passerelle !== "youcan") {
+          return erreur("Ce paiement de devis n'a pas été initié via YouCan Pay.", 409);
+        }
+        if (echec) {
+          await admin.from("quote_payments").update({ statut: "failed" }).eq("id", paiementDevis.id).eq("statut", "pending");
+          return json({ received: true, statut: "ECHEC", devis: true, payment_id: paiementDevis.id });
+        }
+        const controleDevis = verifierMontantYoucan(transaction, Number(paiementDevis.montant), String(paiementDevis.devise));
+        if (!controleDevis.ok) {
+          console.error("youcanpay-webhook : montant devis incohérent", { payment: paiementDevis.id, attendu: paiementDevis.montant, recu: controleDevis.montant, raison: controleDevis.raison });
+          return erreur("Montant YouCan Pay incohérent avec le devis.", 400);
+        }
+        const txDevis = String(transaction.id ?? "");
+        const confirmation = await confirmerPaiementDevis(admin, paiementDevis.id, { providerRef: txDevis || null });
+        if (!confirmation.ok) {
+          console.error("youcanpay-webhook : confirmation devis", confirmation.error);
+          return erreur("Confirmation du paiement de devis impossible.", 500);
+        }
+        return json({ received: true, paid: true, devis: true, ...confirmation });
       }
 
       return erreur("Commande introuvable.", 404);

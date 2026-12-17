@@ -672,3 +672,33 @@ create table telegram_outbox (
 - **Étape 6** : RDV (Cal.com/Calendly) → devis → paiement unique → webhook signé idempotent → reçu PDF → relances J+3/J+7 → fiche lead (tables `appointments`, `quotes`, `quote_payments`, `invoices` déjà créées ; `lien_agenda` à renseigner).
 - **Étape 7** : `/app` Phase 1 complète (accueil, agents, sources, équipe, facturation, aide, tickets, audit, export/suppression) — actuellement `/app` = lien magique + BYOK.
 - Meta : liste d'attente VIP en place ; activation après validation/App Review, sans date promise.
+
+
+## 13. Étape 6 — RDV → devis → paiement unique / acompte+solde → reçu PDF → relances — RÉSULTAT (17/12/2026)
+
+### 13.1 Parcours livré
+- **Rendez-vous Cal.com** : page publique **`/studio-agence/rendez-vous`** (lien Cal.com lu depuis `admin_settings.lien_agenda`, sinon repli « Demander une démo » + WhatsApp) ; webhook signé **`calcom-webhook`** (HMAC SHA-256, secret `CALCOM_WEBHOOK_SECRET`) → crée/retrouve le lead, crée l’`appointment` (source `calcom`, `external_event_id = cal:<uid>`), passe le lead en `rdv_planifie`, gère l’annulation, alerte Telegram (`appointment_new`). URL à déclarer dans Cal.com : `https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/calcom-webhook`.
+- **Admin `/admin/devis`** (lien depuis `/admin` et `/admin/demandes`) : KPI funnel (RDV, devis, encaissé, en attente, payés, reçus), configuration (lien Cal.com, acompte par défaut, validité, conditions), liste des RDV, création de devis depuis un lead (prestation, montant, devise, acompte %, zone, validité), envoi (lien de paiement + e-mail + génération des échéances), renvoi, copie du lien, ouverture page client, téléchargement des reçus, **confirmation manuelle** (virement/espèces), annulation.
+- **Devis** : numérotation séquentielle `DEV-YYYY-0001` ; `acompte_pourcentage` 0/100 = **paiement unique** ; 1–99 = **acompte + solde** ; lien public par **token UUID non devinable** ; page **`/devis-paiement.html`** (YouCan Pay embarqué `yp.js`, redirection SasPay, polling de confirmation, reçus téléchargeables).
+- **Paiements** : nouvelles branches **isolées** dans `youcanpay-webhook` et `saspay-webhook` (détection par `quote_payments.id` pour YouCan = `order_id`, par `metadata.quote_payment_id`/session pour SasPay) ; les branches abonnements/kits existantes ne sont pas modifiées. Vérification montant/devise, **idempotence** (statut payé + contrainte `provider_ref` + rejeu), échecs → `failed`, solde payable seulement après l’acompte (`quote-public`), FCFA → XOF côté API SasPay.
+- **Reçu PDF** : généré avec `pdf-lib` (A4, reçu de paiement, montant, type, devis, client, réf. transaction), stocké dans le bucket privé **`factures`**, URL signée temporaire ; action admin `regenerer_recu` ; correction d’un bug d’encodage (espace fine U+202F non supporté par WinAnsi) ; e-mail de reçu via Resend (`receipt_sent`).
+- **Relances** : Edge **`devis-relances`** (cron key) : J+3, J+7 (idempotentes via `reminder_j3_sent`/`j7_sent`), expiration automatique après `validite` ; ajouté au script `telegram-cron.sh` (timer 5 min).
+- **Cal.com / confidentialité** : politique complétée (§2.5 devis/reçus, §2.6 waitlist, §2.7 BYOK, §2.8 Telegram, Cal.com, conservation). Sitemap : 18 URLs (dont `/studio-agence/rendez-vous`), resoumis Search Console (204 ; 0 erreur, 0 avertissement).
+
+### 13.2 Tests réels
+- **Devis** : création `DEV-2026-0001` 2 000 MAD, acompte 40 % ; envoi → tokenisation YouCan OK, liens acompte 800 / solde 1 200, e-mail (test `delivered@resend.dev` OK).
+- **Webhook YouCan signé** : acompte → `paid`, solde créé, reçu `REC-2026-0001`, lead `devis_envoye` ; **rejeu → `already: true`**, un seul reçu, une seule alerte ; solde → `paid`, devis `paye`, lead `paye`, reçu `REC-2026-0002`, `full: true`, 2 alertes Telegram `quote_paid` **sent**.
+- **PDF** : `%PDF-…` téléchargé via URL signée (2 044–2 070 octets) ; e-mail de reçu : `receipt_sent: true`, `pdf: true` (après correction encodage).
+- **Relances** : `dry_run` J+3 = 1 ; envoi J+3 → flag `reminder_j3_sent` ; J+7 → flag `j7` ; validité dépassée → devis `expire` ; e-mails via `delivered@resend.dev` OK.
+- **Paiement manuel FCFA** : devis unique 25 000 FCFA, `confirmer_paiement` → devis `paye`, lead `paye`, reçu PDF ; FCFA→XOF SasPay corrigé.
+- **Cal.com** : signature valide → lead créé + `rdv_planifie`, appointment `cal:qa-…`, alerte `appointment_new` **sent** ; annulation → `annule` ; signature invalide → **401** ; configuration du lien → page RDV affiche le bouton Cal.com ; lien remis vide ensuite.
+- **Sécurité webhooks** : YouCan signature invalide → **401** ; SasPay signature invalide → **401** ; branches existantes inchangées (imports + détection devis uniquement).
+- **UI** : `/admin/devis` : KPI, config, création devis 1 500 MAD, envoi → acompte/solde 750/750, page client 1 bouton (acompte), formulaire YouCan monté (`yp-root`), 0 erreur CSP (polices `fonts.youcan.shop` ajoutées) ; page payée : reçu téléchargeable ; mobile 390 px sans débordement ; `devis-paiement.html` noindex ; `/admin/devis` noindex ; `/studio-agence/rendez-vous` 200.
+- **État final** : 0 devis, 0 paiement, 0 reçu, 0 RDV, 0 lead, 0 outbox, 0 audit, 0 compte QA, 0 clé, 0 fichier de test ; catalogue 15 ; réglages : `lien_agenda` vide, acompte 50 %, validité 14 j, seuil 10 ; séquences réinitialisées.
+- **Services** : `e-booklive`, `relay`, `agence-telegram.timer`, `agence-automation.timer` actifs ; `telegram-cron.sh` appelle `devis-relances`.
+
+### 13.3 Limites / points à finir
+- **Lien Cal.com réel** : non fourni → `lien_agenda` vide ; à coller dans `/admin/devis` ; ajouter le webhook Cal.com (URL ci-dessus, secret `CALCOM_WEBHOOK_SECRET` déjà configuré) ; tests Cal réalisés avec des payloads signés simulés.
+- **Paiement carte réel** : formulaire YouCan monté et webhook signé testé ; aucun paiement carte réel encaissé dans ce test (pas de carte). SasPay : branche webhook valide non testable localement (secret masqué) — signature invalide 401, paiement manuel FCFA testé ; validation au premier paiement réel.
+- **Étape 7** : `/app` Phase 1 complète (accueil, agents, sources, équipe, facturation, aide, tickets, audit, export/suppression) — `/app` = lien magique + BYOK pour l’instant.
+- Meta : liste d’attente VIP ; activation après validation/App Review, sans date.

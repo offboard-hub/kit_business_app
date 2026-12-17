@@ -15,6 +15,13 @@ function formater(kind: string, p: Record<string, any>): string {
   if (kind === "ticket_new") {
     return ["🎫 Nouveau ticket support", "", `Client : ${p.entreprise || "—"}`, `Sujet : ${p.sujet || "—"}`, `Priorité : ${p.priorite || "normale"}`, `Message : ${String(p.message || "").slice(0, 280)}`, "", "👉 Admin : https://e-booklive.offboard-hub.com/admin"].join("\n");
   }
+  if (kind === "quote_paid") {
+    const t = p.type === "acompte" ? "Acompte" : (p.type === "solde" ? "Solde" : "Paiement unique");
+    return ["💳 Paiement reçu — devis " + (p.quote_numero || ""), "", `Client : ${p.entreprise || "—"} (${p.nom || "—"})`, `Type : ${t}`, `Montant : ${Number(p.montant || 0).toLocaleString("fr-FR")} ${p.devise || ""}`, p.full ? "✅ Devis intégralement payé" : "⏳ Acompte reçu — solde restant dû", "", "👉 Admin : https://e-booklive.offboard-hub.com/admin/devis"].join("\n");
+  }
+  if (kind === "appointment_new") {
+    return ["📅 Nouveau rendez-vous Cal.com", "", `Client : ${p.entreprise || p.nom || "—"}`, `Contact : ${p.email || "—"}`, `Date : ${p.date || "—"}`, `Statut : ${p.statut || "planifie"}`, "", "👉 Admin : https://e-booklive.offboard-hub.com/admin/devis"].join("\n");
+  }
   if (kind === "seuil_atteint") {
     return ["🎯 Seuil d'intérêt atteint", "", `Option : ${p.option || "Sur mesure"}`, `Demandes : ${p.count || "?"} / ${p.seuil || "?"}`, "", "C'est le moment de décider : lancer la vérification Google (CASA) / préparer l'offre Sur mesure, ou ajuster le seuil dans l'admin.", "", "👉 Admin : https://e-booklive.offboard-hub.com/admin/demandes"].join("\n");
   }

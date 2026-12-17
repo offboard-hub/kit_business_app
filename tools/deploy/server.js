@@ -15,7 +15,7 @@ const ROOT = '/var/www/e-booklive';
 const PORT = parseInt(process.env.PORT || '3000', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.paddle.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://youcanpay.com https://*.youcanpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.paddle.com https://sandbox-api.paddle.com https://meet.jit.si wss://meet.jit.si https://meet.e-booklive.offboard-hub.com wss://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://fonts.gstatic.com https://youcanpay.com https://*.youcanpay.com https://n8n.e-booklive.offboard-hub.com; frame-src 'self' https://live.e-booklive.offboard-hub.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://*.paddle.com https://youcanpay.com https://*.youcanpay.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.supabase.co https://youcanpay.com https://*.youcanpay.com; frame-ancestors 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.paddle.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://youcanpay.com https://*.youcanpay.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com https://fonts.youcan.shop; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.paddle.com https://sandbox-api.paddle.com https://meet.jit.si wss://meet.jit.si https://meet.e-booklive.offboard-hub.com wss://meet.e-booklive.offboard-hub.com https://www.gstatic.com https://fonts.gstatic.com https://youcanpay.com https://*.youcanpay.com https://n8n.e-booklive.offboard-hub.com; frame-src 'self' https://live.e-booklive.offboard-hub.com https://meet.jit.si https://meet.e-booklive.offboard-hub.com https://*.paddle.com https://youcanpay.com https://*.youcanpay.com; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.supabase.co https://youcanpay.com https://*.youcanpay.com; frame-ancestors 'self'";
 
 const PERMISSIONS_POLICY = 'camera=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com"), microphone=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com"), display-capture=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com"), fullscreen=(self "https://meet.jit.si" "https://meet.e-booklive.offboard-hub.com")';
 
@@ -47,6 +47,10 @@ const REWRITES = new Map([
   ['/admin/', '/admin-dashboard.html'],
   ['/admin/demandes', '/admin-demandes.html'],
   ['/admin/demandes/', '/admin-demandes.html'],
+  ['/admin/devis', '/admin-devis.html'],
+  ['/admin/devis/', '/admin-devis.html'],
+  ['/studio-agence/rendez-vous', '/studio-agence/rendez-vous.html'],
+  ['/studio-agence/rendez-vous/', '/studio-agence/rendez-vous.html'],
 ]);
 
 const REDIRECTS = new Map([
@@ -71,8 +75,12 @@ const NOINDEX_PATHS = new Set([
   '/admin/',
   '/admin/demandes',
   '/admin/demandes/',
+  '/admin/devis',
+  '/admin/devis/',
   '/admin-demandes.html',
+  '/admin-devis.html',
   '/admin-dashboard.html',
+  '/devis-paiement.html',
   '/app',
   '/app/',
   '/app/index.html',

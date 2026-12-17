@@ -28,6 +28,7 @@ import {
   verifierMontantSaspay,
   type SubscriptionAgence,
 } from "../_shared/agence-subscriptions.ts";
+import { chargerPaiementDevis, chargerPaiementDevisParSession, confirmerPaiementDevis } from "../_shared/devis.ts";
 
 interface WebhookSaspay {
   event?: string;
@@ -227,6 +228,44 @@ serve(async (req) => {
         expires_at: activationAgence.expiresAt,
         already_active: activationAgence.dejaActive === true,
       });
+    }
+
+    // ------------------------------------------------------------------
+    // 1 ter. PAIEMENT DE DEVIS (étape 6) — metadata.quote_payment_id / session.
+    //  Branch isolée : ne modifie ni les kits ni les abonnements.
+    // ------------------------------------------------------------------
+    {
+      const idDevisBrut = metadata.quote_payment_id ?? data.quote_payment_id;
+      let paiementDevis = null as Awaited<ReturnType<typeof chargerPaiementDevis>>;
+      if (typeof idDevisBrut === "string" && UUID.test(idDevisBrut)) paiementDevis = await chargerPaiementDevis(admin, idDevisBrut);
+      if (!paiementDevis && sessionId) paiementDevis = await chargerPaiementDevisParSession(admin, sessionId);
+      if (!paiementDevis) {
+        const orderBrut = metadata.order_id ?? data.order_id;
+        if (typeof orderBrut === "string" && UUID.test(orderBrut)) paiementDevis = await chargerPaiementDevis(admin, orderBrut);
+      }
+      if (paiementDevis) {
+        if (paiementDevis.passerelle && paiementDevis.passerelle !== "saspay") {
+          return erreur("Ce paiement de devis n'a pas été initié via SasPay.", 409);
+        }
+        const echecDevis = evenement === "transaction.failed" || evenement === "transaction.cancelled" || evenement === "transaction.canceled";
+        if (echecDevis) {
+          await admin.from("quote_payments").update({ statut: "failed" }).eq("id", paiementDevis.id).eq("statut", "pending");
+          return json({ received: true, statut: "ECHEC", devis: true, payment_id: paiementDevis.id });
+        }
+        if (evenement !== "transaction.success") return json({ received: true, ignored: evenement, devis: true });
+        const controleDevis = verifierMontantSaspay(data, Number(paiementDevis.montant), String(paiementDevis.devise));
+        if (!controleDevis.ok) {
+          console.error("saspay-webhook : montant devis incohérent", { payment: paiementDevis.id, attendu: paiementDevis.montant, recu: controleDevis.montant, raison: controleDevis.raison });
+          return erreur("Montant SasPay incohérent avec le devis.", 400);
+        }
+        const paymentIdDevis = (data.payment_id ?? data.id ?? data.transaction_id) as string | undefined;
+        const confirmation = await confirmerPaiementDevis(admin, paiementDevis.id, { providerRef: paymentIdDevis ?? null });
+        if (!confirmation.ok) {
+          console.error("saspay-webhook : confirmation devis", confirmation.error);
+          return erreur("Confirmation du paiement de devis impossible.", 500);
+        }
+        return json({ received: true, paid: true, devis: true, ...confirmation });
+      }
     }
 
     // ------------------------------------------------------------------

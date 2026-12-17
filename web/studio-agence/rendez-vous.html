@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réserver un rendez-vous — Studio Agence</title>
+<meta name="description" content="Réservez un rendez-vous de cadrage avec Studio Agence : 30 minutes pour définir votre agent IA, le niveau adapté (Essentiel, Connecté, Sur mesure) et les options. Devis ensuite.">
+<meta name="theme-color" content="#0B3B2E">
+<link rel="canonical" href="https://e-booklive.offboard-hub.com/studio-agence/rendez-vous">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root{--deep:#0b3b2e;--em:#0f5c44;--gold:#d4a63a;--cream:#fbf8f0;--paper:#fff;--ink:#0e1a2b;--muted:#5b6878;--line:#e8dfcc}
+  *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;line-height:1.6}
+  a{color:var(--em)}.top{background:linear-gradient(120deg,#082c23,#0b3b2e 55%,#0b1826);color:#f7f1e5;padding:13px 20px}.top-in{max-width:1000px;margin:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#f7f1e5;text-decoration:none}.brand img{width:34px;height:34px;border-radius:9px}.brand em{color:#6ee7b7;font-style:normal}.brand small{font-size:8px;font-weight:900;letter-spacing:1px;color:#f6e7b8;background:rgba(246,231,184,.14);padding:3px 6px;border-radius:5px}.top nav{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap}.top nav a{color:#dfeee7;font-size:11px;font-weight:700;text-decoration:none}.top nav a:hover{color:#f6e7b8}
+  main{max-width:1000px;margin:0 auto;padding:34px 18px 70px}.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center}.eyebrow{font-size:9px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:var(--em);display:flex;align-items:center;gap:6px}.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block}
+  h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,48px);line-height:1.06;color:var(--deep);margin:8px 0 12px;letter-spacing:-.6px}h1 em{color:var(--em);font-style:italic}.lead{font-size:13.5px;color:var(--muted);line-height:1.7;margin:0 0 18px;max-width:560px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.btn{border:0;border-radius:11px;padding:12px 17px;font-weight:800;font-size:12.5px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px;transition:transform .1s}.btn:active{transform:translateY(1px)}.btn.primary{background:var(--em);color:#fff}.btn.primary:hover{background:#157a59}.btn.gold{background:linear-gradient(135deg,#f6e7b8,#d4a63a);color:#3a2a06}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.5;cursor:not-allowed}
+  .trust{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10.5px;color:var(--muted)}.trust li:before{content:"✓";color:var(--em);font-weight:900;margin-right:5px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px rgba(11,59,46,.09)}.card h2{font-family:Georgia,serif;font-size:20px;color:var(--deep);margin:0 0 6px}.card p{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+  .cal-box{background:linear-gradient(150deg,#0b3b2e,#0b1826);border-radius:16px;padding:18px;color:#f7f1e5;border:1px solid rgba(246,231,184,.18)}.cal-box .tag{display:inline-block;font-size:8.5px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;background:rgba(246,231,184,.14);color:#f6e7b8;border-radius:99px;padding:4px 8px;margin-bottom:8px}.cal-box h3{font-family:Georgia,serif;font-size:20px;margin:0 0 5px;color:#fffdf8}.cal-box p{color:rgba(247,241,229,.72);font-size:10.5px;margin:0 0 12px}.cal-box .btn{width:100%;justify-content:center}.cal-box .hint{font-size:9px;color:rgba(247,241,229,.55);margin-top:8px;text-align:center}
+  .steps{display:flex;flex-direction:column;gap:8px;margin-top:16px}.step{display:flex;gap:9px;align-items:flex-start;background:#faf8f2;border:1px solid #f0ece1;border-radius:11px;padding:9px 10px}.step>span{flex:0 0 auto;width:22px;height:22px;border-radius:7px;background:#e8f3ee;color:var(--deep);display:grid;place-items:center;font-size:10px;font-weight:900}.step strong{display:block;font-size:11px;color:var(--ink)}.step small{display:block;font-size:9.5px;color:var(--muted);line-height:1.5}
+  .note{font-size:10px;color:#8a94a2;line-height:1.65;margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}.note strong{color:#5b6878}.foot{font-size:9.5px;color:#8a94a2;text-align:center;margin-top:26px;line-height:1.7}.foot a{color:var(--em);font-weight:700;text-decoration:none}
+  .msg{border-radius:10px;padding:9px 11px;font-size:11px;margin-top:10px;line-height:1.5}.msg.info{background:#f4f7fb;color:#22344b}.msg.warn{background:#fff8e8;color:#5b4a1f}
+  @media(max-width:880px){.hero{grid-template-columns:1fr;gap:22px}}
+  @media(max-width:560px){main{padding:22px 13px 55px}.card{padding:16px;border-radius:18px}.actions .btn{flex:1;justify-content:center}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><a class="brand" href="/studio-agence"><img src="/studio-agence/brand/studio-agence-icon-192.png" alt=""><span>e-book<em>live</em></span><small>STUDIO AGENCE</small></a><nav><a href="/studio-agence#agents">Agents</a><a href="/studio-agence#niveaux">Niveaux</a><a href="/studio-agence#byok">BYOK</a><a href="/studio-agence#faq">FAQ</a><a href="/app">Mon espace</a></nav></div></header>
+<main>
+  <div class="hero">
+    <div>
+      <div class="eyebrow"><i></i> Rendez-vous · Studio Agence</div>
+      <h1>Réservez 30 minutes.<br><em>Repartez avec un plan clair.</em></h1>
+      <p class="lead">Un échange humain pour cadrer votre besoin : quel agent (Chatbot site, Prospection B2B, Cerveau d’entreprise), quel niveau (Essentiel, Connecté, Sur mesure), quelles options — et si BYOK a du sens pour vous. Vous recevez ensuite un devis clair, payable en ligne.</p>
+      <div class="actions"><a class="btn primary" id="btn-cal-top" href="#reserver">Choisir un créneau <span aria-hidden="true">→</span></a><a class="btn ghost" href="/studio-agence#niveaux">Voir les niveaux et prix</a></div>
+      <ul class="trust"><li>Réponse sous 24h ouvrées</li><li>30 minutes</li><li>Sans engagement</li><li>Devis après échange</li></ul>
+    </div>
+    <div class="card" id="reserver">
+      <div class="cal-box" id="cal-box">
+        <span class="tag">Cal.com · réservation</span>
+        <h3>Réserver votre créneau</h3>
+        <p id="cal-desc">Choisissez le créneau qui vous convient. Vous recevrez une confirmation par e-mail, et notre équipe prépare votre devis.</p>
+        <a class="btn gold" id="btn-cal" href="#" target="_blank" rel="noopener" hidden>Ouvrir le calendrier Cal.com →</a>
+        <div id="cal-fallback" class="hidden">
+          <p style="margin-bottom:9px">Le calendrier en ligne n’est pas encore configuré. Laissez-nous vos coordonnées : nous vous proposons un créneau par e-mail ou WhatsApp.</p>
+          <a class="btn gold" href="/studio-agence#configurer" style="width:100%;justify-content:center;margin-bottom:7px">Demander une démo →</a>
+          <a class="btn ghost" href="https://wa.me/212691601509?text=Bonjour%2C%20je%20souhaite%20un%20rendez-vous%20Studio%20Agence" target="_blank" rel="noopener" style="width:100%;justify-content:center;background:transparent;color:#f6e7b8;border-color:rgba(246,231,184,.35)">WhatsApp +212 691 601 509</a>
+        </div>
+        <p class="hint" id="cal-hint">Le rendez-vous est gratuit et sans engagement.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><span>1</span><div><strong>Vous réservez un créneau</strong><small>Cal.com vous envoie la confirmation et le lien de visio.</small></div></div>
+        <div class="step"><span>2</span><div><strong>On cadre votre besoin</strong><small>Agent, niveau, options, BYOK, délais — on vous dit ce qui est réaliste.</small></div></div>
+        <div class="step"><span>3</span><div><strong>Vous recevez un devis</strong><small>Devis clair, payable en ligne (acompte ou paiement unique).</small></div></div>
+        <div class="step"><span>4</span><div><strong>On lance</strong><small>Après paiement : configuration, tests et mise en ligne.</small></div></div>
+      </div>
+      <p class="note"><strong>Sur mesure</strong> (Gmail, Drive complet, agenda bidirectionnel) : liste d’attente, sur devis, <strong>aucune date promise</strong> — nous en parlons pendant le rendez-vous. <strong>Instagram &amp; WhatsApp</strong> : liste d’attente VIP, validation Meta en cours. Les forfaits Starter / Business / Scale restent disponibles, paiement inchangé.</p>
+    </div>
+  </div>
+  <p class="foot">Studio Agence — e-booklive · <a href="/studio-agence">Site</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/app">Mon espace</a></p>
+</main>
+<script>
+(function(){
+  'use strict';
+  var API='https://ynephuutnazdnjhsdlsy.supabase.co/functions/v1/quote-public'; var KEY='sb_publishable_abG7DSxcPMPolOnLKPNcJw_Rod7G7S8';
+  var box=document.getElementById('cal-box'), btn=document.getElementById('btn-cal'), fb=document.getElementById('cal-fallback'), desc=document.getElementById('cal-desc'), hint=document.getElementById('cal-hint'), top=document.getElementById('btn-cal-top');
+  fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY},body:JSON.stringify({action:'config'})}).then(function(r){return r.json();}).then(function(j){
+    var lien=(j&&j.lien_agenda)||'';
+    if(lien){
+      btn.href=lien; btn.hidden=false; top.href=lien; top.target='_blank'; top.rel='noopener';
+      desc.textContent='Choisissez le créneau qui vous convient sur Cal.com. Vous recevrez une confirmation par e-mail, puis un devis personnalisé.';
+      hint.textContent='Vous serez redirigé vers Cal.com (nouvel onglet).';
+    }else{
+      fb.classList.remove('hidden'); btn.hidden=true;
+      desc.textContent='Le calendrier Cal.com sera bientôt disponible. En attendant, demandez une démo : nous vous proposons un créneau rapidement.';
+    }
+  }).catch(function(){ fb.classList.remove('hidden'); btn.hidden=true; });
+})();
+</script>
+</body>
+</html>
