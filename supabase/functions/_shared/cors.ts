@@ -5,7 +5,7 @@
 export const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type, x-video-filename, x-project-id, x-platforms",
+    "authorization, x-client-info, apikey, content-type, x-client-id, x-video-filename, x-project-id, x-platforms",
   "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS",
 };
 

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connexion admin — Studio Agence</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B3B2E">
+<style>
+  :root{--deep:#0b3b2e;--em:#0f5c44;--gold:#d4a63a;--ink:#0e1a2b;--muted:#5b6878;--line:#e8dfcc;--cream:#fbf8f0;--danger:#b42318}
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#e6f2ec 0,transparent 60%),var(--cream);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:22px}
+  .card{width:100%;max-width:440px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(11,59,46,.12)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--deep);margin-bottom:14px}.brand img{width:36px;height:36px;border-radius:10px}.brand em{color:var(--em);font-style:normal}.brand small{font-size:8px;font-weight:900;letter-spacing:1px;color:#7a5200;background:#f6e7b8;padding:3px 7px;border-radius:6px}
+  h1{font-family:Georgia,serif;font-size:28px;color:var(--deep);margin:0 0 4px}p.sub{font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+  label{display:block;font-size:9px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:9px 0 3px}
+  input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:12.5px;font-family:inherit;outline:none}input:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(15,92,68,.08)}
+  .btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;width:100%;justify-content:center;display:inline-flex;align-items:center;gap:7px;margin-top:10px}.btn.primary{background:var(--em);color:#fff}.btn.primary:hover{background:#157a59}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.55;cursor:not-allowed}
+  .msg{border-radius:10px;padding:9px 11px;font-size:11px;margin-top:10px;line-height:1.55}.msg.ok{background:#e8f3ee;color:#0b3b2e}.msg.err{background:#fdecec;color:#7a1c1a}.msg.info{background:#f4f7fb;color:#22344b}.hidden{display:none!important}
+  .sep{display:flex;align-items:center;gap:8px;color:#8a94a2;font-size:9px;text-transform:uppercase;letter-spacing:.7px;margin:16px 0 2px}.sep:before,.sep:after{content:"";height:1px;background:var(--line);flex:1}
+  .note{font-size:9.5px;color:#8a94a2;line-height:1.65;margin:14px 0 0;border-top:1px dashed var(--line);padding-top:10px}.note strong{color:#5b6878}
+  .foot{font-size:9.5px;color:#8a94a2;text-align:center;margin-top:12px}.foot a{color:var(--em);font-weight:700;text-decoration:none}
+  .sec{display:flex;gap:7px;align-items:center;font-size:10px;color:#0b3b2e;background:#f7fbf9;border:1px solid #d9ebe2;border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><img src="/studio-agence/brand/studio-agence-icon-192.png" alt=""><span>e-book<em>live</em></span><small>ADMIN</small></div>
+  <h1>Connexion admin</h1>
+  <p class="sub">Accès réservé à l’administrateur. Mot de passe ou lien magique par e-mail, puis vérification à deux facteurs (code à 6 chiffres).</p>
+  <form id="form-pwd" novalidate>
+    <label for="email">E-mail administrateur</label>
+    <input id="email" type="email" autocomplete="username" placeholder="vous@exemple.com" required>
+    <label for="password">Mot de passe</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
+    <button type="submit" class="btn primary" id="btn-pwd">Se connecter</button>
+  </form>
+  <div class="sep">ou</div>
+  <button type="button" class="btn ghost" id="btn-magic">Recevoir un lien magique par e-mail</button>
+  <div id="msg" class="msg hidden" role="status"></div>
+  <div class="sec">🔐 Les jetons de session sont conservés dans des cookies <strong>HttpOnly</strong> (inaccessibles en JavaScript). Un code TOTP est demandé après la connexion.</div>
+  <p class="note"><strong>Lien magique :</strong> ouvrez l’e-mail reçu, puis revenez automatiquement ici. <strong>Mot de passe perdu ?</strong> utilisez le lien magique. Accès réservé : toute tentative échouée est limitée.</p>
+  <div class="foot"><a href="/studio-agence">← Retour au site</a> · <a href="/app">Mon espace</a></div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var API='/api/admin';
+  function $(s){return document.querySelector(s);}
+  function afficher(t,type){var m=$('#msg');m.textContent=t;m.className='msg '+(type||'info');m.classList.remove('hidden');}
+  function cacher(){var m=$('#msg');m.className='msg hidden';}
+  async function allerApresAuth(){try{var r=await fetch(API+'/status',{credentials:'same-origin'});var j=await r.json().catch(function(){return {};});if(r.ok&&j.mfa_ok){location.href='/admin';}else if(r.ok){location.href='/admin/mfa';}else{afficher('Connexion impossible.','err');}}catch(_){afficher('Serveur injoignable.','err');}}
+  async function gererHash(){var h=new URLSearchParams((location.hash||'').replace(/^#/,''));if(!h.get('access_token'))return false;var access=h.get('access_token'),refresh=h.get('refresh_token')||'';history.replaceState(null,'',location.pathname+location.search);afficher('Validation du lien magique…','info');try{var r=await fetch(API+'/session',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({access_token:access,refresh_token:refresh})});var j=await r.json().catch(function(){return {};});if(!r.ok||!j.success)throw new Error(j.error||'Lien invalide ou expiré.');location.href='/admin/mfa';}catch(e){afficher(e.message||'Lien invalide.','err');}return true;}
+  async function init(){if(await gererHash())return;try{var r=await fetch(API+'/status',{credentials:'same-origin'});if(r.ok){var j=await r.json().catch(function(){return {};});location.href=j.mfa_ok?'/admin':'/admin/mfa';}}catch(_){}}
+  $('#form-pwd').addEventListener('submit',async function(e){e.preventDefault();cacher();var email=($('#email').value||'').trim();var pwd=$('#password').value||'';if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)||pwd.length<6){afficher('Renseignez un e-mail et un mot de passe valides.','err');return;}var b=$('#btn-pwd');b.disabled=true;b.textContent='Connexion…';try{var r=await fetch(API+'/login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,password:pwd})});var j=await r.json().catch(function(){return {};});if(!r.ok||!j.success)throw new Error(j.error||'Connexion impossible.');location.href='/admin/mfa';}catch(err){afficher(err.message||'Connexion impossible.','err');b.disabled=false;b.textContent='Se connecter';}});
+  $('#btn-magic').addEventListener('click',async function(){cacher();var email=($('#email').value||'').trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){afficher('Renseignez d’abord votre e-mail administrateur.','err');return;}var b=$('#btn-magic');b.disabled=true;b.textContent='Envoi…';try{var r=await fetch(API+'/magic',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email})});var j=await r.json().catch(function(){return {};});if(!r.ok||!j.success)throw new Error(j.error||'Envoi impossible.');afficher(j.message||'Lien magique envoyé.','ok');}catch(err){afficher(err.message||'Envoi impossible.','err');}finally{b.disabled=false;b.textContent='Recevoir un lien magique par e-mail';}});
+  init();
+})();
+</script>
+</body>
+</html>

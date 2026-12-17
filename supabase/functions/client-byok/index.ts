@@ -8,9 +8,18 @@ async function contexte(req: Request) {
   const user = await utilisateurCourant(req);
   if (!user) return { error: "Connexion requise.", status: 401 } as const;
   const admin = adminClient();
-  let { data: member } = await admin.from("members").select("client_id,role,statut").eq("user_id", user.id).eq("statut", "actif").limit(1).maybeSingle();
-  if (!member) {
-    // Première connexion : si l'e-mail correspond à un client sans membres, créer owner.
+  if (user.email) {
+    const { data: invs } = await admin.from("members").select("id").ilike("invited_email", user.email).eq("statut", "invite");
+    for (const inv of (invs || [])) await admin.from("members").update({ user_id: user.id, statut: "actif" }).eq("id", (inv as any).id);
+  }
+  const { data: memberships } = await admin.from("members").select("client_id,role,statut").eq("user_id", user.id).eq("statut", "actif").order("created_at", { ascending: true });
+  let member: any = null;
+  const demande = String(req.headers.get("x-client-id") || "").trim();
+  if (demande) {
+    member = (memberships || []).find((m: any) => String(m.client_id) === demande) || null;
+    if (!member) return { error: "Espace client introuvable ou accès non autorisé.", status: 404 } as const;
+  } else if ((memberships || []).length) member = memberships![0];
+  if (!member && user.email) {
     const email = (user.email || "").toLowerCase();
     const { data: tenant } = await admin.from("agence_tenants").select("id").ilike("email", email).limit(1).maybeSingle();
     if (tenant) {

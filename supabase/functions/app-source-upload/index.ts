@@ -32,11 +32,17 @@ async function contexte(req: Request): Promise<{ user: any; admin: any; member: 
   const user = await utilisateurCourant(req);
   if (!user) return { error: "Connexion requise.", status: 401 };
   const admin = adminClient();
-  let { data: member } = await admin.from("members").select("id,client_id,user_id,role,statut").eq("user_id", user.id).eq("statut", "actif").order("created_at", { ascending: true }).limit(1).maybeSingle();
-  if (!member && user.email) {
-    const { data: inv } = await admin.from("members").select("id,client_id,user_id,role,statut").ilike("invited_email", user.email).eq("statut", "invite").limit(1).maybeSingle();
-    if (inv) { await admin.from("members").update({ user_id: user.id, statut: "actif" }).eq("id", inv.id); member = { ...inv, user_id: user.id, statut: "actif" }; }
+  if (user.email) {
+    const { data: invs } = await admin.from("members").select("id").ilike("invited_email", user.email).eq("statut", "invite");
+    for (const inv of (invs || [])) await admin.from("members").update({ user_id: user.id, statut: "actif" }).eq("id", (inv as any).id);
   }
+  const { data: memberships } = await admin.from("members").select("id,client_id,user_id,role,statut").eq("user_id", user.id).eq("statut", "actif").order("created_at", { ascending: true });
+  let member: any = null;
+  const demande = String(req.headers.get("x-client-id") || "").trim();
+  if (demande) {
+    member = (memberships || []).find((m: any) => String(m.client_id) === demande) || null;
+    if (!member) return { error: "Espace client introuvable ou accès non autorisé.", status: 404 };
+  } else if ((memberships || []).length) member = memberships![0];
   if (!member && user.email) {
     const { data: tenantExist } = await admin.from("agence_tenants").select("id").ilike("email", user.email).order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (tenantExist) {

@@ -47,14 +47,19 @@ async function contexte(req: Request): Promise<{ user: any; admin: any; member: 
   const user = await utilisateurCourant(req);
   if (!user) return { error: "Connexion requise.", status: 401 };
   const admin = adminClient();
-  let { data: member } = await admin.from("members").select("id,client_id,user_id,role,statut,invited_email").eq("user_id", user.id).eq("statut", "actif").order("created_at", { ascending: true }).limit(1).maybeSingle();
-  if (!member && user.email) {
-    // Invitation en attente : activation à la première connexion avec le bon e-mail.
-    const { data: inv } = await admin.from("members").select("id,client_id,user_id,role,statut,invited_email").ilike("invited_email", user.email).eq("statut", "invite").limit(1).maybeSingle();
-    if (inv) {
-      await admin.from("members").update({ user_id: user.id, statut: "actif" }).eq("id", inv.id);
-      member = { ...inv, user_id: user.id, statut: "actif" };
-    }
+  // Phase 3 — multi-clients : activer toutes les invitations en attente pour cet e-mail.
+  if (user.email) {
+    const { data: invs } = await admin.from("members").select("id").ilike("invited_email", user.email).eq("statut", "invite");
+    for (const inv of (invs || [])) await admin.from("members").update({ user_id: user.id, statut: "actif" }).eq("id", (inv as any).id);
+  }
+  const { data: memberships } = await admin.from("members").select("id,client_id,user_id,role,statut,invited_email").eq("user_id", user.id).eq("statut", "actif").order("created_at", { ascending: true });
+  let member: any = null;
+  const demande = String(req.headers.get("x-client-id") || "").trim();
+  if (demande) {
+    member = (memberships || []).find((m: any) => String(m.client_id) === demande) || null;
+    if (!member) return { error: "Espace client introuvable ou accès non autorisé.", status: 404 };
+  } else if ((memberships || []).length) {
+    member = memberships![0];
   }
   if (!member && user.email) {
     // Première connexion d'un client existant sans membres : devient owner (e-mail vérifié).
@@ -109,6 +114,10 @@ serve(async (req) => {
         admin.from("audit_log").select("id,action,cible,details,created_at,user_id").eq("client_id", clientId).order("created_at", { ascending: false }).limit(8),
         admin.from("agence_leads").select("id,nom,entreprise,besoin,statut,source,created_at").eq("tenant_id", clientId).order("created_at", { ascending: false }).limit(4),
       ]);
+      const { data: mesMems } = await admin.from("members").select("client_id,role").eq("user_id", user.id).eq("statut", "actif").order("created_at", { ascending: true });
+      const mesIds = (mesMems || []).map((m: any) => m.client_id);
+      const { data: mesTenants } = mesIds.length ? await admin.from("agence_tenants").select("id,nom_entreprise,slug").in("id", mesIds) : { data: [] };
+      const spaces = (mesMems || []).map((m: any) => { const tn = (mesTenants || []).find((x: any) => x.id === m.client_id); return { id: m.client_id, nom_entreprise: tn?.nom_entreprise || "", slug: tn?.slug || "", role: m.role }; });
       const configMap = new Map((configsR.data || []).map((c: any) => [c.agent, c]));
       const agents = AGENT_KEYS.map((k) => {
         const row = (agentsR.data || []).find((a: any) => a.agent_key === k);
@@ -116,6 +125,7 @@ serve(async (req) => {
       });
       return json({ success: true, context: {
         user: { id: user.id, email: user.email || "", prenom: (profileR.data as any)?.prenom || "" },
+        spaces,
         client: { id: tenant.id, nom_entreprise: tenant.nom_entreprise, slug: tenant.slug, email: tenant.email, telephone: tenant.telephone, ville: tenant.ville, secteur: tenant.secteur, site_web: tenant.site_web, plan: tenant.plan, statut: tenant.statut, pays: tenant.pays, objectif: tenant.objectif, widget_enabled: tenant.widget_enabled, created_at: tenant.created_at },
         member: { role, label: role === "owner" ? "Propriétaire" : role === "admin" ? "Administrateur" : "Membre" },
         onboarding: profileR.data || null,
@@ -232,8 +242,8 @@ serve(async (req) => {
       if (ex && ex.client_id === clientId) return erreur("Cette personne est déjà membre ou invitée de votre espace.", 409);
       let u = await trouverAuthUser(admin, email);
       if (u) {
-        const { data: autre } = await admin.from("members").select("id,client_id,statut").eq("user_id", u.id).eq("statut", "actif").maybeSingle();
-        if (autre && autre.client_id !== clientId) return erreur("Cet utilisateur appartient déjà à un autre espace client.", 409);
+        const { data: deja } = await admin.from("members").select("id").eq("client_id", clientId).eq("user_id", u.id).maybeSingle();
+        if (deja) return erreur("Cette personne est déjà membre de votre espace.", 409);
       }
       if (!u) {
         const { data: cree, error } = await admin.auth.admin.createUser({ email, email_confirm: true });
@@ -339,6 +349,24 @@ serve(async (req) => {
         byok: { api_keys: keyCount.count || 0, ai_endpoints: endCount.count || 0 },
         usage,
       } });
+    }
+
+    if (action === "billing_checkout") {
+      if (!estOwner) return erreur("Seul le propriétaire peut gérer l’abonnement.", 403);
+      const plan = String(p.plan ?? "starter").toLowerCase();
+      const billing = String(p.billing ?? "mensuel") === "annuel" ? "annuel" : "mensuel";
+      if (!["starter", "business", "scale"].includes(plan)) return erreur("Offre invalide.", 400);
+      const base = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/rest\/v1\/?$/, "").replace(/\/+$/, "");
+      const cr = await fetch(`${base}/functions/v1/agence-checkout`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tenant_id: clientId, email: tenant.email || user.email || "", nom: tenant.nom_entreprise || "", plan_code: plan, billing, pays_code: tenant.pays || "MA" }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      const cj = await cr.json().catch(() => ({}));
+      if (!cr.ok || !cj.success) return erreur(String(cj.error || "Paiement indisponible pour le moment."), 400);
+      await audit("billing_checkout", null, { plan, billing, provider: cj.provider || null, admin: !!cj.admin });
+      return json({ success: true, checkout_url: cj.checkout_url || null, admin: !!cj.admin, provider: cj.provider || null, montant: cj.montant ?? null, devise: cj.devise || null, billing, plan_code: plan, subscription_id: cj.subscription_id || null, message: cj.admin ? "Accès administrateur activé." : "Redirection vers le paiement sécurisé…" });
     }
 
     if (action === "settings_update") {

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vérification en deux étapes — Admin Studio Agence</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B3B2E">
+<style>
+  :root{--deep:#0b3b2e;--em:#0f5c44;--ink:#0e1a2b;--muted:#5b6878;--line:#e8dfcc;--cream:#fbf8f0;--danger:#b42318}
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#e6f2ec 0,transparent 60%),var(--cream);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;display:grid;place-items:center;padding:22px}
+  .card{width:100%;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(11,59,46,.12)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;color:var(--deep);margin-bottom:12px}.brand img{width:36px;height:36px;border-radius:10px}.brand em{color:var(--em);font-style:normal}.brand small{font-size:8px;font-weight:900;letter-spacing:1px;color:#7a5200;background:#f6e7b8;padding:3px 7px;border-radius:6px}
+  h1{font-family:Georgia,serif;font-size:27px;color:var(--deep);margin:0 0 4px}p.sub{font-size:11.5px;color:var(--muted);line-height:1.65;margin:0 0 12px}
+  .mfa-grid{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;background:#faf8f2;border:1px solid #f0ece1;border-radius:14px;padding:12px;margin:10px 0}
+  .mfa-grid img{width:150px;height:150px;border-radius:10px;background:#fff;border:1px solid var(--line);display:block}
+  .mfa-grid h3{margin:0 0 4px;font-size:12px;color:var(--deep)}.mfa-grid p{font-size:10px;color:var(--muted);margin:0 0 5px;line-height:1.55}.mfa-grid code{display:block;font-size:11px;background:#fff;border:1px dashed var(--line);border-radius:8px;padding:6px 8px;word-break:break-all;color:#0b3b2e;margin:4px 0;font-family:Consolas,monospace}
+  label{display:block;font-size:9px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:9px 0 3px}
+  #code{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px 13px;font-size:22px;letter-spacing:7px;text-align:center;font-family:Consolas,monospace;outline:none}#code:focus{border-color:var(--em);box-shadow:0 0 0 3px rgba(15,92,68,.08)}
+  .btn{border:0;border-radius:11px;padding:11px 14px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;width:100%;margin-top:10px}.btn.primary{background:var(--em);color:#fff}.btn.primary:hover{background:#157a59}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.btn:disabled{opacity:.55;cursor:not-allowed}
+  .msg{border-radius:10px;padding:9px 11px;font-size:11px;margin-top:10px;line-height:1.55}.msg.ok{background:#e8f3ee;color:#0b3b2e}.msg.err{background:#fdecec;color:#7a1c1a}.msg.info{background:#f4f7fb;color:#22344b}.hidden{display:none!important}
+  .note{font-size:9.5px;color:#8a94a2;line-height:1.65;margin:13px 0 0;border-top:1px dashed var(--line);padding-top:10px}.note strong{color:#5b6878}.foot{font-size:9.5px;color:#8a94a2;text-align:center;margin-top:10px}.foot a{color:var(--em);font-weight:700;text-decoration:none}
+  @media(max-width:520px){.mfa-grid{grid-template-columns:1fr;justify-items:center}.mfa-grid div{text-align:center}.card{padding:19px}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand"><img src="/studio-agence/brand/studio-agence-icon-192.png" alt=""><span>e-book<em>live</em></span><small>ADMIN · MFA</small></div>
+  <h1>Vérification en deux étapes</h1>
+  <p class="sub">Ouvrez votre application d’authentification (Google Authenticator, Authy, 1Password…) et saisissez le code à 6 chiffres. Cette étape protège l’accès administrateur même si le mot de passe est compromis.</p>
+  <div class="mfa-grid">
+    <img id="qr" alt="QR code d’enrôlement TOTP" src="/api/admin/mfa/qr">
+    <div>
+      <h3>Première connexion ou nouvel appareil</h3>
+      <p>Scannez ce QR code, ou ajoutez la clé manuellement dans votre application :</p>
+      <code id="secret">…</code>
+      <p style="margin:0">Compte : <span id="compte">admin</span></p>
+    </div>
+  </div>
+  <form id="form-mfa" novalidate>
+    <label for="code">Code à 6 chiffres</label>
+    <input id="code" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" placeholder="000000" required>
+    <button type="submit" class="btn primary" id="btn-verify">Vérifier et accéder à l’admin</button>
+  </form>
+  <button type="button" class="btn ghost" id="btn-deconnexion">Se déconnecter</button>
+  <div id="msg" class="msg hidden" role="status"></div>
+  <p class="note"><strong>Important :</strong> gardez cette clé dans votre gestionnaire de mots de passe. Le QR et la clé ne s’affichent qu’après connexion par mot de passe ou lien magique. En cas de perte de l’application, reconnectez-vous puis scannez à nouveau ce QR.</p>
+  <div class="foot"><a href="/admin/login">← Connexion</a> · <a href="/studio-agence">Site</a></div>
+</div>
+<script>
+(function(){
+  'use strict';
+  var API='/api/admin';
+  function $(s){return document.querySelector(s);}
+  function afficher(t,type){var m=$('#msg');m.textContent=t;m.className='msg '+(type||'info');m.classList.remove('hidden');}
+  async function init(){try{var r=await fetch(API+'/status',{credentials:'same-origin'});if(!r.ok){location.href='/admin/login';return;}var j=await r.json();if(j.mfa_ok){location.href='/admin';return;}if(j.email){$('#compte').textContent=j.email;}var s=await fetch(API+'/mfa/setup',{credentials:'same-origin'});var sj=await s.json();if(!s.ok||!sj.success)throw new Error(sj.error||'MFA indisponible.');$('#secret').textContent=sj.secret;$('#compte').textContent=sj.email||'admin';$('#qr').src='/api/admin/mfa/qr?t='+Date.now();}catch(e){afficher(e.message||'Initialisation impossible.','err');}}
+  $('#form-mfa').addEventListener('submit',async function(e){e.preventDefault();var code=($('#code').value||'').replace(/\s+/g,'');if(!/^\d{6}$/.test(code)){afficher('Saisissez les 6 chiffres du code.','err');return;}var b=$('#btn-verify');b.disabled=true;b.textContent='Vérification…';try{var r=await fetch(API+'/mfa/verify',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:code})});var j=await r.json().catch(function(){return {};});if(!r.ok||!j.success)throw new Error(j.error||'Code invalide ou expiré.');afficher('Code validé — ouverture de l’admin…','ok');location.href='/admin';}catch(err){afficher(err.message||'Code invalide ou expiré.','err');b.disabled=false;b.textContent='Vérifier et accéder à l’admin';}});
+  $('#btn-deconnexion').addEventListener('click',async function(){try{await fetch(API+'/logout',{method:'POST',credentials:'same-origin'});}catch(_){}location.href='/admin/login';});
+  init();
+})();
+</script>
+</body>
+</html>

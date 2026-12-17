@@ -34,6 +34,7 @@
 </style>
 </head>
 <body>
+<script src="/admin/auth-shim.js"></script>
 <script>
 /* Admin : la session vit dans sessionStorage (fermeture d’onglet = déconnexion).
    Migration unique des anciennes sessions localStorage. */
@@ -129,7 +130,7 @@
 </script>
 <script>
 /* Phase 2 — verrouillage automatique de l’admin après 20 min d’inactivité. */
-(function(){try{var k='ebooklive.admin.session.v1';var t=null;function verrouiller(){try{sessionStorage.removeItem(k);localStorage.removeItem(k);}catch(_){}location.reload();}function armer(){if(t)clearTimeout(t);t=setTimeout(verrouiller,20*60*1000);}['click','keydown','mousemove','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,armer,{passive:true});});armer();}catch(_){}})();
+(function(){try{var k='ebooklive.admin.session.v1';var t=null;function verrouiller(){try{sessionStorage.removeItem(k);localStorage.removeItem(k);}catch(_){}fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'}).catch(function(){}).then(function(){location.href='/admin/login';});}function armer(){if(t)clearTimeout(t);t=setTimeout(verrouiller,20*60*1000);}['click','keydown','mousemove','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,armer,{passive:true});});armer();}catch(_){}})();
 </script>
 </body>
 </html>

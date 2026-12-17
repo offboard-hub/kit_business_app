@@ -799,3 +799,11 @@ create table telegram_outbox (
 - **OpenRouter** : `OPENROUTER_MODEL=openai/gpt-oss-20b` ; helper testé Edge 200/949 ms ; secours DeepSeek dans Kit Business, CV, Awa boutique ; ordre DeepSeek → OpenRouter → Gemini ; DeepSeek reste primaire.
 - **CV** : ancien bandeau (image supprimée) retiré ; route `/cv-africa` ; 16 coquilles alignées (3 agents ouverts, Meta en liste d’attente) ; rebuild Flutter déployé ; vérifié desktop/mobile 0 erreur/débordement ; captures dans `pub/qa/`.
 - **Revue OpenRouter finale** : « OUI avec réserves » (supervision, MFA/cookies, paiement réel) → **OUI pour recevoir des clients** avec ces réserves documentées ; voir README §22.4.
+
+
+## 18. Phase 3 — MFA TOTP/cookies admin, multi-clients, facturation self-service (17/12/2026)
+
+- **Admin** : cookies HttpOnly (`__Host-el_at/rt/mfa`), gate serveur, login/mot de passe/lien magique, MFA TOTP (QR + clé, cookie HMAC 8 h), proxy `/api/admin/<fn>`, shim pages, verrouillage 20 min effectif via logout, rate-limit login/MFA, logout. Testé de bout en bout (login → MFA → 4 pages → logout ; 0 requête en erreur ; non-admin 403 ; mauvais code 401). Secrets/QR hors dépôt (`/opt/e-booklive/admin-auth.env`, `admin-mfa-qr.png`).
+- **Multi-clients** : `spaces`, `x-client-id` validé, invitations activées, invitation inter-espaces, sélecteur `/app`, BYOK/upload par espace. Testé A/B/C (404 hors espace, 403 BYOK membre, switch UI mémorisé).
+- **Facturation self-service** : `billing_checkout` réutilise `agence-checkout` (YouCan/SasPay), abonnement pending + audit ; testé Starter 390 MAD → `youcanpay.html?token=…` ; UI ok ; aucun encaissement réel.
+- **OpenRouter** : `openai/gpt-oss-20b` — architecture auth solide, risques : Bearer direct Edge (résiduel), self-service (livré), paiement réel (cliente). **Prêt à recevoir des clients**, sous réserve du test de paiement réel et de Meta/liste d’attente.
