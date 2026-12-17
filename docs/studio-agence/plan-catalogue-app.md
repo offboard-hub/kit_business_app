@@ -789,3 +789,13 @@ create table telegram_outbox (
 - **Sécurité** : MFA admin + cookies HttpOnly, rate-limit Edge, journalisation centralisée, scan antivirus des uploads (les fichiers sont privés, 12 Mo, extraction texte uniquement).
 - **Produit** : suppression = demande traitée manuellement (pas de purge automatique) ; un utilisateur = un espace en Phase 1 ; facturation en lecture seule ; Meta = liste d’attente sans date ; sur mesure = liste d’attente/sur devis sans date ; PDF scannés non OCR ; pas de calendrier externe (choix assumé).
 - **Legacy** : `calcom-webhook` reste déployé mais inutilisé ; `web/studio-agence/espace.html` reste sur disque mais redirigé.
+
+
+## 17. Phase 2 — durcissement, OpenRouter, CV & go/no-go (17/12/2026)
+
+- **Rate-limit** : migration 047 (`edge_rate_limits` + `consommer_quota`), appliqué à app-api / admin-tickets / devis-admin / upload / Google ; testé 429 + retour 200.
+- **Sessions admin** : `sessionStorage` + verrouillage 20 min ; migration legacy testée ; MFA/TOTP + HttpOnly = Phase 3.
+- **Leads CSV** : export `/app` owner/admin testé (téléchargement, BOM, en-tête).
+- **OpenRouter** : `OPENROUTER_MODEL=openai/gpt-oss-20b` ; helper testé Edge 200/949 ms ; secours DeepSeek dans Kit Business, CV, Awa boutique ; ordre DeepSeek → OpenRouter → Gemini ; DeepSeek reste primaire.
+- **CV** : ancien bandeau (image supprimée) retiré ; route `/cv-africa` ; 16 coquilles alignées (3 agents ouverts, Meta en liste d’attente) ; rebuild Flutter déployé ; vérifié desktop/mobile 0 erreur/débordement ; captures dans `pub/qa/`.
+- **Revue OpenRouter finale** : « OUI avec réserves » (supervision, MFA/cookies, paiement réel) → **OUI pour recevoir des clients** avec ces réserves documentées ; voir README §22.4.

@@ -5,6 +5,7 @@ import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient, utilisateurCourant } from "../_shared/supabase.ts";
 import { extractText, getDocumentProxy } from "npm:unpdf@0.12.1";
 import JSZip from "npm:jszip@3.10.1";
+import { consommerQuota } from "../_shared/rate-limit.ts";
 
 const MAX_KNOWLEDGE = 60;
 const MAX_FILE = 12 * 1024 * 1024;
@@ -56,6 +57,7 @@ serve(async (req) => {
     if ("error" in ctx) return erreur(ctx.error, ctx.status);
     const { user, admin, tenant, clientId, role } = ctx;
     if (!(role === "owner" || role === "admin")) return erreur("Réservé au propriétaire ou administrateur.", 403);
+    if (!(await consommerQuota(admin, `upload:${user.id}`, 30, 3600))) return erreur("Trop d’imports de fichiers. Réessayez plus tard.", 429);
     if (req.method !== "POST") return erreur("Méthode non autorisée.", 405);
     let form: FormData;
     try { form = await req.formData(); } catch (_) { return erreur("Envoi de fichier invalide.", 400); }

@@ -4,6 +4,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient } from "../_shared/supabase.ts";
+import { consommerQuota } from "../_shared/rate-limit.ts";
 
 const BASE = (Deno.env.get("SITE_URL") ?? "https://e-booklive.offboard-hub.com").replace(/\/+$/, "");
 const REDIRECT_URI = (Deno.env.get("GOOGLE_LOGIN_REDIRECT_URI") ?? BASE).trim();
@@ -60,6 +61,8 @@ serve(async (req) => {
     if (req.method === "POST") body = await req.json().catch(() => ({}));
     const p: Record<string, any> = { ...Object.fromEntries(url.searchParams.entries()), ...body };
     const action = String(p.action ?? "start").toLowerCase();
+    const ip = String(req.headers.get("x-forwarded-for") ?? req.headers.get("cf-connecting-ip") ?? "unknown").split(",")[0].trim().slice(0, 80);
+    if (!(await consommerQuota(adminClient(), `google:${ip}`, 30, 600))) return erreur("Trop de tentatives de connexion. Réessayez dans quelques minutes.", 429);
     if (!CLIENT_ID || !CLIENT_SECRET || !STATE_SECRET) return erreur("Connexion Google non configurée (identifiants manquants).", 503);
 
     if (action === "start") {

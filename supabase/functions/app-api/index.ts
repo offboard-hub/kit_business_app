@@ -4,6 +4,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient, utilisateurCourant } from "../_shared/supabase.ts";
 import { lireSite } from "../_shared/agence-auto.ts";
+import { consommerQuota } from "../_shared/rate-limit.ts";
 
 const BASE = (Deno.env.get("SITE_URL") ?? "https://e-booklive.offboard-hub.com").replace(/\/+$/, "");
 const AGENT_KEYS = ["chatbot_site", "prospection_b2b", "cerveau_entreprise"];
@@ -79,6 +80,7 @@ serve(async (req) => {
   const { user, admin, member, tenant, clientId, role } = ctx;
   const estAdmin = role === "owner" || role === "admin";
   const estOwner = role === "owner";
+  if (!(await consommerQuota(admin, `app:${user.id}`, 240, 300))) return erreur("Trop de requêtes. Réessayez dans quelques minutes.", 429);
   const audit = async (action: string, cible: string | null, details: Record<string, any> = {}) => {
     await admin.from("audit_log").insert({ client_id: clientId, user_id: user.id, action, cible, details });
   };
@@ -362,6 +364,18 @@ serve(async (req) => {
       const { data, error } = await admin.from("audit_log").select("id,action,cible,details,created_at,user_id").eq("client_id", clientId).order("created_at", { ascending: false }).limit(150);
       if (error) return erreur("Lecture du journal impossible.", 500);
       return json({ success: true, audit: data || [] });
+    }
+
+    if (action === "leads_export") {
+      if (!estAdmin) return erreur("Réservé au propriétaire ou administrateur.", 403);
+      const { data: rows, error } = await admin.from("agence_leads").select("nom,email,telephone,entreprise,besoin,statut,source,score,created_at").eq("tenant_id", clientId).order("created_at", { ascending: false }).limit(5000);
+      if (error) return erreur("Lecture des leads impossible.", 500);
+      const escCsv = (v: any) => `"${String(v ?? "").replace(/"/g, '""').replace(/[\r\n]+/g, " ").slice(0, 2000)}"`;
+      const lignes = ["Nom;Email;Téléphone;Entreprise;Besoin;Statut;Source;Score;Date"];
+      for (const l of (rows || [])) lignes.push([l.nom, l.email, l.telephone, l.entreprise, l.besoin, l.statut, l.source, l.score, l.created_at].map(escCsv).join(";"));
+      const csv = "\uFEFF" + lignes.join("\r\n");
+      await audit("export_leads", null, { nombre: (rows || []).length });
+      return json({ success: true, count: (rows || []).length, filename: `leads-studio-agence-${new Date().toISOString().slice(0, 10)}.csv`, csv });
     }
 
     if (action === "export") {

@@ -6,7 +6,7 @@
 
 import { google } from "npm:googleapis@126.0.1";
 import { formaterFcfa, type TypeProduit } from "./config.ts";
-import { appelDeepSeek, appelGemini, extraireJson, nettoyerHtml } from "./ia.ts";
+import { appelDeepSeek, appelGemini, appelOpenRouter, extraireJson, nettoyerHtml } from "./ia.ts";
 
 export interface KitInput {
   metierCode: string;
@@ -43,7 +43,26 @@ export interface LiensKit {
 // Les appels modèles sont mutualisés dans `ia.ts` (également utilisé par
 // l'agence vidéo et l'assistant IA).
 export { extraireJson, nettoyerHtml };
-export { appelDeepSeek, appelGemini };
+export { appelDeepSeek, appelGemini, appelOpenRouter };
+
+
+// Secours commun : DeepSeek -> OpenRouter (modèle économique) -> Gemini.
+// Objectif : ne jamais laisser une commande Kit Business sans livrable si DeepSeek
+// ne répond plus (timeout, quota, réponse vide).
+async function appelDeepSeekSecoursOpenRouter(prompt: string, options: Record<string, any> = {}): Promise<string> {
+  const { modele: _modeleIgnore, ...optionsCommunes } = options;
+  try {
+    return await appelDeepSeek(prompt, { ...options, modele: "deepseek-v4-pro" });
+  } catch (eDeepSeek) {
+    console.error("Kit Business : DeepSeek indisponible, bascule OpenRouter :", eDeepSeek);
+    try {
+      return await appelOpenRouter(prompt, optionsCommunes);
+    } catch (eOpenRouter) {
+      console.error("Kit Business : OpenRouter indisponible, bascule Gemini :", eOpenRouter);
+      return await appelGemini(prompt, optionsCommunes);
+    }
+  }
+}
 
 // ----------------------------------------------------------------------------
 //  PROMPTS — contextualisés Afrique francophone
@@ -87,13 +106,7 @@ Réponds UNIQUEMENT avec un JSON valide :
   "accroche_whatsapp": "message WhatsApp de 2 phrases pour vendre l'offre dès aujourd'hui"
 }`;
 
-  try {
-    return extraireJson<Record<string, unknown>>(await appelDeepSeek(prompt, { json: true, modele: "deepseek-v4-pro" }));
-  } catch (erreurDeepSeek) {
-    console.error("Stratégie DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
-    const brut = await appelGemini(prompt, { json: true, temperature: 0.5, modele: "gemini-3.5-flash" });
-    return extraireJson<Record<string, unknown>>(brut);
-  }
+  return extraireJson<Record<string, unknown>>(await appelDeepSeekSecoursOpenRouter(prompt, { json: true, temperature: 0.5 }));
 }
 
 async function produireLivre(input: KitInput, strategie: Record<string, unknown>): Promise<string> {
@@ -126,7 +139,7 @@ EXIGENCES DE PERTINENCE :
     return nettoyerHtml(await appelGemini(prompt, { temperature: 0.8, modele: "gemini-3.5-flash" }));
   } catch (erreur) {
     console.error("Repli DeepSeek pour le livre :", erreur);
-    return nettoyerHtml(await appelDeepSeek(prompt, { modele: "deepseek-v4-pro" }));
+    return nettoyerHtml(await appelDeepSeekSecoursOpenRouter(prompt, { temperature: 0.8 }));
   }
 }
 
@@ -155,7 +168,7 @@ EXIGENCES DE PERTINENCE :
     return nettoyerHtml(await appelGemini(prompt, { temperature: 0.75, modele: "gemini-3.5-flash" }));
   } catch (erreur) {
     console.error("Repli DeepSeek pour les prompts :", erreur);
-    return nettoyerHtml(await appelDeepSeek(prompt, { modele: "deepseek-v4-pro" }));
+    return nettoyerHtml(await appelDeepSeekSecoursOpenRouter(prompt, { temperature: 0.75 }));
   }
 }
 
@@ -188,7 +201,15 @@ Contraintes :
       const values = objet?.values;
       if (Array.isArray(values) && values.length > 1) return values;
     } catch (erreurDeepSeek) {
-      console.error("Sheet DeepSeek indisponible :", erreurDeepSeek);
+      console.error("Sheet DeepSeek indisponible, bascule OpenRouter :", erreurDeepSeek);
+      try {
+        const brut = await appelOpenRouter(prompt, { json: true, temperature: 0.4 });
+        const objet = extraireJson<{ values?: string[][] }>(brut);
+        const values = objet?.values;
+        if (Array.isArray(values) && values.length > 1) return values;
+      } catch (erreurOpenRouter) {
+        console.error("Sheet OpenRouter indisponible :", erreurOpenRouter);
+      }
     }
   }
   return null;

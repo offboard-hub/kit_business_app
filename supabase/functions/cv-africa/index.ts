@@ -6,6 +6,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from "npm:pdf-lib@1.17.1";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
+import { appelOpenRouter } from "../_shared/ia.ts";
 
 interface CorpsCv {
   prenom?: string;
@@ -62,7 +63,7 @@ function base64(bytes: Uint8Array): string {
   return btoa(texte);
 }
 
-async function genererContenu(corps: CorpsCv): Promise<{ contenu: ContenuCv; moteur: "deepseek" | "gemini" | "local" }> {
+async function genererContenu(corps: CorpsCv): Promise<{ contenu: ContenuCv; moteur: "deepseek" | "openrouter" | "gemini" | "local" }> {
   const cle = (Deno.env.get("GEMINI_API_KEY") ?? "").trim();
   const modele = Deno.env.get("GEMINI_CV_MODEL") ?? "gemini-3.5-flash";
   const offre = corps.offre === "pack" ? "pack" : corps.offre === "cv_lettre" ? "cv_lettre" : "cv";
@@ -150,6 +151,33 @@ Réponds uniquement par un JSON valide :
     } catch (erreurDeepSeek) {
       console.error("CV DeepSeek indisponible, bascule Gemini :", erreurDeepSeek);
     }
+  }
+
+  // 1b) OpenRouter en secours économique de DeepSeek (si DeepSeek ne répond pas / réponse vide).
+  try {
+    const cleOR = (Deno.env.get("OPENROUTER_API_KEY") ?? "").trim();
+    if (cleOR) {
+      const texteOR = await appelOpenRouter(prompt, { json: true, temperature: 0.45, maxTokens: 3000 });
+      const jsonOR = texteOR.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const contenuOR = JSON.parse(jsonOR) as ContenuCv;
+      if (contenuOR.profil && Array.isArray(contenuOR.experiences)) {
+        return {
+          contenu: {
+            profil: String(contenuOR.profil).slice(0, 900),
+            experiences: contenuOR.experiences.slice(0, 6).map((x) => String(x).slice(0, 240)),
+            competences: (contenuOR.competences ?? []).slice(0, 8).map((x) => String(x).slice(0, 80)),
+            qualites: (contenuOR.qualites ?? []).slice(0, 4).map((x) => String(x).slice(0, 80)),
+            lettre: avecLettre ? String(contenuOR.lettre ?? "").slice(0, 1400) : "",
+            entretien: avecEntretien && Array.isArray(contenuOR.entretien)
+              ? contenuOR.entretien.slice(0, 5).map((q) => ({ question: String(q.question ?? "").slice(0, 180), reponse: String(q.reponse ?? "").slice(0, 500) })).filter((q) => q.question)
+              : [],
+          },
+          moteur: "openrouter",
+        };
+      }
+    }
+  } catch (erreurOpenRouter) {
+    console.error("CV OpenRouter indisponible, bascule Gemini :", erreurOpenRouter);
   }
 
   if (cle) {

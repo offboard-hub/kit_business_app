@@ -6,6 +6,7 @@
 export {};
 
 const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const ATTENTES_RETRY_MS = [800, 2000];
 
 /**
@@ -83,6 +84,53 @@ export async function appelDeepSeek(prompt: string, options: OptionsIA = {}): Pr
   const donnees = await reponse.json();
   const contenu = donnees?.choices?.[0]?.message?.content;
   if (!contenu) throw new Error("Réponse DeepSeek vide.");
+  return String(contenu);
+}
+
+/**
+ * Appel OpenRouter (OpenAI-compatible) — secours économique de DeepSeek.
+ * Modèle par défaut : OPENROUTER_MODEL (openai/gpt-oss-20b, le moins cher fiable constaté).
+ * Le client_secret reste côté Edge ; aucune clé côté navigateur.
+ */
+export async function appelOpenRouter(prompt: string, options: OptionsIA = {}): Promise<string> {
+  const cle = (options.cle ?? "").trim() || (Deno.env.get("OPENROUTER_API_KEY") ?? "").trim();
+  if (!cle) throw new Error("OPENROUTER_API_KEY n'est pas configurée.");
+  const modele = options.modele ?? (Deno.env.get("OPENROUTER_MODEL") ?? "openai/gpt-oss-20b");
+  const messages: Array<Record<string, string>> = [];
+  if (options.systeme) messages.push({ role: "system", content: options.systeme });
+  messages.push({ role: "user", content: prompt });
+  const base = {
+    model: modele,
+    temperature: options.temperature ?? 0.7,
+    max_tokens: options.maxTokens ?? 4096,
+    messages,
+  };
+  const entetes = {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${cle}`,
+    "HTTP-Referer": "https://e-booklive.offboard-hub.com",
+    "X-Title": "e-booklive",
+  };
+  let reponse = await fetchIA(OPENROUTER_URL, {
+    method: "POST",
+    headers: entetes,
+    body: JSON.stringify({ ...base, ...(options.json ? { response_format: { type: "json_object" } } : {}) }),
+  }, options.timeoutMs ?? 90_000, "OpenRouter");
+  // Certains modèles économiques refusent response_format : on réessaie sans.
+  if (options.json && (reponse.status === 400 || reponse.status === 422)) {
+    reponse = await fetchIA(OPENROUTER_URL, {
+      method: "POST",
+      headers: entetes,
+      body: JSON.stringify(base),
+    }, options.timeoutMs ?? 90_000, "OpenRouter");
+  }
+  if (!reponse.ok) {
+    const detail = await reponse.text();
+    throw new Error(`OpenRouter a renvoyé ${reponse.status} : ${detail.slice(0, 300)}`);
+  }
+  const donnees = await reponse.json();
+  const contenu = donnees?.choices?.[0]?.message?.content;
+  if (!contenu || !String(contenu).trim()) throw new Error("Réponse OpenRouter vide.");
   return String(contenu);
 }
 

@@ -2,6 +2,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { corsHeaders, erreur, json } from "../_shared/cors.ts";
 import { adminClient, utilisateurCourant, estAdminUtilisateur } from "../_shared/supabase.ts";
+import { consommerQuota } from "../_shared/rate-limit.ts";
 import {
   BASE_URL, DEVISES, PASSERELLES, echeancesDevis, prochainNumeroDevis, preparerPaiementDevis,
   envoyerEmailDevis, confirmerPaiementDevis, urlSigneeFacture, fmtMontant, genererPdfRecu, envoyerEmailResend,
@@ -29,6 +30,7 @@ serve(async (req) => {
     if (!user) return erreur("Connexion requise.", 401);
     if (!(await estAdminUtilisateur(user))) return erreur("Accès réservé à l'administrateur.", 403);
     const admin = adminClient();
+    if (!(await consommerQuota(admin, `devis:${user.id}`, 300, 300))) return erreur("Trop de requêtes. Réessayez dans quelques minutes.", 429);
     const url = new URL(req.url);
     let body: Record<string, any> = {};
     if (req.method === "POST") body = await req.json().catch(() => ({}));

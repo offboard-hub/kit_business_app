@@ -822,6 +822,12 @@
   </style>
 </head>
 <body>
+<script>
+/* Admin : la session vit dans sessionStorage (fermeture d’onglet = déconnexion).
+   Migration unique des anciennes sessions localStorage. */
+(function(){try{var k='ebooklive.admin.session.v1';var v=localStorage.getItem(k);if(v&&!sessionStorage.getItem(k)){sessionStorage.setItem(k,v);}localStorage.removeItem(k);}catch(_){}})();
+</script>
+
 
   <!-- ============================ VUE CONNEXION ============================ -->
   <div id="vue-connexion" class="connexion">
@@ -1349,7 +1355,7 @@
       /* ============================ Session / Auth =========================== */
       function lireSession() {
         try {
-          var brut = window.localStorage.getItem(CLE_SESSION);
+          var brut = window.sessionStorage.getItem(CLE_SESSION);
           if (!brut) return null;
           var s = JSON.parse(brut);
           if (!s || typeof s.access_token !== "string" || !s.access_token) return null;
@@ -1365,8 +1371,8 @@
       function ecrireSession(s) {
         session = s || null;
         try {
-          if (s) window.localStorage.setItem(CLE_SESSION, JSON.stringify(s));
-          else window.localStorage.removeItem(CLE_SESSION);
+          if (s) window.sessionStorage.setItem(CLE_SESSION, JSON.stringify(s));
+          else window.sessionStorage.removeItem(CLE_SESSION);
         } catch (_e) { /* stockage indisponible : session en mémoire seulement */ }
       }
       function messageAuth(status) {
@@ -2251,5 +2257,9 @@
       }
     })();
   </script>
+<script>
+/* Phase 2 — verrouillage automatique de l’admin après 20 min d’inactivité. */
+(function(){try{var k='ebooklive.admin.session.v1';var t=null;function verrouiller(){try{sessionStorage.removeItem(k);localStorage.removeItem(k);}catch(_){}location.reload();}function armer(){if(t)clearTimeout(t);t=setTimeout(verrouiller,20*60*1000);}['click','keydown','mousemove','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,armer,{passive:true});});armer();}catch(_){}})();
+</script>
 </body>
 </html>

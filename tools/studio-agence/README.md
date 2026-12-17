@@ -381,3 +381,31 @@ Vérifications GET des deux callbacks : **200** avec le verify token du relais.
 - **Automatisation planifiée** : `agence-automation.timer` (08h, 14h, 20h) → `/opt/e-booklive/automation-cron.sh` exécute `agence-subscription-cron` (expiration + rappels J-3/J0) puis `agence-prospection` (max 5 envois/tenant/run). Testé manuellement : log `/var/log/agence-automation.log`, 0 erreur.
 - **Admin** : `/admin` ; lien magique ou mot de passe ; bouton « Recevoir un lien magique » ; redirect URLs Auth configurées.
 - Limites : pas encore d'upload PDF (texte/URL uniquement), Google OAuth multi-tenant Gmail/Calendar/Sheets/Drive pas encore branché (les e-mails partent de Resend avec reply-to client), Agent Reach rate-limité, e-mails uniquement si le prospect a un site avec e-mail public, Meta en attente App Review.
+
+
+## 22. Phase 2 — durcissement, OpenRouter, décor CV & pré-lancement (17/12/2026)
+
+### 22.1 Phase 2 sécurité / autonomie
+- **Rate-limit Edge partagé** (migration `20260101004700` : table `edge_rate_limits` + RPC `consommer_quota`, service_role uniquement, purge 24 h) : `app-api` 240/5 min, `admin-tickets` 120/5 min, `devis-admin` 300/5 min, `app-source-upload` 30/h, `app-google-auth` 30/10 min par IP. Fail-open (une erreur de quota ne bloque jamais une commande). Testé : quota app → **429**, après reset → 200 ; quota admin → **429** ; RPC true/true/false.
+- **Sessions admin durcies** : session en `sessionStorage` (fermeture d’onglet = déconnexion ; migration des anciennes sessions localStorage testée) + **verrouillage automatique après 20 min d’inactivité** sur `/admin`, `/admin/demandes`, `/admin/devis`, `/admin/tickets`. Toujours : magic link ou mot de passe Supabase + `profiles.is_admin` côté Edge. **MFA/TOTP et cookies HttpOnly restent en Phase 3** (risque résiduel documenté).
+- **Export CSV des leads** dans `/app` (owner/admin) : `leads_export` (nom, email, téléphone, entreprise, besoin, statut, source, score, date), BOM UTF-8, séparateur `;`, téléchargement testé (1 lead QA, 198 o, en-tête + ligne OK), audit `export_leads`.
+
+### 22.2 OpenRouter — secours économique de DeepSeek
+- **Configuration** : secret `OPENROUTER_API_KEY` + `OPENROUTER_MODEL=openai/gpt-oss-20b` (modèle le moins cher fiable constaté ; `deepseek/deepseek-chat` et `google/gemini-3.5-flash` testés plus tôt ; pas de clé dans le code).
+- **Helper `appelOpenRouter`** (`_shared/ia.ts`) : OpenAI-compatible, JSON mode avec repli sans `response_format` si le modèle refuse, retry 429/5xx, timeout 90 s. Testé depuis une Edge temporaire (supprimée) : **200 en 949 ms**, `{"ok":true,"service":"kit-business"}`.
+- **Boutique Kit Business** (`_shared/kit-engine.ts`) : `DeepSeek → OpenRouter → Gemini` pour la stratégie ; `Gemini → DeepSeek → OpenRouter` pour le livre, les prompts et la feuille de calcul (DeepSeek ne répond plus → OpenRouter avant échec). `generate-kit` redéployé.
+- **CV Africa** (`cv-africa`) : `DeepSeek → OpenRouter → Gemini → local` ; `moteur` peut valoir `openrouter` ; redéployé.
+- **Awa boutique** (`_shared/assistant.ts`) : `DeepSeek → OpenRouter → Gemini → réponse de secours` ; `site-assistant`, `whatsapp-webhook`, `youtube-live-bot` redéployés. Test réel Awa après déploiement : **200**, réponse boutique correcte (DeepSeek reste primaire).
+- **Non testé** : coupure réelle de DeepSeek en production (pour ne pas perturber le service) ; le helper OpenRouter et l’ordre des replis sont vérifiés par code + test Edge. Coût minimal : aucun kit complet régénéré, quelques appels courts.
+
+### 22.3 CV — décor professionnel vérifié
+- **Cause du rendu non pro** : l’ancien bandeau `VitrinePhoto` (image `assets/splash/vendeuse-live.webp` supprimée + copie « Ton CV avec photo… ») restait affiché au-dessus du nouveau hero, avec un fallback visuel qui chevauchait la page. **Supprimé** de `lib/pages/cv_africa_page.dart` ; l’image supprimée est nettoyée du dépôt ; plus aucune référence.
+- **Coquilles statiques** : `/cv-africa` n’avait pas d’entrée de route (affichait la home) → ajoutée ; mention « 5 agents IA »/Instagram/WhatsApp remplacée par « 3 agents IA ouverts + liste d’attente VIP » ; meta description alignée ; **16 coquilles** publiques mises à jour (accueil, boutique, ebook, CV, guides, FAQ, légales…).
+- **Rebuild Flutter** (182 s, `main.dart.js` 4,41 Mo) + déploiement `main.dart.js`, `flutter_bootstrap.js`, `flutter_service_worker.js`, `version.json`, manifests, coquilles. Vérifié : `/ebook-africa/cv` et `/cv-africa` → app Flutter, **0 erreur console**, **0 débordement** desktop 1366 et mobile 390, hero « Ton CV professionnel, prêt en 2 minutes » propre, formulaire + aperçu + paiement 39 DH visibles, ancienne copie absente. Captures : `pub/qa/cv-new-desktop.png`, `cv-new-mobile.png` (non versionnées).
+- `/boutique`, `/agents-ia`, `/cv-africa`, `/ebook-africa/cv` : Flutter chargé, 0 ancien « 5 agents IA », 0 ancienne copie CV, 0 erreur.
+
+### 22.4 Revue OpenRouter finale & go/no-go
+- `openai/gpt-oss-20b` (revue finale courte) : **« OUI avec réserves »** ; risques : supervision/rate-limit (alertes), MFA admin + cookies HttpOnly, paiement/facturation réel. (Le modèle propose Stripe, hors périmètre : notre paiement est YouCan/SasPay.)
+- **Verdict opérationnel** : **OUI pour recevoir des clients**, avec 3 réserves connues et acceptées : (1) **MFA/TOTP + cookies HttpOnly admin** pas encore en place (sessionStorage + idle 20 min + CSP + magic link/mot de passe en attendant) ; (2) **premier paiement carte réel** à encaisser pour valider définitivement YouCan/SasPay (flux, webhooks signés, montants et reçus testés ; aucun vrai encaissement carte effectué) ; (3) **Meta** : Instagram/WhatsApp en liste d’attente VIP (validation en cours, sans date), suppression = demande traitée manuellement, un utilisateur = un espace, facturation `/app` en lecture seule.
+- **Coûts** : aucun abonnement Cal.com, OpenRouter `gpt-oss-20b` uniquement pour les revues/tests courts, aucun kit complet régénéré ; pas de recherche externe payante.
+- **État final** : 3 tenants, 1 membre admin, 2 profils réels, 5 connaissances, 7 agents, catalogue 15, pricing 3 ; **0 ticket/réponse/source/lead/devis/RDV/outbox/audit/quota** ; 126 messages Awa existants conservés ; services et timers actifs.

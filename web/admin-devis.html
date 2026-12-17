@@ -34,6 +34,12 @@
 </style>
 </head>
 <body>
+<script>
+/* Admin : la session vit dans sessionStorage (fermeture d’onglet = déconnexion).
+   Migration unique des anciennes sessions localStorage. */
+(function(){try{var k='ebooklive.admin.session.v1';var v=localStorage.getItem(k);if(v&&!sessionStorage.getItem(k)){sessionStorage.setItem(k,v);}localStorage.removeItem(k);}catch(_){}})();
+</script>
+
 <header class="top"><div class="top-in"><div class="brand"><img src="/studio-agence/brand/studio-agence-icon-192.png" alt=""><span>e-book<em>live</em></span><small>STUDIO AGENCE · ADMIN</small></div><nav class="top-links"><a href="/admin">Aperçu</a><a href="/admin/demandes">Demandes &amp; intérêt</a><a class="on" href="/admin/devis">RDV &amp; devis</a><a href="/admin/tickets">Tickets</a><a href="/studio-agence">Site</a></nav><div class="top-right"><span id="who"></span><button type="button" id="btn-logout">Déconnexion</button></div></div></header>
 
 <div id="vue-login" class="login-wrap hidden"><div class="login-card"><h1>RDV &amp; devis</h1><p>Espace administrateur : demandes de rendez-vous, création et envoi des devis, paiements, reçus et relances.</p><label for="login-email" style="margin-top:0">E-mail administrateur</label><input id="login-email" type="email" placeholder="vous@exemple.com" autocomplete="email"><div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:11px"><button type="button" class="btn primary" id="btn-magic">Recevoir un lien magique</button><a class="btn ghost" href="/admin">Connexion mot de passe</a></div><div id="login-msg" class="msg hidden" role="status"></div></div></div>
@@ -87,8 +93,8 @@
   function pillP(st){return st==='paid'?'<span class="pill ok">Payé</span>':st==='pending'?'<span class="pill warn">En attente</span>':st==='failed'?'<span class="pill bad">Échec</span>':'<span class="pill bad">Expiré</span>';}
   function labelType(t){return t==='acompte'?'Acompte':t==='solde'?'Solde':'Paiement unique';}
   function labelRdv(st){return st==='planifie'?'Planifié':st==='effectue'?'Effectué':st==='annule'?'Annulé':st;}
-  function lireSession(){try{var s=JSON.parse(localStorage.getItem(CLE)||'null');return s&&s.access_token?s:null;}catch(_){return null;}}
-  function ecrireSession(s){try{if(s)localStorage.setItem(CLE,JSON.stringify(s));else localStorage.removeItem(CLE);}catch(_){}}
+  function lireSession(){try{var s=JSON.parse(sessionStorage.getItem(CLE)||'null');return s&&s.access_token?s:null;}catch(_){return null;}}
+  function ecrireSession(s){try{if(s)sessionStorage.setItem(CLE,JSON.stringify(s));else sessionStorage.removeItem(CLE);}catch(_){}}
   function deconnecter(msg){session=null;ecrireSession(null);if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null;}$('#vue-app').classList.add('hidden');$('#vue-login').classList.remove('hidden');if(msg){var m=$('#login-msg');m.textContent=msg;m.className='msg info';m.classList.remove('hidden');}}
   async function rafraichirSession(){if(!session||!session.refresh_token)return null;try{var r=await fetch(SUPA+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'apikey':PUB,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});if(!r.ok)return null;var d=await r.json();if(!d.access_token)return null;var n={access_token:d.access_token,refresh_token:d.refresh_token||session.refresh_token,expires_at:Date.now()+(Number(d.expires_in)||3600)*1000,email:(d.user&&d.user.email)||session.email||''};session=n;ecrireSession(n);return n;}catch(_){return null;}}
   async function api(action,payload){if(session&&session.expires_at&&session.expires_at-Date.now()<90000)await rafraichirSession();if(!session)throw new Error('Session expirée.');var body=JSON.stringify(Object.assign({action:action},payload||{}));var r=await fetch(API,{method:'POST',headers:{'apikey':PUB,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},body:body});if(r.status===401){var n=await rafraichirSession();if(n){r=await fetch(API,{method:'POST',headers:{'apikey':PUB,'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},body:body});}}if(r.status===401){deconnecter('Votre session a expiré. Reconnectez-vous.');throw new Error('Session expirée.');}if(r.status===403){deconnecter('Accès réservé à l\'administrateur.');throw new Error('Accès refusé.');}var d=await r.json().catch(function(){return {};});if(!r.ok||!d.success)throw new Error(d.error||('Erreur '+r.status));return d;}
@@ -120,6 +126,10 @@
   $('#btn-magic').addEventListener('click',sendMagic);$('#login-email').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();sendMagic();}});$('#btn-logout').addEventListener('click',function(){deconnecter('');});$('#btn-refresh').addEventListener('click',function(){loadAll();toast('Actualisé');});$('#btn-save-cfg').addEventListener('click',saveCfg);$('#btn-create').addEventListener('click',createQuote);
   demarrer();
 })();
+</script>
+<script>
+/* Phase 2 — verrouillage automatique de l’admin après 20 min d’inactivité. */
+(function(){try{var k='ebooklive.admin.session.v1';var t=null;function verrouiller(){try{sessionStorage.removeItem(k);localStorage.removeItem(k);}catch(_){}location.reload();}function armer(){if(t)clearTimeout(t);t=setTimeout(verrouiller,20*60*1000);}['click','keydown','mousemove','touchstart','scroll'].forEach(function(ev){document.addEventListener(ev,armer,{passive:true});});armer();}catch(_){}})();
 </script>
 </body>
 </html>
