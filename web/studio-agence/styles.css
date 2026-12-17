@@ -2238,3 +2238,35 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 body.modal-open { overflow: hidden; }
 @media (max-width: 980px) { .catalog-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .catalog-grid { grid-template-columns: 1fr; } .sa-modal-box .wl-row { grid-template-columns: 1fr; } .sa-modal { padding: 10px; } .sa-modal-box { padding: 18px; } }
+
+/* ===== BYOK / refonte étape 5 ===== */
+.byok-section { background: linear-gradient(180deg, #f7fbf9 0%, #fbf8f0 100%); }
+.byok-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 36px; align-items: center; }
+.byok-copy h2 { font-family: var(--serif); font-size: clamp(28px, 4vw, 44px); line-height: 1.08; color: var(--em-deep); margin: 8px 0 12px; letter-spacing: -.6px; }
+.byok-copy h2 em { color: var(--em); font-style: italic; }
+.byok-copy > p { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin: 0 0 16px; max-width: 620px; }
+.byok-steps { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+.byok-steps li { display: flex; gap: 11px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; box-shadow: var(--shadow-xs); }
+.byok-steps li > span { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px; background: var(--em-soft); color: var(--em-deep); display: grid; place-items: center; font-size: 11px; font-weight: 900; }
+.byok-steps strong { display: block; font-size: 12px; color: var(--ink); margin-bottom: 1px; }
+.byok-steps small { display: block; font-size: 10.5px; color: var(--muted); line-height: 1.55; }
+.byok-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.byok-foot { font-size: 10.5px !important; color: var(--faint) !important; line-height: 1.6 !important; margin-bottom: 0 !important; }
+.byok-panel { background: linear-gradient(150deg, #0b3b2e 0%, #0b1826 78%); color: #f7f1e5; border-radius: 24px; padding: 22px; box-shadow: var(--shadow-lg); border: 1px solid rgba(246,231,184,.18); position: relative; overflow: hidden; }
+.byok-panel::after { content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(212,166,58,.22), transparent 68%); top: -110px; right: -80px; pointer-events: none; }
+.byok-panel-head { display: flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 900; letter-spacing: 1.2px; text-transform: uppercase; color: #f6e7b8; margin-bottom: 11px; position: relative; z-index: 1; }
+.byok-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.16); }
+.byok-providers { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; position: relative; z-index: 1; }
+.byok-providers span { font-size: 9.5px; font-weight: 700; color: #e7f2ec; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.11); border-radius: 99px; padding: 4px 8px; }
+.byok-flow { display: flex; flex-direction: column; gap: 7px; position: relative; z-index: 1; }
+.byok-node { display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.065); border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 9px 10px; }
+.byok-ico { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #f6e7b8, #d4a63a); color: #3a2a06; display: grid; place-items: center; font-size: 10px; font-weight: 900; }
+.byok-node strong { display: block; font-size: 11.5px; color: #fffdf8; }
+.byok-node small { display: block; font-size: 9.5px; color: rgba(247,241,229,.62); }
+.byok-node em { margin-left: auto; font-style: normal; font-size: 8px; font-weight: 900; letter-spacing: .7px; text-transform: uppercase; color: #f6e7b8; background: rgba(246,231,184,.1); border-radius: 99px; padding: 3px 6px; white-space: nowrap; }
+.byok-panel-foot { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.12); font-size: 10.5px; color: rgba(247,241,229,.78); line-height: 1.55; position: relative; z-index: 1; }
+.byok-panel-foot strong { color: #f6e7b8; }
+.byok-panel-foot a { color: #6ee7b7; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.byok-panel-foot a:hover { text-decoration: underline; }
+@media (max-width: 980px) { .byok-grid { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 620px) { .byok-panel { padding: 16px; border-radius: 18px; } .byok-actions .btn { flex: 1; justify-content: center; } }

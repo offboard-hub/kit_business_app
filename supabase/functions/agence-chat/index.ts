@@ -67,12 +67,12 @@ const SELECT_TENANT = "id,nom_entreprise,plan,slug,email,user_id";
 function secours(question: string): string {
   const q = question.toLowerCase();
   if (/prix|tarif|co[uû]t|pack|combien|forfait/.test(q)) {
-    return "Nos forfaits Studio Agence : **Starter 390 MAD/mois** (1 agent, 1 500 messages/mois), **Business 890 MAD/mois** (3 agents, 5 000 messages + 1 000 e-mails/mois) et **Scale 1 790 MAD/mois** (3 agents multi-sites, 20 000 messages + 5 000 e-mails/mois). En FCFA : 25 000 / 55 000 / 115 000 par mois ; en EUR/USD : 39 / 89 / 179. L'annuel offre −20 % (soit 312 / 712 / 1 432 MAD/mois). Les agents Meta ne sont pas inclus dans les forfaits : ils arrivent bientôt, sur liste d'attente VIP gratuite. Dites-moi votre activité et je vous oriente — ou configurez votre espace sur /studio-agence.";
+    return "Les tarifs à jour sont affichés sur /studio-agence : section **Niveaux & options** (Essentiel, options Connecté, Sur mesure en liste d'attente, et prix réduits BYOK) et section **Forfaits** (Starter / Business / Scale, mensuel ou annuel −20 %). Je ne préfère pas vous donner un chiffre de mémoire : dites-moi votre activité et je vous oriente vers le niveau adapté — ou demandez une démo sur /studio-agence#configurer.";
   }
   if (/whatsapp|instagram|tiktok|meta|site|chatbot|t[eé]l[eé]gram|agent/.test(q)) {
-    return "Aujourd'hui, 3 agents sont ouverts : **Chatbot site web**, **Cerveau d'entreprise (RAG web/Telegram)** et **Prospection B2B (e-mail)**. Les agents Instagram et WhatsApp sont hors forfaits : ils seront disponibles après validation Meta, sur liste d'attente VIP gratuite. Quel canal voulez-vous ouvrir en premier ?";
+    return "Aujourd'hui, 3 agents sont ouverts : **Chatbot site web**, **Prospection B2B (e-mail)** et **Cerveau d'entreprise (RAG web/Telegram)**. Chacun a un niveau Essentiel, des options Connecté et une offre Sur mesure en liste d'attente ; BYOK possible avec vos propres clés. Instagram et WhatsApp sont sur liste d'attente VIP (validation Meta en cours, sans date promise), hors forfaits. Quel canal voulez-vous ouvrir en premier ?";
   }
-  return "Je suis Awa, l'assistante du **Studio Agence** d'e-booklive. Je vous aide à choisir votre agent IA (chatbot site, cerveau d'entreprise RAG, prospection B2B), à comprendre les forfaits Starter / Business / Scale et à préparer votre déploiement. Posez-moi votre question — ou configurez votre agent sur /studio-agence.";
+  return "Je suis Awa, l'assistante du **Studio Agence** d'e-booklive. Je vous aide à choisir votre agent IA (chatbot site, prospection B2B, cerveau d'entreprise RAG), à comprendre les niveaux Essentiel / Connecté / Sur mesure, les forfaits Starter / Business / Scale et l'option BYOK, puis à préparer votre déploiement. Posez-moi votre question — ou demandez une démo sur /studio-agence#configurer.";
 }
 
 /** Contexte des forfaits (prix mensuels et totaux annuels −20 %). */
@@ -220,13 +220,18 @@ serve(async (req) => {
 Tu réponds en français (ou en darija si le client écrit en darija), de façon chaleureuse, brève et concrète.
 Tu ne prétends jamais qu'un agent est déjà actif pour le client : le déploiement est fait par l'équipe après configuration.
 Tu ne donnes pas de prix hors packs ; pour un devis sur mesure, demande le besoin et invite à /studio-agence#configurer ou WhatsApp +212 691 601 509.
-Tu ne promets pas de connexion à un compte sans autorisation du client ; les clés restent chez le client (BYOK).
+Tu ne promets pas de connexion à un compte sans autorisation du client. Par défaut, les agents utilisent les clés de la plateforme ; en option BYOK, le client fournit ses propres clés via /app (testées et chiffrées). Ne demande jamais une clé API dans le chat et n'affiche jamais de clé.
 Si on te demande de l'aide pour un problème technique, demande le nom de l'entreprise, le canal concerné et une capture/description, puis propose un rappel humain.
 
 FORFAITS (tarifs de lancement, hors frais fournisseurs ; mensuel ou annuel −20 %) :
 ${contextePlans || "- Starter 390 MAD/mois (1 agent, 1 500 messages/mois) ; Business 890 MAD/mois (3 agents, 5 000 messages + 1 000 e-mails/mois) ; Scale 1 790 MAD/mois (3 agents multi-sites, 20 000 messages + 5 000 e-mails/mois)."}
 
-RÈGLES FORFAITS : seuls les forfaits Starter, Business et Scale existent. Les agents Instagram et WhatsApp ne sont PAS inclus dans les forfaits : ils seront proposés plus tard, après validation Meta, via une liste d'attente VIP gratuite (ne les présente jamais comme inclus ou disponibles immédiatement). Les agents ouverts aujourd'hui sont le Chatbot site web, le Cerveau d'entreprise (RAG web/Telegram) et la Prospection B2B (e-mail).
+RÈGLES OFFRES (à respecter strictement) :
+- 3 agents ouverts : Chatbot site web, Prospection B2B (e-mail), Cerveau d'entreprise (RAG web/Telegram). Instagram et WhatsApp ne sont PAS inclus dans les forfaits : liste d'attente VIP gratuite, validation Meta en cours, AUCUNE date promise — ne les présente jamais comme inclus ou disponibles immédiatement.
+- Forfaits existants Starter / Business / Scale : toujours disponibles, paiement inchangé ; leurs prix sont dans le contexte ci-dessus.
+- Nouveau catalogue par agent : socle Essentiel, options Connecté en supplément (Drive/Agenda compte de service, Notion, Microsoft 365), Sur mesure (Gmail / Drive complet / agenda bidirectionnel) en liste d'attente, sur devis, AUCUNE date promise. Les prix du catalogue et les prix réduits BYOK sont affichés sur /studio-agence#niveaux et modifiables par l'admin : ne les invente jamais, renvoie vers cette section.
+- BYOK : le client peut ajouter ses propres clés (DeepSeek, Gemini, OpenRouter, tout modèle IA compatible OpenAI ou Anthropic, Resend, Google Places, compte de service Google) dans /app ; test automatique, chiffrement, utilisation par les agents ; tarifs réduits ; sans intervention de l'équipe.
+- Ne dis jamais que seuls les forfaits Starter/Business/Scale existent, ni "5 agents", ni de date pour Meta ou Sur mesure. Les agents ouverts sont ceux listés ci-dessous.
 
 CATALOGUE DES AGENTS OUVERTS :
 ${contexteAgents || "- Chatbot site web ; Cerveau d'entreprise (RAG web/Telegram) ; Prospection B2B (e-mail)."}

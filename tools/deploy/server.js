@@ -73,6 +73,11 @@ const NOINDEX_PATHS = new Set([
   '/admin/demandes/',
   '/admin-demandes.html',
   '/admin-dashboard.html',
+  '/app',
+  '/app/',
+  '/app/index.html',
+  '/studio-agence/espace',
+  '/studio-agence/espace/',
 ]);
 
 // --- Politique de cache -----------------------------------------------------

@@ -638,3 +638,37 @@ create table telegram_outbox (
 - **API `admin-demandes`** (JWT admin obligatoire) : `list`, `stats`, `get`, `update`, `set_seuil`, `export`. Sécurité : 401 sans session, 403 pour un non-admin, RLS admin ; audit `admin_demande_update`, `admin_seuil_update`, `admin_export_csv`.
 - **Tests réels** : 401/403 ; stats (total/today/BYOK/par budget) ; filtres q / BYOK / statut ; fiche ; update contacté → lead `contacte` + notes synchronisées ; converti → lead `rdv_planifie` ; CSV BOM + lignes ; seuil 3 (2/3 en cours) puis 2 → `seuil_atteint` outbox + `notify-admin` 4 alertes envoyées ; seuil restauré 10 ; UI fiche/notes/statut/CSV/filtre/Realtime/mobile OK, 0 erreur console ; base nettoyée (0 waitlist/leads/outbox/audit/QA, seuil 10, 1 membre admin existant).
 - **Prochaine étape (en attente de validation)** : **étape 5 — refonte pro du site** (hiérarchie : hero « Demander une démo », 3 agents, niveaux/prix, options, liste d'attente, BYOK, réalisations, FAQ, contact ; harmonisation avec le catalogue et la liste d'attente ; sans casser les paiements Starter/Business/Scale existants). Puis étape 6 (RDV → devis → paiement unique) et étape 7 (`/app` Phase 1 complète).
+
+
+## 12. Étape 5 — Refonte du site + audit complet — RÉSULTAT (17/12/2026)
+
+### 12.1 Refonte de `/studio-agence`
+- **Hiérarchie** : hero (promesse « 3 agents IA », CTA principal **Demander une démo**, secondaire **Voir les niveaux et les prix**, tertiaire Tester Awa) → 3 agents → **Niveaux & options** (catalogue DB, total dynamique, switch BYOK) → **BYOK** (section dédiée : vos clés, modèles, test auto, chiffrement, `/app`) → **Forfaits agents** existants (Starter/Business/Scale, paiement inchangé) → Fonctionnement → Sous le capot → Démo Awa → **Demander une démo** → Pourquoi → **Réalisations** → Instagram/WhatsApp (liste d'attente VIP, sans date) → **FAQ (13 questions)** → CTA final → **Contact**.
+- **Navigation** : Agents, Niveaux, BYOK, Démo, Réalisations, Forfaits, FAQ, Contact + CTA Demander une démo ; tous les ancrages vérifiés (0 lien mort).
+- **BYOK** : section dédiée avec 12 fournisseurs/modèles (OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, NVIDIA, Qwen, Groq, Mistral, Resend, Places, compte de service), parcours en 3 étapes, lien `/app`, rappel que les prix BYOK sont dans le catalogue (aucun prix nouveau codé en dur).
+- **Contenus corrigés** : suppression de « 5 agents », « sous 7 jours », « déjà inclus », « 10 premiers déploiements », « réponse en 2 s », « 5 agents / 3 packs » ; Meta = **liste d'attente VIP, validation en cours, aucune date promise** ; Sur mesure = **liste d'attente, sur devis, sans date** ; FAQ mise à jour (niveaux, BYOK, Sur mesure, différence avec Starter/Business/Scale, frais, Meta, données) ; politique de confidentialité complétée (2.6 liste d'attente, 2.7 clés BYOK chiffrées, 2.8 alertes Telegram, conservation, sous-traitants BYOK/Cal.com).
+- **Conservé** : forfaits Starter 390 / Business 890 / Scale 1 790 (mensuel/annuel −20 %, MAD/FCFA/EUR/USD), boutons « Choisir », paiement SasPay/YouCan Pay et tunnel existants intacts. Testé : 3 cartes, 390/890/1790, annuel 312, EUR 31,20 ; Awa réponde avec les nouveaux niveaux/BYOK/Sur mesure.
+
+### 12.2 Audit des fonctionnalités ajoutées (et corrections)
+| Domaine | Vérification | Résultat |
+|---|---|---|
+| Migrations | 037 → 041 enregistrées ; 25 tables, RLS activée partout | ✅ |
+| Catalogue | 15 lignes ; bases 1 500/2 500/1 900 ; BYOK 1 200/2 000/1 500 ; options ; Sur mesure 3 500 | ✅ |
+| RLS | anon : catalogue 15, waitlist/leads/clés/endpoints = [] ; insert direct waitlist = **401** ; Edge waitlist = **200** + lead + outbox **sent** | ✅ |
+| Sécurité waitlist | **migration 041** : suppression de l'insertion directe anon ; passage obligé par `waitlist-submit` (honeypot + rate-limit 5/10 min + doublon) | ✅ corrigé |
+| Edge functions | 55 déployées ; `waitlist-submit`, `client-byok`, `notify-admin`, `admin-daily-summary`, `admin-demandes`, `agence-chat`, `agence-prospection`, `agence-checkout`, webhooks, etc. présentes | ✅ |
+| Secrets | 60 secrets ; `BYOK_ENC_KEY`, `ADMIN_TELEGRAM_*`, `RESEARCH_API_KEY`, IA/Resend/Google, SasPay/YouCan présents (noms vérifiés, aucune valeur exposée) | ✅ |
+| Auth | 12 redirect URLs dont `/admin`, `/admin/demandes`, `/app`, `/app/**`, `/studio-agence/**`, `/mon-espace` | ✅ |
+| BYOK | `/app` + Edge 401 sans JWT ; clés/endpoints vides en base ; RLS sans lecture anon ; test endpoint OpenRouter, SSRF, clé invalide, chat `custom:*` + `byok:true` (tests précédents) | ✅ |
+| Admin | `/admin` + lien Demandes ; `/admin/demandes` 200 noindex ; Edge 401 sans session ; tests list/stats/update/CSV/seuil/Realtime | ✅ |
+| Telegram | bot admin + chat configurés ; `notify-admin` 200 (0 en attente), `admin-daily-summary` skip hors 18h ; timer `agence-telegram.timer` **actif** (5 min) ; outbox 0 | ✅ |
+| Paiements existants | `pricing_plans` intact ; forfaits + boutons + annuel/devises rendus ; `agence-checkout`, webhooks déployés | ✅ |
+| Routes / SEO | `/studio-agence`, `/admin`, `/admin/demandes`, `/app`, `/confidentialite` 200 ; `/studio-live` **301** ; noindex `/admin`, `/admin/demandes`, `/app`, `/studio-agence/espace` ; robots ; sitemap `studio-agence` lastmod **2026-12-17** ; **sitemap resoumis Search Console (204)**, 17 URLs, 0 erreur | ✅ |
+| Awa | prompt et réponses de secours mis à jour (niveaux, BYOK, Sur mesure, Meta sans date) ; déployée ; test UI : répond Essentiel/Connecté/Sur mesure/BYOK, sans ancien « seuls les forfaits » | ✅ corrigé |
+| Infra | `e-booklive` actif, `relay` actif, `agence-telegram.timer` actif, `agence-automation.timer` actif ; `telegram-cron.sh` exécutable | ✅ |
+| Base | catalogue 15, waitlist 0, leads 0, clés 0, endpoints 0, outbox 0, audit 0, comptes QA 0, seuil 10 | ✅ |
+
+### 12.3 Reste au programme (non oublié)
+- **Étape 6** : RDV (Cal.com/Calendly) → devis → paiement unique → webhook signé idempotent → reçu PDF → relances J+3/J+7 → fiche lead (tables `appointments`, `quotes`, `quote_payments`, `invoices` déjà créées ; `lien_agenda` à renseigner).
+- **Étape 7** : `/app` Phase 1 complète (accueil, agents, sources, équipe, facturation, aide, tickets, audit, export/suppression) — actuellement `/app` = lien magique + BYOK.
+- Meta : liste d'attente VIP en place ; activation après validation/App Review, sans date promise.

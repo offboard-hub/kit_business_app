@@ -63,6 +63,12 @@
   <p>Journaux de connexion, adresse IP, dates et heures, nombre de conversations/messages/leads, modèle IA utilisé, état des webhooks, erreurs techniques.</p>
   <h3>2.5 Paiement</h3>
   <p>Identifiant de transaction, montant, devise et statut. Aucune donnée de carte bancaire n’est stockée par e-booklive ; les paiements sont traités par SasPay ou YouCan Pay.</p>
+  <h3>2.6 Liste d’attente et demandes de démo</h3>
+  <p>Lorsque vous rejoignez la liste d’attente d’une option Sur mesure ou demandez une démo : nom, entreprise, e-mail, téléphone (optionnel), option souhaitée, budget mensuel envisagé, message, consentement, source et date. L’adresse IP est <strong>hachée</strong> (SHA-256) pour limiter les abus, jamais conservée en clair. Ces données servent uniquement à vous recontacter et qualifier votre besoin. Elles sont visibles uniquement par l’administrateur de la plateforme, avec d’éventuelles notes internes de suivi. Aucune revente, aucune publicité.</p>
+  <h3>2.7 Clés API BYOK (Bring Your Own Keys)</h3>
+  <p>Si vous choisissez d’utiliser vos propres clés API (IA : DeepSeek, Gemini, OpenRouter, OpenAI-compatible, Anthropic ; e-mail : Resend ; Google Places ; compte de service Google), elles sont <strong>chiffrées AES-256-GCM</strong> côté serveur, testées auprès du fournisseur concerné et utilisées uniquement pour faire fonctionner vos agents. Elles ne sont jamais réaffichées dans l’interface ni écrites dans les journaux. Vous pouvez les supprimer à tout moment dans <a href="/app">Mon espace</a> ; vos agents reviennent alors aux clés de la plateforme. Les appels sont envoyés directement au fournisseur que vous avez choisi, selon ses propres conditions.</p>
+  <h3>2.8 Alertes internes Telegram</h3>
+  <p>Les nouvelles demandes de liste d’attente, les tickets et les seuils d’intérêt génèrent des alertes internes envoyées à l’administrateur via un bot Telegram dédié (option, entreprise, contact, budget, message). Ces alertes ne sont utilisées que pour le suivi commercial et ne constituent pas une newsletter.</p>
 
   <h2>3. Données Google et utilisation limitée (Google API Services)</h2>
   <p>Lorsque vous connectez votre compte Google à Studio Agence (avec votre consentement explicite via OAuth), nous accédons uniquement aux données nécessaires aux fonctionnalités que vous activez :</p>
@@ -104,6 +110,9 @@
     <li><strong>Journaux techniques et de sécurité</strong> : 6 mois maximum.</li>
     <li><strong>Justificatifs de paiement</strong> : durée légale applicable (généralement 10 ans).</li>
     <li><strong>Données de démonstration</strong> : 30 jours.</li>
+    <li><strong>Demandes de liste d’attente</strong> : 24 mois après le dernier contact, sauf demande de suppression ou conversion en client.</li>
+    <li><strong>Clés API BYOK</strong> : supprimées immédiatement lors de leur suppression dans Mon espace ou à la clôture du compte ; les journaux d’audit associés ne contiennent jamais la clé.</li>
+    <li><strong>Alertes internes Telegram</strong> : conservées pour le suivi de la demande, puis supprimées avec les données de suivi ; supprimables sur demande.</li>
   </ul>
 
   <h2>6. Destinataires et sous-traitants</h2>
@@ -116,7 +125,9 @@
     <li><strong>DeepSeek</strong> et <strong>Google Gemini</strong> : génération des réponses des agents ;</li>
     <li><strong>Resend</strong> : emails transactionnels et campagnes demandées ;</li>
     <li><strong>YouCan Pay / SasPay</strong> : paiements ;</li>
-    <li><strong>Telegram / Twilio</strong> : uniquement si le client active ces canaux avec ses propres accès.</li>
+    <li><strong>Telegram / Twilio</strong> : uniquement si le client active ces canaux avec ses propres accès ; un bot Telegram dédié est utilisé pour les alertes internes à l’administrateur (demandes, seuils, résumé quotidien) ;</li>
+    <li><strong>Fournisseurs IA, e-mail et recherche choisis par le client en BYOK</strong> (par exemple OpenAI, Anthropic, Google, DeepSeek, OpenRouter, Groq, NVIDIA, Qwen, Mistral, Resend, Google Places) : les appels sont effectués avec les clés du client, chiffrées côté serveur, uniquement pour les fonctionnalités qu’il active ;</li>
+    <li><strong>Cal.com / Calendly</strong> : uniquement si la prise de rendez-vous est activée (lien de réservation et webhook).</li>
   </ul>
   <p>e-booklive ne vend ni ne loue vos données. Les prestataires n’utilisent les données que pour fournir leurs services, conformément à leurs engagements contractuels et, pour Google, à la Google API Services User Data Policy.</p>
 

@@ -109,7 +109,7 @@
         <p class="agent-promise">${esc(a.promesse)}</p>
         <p class="agent-desc">${esc(a.description)}</p>
         <ul class="agent-list">${(a.livrables || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul>
-        ${soon ? `<div class="agent-soon-note">Activation sous 7 jours — validation Meta en cours. Déjà inclus dans votre pack, sans nouveau paiement.</div>` : `<button type="button" class="agent-toggle" aria-expanded="false" aria-controls="ex-${esc(a.agent_key)}">Voir un échange</button>
+        ${soon ? `<div class="agent-soon-note">Liste d’attente VIP — validation Meta en cours, sans date promise. Hors forfaits.</div>` : `<button type="button" class="agent-toggle" aria-expanded="false" aria-controls="ex-${esc(a.agent_key)}">Voir un échange</button>
         <div class="agent-example" id="ex-${esc(a.agent_key)}">
           <b>Client :</b> ${esc(ex.client)}
           <span class="ex-out"><b>Agent :</b> ${esc(ex.agent)}</span>
@@ -258,7 +258,7 @@
     chatBody.appendChild(typing);
     chatBody.scrollTop = chatBody.scrollHeight;
 
-    const payload = { tenant_slug: 'studio-agence', agent_key: 'whatsapp', message: q, session_id: demoSession, canal: 'demo', contact_nom: 'Visiteur démo' };
+    const payload = { tenant_slug: 'studio-agence', agent_key: 'chatbot_site', message: q, session_id: demoSession, canal: 'demo', contact_nom: 'Visiteur démo' };
     let reply = '';
     try {
       const r = await fetch(N8N_WEBHOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });

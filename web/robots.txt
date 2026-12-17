@@ -2,6 +2,9 @@ User-agent: *
 Allow: /
 
 # Pages privées / transactionnelles
+Disallow: /admin
+Disallow: /app
+Disallow: /studio-agence/espace
 Disallow: /admin-videos
 Disallow: /mon-espace
 Disallow: /studio/regie
