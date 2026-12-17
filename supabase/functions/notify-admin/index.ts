@@ -15,6 +15,9 @@ function formater(kind: string, p: Record<string, any>): string {
   if (kind === "ticket_new") {
     return ["🎫 Nouveau ticket support", "", `Client : ${p.entreprise || "—"}`, `Sujet : ${p.sujet || "—"}`, `Priorité : ${p.priorite || "normale"}`, `Message : ${String(p.message || "").slice(0, 280)}`, "", "👉 Admin : https://e-booklive.offboard-hub.com/admin"].join("\n");
   }
+  if (kind === "seuil_atteint") {
+    return ["🎯 Seuil d'intérêt atteint", "", `Option : ${p.option || "Sur mesure"}`, `Demandes : ${p.count || "?"} / ${p.seuil || "?"}`, "", "C'est le moment de décider : lancer la vérification Google (CASA) / préparer l'offre Sur mesure, ou ajuster le seuil dans l'admin.", "", "👉 Admin : https://e-booklive.offboard-hub.com/admin/demandes"].join("\n");
+  }
   if (kind === "daily_summary") {
     return String(p.text || "📊 Résumé quotidien Studio Agence");
   }

@@ -622,3 +622,19 @@ create table telegram_outbox (
 
 ### 10.3 Prochaine étape (en attente de validation)
 - **Étape 4 — Admin `/admin`** : vue **Demandes** (liste + filtres + fiche lead), **Intérêt par option** (compteurs, seuil configurable 10, déclenchement), **Realtime**, **export CSV**, actions statut (nouveau/contacté/converti), et accès aux alertes Telegram / test. Puis étape 5 (refonte site), étape 6 (RDV → devis → paiement unique), étape 7 (`/app` Phase 1 complète).
+
+
+## 11. Étape 4 — Admin Demandes / Intérêt / Realtime / CSV — RÉSULTAT (17/12/2026)
+
+- **Accès** : `/admin` → lien sidebar **« Demandes & intérêt »**, ou directement **`/admin/demandes`** (noindex, session admin partagée avec `/admin`, lien magique + mot de passe ; redirection Auth ajoutée).
+- **Fichiers** : `web/admin-demandes.html`, Edge `admin-demandes`, migration `20260101004000` (notes, seuil, trigger alerte seuil, Realtime), `notify-admin` (format `seuil_atteint`), `web/vendor/supabase-js.min.js` (auto-hébergé pour respecter la CSP).
+- **Écran** :
+  - KPI : demandes, aujourd'hui (18h Maroc), nouvelles, contactées, converties, BYOK ;
+  - **Intérêt par option** (3 options Sur mesure, compteurs + barre de progression) + **seuil éditable** (défaut 10, 1–1000) ; états En cours / Proche (≥80 %) / Seuil atteint ; alerte Telegram **une seule fois par option** quand le seuil est atteint (trigger `waitlist_seuil_alerte` + dédup `seuil:<option>`) ;
+  - **Dernières demandes** (5) + **toutes les demandes** : recherche (nom, entreprise, e-mail, téléphone), filtres option / statut / budget / BYOK, réinitialisation ; 100 dernières affichées + total ; export **CSV** complet filtré (séparateur `;`, UTF-8 BOM, 16 colonnes : date Maroc, option, agent, contact, budget, BYOK, statut, source, message, notes, lead, etc.) ;
+  - **Fiche lead** (modale) : coordonnées, entreprise, budget, option, BYOK, message, lead lié, source ; **notes internes** enregistrées ; boutons **Nouveau / Contacté / Converti (suite RDV/devis)** ; synchro `leads` (statut + notes) ; liens mailto/tel/WhatsApp ;
+  - **Realtime** : abonnement `waitlist_options` + `leads` via supabase-js local (CSP-safe) ; indicateur « Temps réel actif » ; rafraîchissement auto 30 s en secours ; **testé : 4 → 5 demandes sans rechargement** ;
+  - Responsive : mobile 390 px sans débordement de page (tableau défilable dans son conteneur).
+- **API `admin-demandes`** (JWT admin obligatoire) : `list`, `stats`, `get`, `update`, `set_seuil`, `export`. Sécurité : 401 sans session, 403 pour un non-admin, RLS admin ; audit `admin_demande_update`, `admin_seuil_update`, `admin_export_csv`.
+- **Tests réels** : 401/403 ; stats (total/today/BYOK/par budget) ; filtres q / BYOK / statut ; fiche ; update contacté → lead `contacte` + notes synchronisées ; converti → lead `rdv_planifie` ; CSV BOM + lignes ; seuil 3 (2/3 en cours) puis 2 → `seuil_atteint` outbox + `notify-admin` 4 alertes envoyées ; seuil restauré 10 ; UI fiche/notes/statut/CSV/filtre/Realtime/mobile OK, 0 erreur console ; base nettoyée (0 waitlist/leads/outbox/audit/QA, seuil 10, 1 membre admin existant).
+- **Prochaine étape (en attente de validation)** : **étape 5 — refonte pro du site** (hiérarchie : hero « Demander une démo », 3 agents, niveaux/prix, options, liste d'attente, BYOK, réalisations, FAQ, contact ; harmonisation avec le catalogue et la liste d'attente ; sans casser les paiements Starter/Business/Scale existants). Puis étape 6 (RDV → devis → paiement unique) et étape 7 (`/app` Phase 1 complète).

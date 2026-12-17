@@ -45,6 +45,8 @@ const REWRITES = new Map([
   // Cockpit administrateur (page statique privée, noindex).
   ['/admin', '/admin-dashboard.html'],
   ['/admin/', '/admin-dashboard.html'],
+  ['/admin/demandes', '/admin-demandes.html'],
+  ['/admin/demandes/', '/admin-demandes.html'],
 ]);
 
 const REDIRECTS = new Map([
@@ -67,6 +69,9 @@ const NOINDEX_PATHS = new Set([
   '/admin-videos',
   '/admin',
   '/admin/',
+  '/admin/demandes',
+  '/admin/demandes/',
+  '/admin-demandes.html',
   '/admin-dashboard.html',
 ]);
 
